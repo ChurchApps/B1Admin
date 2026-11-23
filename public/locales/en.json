@@ -289,7 +289,6 @@
       "confirmEditSeries": "This is a recurring event. Saving changes will update the entire series and all of its occurrences. Continue?",
       "confirmRemoveEvent": "Remove this event from the calendar? The event stays in its group.",
       "confirmRemoveGroupEvent": "This event is on the calendar because its whole group was added. Removing it removes all of that group's events from this calendar. The events stay in the group.",
-      "delete": "Delete",
       "edit": "Edit",
       "editEvent": "Edit Event",
       "justThisDate": "Just this date",
@@ -712,15 +711,14 @@
     "dashboardPage": {
       "dash": "Dashboard"
     },
+    "loadError": "Couldn't load this. Refresh to try again.",
     "memberWelcome": {
       "downloadAppTitle": "Download the Mobile App",
       "findPeopleTitle": "Find People You Know",
       "joinGroupTitle": "Join a Group",
       "onlineGivingTitle": "Set Up Online Giving",
-      "setPhotoTitle": "Add Your Photo",
       "upcomingEventsTitle": "See What's Happening"
     },
-    "loadError": "Couldn't load this. Refresh to try again.",
     "myGroups": "My Groups",
     "myTasks": "My tasks",
     "needsAttention": {
@@ -1259,7 +1257,6 @@
       "accessLevelAria": "Access level",
       "addForm": "Add Form",
       "addPhoto": "Add Photo",
-      "addToGroup": "Add submitters to a group",
       "addToGroupHelper": "Submitters are added to this group automatically.",
       "addToGroupNone": "None",
       "alone": "Stand Alone",
@@ -1621,7 +1618,6 @@
       "sessionCountOne": "1 session"
     },
     "groupSessions": {
-      "addSesMsg": "Please add a new session to continue.",
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
@@ -1643,7 +1639,6 @@
       "statusNotEntered": "Not entered",
       "statusSummary": "{entered} of {total} groups entered",
       "statusTitle": "Who still needs attendance",
-      "tryAdjusting": "Try adjusting your search",
       "upcoming": "upcoming"
     },
     "groupsPage": {
@@ -1670,6 +1665,16 @@
         "create": "Get started by creating your first group",
         "manage": "Organize and manage your church groups"
       }
+    },
+    "pendingRequests": {
+      "approve": "Approve",
+      "approveError": "Unable to approve the request. Please try again.",
+      "decline": "Decline",
+      "declineError": "Unable to decline the request. Please try again.",
+      "declineHelp": "Optionally provide a reason. This will be shown to the requester.",
+      "declineTitle": "Decline Request",
+      "reason": "Reason (optional)",
+      "title": "Pending Requests ({count})"
     },
     "pendingRequestsPage": {
       "empty": "No pending requests.",
@@ -1729,6 +1734,48 @@
       "subjectMergeFieldHint": "Insert merge field into subject:",
       "subjectPlaceholder": "e.g. Hello {{firstName}}, update from {{churchName}}"
     },
+    "sendNotificationDialog": {
+      "audience": "Audience",
+      "checkedBeforeSending": "Push recipients will be checked before sending.",
+      "editTitle": "Edit Push Notification",
+      "eligibleEveryone": "{eligible} of {total} people using the app have push enabled.",
+      "eligibleGroup": "{eligible} of {total} members have B1App PWA push enabled.",
+      "fallbackError": "Unable to send the push notification.",
+      "futureTime": "Pick a time in the future.",
+      "groupTitle": "Push Notification: {groupName}",
+      "hadNoDevice": "{count} members had no registered PWA push device.",
+      "hadPushDisabled": "{count} members had push disabled.",
+      "imageUrlInvalid": "Use an https URL or leave this blank.",
+      "imageUrlLabel": "Image URL",
+      "linkInvalid": "Use an https URL or a relative app path.",
+      "linkLabel": "Open link or flyer URL",
+      "loadingRecipients": "Loading recipients...",
+      "manage": "See, edit or cancel it under Mobile > Push Notifications.",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Compose your notification...",
+      "noDevice": "{count} members do not have a registered PWA push device.",
+      "previewMessage": "Notification message",
+      "previewTitle": "Notification title",
+      "pushDisabledMembers": "{count} members have push disabled.",
+      "pushDisabledPeople": "{count} people have push disabled.",
+      "queued": "{success} of {total} push notifications were queued.",
+      "resolvedAtSend": "Recipients are checked again when it goes out.",
+      "saveChanges": "Save Changes",
+      "scheduleButton": "Schedule Notification",
+      "scheduleForLater": "Schedule for later",
+      "scheduled": "is scheduled for",
+      "sendAt": "Send at",
+      "sendButton": "Send Notification",
+      "sendNow": "Send now",
+      "senderExcluded": "The sender is excluded.",
+      "sending": "Sending...",
+      "skipped": "{count} recipients were skipped.",
+      "timeZoneHelp": "Times are in {zone}.",
+      "title": "Push Notification",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Reminder",
+      "when": "When"
+    },
     "sendTextDialog": {
       "characterCount": "{count} characters in {segments} segment(s).",
       "characterCountSingular": "{count} character in {segments} segment(s).",
@@ -1778,13 +1825,7 @@
       "srvTime": "Service Time"
     },
     "sessionCard": {
-      "active": "Active",
-      "edit": "Edit",
-      "invalidDate": "Invalid Date",
-      "noDate": "No Date",
-      "people": "people",
-      "person": "person",
-      "view": "View"
+      "active": "Active"
     },
     "sessionEdit": {
       "deleteConfirm": "Are you sure you wish to permanently delete this session?",
@@ -1795,58 +1836,6 @@
       "description": "Turn on attendance tracking to record sessions and check-ins for this group.",
       "enable": "Enable Attendance",
       "title": "Attendance tracking isn't enabled"
-    },
-    "sendNotificationDialog": {
-      "audience": "Audience",
-      "checkedBeforeSending": "Push recipients will be checked before sending.",
-      "editTitle": "Edit Push Notification",
-      "eligibleEveryone": "{eligible} of {total} people using the app have push enabled.",
-      "eligibleGroup": "{eligible} of {total} members have B1App PWA push enabled.",
-      "fallbackError": "Unable to send the push notification.",
-      "futureTime": "Pick a time in the future.",
-      "groupTitle": "Push Notification: {groupName}",
-      "hadNoDevice": "{count} members had no registered PWA push device.",
-      "hadPushDisabled": "{count} members had push disabled.",
-      "imageUrlInvalid": "Use an https URL or leave this blank.",
-      "imageUrlLabel": "Image URL",
-      "linkInvalid": "Use an https URL or a relative app path.",
-      "linkLabel": "Open link or flyer URL",
-      "loadingRecipients": "Loading recipients...",
-      "manage": "See, edit or cancel it under Mobile > Push Notifications.",
-      "messageLabel": "Message",
-      "messagePlaceholder": "Compose your notification...",
-      "noDevice": "{count} members do not have a registered PWA push device.",
-      "previewMessage": "Notification message",
-      "previewTitle": "Notification title",
-      "pushDisabledMembers": "{count} members have push disabled.",
-      "pushDisabledPeople": "{count} people have push disabled.",
-      "queued": "{success} of {total} push notifications were queued.",
-      "resolvedAtSend": "Recipients are checked again when it goes out.",
-      "saveChanges": "Save Changes",
-      "scheduleButton": "Schedule Notification",
-      "scheduleForLater": "Schedule for later",
-      "scheduled": "is scheduled for",
-      "sendAt": "Send at",
-      "sendButton": "Send Notification",
-      "sendNow": "Send now",
-      "senderExcluded": "The sender is excluded.",
-      "sending": "Sending...",
-      "skipped": "{count} recipients were skipped.",
-      "timeZoneHelp": "Times are in {zone}.",
-      "title": "Push Notification",
-      "titleLabel": "Title",
-      "titlePlaceholder": "Reminder",
-      "when": "When"
-    },
-    "pendingRequests": {
-      "approve": "Approve",
-      "approveError": "Unable to approve the request. Please try again.",
-      "decline": "Decline",
-      "declineError": "Unable to decline the request. Please try again.",
-      "declineHelp": "Optionally provide a reason. This will be shown to the requester.",
-      "declineTitle": "Decline Request",
-      "reason": "Reason (optional)",
-      "title": "Pending Requests ({count})"
     }
   },
   "helpers": {
@@ -1957,6 +1946,8 @@
         "required": "Required",
         "title": "Sign-up fields"
       },
+      "headerPhoto": "Header photo",
+      "headerPhotoHelp": "Shown at the top of the sign-up page in place of the icon.",
       "kiosk": {
         "addSlide": "Add Slide",
         "backgroundImage": "Background Image",
@@ -1972,8 +1963,6 @@
         "upload": "Upload",
         "uploadImage": "Upload Image"
       },
-      "headerPhoto": "Header photo",
-      "headerPhotoHelp": "Shown at the top of the sign-up page in place of the icon.",
       "linkCopied": "Copied!",
       "manageLabels": "Design Labels",
       "noGroup": "None",
@@ -2275,7 +2264,6 @@
       "category": "Category",
       "categoryPlaceholder": "Optional — group related lists",
       "confirmDelete": "Delete the list \"{name}\"? This cannot be undone.",
-      "createdBy": "by {name}",
       "delete": "Delete List",
       "household": "Include household",
       "householdAll": "Entire household",
@@ -2345,23 +2333,12 @@
       "loading": "Loading people...",
       "middle": "Middle",
       "nameNote": "Name Tag Notes",
-      "peopleFound": "Found {count} people",
       "photo": "Photo",
       "primEmail": "Primary Email",
       "primPhone": "Primary Phone",
       "printDirectory": "Print Directory",
       "printResults": "Print Results",
-      "showAll": "Show All Members",
-      "showingMembers": "Showing {count} members"
-    },
-    "printDirectory": {
-      "address": "Address",
-      "anniversaries": "Anniversaries",
-      "birthdays": "Birthdays",
-      "email": "Email",
-      "include": "Include",
-      "phone": "Phone",
-      "photos": "Photos"
+      "showAll": "Show All Members"
     },
     "peopleSearch": {
       "active": "active:",
@@ -2507,6 +2484,15 @@
       "status": "Status",
       "title": "Pickup",
       "trusted": "Trusted"
+    },
+    "printDirectory": {
+      "address": "Address",
+      "anniversaries": "Anniversaries",
+      "birthdays": "Birthdays",
+      "email": "Email",
+      "include": "Include",
+      "phone": "Phone",
+      "photos": "Photos"
     },
     "updateHouseHold": {
       "update": "Update Address"
@@ -2758,6 +2744,20 @@
       "searchAnyone": "Search for anyone in your church",
       "searchTeam": "Search team"
     },
+    "blockouts": {
+      "add": "Add block-out",
+      "blockedOut": "Blocked out",
+      "confirmRemove": "Remove this block-out date?",
+      "dateOrder": "The end date can't be before the start date.",
+      "from": "From",
+      "member": "Team member",
+      "memberRequired": "Choose a team member.",
+      "none": "No upcoming block-out dates.",
+      "remove": "Remove",
+      "title": "Block-out dates",
+      "to": "To",
+      "unavailable": "Unavailable"
+    },
     "browseGrid": {
       "addOn": "Add-On"
     },
@@ -2780,6 +2780,28 @@
       "venue": "Venue",
       "venueMismatch": "Venue Mismatch",
       "weekly": "Weekly"
+    },
+    "confirmation": {
+      "awaitingResponse": "Awaiting response",
+      "cardHelp": "This card tracks one serving request. Recording follow-up as done keeps it open and assigned until the volunteer responds or the follow-up window ends.",
+      "configureHelp": "Select this workflow in a plan's settings to opt in. New published requests get one card per assignment. Set a default assignee on the call step. App alerts remain enabled; email and text follow-up comes from this board. Accepted or declined requests close automatically; expired requests create a leader review task.",
+      "dueDays": "Task due in days",
+      "email": "Email",
+      "enabled": "New requests use the confirmation workflow. App alerts stay enabled. Follow-ups stop when each request is accepted or declined.",
+      "followupDone": "Record follow-up done",
+      "help": "Create a Serving Assignment Confirmation workflow under Serving → Workflows, then select it here. Publishing and notifying starts one card per new request. Accepted requests receive service reminders; unanswered requests use this workflow.",
+      "issueError": "Requests could not be issued. Check that the selected workflow is active and the plan is published, then try again.",
+      "kind": "Workflow purpose",
+      "message": "Request message",
+      "messageHelp": "Includes the role, plan, service date and a response link. Use {{planName}}, {{positionName}} and {{serviceDate}} in your message. Empty uses the default request.",
+      "none": "Use existing assignment notifications",
+      "people": "People follow-up",
+      "preferences": "Member preferences, SMS opt-in, provider configuration, and church email approval apply. Skipped or blocked attempts are recorded on the card.",
+      "purpose": "Serving assignment confirmation",
+      "text": "Text message",
+      "triggerHelp": "This workflow starts when new serving requests are issued from a published plan. Select it in the plan settings, then use Publish / Notify. Each assignment has a separate card; a reply closes only that request.",
+      "unavailable": "Selected workflow is unavailable",
+      "workflow": "Confirmation workflow"
     },
     "contentProviderAuth": {
       "authExpired": "Authentication expired or failed",
@@ -2860,6 +2882,25 @@
       "providerNotLinked": "Provider Not Linked",
       "searchPlaceholder": "Search...",
       "selectedPrefix": "Selected:"
+    },
+    "lessonTrim": {
+      "alsoTrimUpcoming": "Also trim the {} upcoming lessons already scheduled",
+      "alsoTrimUpcomingOne": "Also trim the upcoming lesson already scheduled",
+      "clear": "Clear",
+      "dismiss": "Dismiss",
+      "error": "The lesson trim could not be saved.",
+      "help": "Each lesson scheduled into {} will be trimmed to these parts. Parts are matched by name; a part inside a section that is renamed each week is kept by its place in the section.",
+      "keeps": "Parts to keep",
+      "nothingToSave": "Nothing from the lesson is in this order of service yet.",
+      "partIn": "{} in {}",
+      "replaceSaved": "Replace the saved trim for {}",
+      "replacesOrder": "This replaces their order of service.",
+      "saved": "Lesson trim saved for {}.",
+      "savedWithWarnings": "Lesson trim saved. Check these plans before Sunday: {}",
+      "status": "Lesson trim: {} parts kept, saved from {} ({})",
+      "title": "Keep these parts of every lesson",
+      "useForEvery": "Use this for every lesson in {}",
+      "warningBanner": "{}. Check the order of service before Sunday."
     },
     "ministryList": {
       "noMinMsg": "No ministries found. Please create a ministry."
@@ -2943,6 +2984,7 @@
     "planList": {
       "applyYearPlan": "Apply Year Plan",
       "bulkSchedule": "Bulk Schedule",
+      "lessonTrimWarning": "Lesson trim warning",
       "newPlan": "New Plan",
       "noPastPlans": "No past plans yet.",
       "noPlans": "No plans found",
@@ -2952,30 +2994,29 @@
       "scheduleLesson": "Schedule Lesson",
       "serviceDate": "Service date",
       "serviceOrder": "Service Order",
-      "upcoming": "Upcoming",
-      "lessonTrimWarning": "Lesson trim warning"
+      "upcoming": "Upcoming"
     },
     "planPage": {
-      "assign": "Serving Team Assignments",
-      "band": "Band",
-      "loadingPlan": "Loading plan...",
-      "noteSave": "Note saved",
-      "servicePlan": "Service Plan",
       "accepted": "accepted",
+      "assign": "Serving Team Assignments",
       "backToPlan": "Back to plan",
+      "band": "Band",
       "editDetails": "Edit details",
       "editOrder": "Edit order of service",
       "filledOf": "{filled} of {total}",
       "itemsInSections": "{items} items in {sections} sections",
       "lessonLinked": "This plan follows a linked lesson. Open the order of service to see or customize it.",
+      "loadingPlan": "Loading plan...",
       "manageTeam": "Manage serving team",
       "moreItems": "+ {count} more items",
       "noPositions": "No positions yet.",
+      "noteSave": "Note saved",
       "ofFilled": "of {total} filled",
       "openCount": "{count} needed",
       "pendingDeclined": "{pending} pending · {declined} declined",
       "responses": "Responses",
       "runTime": "Run time",
+      "servicePlan": "Service Plan",
       "servingTeam": "Serving team",
       "status": "Plan status",
       "viewOrder": "View order of service",
@@ -3258,39 +3299,6 @@
       "noTime": "No times have been added yet",
       "sunServ": "Sunday Service",
       "times": "Times"
-    },
-    "lessonTrim": {
-      "useForEvery": "Use this for every lesson in {}",
-      "replaceSaved": "Replace the saved trim for {}",
-      "title": "Keep these parts of every lesson",
-      "help": "Each lesson scheduled into {} will be trimmed to these parts. Parts are matched by name; a part inside a section that is renamed each week is kept by its place in the section.",
-      "keeps": "Parts to keep",
-      "partIn": "{} in {}",
-      "alsoTrimUpcoming": "Also trim the {} upcoming lessons already scheduled",
-      "alsoTrimUpcomingOne": "Also trim the upcoming lesson already scheduled",
-      "replacesOrder": "This replaces their order of service.",
-      "saved": "Lesson trim saved for {}.",
-      "savedWithWarnings": "Lesson trim saved. Check these plans before Sunday: {}",
-      "status": "Lesson trim: {} parts kept, saved from {} ({})",
-      "clear": "Clear",
-      "warningBanner": "{}. Check the order of service before Sunday.",
-      "dismiss": "Dismiss",
-      "nothingToSave": "Nothing from the lesson is in this order of service yet.",
-      "error": "The lesson trim could not be saved."
-    },
-    "blockouts": {
-      "add": "Add block-out",
-      "blockedOut": "Blocked out",
-      "confirmRemove": "Remove this block-out date?",
-      "dateOrder": "The end date can't be before the start date.",
-      "from": "From",
-      "member": "Team member",
-      "memberRequired": "Choose a team member.",
-      "none": "No upcoming block-out dates.",
-      "remove": "Remove",
-      "title": "Block-out dates",
-      "to": "To",
-      "unavailable": "Unavailable"
     }
   },
   "profile": {
@@ -3303,15 +3311,15 @@
     },
     "devices": {
       "addScreen": "Add Screen",
-      "device": "Device",
       "confirmRemove": "Remove \"{label}\" from your account? The screen will need a new pairing code to connect again.",
+      "device": "Device",
       "editDevice": "Edit Device",
       "emptyDescription": "Paired TVs and screens running FreePlay or ChurchApps Player show up here. Use Add Screen to pair one.",
       "emptyTitle": "No paired screens yet",
       "label": "Label",
-      "remove": "Remove",
       "lastActiveDate": "Last Active Date",
       "registrationDate": "Registration Date",
+      "remove": "Remove",
       "title": "Devices"
     },
     "linkedAccounts": {
@@ -3594,11 +3602,6 @@
         "saving": "Saving...",
         "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Set as submenu under {text}"
-      },
-      "navigationLinks": {
-        "add": "Add",
-        "home": "Home",
-        "title": "Navigation Links"
       },
       "serviceEdit": {
         "addNewService": "Add New Service",
@@ -4095,16 +4098,16 @@
       "email": "Email",
       "lastLogin": "Last Login",
       "member": "Member",
+      "mfaOn": "Two-factor on",
       "name": "Name",
       "noChurches": "This user is not linked to any churches.",
+      "resetMfa": "Reset 2FA",
+      "resetMfaConfirm": "Turn off two-factor sign-in for {email}? Only do this after confirming who you're talking to.",
       "searchAria": "Search users",
       "searchLabel": "Name or email",
       "staff": "Staff",
       "subDomain": "Subdomain",
-      "title": "User Lookup",
-      "mfaOn": "Two-factor on",
-      "resetMfa": "Reset 2FA",
-      "resetMfaConfirm": "Turn off two-factor sign-in for {email}? Only do this after confirming who you're talking to."
+      "title": "User Lookup"
     }
   },
   "serving": {
@@ -4112,9 +4115,7 @@
       "addKey": "Add key"
     },
     "planPage": {
-      "addMenu": "More ways to add",
-      "hideNotes": "Hide notes",
-      "hideTimes": "Hide times"
+      "addMenu": "More ways to add"
     },
     "songPage": {
       "deleteSong": "Delete song"
@@ -4338,16 +4339,6 @@
       "field": "Custom Field",
       "none": "No custom fields have been added yet."
     },
-    "titles": {
-      "addTitle": "Add Title",
-      "description": "Titles offered in the Title box when adding or editing a person. People can still type a title that is not listed.",
-      "duplicate": "That title is already in the list.",
-      "helper": "Up to 10 characters",
-      "newTitle": "New title",
-      "save": "Save",
-      "saved": "Titles saved.",
-      "titles": "Titles"
-    },
     "developer": {
       "actions": "Actions",
       "apiKeys": "API Keys",
@@ -4400,14 +4391,19 @@
       "composePlaceholder": "Compose your email template here...",
       "editTemplate": "Edit Template",
       "emailPreview": "Email Preview",
+      "giftMergeHint": "Amount, Gift Date, Fund and Receipt fill in only when a workflow started by a Donation trigger sends this template.",
       "insertMergeBody": "Insert merge field into body:",
       "insertMergeSubject": "Insert merge field into subject:",
+      "mergeAmount": "Amount",
       "mergeChurchName": "Church Name",
       "mergeDisplayName": "Display Name",
-      "mergeEmail": "Email",
       "mergeDonorNumber": "Donor Number",
+      "mergeEmail": "Email",
       "mergeFirstName": "First Name",
+      "mergeFund": "Fund",
+      "mergeGiftDate": "Gift Date",
       "mergeLastName": "Last Name",
+      "mergeReceipt": "Receipt",
       "nameRequired": "Name is required.",
       "newTemplate": "New Template",
       "preview": "Preview",
@@ -4418,14 +4414,9 @@
       "subjectPlaceholder": "e.g. Hello {{firstName}}, welcome to {{churchName}}",
       "subjectRequired": "Subject is required.",
       "templateName": "Template Name",
-      "textBody": "Text Message",
       "templateNamePlaceholder": "e.g. Welcome Email, Event Reminder",
-      "yourChurch": "Your Church",
-      "mergeAmount": "Amount",
-      "mergeGiftDate": "Gift Date",
-      "mergeFund": "Fund",
-      "mergeReceipt": "Receipt",
-      "giftMergeHint": "Amount, Gift Date, Fund and Receipt fill in only when a workflow started by a Donation trigger sends this template."
+      "textBody": "Text Message",
+      "yourChurch": "Your Church"
     },
     "emailTemplatesPage": {
       "category": "Category",
@@ -4477,12 +4468,11 @@
       "paystackWebhookInstructions": "Paste this URL into the Webhook URL field of your Paystack Dashboard (Settings → API Keys & Webhooks) so recurring gifts and mobile money payments are recorded:",
       "privateKeyRequired": "Please enter the secret/private key for this provider before saving.",
       "prov": "Provider",
+      "providerDashboard": "{provider} Dashboard",
       "pubKey": "Public Key",
       "saveError": "Failed to save giving settings",
       "secKey": "Secret Key",
       "sourceKey": "Source Key",
-      "stripeDashboard": "Stripe Dashboard",
-      "providerDashboard": "{provider} Dashboard",
       "stripeSetup": "Copy your Publishable and Secret keys from the Stripe Dashboard (Developers → API keys) and paste them below. Open the",
       "tokenizationKey": "Tokenization Key",
       "transFee": "Transaction Fee",
@@ -4693,6 +4683,16 @@
       "twilioHelper": "Your church uses its own Twilio account and pays Twilio directly. Copy the Account SID and Auth Token from the",
       "twilioHelperLink": "Twilio Console",
       "twilioHelperSuffix": "and enter a Twilio number (or Messaging Service SID) registered for A2P 10DLC. After saving, paste the inbound URL below into the number's \"A message comes in\" webhook so STOP replies are recorded here too."
+    },
+    "titles": {
+      "addTitle": "Add Title",
+      "description": "Titles offered in the Title box when adding or editing a person. People can still type a title that is not listed.",
+      "duplicate": "That title is already in the list.",
+      "helper": "Up to 10 characters",
+      "newTitle": "New title",
+      "save": "Save",
+      "saved": "Titles saved.",
+      "titles": "Titles"
     },
     "userAdd": {
       "addTo": "Add To ",
@@ -5511,8 +5511,7 @@
       "loading": "Loading...",
       "pageSettings": "Page Settings",
       "previewOf": "Preview of {title}",
-      "showingPublished": "This is the published version of the page. Unpublished editor changes are not shown.",
-      "subtitle": "Previewing: {title}"
+      "showingPublished": "This is the published version of the page. Unpublished editor changes are not shown."
     },
     "pages": {
       "convert": "Convert"
@@ -5995,40 +5994,6 @@
       "selectPhoto": "Select Photo",
       "single": "Show All"
     },
-    "tokenPicker": {
-      "accent": "Accent",
-      "baseSize": "Base Size",
-      "bodyFont": "Body Font",
-      "borderRadius": "Border Radius",
-      "colors": "Colors",
-      "dark": "Dark",
-      "darkAccent": "Dark Accent",
-      "designToken": "Design Token",
-      "error": "Error",
-      "extraLarge": "Extra Large (32px)",
-      "extraSmall": "Extra Small (4px)",
-      "full": "Full (9999px)",
-      "headingFont": "Heading Font",
-      "large": "Large (16px)",
-      "largeRadius": "Large (16px)",
-      "largeSize": "Large Size",
-      "lightAccent": "Light Accent",
-      "lineHeight": "Line Height",
-      "medium": "Medium (16px)",
-      "mediumRadius": "Medium (8px)",
-      "noneRadius": "None (0px)",
-      "primary": "Primary",
-      "secondary": "Secondary",
-      "small": "Small (8px)",
-      "smallRadius": "Small (4px)",
-      "smallSize": "Small Size",
-      "spacing": "Spacing",
-      "success": "Success",
-      "tokenLight": "Light",
-      "twoXLarge": "2X Large (48px)",
-      "typography": "Typography",
-      "warning": "Warning"
-    },
     "typographyEdit": {
       "baseSize": "Base Size (px)",
       "baseSizeDesc": "Base font size for body text (default: 16px)",
@@ -6463,6 +6428,12 @@
       "days": "Wait days",
       "emailNotApproved": "Your church's email hasn't been approved yet, so these emails won't send. Request a review from a group's Email button.",
       "emailPaused": "Your church's email is paused because recent messages bounced or were reported as spam, so these emails won't send. Please contact support.",
+      "giftMergeHint": "Amount, Gift Date, Fund and Receipt fill in only when the workflow was started by a Donation trigger.",
+      "mergeAmount": "Amount",
+      "mergeDonorNumber": "Donor Number",
+      "mergeFund": "Fund",
+      "mergeGiftDate": "Gift Date",
+      "mergeReceipt": "Receipt",
       "noAssignee": "Unassigned",
       "noGroup": "No group selected",
       "noPerson": "No person selected",
@@ -6501,13 +6472,7 @@
         "webhook": "Call Webhook"
       },
       "value": "Value",
-      "webhookUrl": "Webhook URL (https)",
-      "mergeDonorNumber": "Donor Number",
-      "mergeAmount": "Amount",
-      "mergeGiftDate": "Gift Date",
-      "mergeFund": "Fund",
-      "mergeReceipt": "Receipt",
-      "giftMergeHint": "Amount, Gift Date, Fund and Receipt fill in only when the workflow was started by a Donation trigger."
+      "webhookUrl": "Webhook URL (https)"
     },
     "workflowBoard": {
       "addCard": "Add Card",
@@ -6517,7 +6482,6 @@
       "clearSelection": "Clear",
       "moveTo": "Move to…",
       "selectAll": "Select all",
-      "selectedCount": "{count} selected",
       "step": "Step",
       "stepsCount": "steps",
       "subtitle": "Drag cards between steps",

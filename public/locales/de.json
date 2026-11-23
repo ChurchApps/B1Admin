@@ -10,6 +10,7 @@
       "allow": "Erlauben",
       "allowAria": "Autorisierung erlauben",
       "authorizationRequired": "AUTORISIERUNG ERFORDERLICH",
+      "completingAuth": "Authentifizierung wird abgeschlossen...",
       "deny": "Ablehnen",
       "denyAria": "Autorisierung ablehnen",
       "loading": "Wird geladen...",
@@ -17,10 +18,29 @@
       "logoAlt": "Logo",
       "permissionPlans": "Pläne",
       "promptAccess": "Möchten Sie auf die folgenden Daten von {churchName} in der oben genannten Anwendung zugreifen?",
-      "completingAuth": "Authentifizierung wird abgeschlossen...",
       "returnTo": "Nach Ihrer Auswahl werden Sie zurück zu {host} geleitet.",
       "scopes": {
-        "all": "Alle angeforderten Berechtigungen"
+        "all": "Alle angeforderten Berechtigungen",
+        "attendance_read": "Anwesenheit anzeigen",
+        "attendance_write": "Anwesenheit und Check-ins erfassen",
+        "content_read": "Anmeldungen anzeigen",
+        "content_write": "Website-Inhalte, Streaming und Anmeldungen bearbeiten",
+        "donations_read": "Spendendaten anzeigen",
+        "donations_write": "Spenden erfassen und bearbeiten",
+        "forms_write": "Formulare erstellen und bearbeiten",
+        "groups_read": "Gruppen und ihre Mitglieder anzeigen",
+        "groups_write": "Gruppen erstellen und bearbeiten",
+        "messaging_read": "Nachrichten lesen",
+        "messaging_write": "Nachrichten und SMS senden",
+        "offline_access": "Verbunden bleiben, ohne sich erneut anzumelden",
+        "people_read": "Personen, Haushalte und Kontaktdaten anzeigen",
+        "people_write": "Personen, Haushalte und Gruppenmitglieder hinzufügen und bearbeiten",
+        "roles_read": "Rollen anzeigen",
+        "roles_write": "Rollen und Berechtigungen bearbeiten",
+        "settings_read": "Gemeindeeinstellungen anzeigen",
+        "settings_write": "Gemeindeeinstellungen ändern",
+        "workflows_read": "Workflows und Aufgaben anzeigen",
+        "workflows_write": "Workflows ausführen und bearbeiten, die E-Mails und SMS senden können"
       },
       "selfRegisteredNote": "Dieses Konto wurde selbst registriert."
     }
@@ -199,37 +219,37 @@
     "approvals": {
       "approve": "Genehmigen",
       "approveBookingTitle": "Buchung genehmigen",
+      "approved": "Genehmigt",
       "approvedToast": "Buchung genehmigt.",
       "bookingRequests": "Raum- & Ressourcenanfragen",
+      "changeRequester": "Anfragende Person ändern",
       "confirmReject": "Sind Sie sicher, dass Sie diese Anfrage ablehnen möchten?",
       "conflicts": "Konflikte",
       "curatedCalendar": "Auch zum Kalender hinzufügen",
+      "decided": "Entschieden am",
       "description": "Beschreibung",
       "event": "Veranstaltung",
       "eventRequests": "Veranstaltungsanfragen",
+      "history": "Verlauf",
       "noConflicts": "Keine Konflikte",
       "noPendingBookings": "Keine ausstehenden Raum- oder Ressourcenanfragen.",
       "noPendingEvents": "Keine ausstehenden Veranstaltungsanfragen.",
+      "noResolvedBookings": "Keine abgeschlossenen Raumbuchungen.",
+      "noResolvedEvents": "Keine abgeschlossenen Veranstaltungsanfragen.",
       "none": "Keiner",
+      "pending": "Ausstehend",
       "publishHelp": "Macht diese Veranstaltung im Gruppenkalender öffentlich sichtbar.",
       "publishToCalendar": "Im öffentlichen Kalender veröffentlichen",
       "reject": "Ablehnen",
+      "rejectReason": "Ablehnungsgrund",
       "rejectTitle": "Anfrage ablehnen",
+      "rejected": "Abgelehnt",
       "rejectedToast": "Buchung abgelehnt.",
+      "requestedBy": "Angefragt von",
       "roomResource": "Raum / Ressource",
       "status": "Status",
       "subtitle": "Ausstehende Raum-, Ressourcen- und Veranstaltungsanfragen prüfen",
-      "title": "Genehmigungen",
-      "approved": "Genehmigt",
-      "changeRequester": "Anfragende Person ändern",
-      "decided": "Entschieden am",
-      "history": "Verlauf",
-      "noResolvedBookings": "Keine abgeschlossenen Raumbuchungen.",
-      "noResolvedEvents": "Keine abgeschlossenen Veranstaltungsanfragen.",
-      "pending": "Ausstehend",
-      "rejectReason": "Ablehnungsgrund",
-      "rejected": "Abgelehnt",
-      "requestedBy": "Angefragt von"
+      "title": "Genehmigungen"
     },
     "availability": {
       "allRoomsResources": "Alle Räume & Ressourcen",
@@ -262,20 +282,19 @@
       "unauthorizedDelete": "Keine Berechtigung zum Löschen von Kalendern"
     },
     "calendarEvent": {
+      "allDates": "Alle Termine",
       "cancel": "Abbrechen",
       "confirmDelete": "Sind Sie sicher, dass Sie dieses Ereignis löschen möchten?",
       "confirmDeleteSeries": "Dies ist ein wiederkehrender Termin. Beim Löschen wird die gesamte Serie mit allen Terminen entfernt. Sind Sie sicher?",
       "confirmEditSeries": "Dies ist eine wiederkehrende Veranstaltung. Beim Speichern werden die gesamte Serie und alle ihre Termine aktualisiert. Fortfahren?",
-      "delete": "Löschen",
+      "confirmRemoveEvent": "Möchten Sie diese Veranstaltung wirklich aus dem Kalender entfernen?",
+      "confirmRemoveGroupEvent": "Möchten Sie diese Gruppenveranstaltung wirklich aus dem Kalender entfernen?",
       "edit": "Bearbeiten",
       "editEvent": "Veranstaltung bearbeiten",
+      "justThisDate": "Nur diesen Termin",
       "manageRegistrations": "Anmeldungen verwalten",
       "noGroups": "Keine Gruppen gefunden.",
       "notesSuffix": " Notizen",
-      "allDates": "Alle Termine",
-      "confirmRemoveEvent": "Möchten Sie diese Veranstaltung wirklich aus dem Kalender entfernen?",
-      "confirmRemoveGroupEvent": "Möchten Sie diese Gruppenveranstaltung wirklich aus dem Kalender entfernen?",
-      "justThisDate": "Nur diesen Termin",
       "recurringDeleteTitle": "Wiederkehrende Veranstaltung löschen",
       "recurringEditTitle": "Wiederkehrende Veranstaltung bearbeiten",
       "removeFromCalendar": "Aus dem Kalender entfernen",
@@ -313,6 +332,7 @@
       "newEvent": "Neue Veranstaltung",
       "noGroupsAdded": "Noch keine Gruppen hinzugefügt",
       "pendingApprovals": "{count} ausstehende Genehmigungen",
+      "pendingApprovalsSingular": "{count} ausstehende Genehmigung",
       "print": "Drucken",
       "subtitle": "Verwalten Sie Kalenderereignisse und Gruppen"
     },
@@ -338,17 +358,26 @@
       "modeGroup": "Gruppenmitglieder",
       "modeRegistrants": "Nur Angemeldete",
       "modeRegistrantsHoh": "Nur Haushaltsvorstände/Angemeldete",
+      "offset1Day": "1 Tag vorher",
+      "offset3Days": "3 Tage vorher",
+      "offset7Days": "7 Tage vorher",
+      "offsetDayOf": "Am selben Tag",
+      "previewNext": "Nächste: {times}",
+      "previewRecipients": "~{count} Personen werden erinnert",
+      "previewUnlinked": "{count} nicht verknüpfte Teilnehmer",
+      "previewUnlinkedOne": "1 nicht verknüpfter Teilnehmer",
       "push": "Push-Benachrichtigung",
+      "sendNow": "Jetzt senden",
+      "sentNow": "An {count} Personen gesendet",
+      "sentNowTexts": "An {count} Personen gesendet · {texts} per SMS, {skipped} übersprungen",
+      "skippedHint": "Übersprungene Personen haben SMS deaktiviert, keine Mobilnummer oder mit STOP geantwortet.",
       "text": "SMS",
       "textHint": "SMS werden über den SMS-Anbieter Ihrer Gemeinde nur an Personen gesendet, die SMS-Erinnerungen aktiviert haben. Jede SMS kann Ihrer Gemeinde Kosten verursachen.",
       "timeOfDay": "Uhrzeit",
       "timeOfDayHint": "Ortszeit der Kirche (z. B. 9:00 Uhr)",
       "title": "Erinnerungen",
       "when": "Wann (bis zu 3)",
-      "who": "Wer",
-      "previewNext": "Nächste: {times}",
-      "previewRecipients": "~{count} Personen werden erinnert",
-      "sendNow": "Jetzt senden"
+      "who": "Wer"
     },
     "importIcs": {
       "chooseFile": ".ics-Datei auswählen",
@@ -362,6 +391,7 @@
     },
     "newEvent": {
       "addPhoto": "Foto hinzufügen",
+      "available": "{} verfügbar",
       "clickToAddPhoto": "Klicken, um ein Foto hinzuzufügen",
       "customWindow": "Benutzerdefiniertes Reservierungsfenster",
       "daily": "Täglich",
@@ -371,6 +401,7 @@
       "eventTitle": "Titel",
       "group": "Gruppe",
       "monthly": "Monatlich",
+      "noGroup": "Keine Gruppe",
       "noTemplate": "(keine Vorlage)",
       "notesLeaders": "Gruppenleiter",
       "notesMembers": "Gruppenmitglieder",
@@ -382,6 +413,7 @@
       "photoHint": "Wird oben auf der Veranstaltungsseite und als Kachel bei den kommenden Veranstaltungen auf Ihrer Website angezeigt.",
       "private": "Privat",
       "public": "Öffentlich",
+      "quantity": "Menge",
       "repeats": "Wiederholt sich",
       "reserveFrom": "Reservieren ab",
       "reserveUntil": "Reservieren bis",
@@ -396,10 +428,10 @@
       "template": "Vorlage",
       "title": "Neue Veranstaltung",
       "visibility": "Sichtbarkeit",
-      "weekly": "Wöchentlich",
-      "noGroup": "Keine Gruppe"
+      "weekly": "Wöchentlich"
     },
     "rooms": {
+      "active": "Aktiv",
       "addBlockout": "Sperrzeit hinzufügen",
       "addResource": "Ressource hinzufügen",
       "addRoom": "Raum hinzufügen",
@@ -410,6 +442,8 @@
       "blockoutTarget": "Gilt für",
       "blockouts": "Sperrzeiten",
       "capacity": "Kapazität",
+      "category": "Kategorie",
+      "categoryPlaceholder": "z. B. Gottesdienstraum, Küche, Technik",
       "confirmDeleteBlockout": "Sind Sie sicher, dass Sie diese Sperrzeit löschen möchten?",
       "confirmDeleteResource": "Sind Sie sicher, dass Sie diese Ressource löschen möchten?",
       "confirmDeleteRoom": "Sind Sie sicher, dass Sie diesen Raum löschen möchten?",
@@ -424,6 +458,7 @@
       "eventDescription": "Veranstaltungsbeschreibung",
       "eventTitle": "Veranstaltungstitel",
       "find": "Suchen",
+      "inactive": "Inaktiv",
       "noApprovalNeeded": "Keine Genehmigung erforderlich",
       "noBlockouts": "Noch keine Sperrzeiten",
       "noBlockoutsDesc": "Sperren Sie Daten, an denen Räume oder Ressourcen nicht verfügbar sind.",
@@ -444,9 +479,7 @@
       "subtitle": "Buchbare Räume, gemeinsame Ressourcen, Sperrzeiten und Veranstaltungsvorlagen verwalten",
       "templateName": "Vorlagenname",
       "templates": "Vorlagen",
-      "title": "Räume & Ressourcen",
-      "active": "Aktiv",
-      "inactive": "Inaktiv"
+      "title": "Räume & Ressourcen"
     }
   },
   "common": {
@@ -519,6 +552,8 @@
     "loading": "Wird geladen",
     "mobile": "Mobil",
     "more": "Mehr",
+    "moveDown": "Nach unten verschieben",
+    "moveUp": "Nach oben verschieben",
     "name": "Name",
     "navigation": "Navigation",
     "no": "Nein",
@@ -537,6 +572,7 @@
     "save": "Speichern",
     "saveChanges": "Änderungen speichern",
     "saveError": "Speichern nicht möglich. Bitte versuchen Sie es erneut.",
+    "saved": "Gespeichert",
     "saving": "Speichern...",
     "search": "Suchen",
     "select": "Auswählen",
@@ -548,10 +584,7 @@
     "update": "Aktualisieren",
     "website": "Website",
     "years": "Jahre",
-    "yes": "Ja",
-    "moveDown": "Nach unten verschieben",
-    "moveUp": "Nach oben verschieben",
-    "saved": "Gespeichert"
+    "yes": "Ja"
   },
   "components": {
     "bezChat": {
@@ -651,8 +684,8 @@
     "addNewPerson": "Neue Person hinzufügen",
     "email": "E-Mail",
     "firstName": "Vorname",
-    "lastName": "Nachname",
     "householdRole": "Rolle im Haushalt",
+    "lastName": "Nachname",
     "mobilePhone": "Mobiltelefon",
     "title": "Anrede"
   },
@@ -678,19 +711,21 @@
     "dashboardPage": {
       "dash": "Dashboard"
     },
+    "loadError": "Laden fehlgeschlagen.",
     "memberWelcome": {
       "downloadAppTitle": "Mobile App herunterladen",
       "findPeopleTitle": "Finden Sie Personen, die Sie kennen",
       "joinGroupTitle": "Einer Gruppe beitreten",
       "onlineGivingTitle": "Online-Spenden einrichten",
-      "setPhotoTitle": "Foto hinzufügen",
       "upcomingEventsTitle": "Sehen Sie, was los ist"
     },
     "myGroups": "Meine Gruppen",
     "myTasks": "Meine Aufgaben",
     "needsAttention": {
       "approvals": "{count} ausstehende Kalenderfreigaben",
+      "approvalsSingular": "{count} ausstehende Kalendergenehmigung",
       "joinRequests": "{count} ausstehende Gruppenbeitrittsanfragen",
+      "joinRequestsSingular": "{count} ausstehende Beitrittsanfrage für Gruppe",
       "title": "Erfordert Aufmerksamkeit"
     },
     "noGroups": "Sie sind noch in keiner Gruppe.",
@@ -722,21 +757,20 @@
     },
     "sunday": {
       "firstTime": "Erste Zeit",
+      "firstTimeLastDay": "Zum ersten Mal am letzten {day}",
       "inTheRoom": "im Raum",
+      "lastDay": "Letzter {day}",
       "live": "Live",
       "liveHint": "Wer am letzten {day} im Raum war und neue Haushalte werden hier die ganze Woche über angezeigt.",
       "liveHintSunday": "Wer im Raum ist, wer mitarbeitet und wer gerade angekommen ist, wird hier angezeigt, sobald Check-in und Mitarbeitereinsatz genutzt werden.",
       "noOrder": "Kein Dienstablauf für diesen Plan vorhanden.",
       "noPlan": "Kein Gottesdienst geplant diese Woche.",
       "rooms": "Räume",
-      "servingThisHour": "Dienst in dieser Stunde",
-      "thisWeeksService": "Der Gottesdienst dieser Woche wird hier zu sehen sein.",
-      "firstTimeLastDay": "Zum ersten Mal am letzten {day}",
-      "lastDay": "Letzter {day}",
       "servingDay": "Dienst am {day}",
-      "thisDay": "Dieser {day}"
-    },
-    "loadError": "Laden fehlgeschlagen."
+      "servingThisHour": "Dienst in dieser Stunde",
+      "thisDay": "Dieser {day}",
+      "thisWeeksService": "Der Gottesdienst dieser Woche wird hier zu sehen sein."
+    }
   },
   "device": {
     "deviceAuthPage": {
@@ -779,6 +813,7 @@
       "fund": "Fonds",
       "giftCount": "{count} Spenden",
       "giftsInYear": "{count} Spenden in {year}",
+      "giftsInYearSingular": "{count} Spende in {year}",
       "give": "Spenden",
       "giving": "Spenden",
       "method": "Methode",
@@ -789,8 +824,7 @@
       "sinceYear": "{amount} seit {year}",
       "statement": "Bescheinigung",
       "viewBatch": "Stapel anzeigen",
-      "willAppear": "Spenden werden hier angezeigt, sobald sie getätigt wurden.",
-      "giftsInYearSingular": "{count} Spende in {year}"
+      "willAppear": "Spenden werden hier angezeigt, sobald sie getätigt wurden."
     }
   },
   "donations": {
@@ -870,6 +904,23 @@
       "progress": "Fortschritt",
       "subtitle": "Zusagekampagnen und Fortschritt zum Spendenziel verfolgen"
     },
+    "csvImport": {
+      "badAmount": "Ungültiger Betrag",
+      "badDate": "Ungültiges Datum",
+      "badFund": "Unbekannter Spendenzweck: {fund}",
+      "badMethod": "Unbekannte Zahlungsmethode: {method}",
+      "button": "CSV importieren",
+      "chooseFile": "CSV-Datei auswählen",
+      "donor": "Spender in der Datei",
+      "help": "Spalten: Betrag (erforderlich), Datum, Spendenzweck, Zahlungsmethode (Scheck, Bargeld, Karte, Sachspende), Schecknummer, Notizen und E-Mail-Adresse oder Name (oder Vorname + Nachname), um den Spender zuzuordnen. Bei leerem Datum wird das Datum der Sammelbuchung verwendet; bei leerem Spendenzweck wird der erste Spendenzweck verwendet. Nicht zugeordnete Spender werden anonym importiert; ihr Name wird in den Notizen gespeichert.",
+      "importCount": "Import {count}",
+      "importedAs": "Importiert als: {name}",
+      "match": "Match",
+      "noAmount": "Die Datei muss eine Kopfzeile mit einer Spalte „Betrag“ und mindestens eine Spende enthalten.",
+      "notFound": "Nicht gefunden – anonym",
+      "row": "Row",
+      "title": "Spenden aus CSV-Datei importieren"
+    },
     "donationBatchPage": {
       "closeBatch": "Stapel schließen",
       "closed": "Geschlossen",
@@ -890,6 +941,7 @@
       "export": "Exportieren",
       "failedEvents": "Fehlgeschlagene Ereignisse ({count})",
       "giftCount": "{count} Spenden",
+      "noOpenBatches": "Keine offenen Stapel. Wählen Sie „Alle“, um geschlossene Stapel anzuzeigen.",
       "status": "Status",
       "stripeImportLink": "Fehlende Stripe-Transaktionen importieren",
       "subtitle": "Spendenstapel verwalten und Spendenaufzeichnungen verfolgen"
@@ -899,6 +951,7 @@
       "ariaDate": "Spendendatum",
       "ariaMethod": "Zahlungsmethode",
       "ariaNotes": "Spendennotizen",
+      "batch": "Sammelbuchung",
       "card": "Karte",
       "cash": "Bargeld",
       "check": "Scheck",
@@ -909,14 +962,13 @@
       "inKind": "Sachspende",
       "item": "Artikel",
       "lastDig": "Letzte 4 Ziffern",
+      "memo": "Verwendungszweck",
       "method": "Methode",
+      "notesInternal": "Interne Notizen",
       "refund": "Rückerstattung",
       "refundConfirm": "Diese Spende vollständig über das Zahlungs-Gateway erstatten? Dies kann nicht rückgängig gemacht werden.",
       "refundConfirmLabel": "Rückerstattung",
-      "refundFailed": "Die Rückerstattung konnte nicht verarbeitet werden.",
-      "batch": "Sammelbuchung",
-      "memo": "Verwendungszweck",
-      "notesInternal": "Interne Notizen"
+      "refundFailed": "Die Rückerstattung konnte nicht verarbeitet werden."
     },
     "donationEvents": {
       "event": "Veranstaltung: ",
@@ -936,23 +988,23 @@
       "convertedNote": "Umgerechnet zu aktuellen Wechselkursen",
       "date": "Datum",
       "don": "Spenden",
+      "enteredBy": "Erfasst von {name}",
       "errMsg": "Kein Fonds gefunden. Bitte erstellen Sie einen Fonds, bevor Sie eine Spende tätigen",
       "export": "Exportieren",
       "exportQbo": "Für QuickBooks exportieren",
       "failed": "Fehlgeschlagene Spenden",
       "fundSubtotals": "Zwischensummen nach Spendenzweck",
       "funds": "Fonds",
+      "memo": "Verwendungszweck",
       "method": "Methode",
       "noDonMsg": "Es wurden noch keine Spenden erfasst. Sobald Spenden eingegeben wurden, werden sie hier angezeigt.",
       "notes": "Notizen",
       "pending": "Ausstehend",
+      "receipt": "Quittung",
       "refunded": "Rückerstattet",
       "statements": "Spendenbescheinigungen",
       "summary": "Zusammenfassung",
-      "total": "Gesamt",
-      "enteredBy": "Erfasst von {name}",
-      "memo": "Verwendungszweck",
-      "receipt": "Quittung"
+      "total": "Gesamt"
     },
     "donationsPage": {
       "date": "Datum",
@@ -1015,9 +1067,9 @@
       "amount": "Betrag (optional)",
       "button": "Spendenlink",
       "description": "Teilen Sie diesen Link mit Ihren Spendern, damit diese auf der Spendenseite mit dem gewünschten Fonds und Betrag landen.",
+      "downloadQr": "QR-Code herunterladen",
       "title": "Spendenlink",
-      "url": "Link",
-      "downloadQr": "QR-Code herunterladen"
+      "url": "Link"
     },
     "logGift": {
       "amountError": "Geben Sie einen Betrag größer als null ein, z. B. 25.00.",
@@ -1057,11 +1109,13 @@
       "contributionDetails": "Spendendetails",
       "disclaimer": "{churchName} ist eine eingetragene gemeinnützige Organisation. Für diese Zuwendungen wurden keine Waren oder Dienstleistungen erbracht, abgesehen von immateriellen religiösen Leistungen.",
       "donorInformation": "Spenderinformationen",
+      "donorNumber": "Spendernummer:",
       "fund": "Fonds",
       "fundBreakdown": "Aufschlüsselung nach Fonds",
       "given": "Gespendet",
       "issued": "Ausgestellt:",
       "loadingStatements": "Erklärungen werden geladen...",
+      "memo": "Verwendungszweck",
       "noteLabel": "Hinweis:",
       "noteText": "Diese Bescheinigung fasst alle Zuwendungen zusammen, die {churchName} im Jahr {year} erhalten hat.",
       "organization": "Organisation",
@@ -1071,8 +1125,7 @@
       "statementSummary": "Zusammenfassung der Bescheinigung",
       "status": "Status",
       "totalContributions": "Gesamtspenden",
-      "totalContributionsLabel": "Gesamtspenden:",
-      "memo": "Verwendungszweck"
+      "totalContributionsLabel": "Gesamtspenden:"
     },
     "printDonationPage": {
       "annualStatementTitle": "Jährliche Spendenbescheinigung {year}",
@@ -1080,10 +1133,12 @@
       "contributionDetails": "Spendendetails",
       "disclaimer": "{churchName} ist eine eingetragene gemeinnützige Organisation. Für diese Zuwendungen wurden keine Waren oder Dienstleistungen erbracht, abgesehen von immateriellen religiösen Leistungen.",
       "donorInformation": "Spenderinformationen",
+      "donorNumber": "Spendernummer:",
       "fund": "Fonds",
       "fundBreakdown": "Aufschlüsselung nach Fonds",
       "given": "Gespendet",
       "issued": "Ausgestellt:",
+      "memo": "Verwendungszweck",
       "noteLabel": "Hinweis:",
       "noteText": "Diese Bescheinigung fasst alle Zuwendungen zusammen, die {churchName} im Jahr {year} erhalten hat.",
       "organization": "Organisation",
@@ -1093,8 +1148,30 @@
       "statementSummary": "Zusammenfassung der Bescheinigung",
       "status": "Status",
       "totalContributions": "Gesamtspenden",
-      "totalContributionsLabel": "Gesamtspenden:",
-      "memo": "Verwendungszweck"
+      "totalContributionsLabel": "Gesamtspenden:"
+    },
+    "receiptPage": {
+      "annualStatementTitle": "Spendenquittung",
+      "campaign": "Kampagne",
+      "contributionDetails": "Spendendetails",
+      "disclaimer": "{churchName} ist eine gemeinnützige Organisation. Für diese Zuwendungen wurden keine Waren oder Dienstleistungen erbracht, abgesehen von immateriellen religiösen Leistungen.",
+      "donorInformation": "Spenderinformationen",
+      "donorNumber": "Spendernummer:",
+      "fund": "Spendenzweck",
+      "fundBreakdown": "Aufschlüsselung nach Spendenzweck",
+      "given": "Gespendet",
+      "issued": "Ausgestellt:",
+      "memo": "Verwendungszweck",
+      "noteLabel": "Hinweis:",
+      "noteText": "Diese Quittung bestätigt eine Zuwendung, die {churchName} am {date} erhalten hat.",
+      "organization": "Organisation",
+      "period": "Datum: {date}",
+      "pledgeProgress": "Fortschritt der Zusage",
+      "pledged": "Zugesagt",
+      "statementSummary": "Zusammenfassung der Bescheinigung",
+      "status": "Status",
+      "totalContributions": "Gesamtspenden",
+      "totalContributionsLabel": "Gesamtspenden:"
     },
     "statementLegal": {
       "abn": "ABN",
@@ -1149,45 +1226,6 @@
     },
     "view": {
       "label": "Ansicht"
-    },
-    "csvImport": {
-      "badAmount": "Ungültiger Betrag",
-      "badDate": "Ungültiges Datum",
-      "badFund": "Unbekannter Spendenzweck: {fund}",
-      "badMethod": "Unbekannte Zahlungsmethode: {method}",
-      "button": "CSV importieren",
-      "chooseFile": "CSV-Datei auswählen",
-      "donor": "Spender in der Datei",
-      "help": "Spalten: Betrag (erforderlich), Datum, Spendenzweck, Zahlungsmethode (Scheck, Bargeld, Karte, Sachspende), Schecknummer, Notizen und E-Mail-Adresse oder Name (oder Vorname + Nachname), um den Spender zuzuordnen. Bei leerem Datum wird das Datum der Sammelbuchung verwendet; bei leerem Spendenzweck wird der erste Spendenzweck verwendet. Nicht zugeordnete Spender werden anonym importiert; ihr Name wird in den Notizen gespeichert.",
-      "importCount": "Import {count}",
-      "importedAs": "Importiert als: {name}",
-      "match": "Match",
-      "noAmount": "Die Datei muss eine Kopfzeile mit einer Spalte „Betrag“ und mindestens eine Spende enthalten.",
-      "notFound": "Nicht gefunden – anonym",
-      "row": "Row",
-      "title": "Spenden aus CSV-Datei importieren"
-    },
-    "receiptPage": {
-      "annualStatementTitle": "Spendenquittung",
-      "campaign": "Kampagne",
-      "contributionDetails": "Spendendetails",
-      "disclaimer": "{churchName} ist eine gemeinnützige Organisation. Für diese Zuwendungen wurden keine Waren oder Dienstleistungen erbracht, abgesehen von immateriellen religiösen Leistungen.",
-      "donorInformation": "Spenderinformationen",
-      "fund": "Spendenzweck",
-      "fundBreakdown": "Aufschlüsselung nach Spendenzweck",
-      "given": "Gespendet",
-      "issued": "Ausgestellt:",
-      "memo": "Verwendungszweck",
-      "noteLabel": "Hinweis:",
-      "noteText": "Diese Quittung bestätigt eine Zuwendung, die {churchName} am {date} erhalten hat.",
-      "organization": "Organisation",
-      "period": "Datum: {date}",
-      "pledgeProgress": "Fortschritt der Zusage",
-      "pledged": "Zugesagt",
-      "statementSummary": "Zusammenfassung der Bescheinigung",
-      "status": "Status",
-      "totalContributions": "Gesamtspenden",
-      "totalContributionsLabel": "Gesamtspenden:"
     }
   },
   "fileUpload": {
@@ -1218,11 +1256,12 @@
       "access": "Formularzugriff",
       "accessLevelAria": "Zugriffsebene",
       "addForm": "Formular hinzufügen",
-      "addToGroup": "Einsender zu einer Gruppe hinzufügen",
+      "addPhoto": "Foto hinzufügen",
       "addToGroupHelper": "Einsender werden automatisch zu dieser Gruppe hinzugefügt.",
       "addToGroupNone": "Keine",
       "alone": "Eigenständig",
       "associate": "Verknüpfen mit",
+      "associateHelper": "Verknüpfen Sie dieses Formular mit einer Person oder einem Haushalt.",
       "autoCreatePerson": "Erstellen einer Person aus Einsendungen",
       "available": "Verfügbarkeit des Formulars festlegen",
       "availableEnd": "Enddatum der Verfügbarkeit",
@@ -1240,19 +1279,17 @@
       "followUpHelper": "Sie können die Platzhalter {firstName} und {churchName} verwenden.",
       "followUpSubject": "Betreff der Folge-Email",
       "formNameAria": "Formularname",
+      "linkGroup": "Mit Gruppe verknüpfen",
+      "linkGroupHelper": "Personen, die dieses Formular ausfüllen, können der ausgewählten Gruppe zugeordnet werden.",
       "name": "Formularname",
       "nameReqMsg": "Formularname ist erforderlich.",
+      "photo": "Formularfoto",
+      "photoHint": "Dieses Foto wird auf der Formularseite angezeigt.",
       "ppl": "Personen",
       "public": "Öffentlich",
       "restrict": "Eingeschränkt",
       "startReqMsg": "Startdatum ist erforderlich.",
-      "thankYouMessage": "Danke-Nachricht",
-      "addPhoto": "Foto hinzufügen",
-      "associateHelper": "Verknüpfen Sie dieses Formular mit einer Person oder einem Haushalt.",
-      "linkGroup": "Mit Gruppe verknüpfen",
-      "linkGroupHelper": "Personen, die dieses Formular ausfüllen, können der ausgewählten Gruppe zugeordnet werden.",
-      "photo": "Formularfoto",
-      "photoHint": "Dieses Foto wird auf der Formularseite angezeigt."
+      "thankYouMessage": "Danke-Nachricht"
     },
     "formMembers": {
       "act": "Aktion",
@@ -1320,6 +1357,7 @@
       "confirmDuplicate": "Dieses Formular duplizieren?",
       "confirmMsg1": "Möchten Sie dieses Formular wirklich archivieren?",
       "confirmMsg2": "Sind Sie sicher, dass Sie dieses Formular wiederherstellen möchten?",
+      "downloadQr": "QR-Code herunterladen",
       "duplicate": "Duplizieren",
       "duplicated": "Formular dupliziert",
       "find": "Formular suchen",
@@ -1328,13 +1366,12 @@
       "noCustomMsg": "Es wurden noch keine benutzerdefinierten Formulare erstellt. Sie werden hier angezeigt, wenn sie hinzugefügt werden.",
       "noMatches": "Keine Formulare entsprechen Ihrer Suche.",
       "personProfileForm": "Formular für Personenprofil",
+      "qrCode": "QR-Code",
+      "qrHint": "Scannen Sie den QR-Code, um das Formular zu öffnen.",
       "restore": "Wiederherstellen",
       "restoreFormAria": "Formular {name} wiederherstellen",
       "subtitleManage": "Erstellen und verwalten Sie benutzerdefinierte Formulare",
-      "url": "URL",
-      "downloadQr": "QR-Code herunterladen",
-      "qrCode": "QR-Code",
-      "qrHint": "Scannen Sie den QR-Code, um das Formular zu öffnen."
+      "url": "URL"
     },
     "tabs": {
       "formMem": "Formularmitglieder",
@@ -1413,8 +1450,10 @@
       "lastMeeting": "Letztes Treffen",
       "noDates": "Im ausgewählten Zeitraum fallen keine Treffen an.",
       "noEvents": "Noch keine Veranstaltungen. Verwenden Sie 'Veranstaltungen hinzufügen', um Treffen dieser Gruppe zu planen.",
+      "noPastEvents": "Noch keine vergangenen Veranstaltungen.",
       "noResponses": "Noch keine Antworten.",
       "oneTime": "Einmalig",
+      "past": "Vergangen",
       "response_maybe": "Vielleicht",
       "response_no": "Nehme nicht teil",
       "response_yes": "Nehme teil",
@@ -1425,7 +1464,6 @@
       "skipHolidays": "Feiertage überspringen",
       "skippedDates": "Übersprungene Daten",
       "until": "bis",
-      "past": "Vergangen",
       "upcoming": "Bevorstehend"
     },
     "groupDetails": {
@@ -1475,6 +1513,9 @@
       "groupPhotoAlt": "Gruppe",
       "groupSlugAria": "Gruppen-Slug",
       "guestCapacity": "Gästekapazität",
+      "joinClosed": "Beitritt geschlossen",
+      "joinOpen": "Beitritt offen",
+      "joinRequest": "Beitritt auf Anfrage",
       "maxAge": "Höchstalter",
       "maxGrade": "Höchste Klassenstufe",
       "meetingLocation": "Treffpunkt",
@@ -1491,10 +1532,7 @@
       "publicRoster": "Mitgliederliste auf der Website anzeigen",
       "slug": "Slug (Schlüsselname für URLs)",
       "volunteerRatio": "Kinder pro Freiwilligem",
-      "years": "Jahre",
-      "joinClosed": "Beitritt geschlossen",
-      "joinOpen": "Beitritt offen",
-      "joinRequest": "Beitritt auf Anfrage"
+      "years": "Jahre"
     },
     "groupHealth": {
       "attendance": "Anwesenheit",
@@ -1549,19 +1587,24 @@
     },
     "groupNavigation": {
       "calendar": "Kalender",
+      "forms": "Verknüpfte Formulare",
       "health": "Gesundheit",
       "members": "Mitglieder",
       "notes": "Leiternotizen",
-      "sessions": "Sitzungen",
-      "forms": "Verknüpfte Formulare"
+      "sessions": "Sitzungen"
     },
     "groupPage": {
       "addPpl": "Person hinzufügen"
     },
     "groupRecord": {
       "allEvents": "Alle Veranstaltungen",
+      "allForms": "Alle Formulare",
       "allMembers": "Alle Mitglieder",
       "allSessions": "Alle Sitzungen",
+      "formClosed": "Geschlossen",
+      "formCount": "Formulare",
+      "formCountOne": "Formular",
+      "formOpen": "Offen",
       "healthSummary": "{members} Mitglieder · {joined} beigetreten · {left} ausgetreten in 90 Tagen",
       "lastEvent": "Letzte",
       "latestSession": "Zuletzt {date}",
@@ -1572,15 +1615,9 @@
       "pendingCount": "{count} ausstehend",
       "seeHealth": "Entwicklung anzeigen",
       "sessionCount": "{count} Sitzungen",
-      "sessionCountOne": "1 Sitzung",
-      "allForms": "Alle Formulare",
-      "formClosed": "Geschlossen",
-      "formCount": "Formulare",
-      "formCountOne": "Formular",
-      "formOpen": "Offen"
+      "sessionCountOne": "1 Sitzung"
     },
     "groupSessions": {
-      "addSesMsg": "Bitte fügen Sie eine neue Sitzung hinzu, um fortzufahren.",
       "allYears": "Alle Jahre",
       "assignServiceTimeHint": "Weisen Sie diese Gruppe unter „Personen“ → „Anwesenheit“ → „Einstellungen“ einer Gottesdienstzeit zu.",
       "attFor": "Anwesenheit für",
@@ -1602,7 +1639,6 @@
       "statusNotEntered": "Nicht erfasst",
       "statusSummary": "{entered} von {total} Gruppen erfasst",
       "statusTitle": "Wer muss noch Anwesenheit erfassen",
-      "tryAdjusting": "Versuchen Sie, Ihre Suche anzupassen",
       "upcoming": "bevorstehend"
     },
     "groupsPage": {
@@ -1629,6 +1665,16 @@
         "create": "Beginnen Sie mit der Erstellung Ihrer ersten Gruppe",
         "manage": "Ihre Kirchengruppen organisieren und verwalten"
       }
+    },
+    "pendingRequests": {
+      "approve": "Genehmigen",
+      "approveError": "Die Anfrage konnte nicht genehmigt werden.",
+      "decline": "Ablehnen",
+      "declineError": "Die Anfrage konnte nicht abgelehnt werden.",
+      "declineHelp": "Geben Sie optional einen Grund für die Ablehnung an.",
+      "declineTitle": "Beitrittsanfrage ablehnen",
+      "reason": "Grund",
+      "title": "Ausstehende Anfragen ({count})"
     },
     "pendingRequestsPage": {
       "empty": "Keine ausstehenden Anfragen.",
@@ -1662,6 +1708,7 @@
       "mergeFieldDisplayName": "Anzeigename",
       "mergeFieldEmail": "E-Mail",
       "mergeFieldFirstName": "Vorname",
+      "mergeFieldGroupName": "Gruppenname",
       "mergeFieldLastName": "Nachname",
       "noEmailNotice": "{count} haben keine E-Mail-Adresse hinterlegt.",
       "noEmailNoticeSingular": "{count} hat keine E-Mail-Adresse hinterlegt.",
@@ -1685,85 +1732,7 @@
       "sentSummarySingular": "Gesendet an {successCount} von {recipientCount} berechtigtem Empfänger.",
       "subject": "Betreff",
       "subjectMergeFieldHint": "Seriendruckfeld in den Betreff einfügen:",
-      "subjectPlaceholder": "z.B. Hallo {{firstName}}, Update von {{churchName}}",
-      "mergeFieldGroupName": "Gruppenname"
-    },
-    "sendTextDialog": {
-      "characterCount": "{count} Zeichen ({segments} SMS-Segmente)",
-      "characterCountSingular": "{count} Zeichen ({segments} SMS-Segment)",
-      "eligibleSummary": "{eligibleCount} von {totalMembers} Mitgliedern werden diese SMS erhalten.",
-      "eligibleSummarySingular": "{eligibleCount} von {totalMembers} Mitglied wird diese SMS erhalten.",
-      "fallbackError": "Senden der SMS fehlgeschlagen.",
-      "insufficientCredits": "Ihre Gemeinde hat für diesen Abrechnungszeitraum keine SMS-Guthaben mehr. Es wurden keine Nachrichten gesendet. Führen Sie ein Upgrade durch oder warten Sie, bis Ihr Guthaben erneuert wird unter",
-      "insufficientCreditsLink": "ministrystuff.org",
-      "loadingRecipients": "Empfänger werden geladen...",
-      "mergeFieldHint": "Klicken, um einen Platzhalter einzufügen. Er wird beim Senden der SMS durch die Daten des jeweiligen Empfängers ersetzt.",
-      "messageLabel": "Nachricht",
-      "noPhoneNotice": "{count} haben keine Telefonnummer hinterlegt.",
-      "noPhoneNoticeSingular": "{count} hat keine Telefonnummer hinterlegt.",
-      "noPhoneSkipped": "{count} übersprungen (keine Telefonnummer).",
-      "noProvider": "Richten Sie in den Einstellungen einen SMS-Anbieter ein, bevor Sie SMS senden.",
-      "optedOutNotice": "{count} haben sich abgemeldet.",
-      "optedOutSkipped": "{count} übersprungen (abgemeldet).",
-      "phoneOnFile": "Telefon hinterlegt",
-      "send": "Senden",
-      "sendDefault": "Dies sendet eine SMS an berechtigte Gruppenmitglieder.",
-      "sendFailedDetail": "{count} konnten nicht gesendet werden.",
-      "sending": "Wird gesendet...",
-      "sendingTo": "Wird an {phoneNumber} gesendet.",
-      "sentSummary": "Gesendet an {successCount} von {recipientCount} berechtigten Empfängern.",
-      "sentSummarySingular": "Gesendet an {successCount} von {recipientCount} berechtigtem Empfänger.",
-      "textGroupTitle": "SMS-Gruppe: {groupName}",
-      "textPersonTitle": "SMS: {personName}",
-      "textVolunteersTitle": "SMS an Freiwillige",
-      "volunteersSummary": "{eligibleCount} von {totalMembers} Freiwilligen erhalten diese SMS.",
-      "volunteersSummarySingular": "{eligibleCount} von {totalMembers} Freiwilligen erhält diese SMS.",
-      "loadTemplate": "Vorlage laden",
-      "manageTemplates": "Vorlagen verwalten"
-    },
-    "serviceTimes": {
-      "services": "Dienst(e):"
-    },
-    "serviceTimesEdit": {
-      "srvTimeAdd": "Dienstzeit hinzufügen",
-      "srvTimeOp": "Dienstzeiten (optional)"
-    },
-    "sessionAdd": {
-      "allGroups": "Auch für die anderen {count} Gruppen in {serviceTime} hinzufügen",
-      "invDate": "Ungültiges Datum",
-      "sesAdd": "Sitzung hinzufügen",
-      "sesDate": "Sitzungsdatum",
-      "sessionDateAria": "Sitzungsdatum",
-      "srvTime": "Dienstzeit"
-    },
-    "sessionCard": {
-      "active": "Aktiv",
-      "edit": "Bearbeiten",
-      "invalidDate": "Ungültiges Datum",
-      "noDate": "Kein Datum",
-      "people": "Personen",
-      "person": "Person",
-      "view": "Sicht"
-    },
-    "sessionEdit": {
-      "deleteConfirm": "Sind Sie sicher, dass Sie diese Sitzung dauerhaft löschen möchten?",
-      "notes": "Notizen (behandelte Themen, Ankündigungen, Gebetsanliegen)",
-      "sesEdit": "Sitzung bearbeiten"
-    },
-    "sessionsDisabled": {
-      "description": "Aktivieren Sie die Anwesenheitserfassung, um Sitzungen und Check-Ins für diese Gruppe zu erfassen.",
-      "enable": "Anwesenheit aktivieren",
-      "title": "Anwesenheitserfassung ist nicht aktiviert"
-    },
-    "pendingRequests": {
-      "approve": "Genehmigen",
-      "approveError": "Die Anfrage konnte nicht genehmigt werden.",
-      "decline": "Ablehnen",
-      "declineError": "Die Anfrage konnte nicht abgelehnt werden.",
-      "declineHelp": "Geben Sie optional einen Grund für die Ablehnung an.",
-      "declineTitle": "Beitrittsanfrage ablehnen",
-      "reason": "Grund",
-      "title": "Ausstehende Anfragen ({count})"
+      "subjectPlaceholder": "z.B. Hallo {{firstName}}, Update von {{churchName}}"
     },
     "sendNotificationDialog": {
       "audience": "Zielgruppe",
@@ -1806,6 +1775,67 @@
       "titleLabel": "Titel",
       "titlePlaceholder": "Erinnerung",
       "when": "Wann"
+    },
+    "sendTextDialog": {
+      "characterCount": "{count} Zeichen ({segments} SMS-Segmente)",
+      "characterCountSingular": "{count} Zeichen ({segments} SMS-Segment)",
+      "eligibleSummary": "{eligibleCount} von {totalMembers} Mitgliedern werden diese SMS erhalten.",
+      "eligibleSummarySingular": "{eligibleCount} von {totalMembers} Mitglied wird diese SMS erhalten.",
+      "fallbackError": "Senden der SMS fehlgeschlagen.",
+      "insufficientCredits": "Ihre Gemeinde hat für diesen Abrechnungszeitraum keine SMS-Guthaben mehr. Es wurden keine Nachrichten gesendet. Führen Sie ein Upgrade durch oder warten Sie, bis Ihr Guthaben erneuert wird unter",
+      "insufficientCreditsLink": "ministrystuff.org",
+      "loadTemplate": "Vorlage laden",
+      "loadingRecipients": "Empfänger werden geladen...",
+      "manageTemplates": "Vorlagen verwalten",
+      "mergeFieldHint": "Klicken, um einen Platzhalter einzufügen. Er wird beim Senden der SMS durch die Daten des jeweiligen Empfängers ersetzt.",
+      "messageLabel": "Nachricht",
+      "noPhoneNotice": "{count} haben keine Telefonnummer hinterlegt.",
+      "noPhoneNoticeSingular": "{count} hat keine Telefonnummer hinterlegt.",
+      "noPhoneSkipped": "{count} übersprungen (keine Telefonnummer).",
+      "noProvider": "Richten Sie in den Einstellungen einen SMS-Anbieter ein, bevor Sie SMS senden.",
+      "optedOutNotice": "{count} haben sich abgemeldet.",
+      "optedOutSkipped": "{count} übersprungen (abgemeldet).",
+      "phoneOnFile": "Telefon hinterlegt",
+      "send": "Senden",
+      "sendDefault": "Dies sendet eine SMS an berechtigte Gruppenmitglieder.",
+      "sendFailedDetail": "{count} konnten nicht gesendet werden.",
+      "sending": "Wird gesendet...",
+      "sendingTo": "Wird an {phoneNumber} gesendet.",
+      "sentSummary": "Gesendet an {successCount} von {recipientCount} berechtigten Empfängern.",
+      "sentSummarySingular": "Gesendet an {successCount} von {recipientCount} berechtigtem Empfänger.",
+      "textGroupTitle": "SMS-Gruppe: {groupName}",
+      "textPersonTitle": "SMS: {personName}",
+      "textVolunteersTitle": "SMS an Freiwillige",
+      "volunteersSummary": "{eligibleCount} von {totalMembers} Freiwilligen erhalten diese SMS.",
+      "volunteersSummarySingular": "{eligibleCount} von {totalMembers} Freiwilligen erhält diese SMS."
+    },
+    "serviceTimes": {
+      "services": "Dienst(e):"
+    },
+    "serviceTimesEdit": {
+      "srvTimeAdd": "Dienstzeit hinzufügen",
+      "srvTimeOp": "Dienstzeiten (optional)"
+    },
+    "sessionAdd": {
+      "allGroups": "Auch für die anderen {count} Gruppen in {serviceTime} hinzufügen",
+      "invDate": "Ungültiges Datum",
+      "sesAdd": "Sitzung hinzufügen",
+      "sesDate": "Sitzungsdatum",
+      "sessionDateAria": "Sitzungsdatum",
+      "srvTime": "Dienstzeit"
+    },
+    "sessionCard": {
+      "active": "Aktiv"
+    },
+    "sessionEdit": {
+      "deleteConfirm": "Sind Sie sicher, dass Sie diese Sitzung dauerhaft löschen möchten?",
+      "notes": "Notizen (behandelte Themen, Ankündigungen, Gebetsanliegen)",
+      "sesEdit": "Sitzung bearbeiten"
+    },
+    "sessionsDisabled": {
+      "description": "Aktivieren Sie die Anwesenheitserfassung, um Sitzungen und Check-Ins für diese Gruppe zu erfassen.",
+      "enable": "Anwesenheit aktivieren",
+      "title": "Anwesenheitserfassung ist nicht aktiviert"
     }
   },
   "helpers": {
@@ -1815,10 +1845,10 @@
       "endsWith": "endet mit",
       "is": "ist",
       "isNot": "ist nicht",
+      "lapsedGiver": "Hat in {minWeeks} der letzten {regularWeeks} Wochen gespendet, dann {lapsedWeeks} Wochen lang nichts",
       "month": ": Monat",
       "startsWith": "beginnt mit",
-      "yearsSince": "Jahre seit ",
-      "lapsedGiver": "Hat in {minWeeks} der letzten {regularWeeks} Wochen gespendet, dann {lapsedWeeks} Wochen lang nichts"
+      "yearsSince": "Jahre seit "
     },
     "pageHelper": {
       "bible": "Bibel",
@@ -1861,13 +1891,6 @@
       "title": "App-Design"
     },
     "b1MobilePage": {
-      "showSignInPrompt": "Anmeldehinweis auf dem Startbildschirm der App anzeigen",
-      "signInPromptHelp": "Nicht angemeldete Besucher sehen dies auf dem Startbildschirm der App. Die Anmeldung ist jederzeit über das App-Menü möglich.",
-      "signInPromptPlaceholder": "Melde dich an, um deine Gruppen, Spenden und mehr zu sehen.",
-      "signInPromptText": "Text des Anmeldehinweises",
-      "signInPromptTitle": "Anmeldehinweis auf dem Startbildschirm",
-      "subtitle": "Einstellungen für die B1 Mobile App konfigurieren",
-      "title": "B1 Mobile",
       "homeScreen": "Startbildschirm",
       "homeScreenHelp": "Legen Sie fest, welche Inhalte auf dem Startbildschirm der App angezeigt werden.",
       "newsCategory": "Nachrichtenkategorie",
@@ -1880,6 +1903,12 @@
       "showFormsOnHome": "Formulare auf dem Startbildschirm anzeigen",
       "showNewsOnHome": "Nachrichten auf dem Startbildschirm anzeigen",
       "showNewsOnHomeHelp": "Zeigt aktuelle Nachrichten auf dem Startbildschirm der App an.",
+      "showSignInPrompt": "Anmeldehinweis auf dem Startbildschirm der App anzeigen",
+      "signInPromptHelp": "Nicht angemeldete Besucher sehen dies auf dem Startbildschirm der App. Die Anmeldung ist jederzeit über das App-Menü möglich.",
+      "signInPromptPlaceholder": "Melde dich an, um deine Gruppen, Spenden und mehr zu sehen.",
+      "signInPromptText": "Text des Anmeldehinweises",
+      "signInPromptTitle": "Anmeldehinweis auf dem Startbildschirm",
+      "subtitle": "Einstellungen für die B1 Mobile App konfigurieren",
       "tileLayout": "Kachel-Layout",
       "tileLayoutAutoScroll": "Automatisches Scrollen",
       "tileLayoutAutoScrollList": "Liste mit automatischem Scrollen",
@@ -1888,13 +1917,37 @@
       "tileLayoutHelp": "Wählen Sie aus, wie Inhalte auf dem Startbildschirm angeordnet werden.",
       "tileLayoutList": "Liste",
       "tileLayoutScroll": "Scroll-Ansicht",
-      "tileLayoutTitle": "Layout des Startbildschirms"
+      "tileLayoutTitle": "Layout des Startbildschirms",
+      "title": "B1 Mobile"
     },
     "checkInPage": {
+      "addToGroup": "Zur Gruppe hinzufügen",
+      "addToGroupHelp": "Fügen Sie eingecheckte Personen automatisch dieser Gruppe hinzu.",
+      "changePhoto": "Foto ändern",
       "copyLink": "Link kopieren",
       "disabled": "Deaktiviert",
       "downloadQr": "PNG herunterladen",
       "enabled": "Aktiviert — QR-Code wird am Kiosk angezeigt",
+      "fields": {
+        "address": "Wohnadresse",
+        "birthDate": "Geburtsdatum",
+        "comments": "Kommentare",
+        "description": "Beschreibung",
+        "email": "E-Mail",
+        "field": "Feld",
+        "gender": "Geschlecht",
+        "grade": "Klassenstufe",
+        "householdRole": "Rolle im Haushalt",
+        "include": "Einbeziehen",
+        "maritalStatus": "Familienstand",
+        "personTitle": "Anrede",
+        "phone": "Telefon",
+        "photo": "Foto",
+        "required": "Erforderlich",
+        "title": "Titel"
+      },
+      "headerPhoto": "Titelbild",
+      "headerPhotoHelp": "Dieses Foto wird oben auf der Check-in-Seite angezeigt.",
       "kiosk": {
         "addSlide": "Folie hinzufügen",
         "backgroundImage": "Hintergrundbild",
@@ -1912,30 +1965,18 @@
       },
       "linkCopied": "Kopiert!",
       "manageLabels": "Etiketten gestalten",
+      "noGroup": "Keine Gruppe",
       "qrGuestRegistration": "QR-Gastregistrierung",
       "qrShareDescription": "Drucken Sie diesen QR-Code auf Flyer, Bulletins oder Beschilderungen. Gäste können ihn scannen, um sich von ihrem Smartphone aus zu registrieren. Er wird auch in der App angezeigt.",
       "qrShareTitle": "Registrierungs-QR-Code teilen",
       "qrTooltip": "Zeigen Sie einen QR-Code am Check-in-Kiosk an, damit sich Gäste selbst auf ihrem Telefon registrieren können",
-      "registrationUrl": "Registrierungslink",
-      "saveToActivate": "Speichern Sie Ihre Änderungen, um diesen Link zu aktivieren.",
-      "subtitle": "Einstellungen für die B1 CheckIn Kiosk-App konfigurieren",
-      "title": "B1 CheckIn",
-      "addToGroup": "Zur Gruppe hinzufügen",
-      "addToGroupHelp": "Fügen Sie eingecheckte Personen automatisch dieser Gruppe hinzu.",
-      "changePhoto": "Foto ändern",
-      "fields": {
-        "description": "Beschreibung",
-        "field": "Feld",
-        "include": "Einbeziehen",
-        "required": "Erforderlich",
-        "title": "Titel"
-      },
-      "headerPhoto": "Titelbild",
-      "headerPhotoHelp": "Dieses Foto wird oben auf der Check-in-Seite angezeigt.",
-      "noGroup": "Keine Gruppe",
       "recordAttendance": "Anwesenheit erfassen",
       "recordAttendanceHelp": "Erfasst die Anwesenheit beim Check-in automatisch.",
-      "removePhoto": "Foto entfernen"
+      "registrationUrl": "Registrierungslink",
+      "removePhoto": "Foto entfernen",
+      "saveToActivate": "Speichern Sie Ihre Änderungen, um diesen Link zu aktivieren.",
+      "subtitle": "Einstellungen für die B1 CheckIn Kiosk-App konfigurieren",
+      "title": "B1 CheckIn"
     },
     "pushNotifications": {
       "audience": "Zielgruppe",
@@ -1998,11 +2039,11 @@
       "noCustomFields": "Keine benutzerdefinierten Felder definiert. Erstellen Sie benutzerdefinierte Felder in Formularen, um nach diesen zu suchen."
     },
     "advancedSearch": {
-      "enterValuePlaceholder": "Wert eingeben...",
-      "search": "Suchen",
-      "valuePlaceholder": "Wert",
       "daysPlaceholder": "Anzahl der Tage",
-      "lastDays": "in den letzten N Tagen"
+      "enterValuePlaceholder": "Wert eingeben...",
+      "lastDays": "in den letzten N Tagen",
+      "search": "Suchen",
+      "valuePlaceholder": "Wert"
     },
     "aiSearch": {
       "clearSearch": "Suche löschen",
@@ -2073,6 +2114,8 @@
     "directory": {
       "ask": "Fragen",
       "clear": "Löschen",
+      "countHouseholdOne": "1 Haushalt · {people} Personen",
+      "countHouseholdOnePerson": "1 Haushalt · 1 Person",
       "countHouseholds": "{households} Haushalte · {people} Personen",
       "everyone": "Alle",
       "family": "Familie {name}",
@@ -2090,6 +2133,23 @@
       "table": "Tabelle",
       "title": "Personen",
       "viewAs": "Anzeigen als"
+    },
+    "documents": {
+      "addLink": "Link hinzufügen",
+      "added": "Hinzugefügt",
+      "confirmDelete": "{name} löschen? Dies kann nicht rückgängig gemacht werden.",
+      "download": "Herunterladen",
+      "empty": "Noch keine Dokumente.",
+      "invalidUrl": "Geben Sie eine vollständige Webadresse ein, die mit http:// oder https:// beginnt",
+      "link": "Link",
+      "linkText": "Name",
+      "linkUrl": "Webadresse",
+      "name": "Name",
+      "open": "Öffnen",
+      "size": "Größe",
+      "storage": "{used} von {max} belegt",
+      "title": "Dokumente",
+      "upload": "Hochladen"
     },
     "duplicateDialog": {
       "createAnyway": "Trotzdem erstellen",
@@ -2113,9 +2173,12 @@
       "endW": "endet mit",
       "field": "Feld",
       "from": "Von",
+      "groupCategory": "Gruppenkategorie",
       "groupMem": "Gruppenmitglied",
       "hasDon": "hat gespendet (allgemein)",
+      "isAnyOf": "ist eines von",
       "isMem": "ist Mitglied von",
+      "isNoneOf": "ist keines von",
       "marYears": "Ehejahre",
       "memAtt": "Mitgliederanwesenheit",
       "memDon": "Mitgliederspenden",
@@ -2176,10 +2239,10 @@
       "exporting": "Wird exportiert..."
     },
     "groups": {
+      "joined": "Beigetreten am {date}",
       "leader": "Leiter",
       "notMemMsg": "Derzeit kein Mitglied einer Gruppe.",
-      "unknownGroup": "Unbekannte Gruppe",
-      "joined": "Beigetreten am {date}"
+      "unknownGroup": "Unbekannte Gruppe"
     },
     "household": {
       "house": " Haushalt"
@@ -2201,7 +2264,6 @@
       "category": "Kategorie",
       "categoryPlaceholder": "Optional — verwandte Listen gruppieren",
       "confirmDelete": "Die Liste \"{name}\" löschen? Dies kann nicht rückgängig gemacht werden.",
-      "createdBy": "von {name}",
       "delete": "Liste löschen",
       "household": "Haushalt einbeziehen",
       "householdAll": "Gesamter Haushalt",
@@ -2236,6 +2298,22 @@
       "selMsg": "Bitte wählen Sie einen Wert für alle Felder",
       "with": "mit"
     },
+    "notesPage": {
+      "author": "Von {name}",
+      "confidential": "Vertraulich",
+      "emptyEvents": "Noch keine Veranstaltungsnotizen, die Sie sehen können.",
+      "emptyGroups": "Noch keine Notizen für Gruppen, die Sie leiten.",
+      "emptyPeople": "Noch keine Personennotizen, die Sie sehen können.",
+      "emptyWorkflows": "Noch keine Notizen zu Workflow-Karten, die Sie sehen können.",
+      "events": "Veranstaltungen",
+      "groups": "Gruppen",
+      "loadMore": "Weitere laden",
+      "people": "Personen",
+      "subtitle": "Notizen zu dieser Person",
+      "title": "Notizen",
+      "unknownSource": "Unbekannte Quelle",
+      "workflows": "Workflows"
+    },
     "peopleColumns": {
       "appFilt": "Filter anwenden",
       "cust": "Benutzerdefiniert",
@@ -2255,14 +2333,12 @@
       "loading": "Personen werden geladen...",
       "middle": "Zweiter Vorname",
       "nameNote": "Notizen zum Namensschild",
-      "peopleFound": "{count} Personen gefunden",
       "photo": "Foto",
       "primEmail": "Primäre E-Mail",
       "primPhone": "Primäre Telefonnummer",
       "printDirectory": "Verzeichnis drucken",
       "printResults": "Ergebnisse drucken",
-      "showAll": "Alle Mitglieder anzeigen",
-      "showingMembers": "{count} Mitglieder werden angezeigt"
+      "showAll": "Alle Mitglieder anzeigen"
     },
     "peopleSearch": {
       "active": "aktiv:",
@@ -2341,12 +2417,16 @@
     "personRecord": {
       "allForms": "Alle Formulare",
       "allNotes": "Alle Notizen",
+      "allRequests": "Alle Anfragen",
       "allYears": "Alle Jahre",
       "attendanceSummary": "{count} der letzten {weeks} Wochen",
+      "cancelled": "Abgebrochen",
       "email": "E-Mail",
+      "eventRequest": "Veranstaltungsanfrage",
       "givenBy": "Gespendet von",
       "givingHidden": "Spenden sind in Personendatensätzen ausgeblendet.",
       "givingYear": "in {year} · {count} Spenden",
+      "givingYearSingular": "in {year} · {count} Spende",
       "hereThisWeek": "Diese Woche anwesend",
       "household": "Haushalt",
       "lastAttended": "Zuletzt anwesend am {date}",
@@ -2357,40 +2437,41 @@
       "noGiftsYear": "Keine Spenden in {year} erfasst.",
       "noHouseholdGiftsYear": "Keine Haushaltsspenden in {year} erfasst.",
       "noNotes": "Noch keine Notizen.",
+      "noRequests": "Bisher keine Anfragen oder Anmeldungen.",
       "notSubmitted": "Nicht eingereicht",
       "noteCount": "{count} Notizen",
+      "noteCountSingular": "{count} Notiz",
       "recentAttendance": "Aktuelle Anwesenheit",
       "recentGifts": "Spenden in {year}",
+      "registered": "Angemeldet",
+      "registration": "Anmeldung",
+      "registrationPeople": "Anmeldung · {count} Personen",
       "service": "Gottesdienst",
       "showGiving": "Spenden anzeigen",
       "showingLatest": "die letzten {count} werden angezeigt",
       "statement": "Bescheinigung {year}",
+      "status": "Status",
       "submitted": "Eingereicht",
       "text": "SMS",
+      "textReminders": "SMS-Erinnerungen",
+      "textRemindersOff": "Aus",
+      "textRemindersOn": "An",
+      "turnOff": "Ausschalten",
+      "turnOn": "Einschalten",
+      "waitlisted": "Auf der Warteliste",
       "weekAttended": "Woche vom {date}: anwesend",
       "weekNoRecord": "Woche vom {date}: keine Anwesenheit erfasst",
       "weeklyAttendance": "Wöchentliche Anwesenheit",
       "where": "Wo",
       "wholeHousehold": "ganzer Haushalt",
-      "workflow": "Workflow",
-      "allRequests": "Alle Anfragen",
-      "cancelled": "Abgebrochen",
-      "eventRequest": "Veranstaltungsanfrage",
-      "givingYearSingular": "in {year} · {count} Spende",
-      "noRequests": "Bisher keine Anfragen oder Anmeldungen.",
-      "registered": "Angemeldet",
-      "registration": "Anmeldung",
-      "registrationPeople": "Anmeldung · {count} Personen",
-      "status": "Status",
-      "textReminders": "SMS-Erinnerungen",
-      "waitlisted": "Auf der Warteliste"
+      "workflow": "Workflow"
     },
     "personView": {
+      "dateAdded": "Hinzugefügt am {date}",
       "hasLoginLabel": "Hat Anmeldung: {email}",
       "home": "Zuhause",
       "mobile": "Mobil",
-      "work": "Arbeit",
-      "dateAdded": "Hinzugefügt am {date}"
+      "work": "Arbeit"
     },
     "pickup": {
       "add": "Hinzufügen",
@@ -2404,16 +2485,17 @@
       "title": "Abholung",
       "trusted": "Vertrauenswürdig"
     },
+    "printDirectory": {
+      "address": "Adresse",
+      "anniversaries": "Hochzeitstage",
+      "birthdays": "Geburtstage",
+      "email": "E-Mail",
+      "include": "Einbeziehen",
+      "phone": "Telefon",
+      "photos": "Fotos"
+    },
     "updateHouseHold": {
       "update": "Adresse aktualisieren"
-    },
-    "notesPage": {
-      "author": "Von {name}",
-      "confidential": "Vertraulich",
-      "loadMore": "Weitere laden",
-      "subtitle": "Notizen zu dieser Person",
-      "title": "Notizen",
-      "unknownSource": "Unbekannte Quelle"
     }
   },
   "person": {
@@ -2424,6 +2506,7 @@
     "campus": "Campus",
     "city": "Stadt",
     "country": "Land",
+    "dateAdded": "Hinzugefügt am",
     "deceased": "Verstorben",
     "displayName": "Anzeigename",
     "divorced": "Geschieden",
@@ -2460,8 +2543,7 @@
     "unspecified": "Nicht spezifiziert",
     "visitor": "Besucher",
     "widowed": "Verwitwet",
-    "zip": "Postleitzahl",
-    "dateAdded": "Hinzugefügt am"
+    "zip": "Postleitzahl"
   },
   "placeholders": {
     "addPage": {
@@ -2643,6 +2725,7 @@
       "addPosition": "Position hinzufügen",
       "autoAssign": "Automatisch zuweisen",
       "fullyStaffed": "Vollständig besetzt",
+      "loadError": "Der Dienstplan konnte nicht geladen werden.",
       "needed": "benötigt",
       "notesPlaceholder": "Notizen für diesen Dienstplan hinzufügen...",
       "notesPlaceholderReadOnly": "Plannotizen (schreibgeschützt)",
@@ -2650,8 +2733,7 @@
       "planNotesAria": "Plannotizen",
       "positionsFilled": "{filled} von {total} Positionen besetzt",
       "saveNotes": "Notizen speichern",
-      "undoAutoAssign": "Automatische Zuweisung rückgängig machen",
-      "loadError": "Der Dienstplan konnte nicht geladen werden."
+      "undoAutoAssign": "Automatische Zuweisung rückgängig machen"
     },
     "assignmentEdit": {
       "assignPos": "Position zuweisen",
@@ -2661,6 +2743,20 @@
       "noMem": "Keine Gruppenmitglieder gefunden.",
       "searchAnyone": "Nach einer beliebigen Person in Ihrer Kirche suchen",
       "searchTeam": "Team suchen"
+    },
+    "blockouts": {
+      "add": "Sperrzeit hinzufügen",
+      "blockedOut": "Nicht verfügbar",
+      "confirmRemove": "Diese Sperrzeit entfernen?",
+      "dateOrder": "Das Enddatum darf nicht vor dem Startdatum liegen.",
+      "from": "Von",
+      "member": "Teammitglied",
+      "memberRequired": "Wählen Sie ein Teammitglied aus.",
+      "none": "Keine bevorstehenden Sperrzeiten.",
+      "remove": "Entfernen",
+      "title": "Sperrzeiten",
+      "to": "Bis",
+      "unavailable": "Nicht verfügbar"
     },
     "browseGrid": {
       "addOn": "Zusatzmodul"
@@ -2684,6 +2780,28 @@
       "venue": "Veranstaltungsort",
       "venueMismatch": "Veranstaltungsort stimmt nicht überein",
       "weekly": "Wöchentlich"
+    },
+    "confirmation": {
+      "awaitingResponse": "Antwort ausstehend",
+      "cardHelp": "Diese Karte verfolgt eine Dienstanfrage. Wird die Nachverfolgung als erledigt erfasst, bleibt sie offen und zugewiesen, bis der Freiwillige antwortet oder der Nachverfolgungszeitraum endet.",
+      "configureHelp": "Wählen Sie diesen Workflow in den Einstellungen eines Plans aus, um ihn zu aktivieren. Neue veröffentlichte Anfragen erhalten eine Karte pro Zuweisung. Legen Sie beim Anrufschritt eine Standard-Zuständigkeit fest. App-Benachrichtigungen bleiben aktiviert; die Nachverfolgung per E-Mail und SMS erfolgt über dieses Board. Angenommene oder abgelehnte Anfragen werden automatisch geschlossen; abgelaufene Anfragen erzeugen eine Prüfaufgabe für Leiter.",
+      "dueDays": "Aufgabe fällig in Tagen",
+      "email": "E-Mail",
+      "enabled": "Neue Anfragen verwenden den Bestätigungs-Workflow. App-Benachrichtigungen bleiben aktiviert. Die Nachverfolgung endet, sobald eine Anfrage angenommen oder abgelehnt wird.",
+      "followupDone": "Nachverfolgung als erledigt erfassen",
+      "help": "Erstellen Sie unter Dienst → Workflows einen Workflow zur Bestätigung von Dienstzuweisungen und wählen Sie ihn hier aus. Beim Veröffentlichen und Benachrichtigen wird pro neuer Anfrage eine Karte erstellt. Angenommene Anfragen erhalten Dienst-Erinnerungen; unbeantwortete Anfragen verwenden diesen Workflow.",
+      "issueError": "Die Anfragen konnten nicht versendet werden. Prüfen Sie, ob der ausgewählte Workflow aktiv und der Plan veröffentlicht ist, und versuchen Sie es erneut.",
+      "kind": "Zweck des Workflows",
+      "message": "Anfragenachricht",
+      "messageHelp": "Enthält die Rolle, den Plan, das Gottesdienstdatum und einen Antwortlink. Verwenden Sie {{planName}}, {{positionName}} und {{serviceDate}} in Ihrer Nachricht. Leer bedeutet Standardanfrage.",
+      "none": "Bestehende Zuweisungsbenachrichtigungen verwenden",
+      "people": "Nachverfolgung durch Personen",
+      "preferences": "Es gelten Mitgliedereinstellungen, SMS-Einwilligung, Anbieterkonfiguration und die E-Mail-Freigabe der Gemeinde. Übersprungene oder blockierte Versuche werden auf der Karte festgehalten.",
+      "purpose": "Bestätigung der Dienstzuweisung",
+      "text": "SMS",
+      "triggerHelp": "Dieser Workflow startet, wenn aus einem veröffentlichten Plan neue Dienstanfragen versendet werden. Wählen Sie ihn in den Planeinstellungen aus und verwenden Sie dann Veröffentlichen / Benachrichtigen. Jede Zuweisung hat eine eigene Karte; eine Antwort schließt nur diese Anfrage.",
+      "unavailable": "Ausgewählter Workflow ist nicht verfügbar",
+      "workflow": "Bestätigungs-Workflow"
     },
     "contentProviderAuth": {
       "authExpired": "Authentifizierung abgelaufen oder fehlgeschlagen",
@@ -2765,6 +2883,25 @@
       "searchPlaceholder": "Suchen...",
       "selectedPrefix": "Ausgewählt:"
     },
+    "lessonTrim": {
+      "alsoTrimUpcoming": "Auch die {} bereits geplanten kommenden Lektionen kürzen",
+      "alsoTrimUpcomingOne": "Auch die nächste Lektion kürzen",
+      "clear": "Zurücksetzen",
+      "dismiss": "Schließen",
+      "error": "Beim Kürzen der Lektion ist ein Fehler aufgetreten.",
+      "help": "Jede in {} geplante Lektion wird auf diese Teile gekürzt. Teile werden anhand des Namens zugeordnet; ein Teil in einem Abschnitt, der jede Woche umbenannt wird, wird anhand seiner Position im Abschnitt beibehalten.",
+      "keeps": "Wird beibehalten",
+      "nothingToSave": "Keine Änderungen zum Speichern.",
+      "partIn": "{} in {}",
+      "replaceSaved": "Gespeicherte Kürzung für {} ersetzen",
+      "replacesOrder": "Ersetzt den Ablauf",
+      "saved": "Lektionskürzung für {} gespeichert.",
+      "savedWithWarnings": "Lektionskürzung gespeichert. Prüfen Sie diese Pläne vor Sonntag: {}",
+      "status": "Lektionskürzung: {} Teile beibehalten, gespeichert von {} ({})",
+      "title": "Lektion kürzen",
+      "useForEvery": "Für jede Lektion in {} verwenden",
+      "warningBanner": "{}. Prüfen Sie den Gottesdienstablauf vor Sonntag."
+    },
     "ministryList": {
       "noMinMsg": "Keine Ministerien gefunden. Bitte erstellen Sie ein Ministerium."
     },
@@ -2784,12 +2921,6 @@
       "planNameAria": "Planname",
       "planReq": "Planname ist erforderlich.",
       "prepared": "Vorläufig eingeplant (Zuweisungen vor Veröffentlichung für Freiwillige ausblenden)",
-      "servDate": "Dienstdatum",
-      "servReq": "Dienstdatum ist erforderlich.",
-      "serviceDateAria": "Servicedatum",
-      "showVolunteerNames": "Freiwilligennamen auf der Anmeldeseite anzeigen",
-      "signupDeadline": "Anmeldeschluss (Stunden vor dem Dienst)",
-      "signupDeadlineHelper": "Leer lassen für keinen Stichtag",
       "repeatCount": "Wiederholen alle",
       "repeatDay": "Wochentag",
       "repeatEvery": "Wiederholen alle",
@@ -2797,7 +2928,13 @@
       "repeatHelper": "Legen Sie fest, wie oft sich dieser Plan wiederholen soll.",
       "repeatMonth": "Monat",
       "repeatOn": "Wiederholen am",
-      "repeatWeek": "Woche"
+      "repeatWeek": "Woche",
+      "servDate": "Dienstdatum",
+      "servReq": "Dienstdatum ist erforderlich.",
+      "serviceDateAria": "Servicedatum",
+      "showVolunteerNames": "Freiwilligennamen auf der Anmeldeseite anzeigen",
+      "signupDeadline": "Anmeldeschluss (Stunden vor dem Dienst)",
+      "signupDeadlineHelper": "Leer lassen für keinen Stichtag"
     },
     "planItem": {
       "addItem": "Element hinzufügen",
@@ -2847,6 +2984,7 @@
     "planList": {
       "applyYearPlan": "Jahresplan anwenden",
       "bulkSchedule": "Massenplanung",
+      "lessonTrimWarning": "Einige Inhalte der verknüpften Lektion wurden gekürzt.",
       "newPlan": "Neuer Plan",
       "noPastPlans": "Noch keine vergangenen Pläne.",
       "noPlans": "Keine Pläne gefunden",
@@ -2856,30 +2994,29 @@
       "scheduleLesson": "Lektion planen",
       "serviceDate": "Gottesdienstdatum",
       "serviceOrder": "Dienstreihenfolge",
-      "upcoming": "Bevorstehend",
-      "lessonTrimWarning": "Einige Inhalte der verknüpften Lektion wurden gekürzt."
+      "upcoming": "Bevorstehend"
     },
     "planPage": {
-      "assign": "Teamzuweisungen",
-      "band": "Band",
-      "loadingPlan": "Dienstplan wird geladen...",
-      "noteSave": "Notiz gespeichert",
-      "servicePlan": "Dienstplan",
       "accepted": "Zugesagt",
+      "assign": "Teamzuweisungen",
       "backToPlan": "Zurück zum Plan",
+      "band": "Band",
       "editDetails": "Details bearbeiten",
       "editOrder": "Gottesdienstablauf bearbeiten",
       "filledOf": "{filled} von {total}",
       "itemsInSections": "{items} Elemente in {sections} Abschnitten",
       "lessonLinked": "Dieser Plan folgt einer verknüpften Lektion. Öffnen Sie den Gottesdienstablauf, um ihn anzuzeigen oder anzupassen.",
+      "loadingPlan": "Dienstplan wird geladen...",
       "manageTeam": "Mitarbeiterteam verwalten",
       "moreItems": "+ {count} weitere Elemente",
       "noPositions": "Noch keine Positionen vorhanden.",
+      "noteSave": "Notiz gespeichert",
       "ofFilled": "von {total} ausgefüllt",
       "openCount": "{count} noch benötigt",
       "pendingDeclined": "{pending} ausstehend · {declined} abgelehnt",
       "responses": "Rückmeldungen",
       "runTime": "Dauer",
+      "servicePlan": "Dienstplan",
       "servingTeam": "Mitarbeiterteam",
       "status": "Planstatus",
       "viewOrder": "Gottesdienstablauf anzeigen",
@@ -2926,15 +3063,20 @@
       "planType": "Plantyp"
     },
     "planTypeReminders": {
+      "add": "Hinzufügen",
       "channels": "Gesendet von",
       "day1": "1 Tag vor",
       "dayOf": "Tag des Gottesdienstes",
       "days2": "2 Tage vor",
       "days3": "3 Tage vor",
       "days7": "7 Tage vor",
+      "daysBefore": "Tage vorher",
+      "daysN": "{count} Tage vorher",
       "enable": "Erinnerungen für Pläne dieser Art versenden",
       "message": "Nachricht",
       "messageHint": "Optional. Lassen Sie das Feld leer, um den Standardtext für die Erinnerung zu verwenden.",
+      "minutesN": "{count} Minuten vorher",
+      "other": "Andere:",
       "save": "Erinnerungen speichern",
       "saved": "Gespeichert",
       "text": "SMS",
@@ -2947,11 +3089,14 @@
       "and": "und",
       "between": "zwischen",
       "blockCon": "Sperrzeitkonflikt am",
+      "conflictCount": "{count} Konflikte",
+      "conflictCountOne": "1 Konflikt",
       "cons": "Konflikte",
       "during": "während",
       "householdApart": "möchte nicht am selben Tag dienen wie",
       "more": "mehr",
       "needed": "benötigt.",
+      "notNotifiedCount": "{count} nicht benachrichtigt",
       "notify": "Benachrichtigen",
       "overMaxPerMonth": "ist eingeplant",
       "penciledIn": "Vorläufig eingeplant — Freiwillige können diese Zuweisungen noch nicht sehen.",
@@ -2965,6 +3110,7 @@
       "publishConfirmTitle": "Plan veröffentlichen",
       "publishNotify": "Veröffentlichen & benachrichtigen",
       "publishNotifyConfirm": "Diesen Plan veröffentlichen und {count} Freiwillige über ihre Zuweisungen benachrichtigen? Benachrichtigungen werden sofort gesendet.",
+      "review": "Überprüfung",
       "timeCon": "Zeitkonflikt zwischen",
       "timeCon2": "Zeitkonflikt um",
       "timesThisMonth": "Mal diesen Monat, über ihr bevorzugtes Maximum von",
@@ -2973,9 +3119,7 @@
       "valPlan": "Plan ist gültig.",
       "vol": "Freiwillige(r)",
       "volNotif": "Alle Freiwilligen benachrichtigt.",
-      "volReq": "Anfragen an Freiwillige: ",
-      "notNotifiedCount": "{count} nicht benachrichtigt",
-      "review": "Überprüfung"
+      "volReq": "Anfragen an Freiwillige: "
     },
     "plansPage": {
       "addMinistry": "Ministerium hinzufügen",
@@ -3009,8 +3153,8 @@
     "printPlan": {
       "length": "Länge",
       "serviceOrder": "DIENSTREIHENFOLGE",
-      "time": "Zeit",
-      "showHeading": "Überschrift anzeigen"
+      "showHeading": "Überschrift anzeigen",
+      "time": "Zeit"
     },
     "printPreview": {
       "colorCoded": "Farbcodiert",
@@ -3155,37 +3299,6 @@
       "noTime": "Es wurden noch keine Zeiten hinzugefügt",
       "sunServ": "Sonntagsdienst",
       "times": "Zeiten"
-    },
-    "blockouts": {
-      "add": "Sperrzeit hinzufügen",
-      "blockedOut": "Nicht verfügbar",
-      "confirmRemove": "Diese Sperrzeit entfernen?",
-      "dateOrder": "Das Enddatum darf nicht vor dem Startdatum liegen.",
-      "from": "Von",
-      "member": "Teammitglied",
-      "memberRequired": "Wählen Sie ein Teammitglied aus.",
-      "none": "Keine bevorstehenden Sperrzeiten.",
-      "remove": "Entfernen",
-      "title": "Sperrzeiten",
-      "to": "Bis",
-      "unavailable": "Nicht verfügbar"
-    },
-    "lessonTrim": {
-      "alsoTrimUpcoming": "Auch die {} bereits geplanten kommenden Lektionen kürzen",
-      "alsoTrimUpcomingOne": "Auch die nächste Lektion kürzen",
-      "clear": "Zurücksetzen",
-      "dismiss": "Schließen",
-      "error": "Beim Kürzen der Lektion ist ein Fehler aufgetreten.",
-      "help": "Jede in {} geplante Lektion wird auf diese Teile gekürzt. Teile werden anhand des Namens zugeordnet; ein Teil in einem Abschnitt, der jede Woche umbenannt wird, wird anhand seiner Position im Abschnitt beibehalten.",
-      "keeps": "Wird beibehalten",
-      "nothingToSave": "Keine Änderungen zum Speichern.",
-      "partIn": "{} in {}",
-      "replacesOrder": "Ersetzt den Ablauf",
-      "saved": "Lektionskürzung für {} gespeichert.",
-      "savedWithWarnings": "Lektionskürzung gespeichert. Prüfen Sie diese Pläne vor Sonntag: {}",
-      "status": "Lektionskürzung: {} Teile beibehalten, gespeichert von {} ({})",
-      "title": "Lektion kürzen",
-      "warningBanner": "{}. Prüfen Sie den Gottesdienstablauf vor Sonntag."
     }
   },
   "profile": {
@@ -3198,6 +3311,7 @@
     },
     "devices": {
       "addScreen": "Bildschirm hinzufügen",
+      "confirmRemove": "„{label}“ aus Ihrem Konto entfernen? Der Bildschirm benötigt einen neuen Kopplungscode, um sich erneut zu verbinden.",
       "device": "Gerät",
       "editDevice": "Gerät bearbeiten",
       "emptyDescription": "Gekoppelte Fernseher und Bildschirme, auf denen FreePlay oder der ChurchApps Player läuft, werden hier angezeigt. Verwenden Sie „Bildschirm hinzufügen“, um einen Bildschirm zu koppeln.",
@@ -3205,9 +3319,8 @@
       "label": "Bezeichnung",
       "lastActiveDate": "Letztes aktives Datum",
       "registrationDate": "Anmeldedatum",
-      "title": "Geräte",
-      "confirmRemove": "„{label}“ aus Ihrem Konto entfernen? Der Bildschirm benötigt einen neuen Kopplungscode, um sich erneut zu verbinden.",
-      "remove": "Gerät entfernen"
+      "remove": "Gerät entfernen",
+      "title": "Geräte"
     },
     "linkedAccounts": {
       "link": "Link",
@@ -3343,12 +3456,12 @@
       "noRegistrations": "Noch keine Anmeldungen.",
       "registrations": "Anmeldungen",
       "selectTypeFirst": "Wählen Sie einen Teilnahmetyp aus, um fortzufahren.",
+      "share": "Anmeldung teilen",
       "status": "Status",
       "subtitle": "Anmeldungen für diese Veranstaltung verwalten",
       "unansweredOnly": "Nur unbeantwortete Fragen",
       "unknown": "Unbekannt",
       "viewAnswers": "Antworten anzeigen",
-      "share": "Anmeldung teilen",
       "waitlisted": "{count} auf der Warteliste"
     },
     "registrationSettingsEdit": {
@@ -3414,14 +3527,26 @@
     "addSermon": "Predigt hinzufügen",
     "adjustSearchTerms": "Versuchen Sie, Ihre Suchbegriffe anzupassen",
     "bulkImport": {
+      "alreadyImported": "Bereits importiert",
       "chooseSource": "Importquelle wählen",
       "fetch": "Abrufen",
+      "fetchError": "Videos konnten nicht abgerufen werden.",
       "fetching": "Wird abgerufen...",
       "import": "Importieren",
+      "importFromPodcast": "Aus Podcast-Feed importieren",
       "importFromVimeo": "Von Vimeo importieren",
       "importFromYouTube": "Von YouTube importieren",
       "importIntoPlaylist": "In Playlist importieren",
+      "noEpisodes": "In diesem Feed wurden keine Episoden gefunden.",
+      "noVideos": "Keine Videos gefunden.",
+      "podcast": "Podcast-RSS-Feed",
+      "podcastDescription": "Episoden aus einem Podcast-Feed (Anchor / Spotify for Podcasters, Buzzsprout, Apple Podcasts und andere) als Audio-Predigten importieren",
+      "podcastFeedPlaceholder": "https://anchor.fm/s/…/podcast/rss",
+      "podcastFeedUrl": "Podcast-Feed-URL",
+      "podcastFetchError": "Der Feed konnte nicht geladen werden. Prüfen Sie die Adresse und versuchen Sie es erneut.",
+      "selectEpisodes": "Wählen Sie mindestens eine Episode zum Importieren aus.",
       "selectPlaylist": "Bitte wählen Sie eine Playlist",
+      "selectVideos": "Videos auswählen",
       "subtitle": "Videos von externen Plattformen massenhaft importieren",
       "title": "Massenimport",
       "vimeo": "Vimeo",
@@ -3431,10 +3556,7 @@
       "youtube": "YouTube",
       "youtubeChannelId": "YouTube-Kanal-ID",
       "youtubeChannelPlaceholder": "UCfiDl90gAfZMkgbeCqX1WiA",
-      "youtubeDescription": "Videos von Ihrem YouTube-Kanal oder Playlists importieren",
-      "fetchError": "Videos konnten nicht abgerufen werden.",
-      "noVideos": "Keine Videos gefunden.",
-      "selectVideos": "Videos auswählen"
+      "youtubeDescription": "Videos von Ihrem YouTube-Kanal oder Playlists importieren"
     },
     "duration": {
       "minutes": "Minuten",
@@ -3480,11 +3602,6 @@
         "saving": "Wird gespeichert...",
         "submenuMessage": "Dieser Link wird unter Untermenü platziert:",
         "submenuUnderAria": "Als Untermenü unter {text} festlegen"
-      },
-      "navigationLinks": {
-        "add": "Hinzufügen",
-        "home": "Startseite",
-        "title": "Navigationslinks"
       },
       "serviceEdit": {
         "addNewService": "Neuen Dienst hinzufügen",
@@ -3627,6 +3744,7 @@
       "editThumbnailAria": "Predigt-Miniaturansicht bearbeiten",
       "facebook": "Facebook",
       "fetch": "Abrufen",
+      "fetchError": "Das Video konnte nicht abgerufen werden.",
       "fetchVimeoAria": "Vimeo-Videodetails abrufen",
       "fetchYouTubeAria": "YouTube-Videodetails abrufen",
       "getYourChannelId": "Ihre Kanal-ID abrufen",
@@ -3653,8 +3771,7 @@
       "youtube": "YouTube",
       "youtubeChannelId": "YouTube-Kanal-ID",
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Dies ist nicht Ihre Kanal-URL",
-      "youtubeId": "YouTube-ID",
-      "fetchError": "Das Video konnte nicht abgerufen werden."
+      "youtubeId": "YouTube-ID"
     },
     "subtitle": "Verwalten Sie Ihre Predigtbibliothek und Live-Streams",
     "title": "Predigten"
@@ -3981,16 +4098,16 @@
       "email": "E-Mail",
       "lastLogin": "Letzte Anmeldung",
       "member": "Mitglied",
+      "mfaOn": "Zwei-Faktor-Authentifizierung aktiviert",
       "name": "Name",
       "noChurches": "Dieser Benutzer ist mit keiner Gemeinde verknüpft.",
+      "resetMfa": "Zwei-Faktor-Authentifizierung zurücksetzen",
+      "resetMfaConfirm": "Zwei-Faktor-Anmeldung für {email} deaktivieren? Tun Sie dies erst, nachdem Sie die Identität der Person überprüft haben.",
       "searchAria": "Benutzer suchen",
       "searchLabel": "Name oder E-Mail",
       "staff": "Mitarbeiter",
       "subDomain": "Subdomain",
-      "title": "Benutzersuche",
-      "mfaOn": "Zwei-Faktor-Authentifizierung aktiviert",
-      "resetMfa": "Zwei-Faktor-Authentifizierung zurücksetzen",
-      "resetMfaConfirm": "Zwei-Faktor-Anmeldung für {email} deaktivieren? Tun Sie dies erst, nachdem Sie die Identität der Person überprüft haben."
+      "title": "Benutzersuche"
     }
   },
   "serving": {
@@ -3998,9 +4115,7 @@
       "addKey": "Tonart hinzufügen"
     },
     "planPage": {
-      "addMenu": "Weitere Möglichkeiten zum Hinzufügen",
-      "hideNotes": "Notizen ausblenden",
-      "hideTimes": "Zeiten ausblenden"
+      "addMenu": "Weitere Möglichkeiten zum Hinzufügen"
     },
     "songPage": {
       "deleteSong": "Lied löschen"
@@ -4034,10 +4149,12 @@
       "changeImage": "Bild ändern",
       "checkin": "Einchecken",
       "deleteTab": "Tab löschen",
+      "directoryVisibilityHint": "Legen Sie fest, ob diese Inhalte im Mitgliederverzeichnis sichtbar sind.",
       "donation": "Spende",
       "editTab": "Tab bearbeiten",
       "everyone": "Alle (einschließlich anonyme)",
       "externalUrl": "Externe URL",
+      "folder": "Ordner",
       "groups": "Bestimmte Gruppen...",
       "internalPage": "Interne Seite",
       "liveStream": "Live-Stream",
@@ -4046,13 +4163,19 @@
       "membersStaff": "Mitglieder & Mitarbeiter",
       "myGroups": "Meine Gruppen",
       "noGroupsFound": "Keine Gruppen gefunden",
+      "noParent": "Kein übergeordneter Eintrag",
       "page": "Seite",
+      "parentTab": "Übergeordneter Tab",
       "plans": "Dienstpläne",
+      "registrations": "Anmeldungen",
+      "removeImage": "Bild entfernen",
+      "requests": "Anfragen",
       "saveTab": "Tab speichern",
       "saving": "Wird gespeichert...",
       "selectGroups": "Gruppen auswählen:",
       "selectImage": "Bild auswählen",
       "sermons": "Predigten",
+      "songs": "Lieder",
       "staffOnly": "Nur Mitarbeiter",
       "tabIconAlt": "Tab-Symbol",
       "tabName": "Registerkartenname",
@@ -4061,38 +4184,31 @@
       "url": "URL",
       "verseOfDay": "Vers des Tages",
       "visibility": "Sichtbarkeit",
-      "volunteerOpportunities": "Freiwilligenmöglichkeiten",
-      "directoryVisibilityHint": "Legen Sie fest, ob diese Inhalte im Mitgliederverzeichnis sichtbar sind.",
-      "folder": "Ordner",
-      "noParent": "Kein übergeordneter Eintrag",
-      "parentTab": "Übergeordneter Tab",
-      "registrations": "Anmeldungen",
-      "removeImage": "Bild entfernen",
-      "requests": "Anfragen"
+      "volunteerOpportunities": "Freiwilligenmöglichkeiten"
     },
     "appTabs": {
+      "folderOneTab": "Ordner mit einem Tab",
+      "folderTabs": "Ordner · {} Tabs",
       "moveDown": "Nach unten verschieben",
       "moveUp": "Nach oben verschieben",
       "noTabs": "Keine Registerkarten konfiguriert",
       "noTabsDesc": "Fügen Sie Registerkarten hinzu, um Ihre App-Navigation anzupassen",
       "title": "App-Registerkarten",
-      "untitled": "Ohne Titel",
-      "folderOneTab": "Ordner mit einem Tab",
-      "folderTabs": "Ordner · {} Tabs"
+      "untitled": "Ohne Titel"
     },
     "appThemeEdit": {
       "background": "Hintergrund",
       "button": "Schaltfläche",
       "cardContent": "Karteninhalt",
       "headerPreview": "Header-Vorschau",
+      "hex": "Hex-Farbwert",
       "preview": "Vorschau",
       "primary": "Primär",
       "primaryContrast": "Primär-Kontrast",
       "secondary": "Sekundär",
       "secondaryText": "Sekundärtext",
       "surface": "Oberfläche",
-      "textColor": "Textfarbe",
-      "hex": "Hex-Farbwert"
+      "textColor": "Textfarbe"
     },
     "associatePerson": {
       "change": "Ändern"
@@ -4110,6 +4226,7 @@
       "categoryPerson": "Personen",
       "categorySettings": "Einstellungen",
       "changes": "Änderungen",
+      "clearRecordFilter": "Alle anzeigen",
       "date": "Datum",
       "deletedRecord": "Gelöschter Datensatz",
       "details": "Details",
@@ -4117,6 +4234,7 @@
       "entity": "Entität",
       "exportCsv": "CSV exportieren",
       "field": "Feld",
+      "filteredToRecord": "Der Notizverlauf für einen Datensatz wird angezeigt.",
       "ipAddress": "IP-Adresse",
       "module": "Modul",
       "moduleAttendance": "Anwesenheit",
@@ -4131,14 +4249,12 @@
       "noEntries": "Keine Audit-Log-Einträge gefunden",
       "noPrevious": "Kein vorheriger Eintrag gefunden; es werden nur gesendete Werte angezeigt.",
       "oldValue": "Alter Wert",
+      "openRecord": "Datensatz öffnen",
       "search": "Suche",
       "startDate": "Startdatum",
       "subtitle": "Verfolgen Sie Änderungen und Aktivitäten in Ihrer Gemeinde",
       "title": "Audit-Log",
-      "truncated": "Details wurden abgeschnitten und dieser Eintrag kann nicht rückgängig gemacht werden.",
-      "clearRecordFilter": "Alle anzeigen",
-      "filteredToRecord": "Der Notizverlauf für einen Datensatz wird angezeigt.",
-      "openRecord": "Datensatz öffnen"
+      "truncated": "Details wurden abgeschnitten und dieser Eintrag kann nicht rückgängig gemacht werden."
     },
     "batches": {
       "action": "Aktion",
@@ -4275,13 +4391,19 @@
       "composePlaceholder": "Verfassen Sie hier Ihre E-Mail-Vorlage...",
       "editTemplate": "Vorlage bearbeiten",
       "emailPreview": "E-Mail-Vorschau",
+      "giftMergeHint": "Verwenden Sie die folgenden Platzhalter, um Spendeninformationen einzufügen.",
       "insertMergeBody": "Seriendruckfeld in den Text einfügen:",
       "insertMergeSubject": "Seriendruckfeld in den Betreff einfügen:",
+      "mergeAmount": "Spendenbetrag",
       "mergeChurchName": "Kirchenname",
       "mergeDisplayName": "Anzeigename",
+      "mergeDonorNumber": "Spendernummer",
       "mergeEmail": "E-Mail",
       "mergeFirstName": "Vorname",
+      "mergeFund": "Spendenzweck",
+      "mergeGiftDate": "Spendendatum",
       "mergeLastName": "Nachname",
+      "mergeReceipt": "Quittungsnummer",
       "nameRequired": "Name ist erforderlich.",
       "newTemplate": "Neue Vorlage",
       "preview": "Vorschau",
@@ -4293,13 +4415,8 @@
       "subjectRequired": "Betreff ist erforderlich.",
       "templateName": "Vorlagenname",
       "templateNamePlaceholder": "z. B. Willkommens-E-Mail, Veranstaltungserinnerung",
-      "yourChurch": "Ihre Kirche",
-      "giftMergeHint": "Verwenden Sie die folgenden Platzhalter, um Spendeninformationen einzufügen.",
-      "mergeAmount": "Spendenbetrag",
-      "mergeFund": "Spendenzweck",
-      "mergeGiftDate": "Spendendatum",
-      "mergeReceipt": "Quittungsnummer",
-      "textBody": "Nachrichtentext"
+      "textBody": "Nachrichtentext",
+      "yourChurch": "Ihre Kirche"
     },
     "emailTemplatesPage": {
       "category": "Kategorie",
@@ -4338,6 +4455,7 @@
       "copyWebhookUrl": "Webhook-URL kopieren",
       "currency": "Währung",
       "currencyHelper": "Stellen Sie sicher, dass diese Währung auch in Ihrem {provider}-Dashboard aktiviert ist. Aktivieren Sie die Währung hier:",
+      "currencyHelperNoProvider": "Wählen Sie die Währung aus, in der Spenden erfasst werden.",
       "feesAndStatementsSection": "Gebühren & Abrechnungen",
       "forceMsg": "Erzwingt automatisch, dass Benutzer die Transaktionsgebühren übernehmen",
       "giving": "Spenden",
@@ -4350,19 +4468,17 @@
       "paystackWebhookInstructions": "Fügen Sie diese URL in das Feld „Webhook-URL“ Ihres Paystack-Dashboards (Einstellungen → API-Schlüssel & Webhooks) ein, damit wiederkehrende Spenden und Mobile-Money-Zahlungen erfasst werden:",
       "privateKeyRequired": "Bitte geben Sie den geheimen/privaten Schlüssel für diesen Anbieter ein, bevor Sie speichern.",
       "prov": "Anbieter",
+      "providerDashboard": "{provider} Dashboard",
       "pubKey": "Öffentlicher Schlüssel",
       "saveError": "Die Spendeeinstellungen konnten nicht gespeichert werden",
       "secKey": "Geheimer Schlüssel",
       "sourceKey": "Source Key",
-      "stripeDashboard": "Stripe Dashboard",
       "stripeSetup": "Kopieren Sie Ihre öffentlichen und geheimen Schlüssel aus dem Stripe-Dashboard (Entwickler → API-Schlüssel) und fügen Sie sie unten ein. Öffnen Sie das",
       "tokenizationKey": "Tokenization Key",
       "transFee": "Transaktionsgebühr",
       "webhookKey": "Webhook-Schlüssel",
       "webhookKeyHelper": "Webhook-Signiergeheimnis aus dem Kingdom Funding-Bedienfeld. Erforderlich für Transaktionsstatusaktualisierungen.",
-      "webhookUrlCopied": "Webhook-URL in Zwischenablage kopiert",
-      "currencyHelperNoProvider": "Wählen Sie die Währung aus, in der Spenden erfasst werden.",
-      "providerDashboard": "{provider} Dashboard"
+      "webhookUrlCopied": "Webhook-URL in Zwischenablage kopiert"
     },
     "gradePromotionSettingsEdit": {
       "day": "Tag",
@@ -4378,6 +4494,7 @@
       "campusesSubtitle": "Physische Standorte",
       "configuration": "Konfiguration",
       "customFieldsCount": "{count} benutzerdefinierte Felder",
+      "customFieldsOne": "Benutzerdefiniertes Feld",
       "customFieldsSubtitle": "Noch keine benutzerdefinierten Felder",
       "developerSubtitle": "API-Schlüssel, Webhooks, verbundene Apps",
       "domainsCount": "{count} verbunden",
@@ -4392,8 +4509,7 @@
       "notSet": "Nicht festgelegt",
       "phoneLocalSubtitle": "Lokale Telefonnummern",
       "volunteerSignupOff": "Alle kommenden Wochen",
-      "volunteerSignupOn": "Nur die nächste Woche jedes Plantyps",
-      "customFieldsOne": "Benutzerdefiniertes Feld"
+      "volunteerSignupOn": "Nur die nächste Woche jedes Plantyps"
     },
     "manageChurch": {
       "auditLog": "Audit-Protokoll",
@@ -4451,9 +4567,9 @@
       "permEdit": "Berechtigungen bearbeiten"
     },
     "rolePermissions": {
+      "countOf": "{checked} von {total}",
       "filter": "Berechtigungen filtern",
-      "permEdit": "Berechtigungen bearbeiten",
-      "countOf": "{checked} von {total}"
+      "permEdit": "Berechtigungen bearbeiten"
     },
     "roles": {
       "acc": "Buchhaltung",
@@ -4461,6 +4577,7 @@
       "addCustomRoleAria": "Benutzerdefinierte Rolle hinzufügen",
       "addPredefinedRoleAria": "Rolle {name} hinzufügen",
       "addRole": "Rolle hinzufügen",
+      "allUsers": "Alle Benutzer",
       "canEdit": "Kann die meisten Daten bearbeiten in ",
       "churchDesc": " einschließlich Personen, Gruppen, Anwesenheit und Formulare.",
       "churchStaff": "Kirchenpersonal",
@@ -4471,11 +4588,10 @@
       "itMsg": "? Es ",
       "lesAdmin": "Unterrichtsadministrator",
       "lesAdminDesc": "Kann Klassenzimmer einrichten und Unterrichtspläne auf ",
+      "members": "Mitglieder",
       "role": "Rolle",
       "roleCreate": "Möchten Sie eine neue Rolle erstellen von ",
-      "roles": "Rollen",
-      "allUsers": "Alle Benutzer",
-      "members": "Mitglieder"
+      "roles": "Rollen"
     },
     "rolesPage": {
       "subtitle": "Rollen und Berechtigungen verwalten"
@@ -4487,20 +4603,20 @@
       "cityOfIssue": "Ausgabestadt",
       "craNumber": "CRA-Registrierungsnummer",
       "format": "Format der Spendenquittung",
+      "givingNote": "Spendenhinweis",
+      "givingNoteHelper": "Dieser Hinweis wird auf Spendenbescheinigungen angezeigt.",
       "helper": "Fügt den in Ihrem Land vorgeschriebenen Quittungsblock zu den ausgedruckten Spendenbescheinigungen hinzu.",
+      "memberYears": "Mitgliedsjahre",
+      "memberYearsAll": "Alle Mitgliedsjahre",
+      "memberYearsHelper": "Legen Sie fest, ob die Dauer der Mitgliedschaft auf der Bescheinigung erscheint.",
+      "memberYearsOff": "Nicht anzeigen",
+      "memberYearsThrough": "Bis {}",
       "newZealand": "Neuseeland",
       "nzNumber": "NZ-Registrierungsnummer der Wohltätigkeitsorganisation",
       "orgAddress": "Organisationsanschrift",
       "registrationNumber": "Registrierungsnummer",
       "signatory": "Name des Zeichnungsberechtigten",
-      "standard": "Standard",
-      "givingNote": "Spendenhinweis",
-      "givingNoteHelper": "Dieser Hinweis wird auf Spendenbescheinigungen angezeigt.",
-      "memberYears": "Mitgliedsjahre",
-      "memberYearsAll": "Alle Mitgliedsjahre",
-      "memberYearsHelper": "Legen Sie fest, ob die Dauer der Mitgliedschaft auf der Bescheinigung erscheint.",
-      "memberYearsOff": "Nicht anzeigen",
-      "memberYearsThrough": "Bis {}"
+      "standard": "Standard"
     },
     "storageSettingsEdit": {
       "authFailed": "Authentifizierung fehlgeschlagen",
@@ -4537,12 +4653,15 @@
       "supportContact": "Support-Kontakt"
     },
     "textingSettingsEdit": {
+      "accountSid": "Account-SID",
       "apiKey": "API-Schlüssel",
       "apiSecret": "API-Geheimnis",
+      "authToken": "Authentifizierungstoken",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Erstellen Sie einen API-Schlüssel in Ihrem",
       "clearstreamHelperLink": "Clearstream-Kontoeinstellungen",
       "clearstreamHelperSuffix": "unter API-Schlüssel.",
+      "fromNumber": "Absendernummer",
       "inboundUrl": "Webhook-URL für eingehende Nachrichten (STOP)",
       "inboundUrlHelper": "Fügen Sie dies in den Webhook für eingehende Nachrichten Ihres Anbieters ein, damit Personen, die mit STOP antworten, auch hier von SMS abgemeldet werden.",
       "ministryStuff": "MinistryStuff",
@@ -4560,13 +4679,20 @@
       "textInChurchHelper": "Besuchen Sie",
       "textInChurchHelperLink": "Text-In-Church-Support",
       "textInChurchHelperSuffix": "um Entwickler-API-Zugriff anzufordern. Nach der Genehmigung erstellen Sie einen API-Schlüssel in Ihren Kontoeinstellungen > Entwickler-API-Bereich.",
-      "accountSid": "Account-SID",
-      "authToken": "Authentifizierungstoken",
-      "fromNumber": "Absendernummer",
       "twilio": "Twilio",
       "twilioHelper": "Hinterlegen Sie Ihre Twilio-Zugangsdaten, um SMS zu versenden.",
       "twilioHelperLink": "Twilio-Konto öffnen",
       "twilioHelperSuffix": "Die Zugangsdaten werden sicher gespeichert."
+    },
+    "titles": {
+      "addTitle": "Anrede hinzufügen",
+      "description": "Verwalten Sie die verfügbaren Anreden.",
+      "duplicate": "Anrede duplizieren",
+      "helper": "Wählen Sie eine Anrede aus oder erstellen Sie eine neue.",
+      "newTitle": "Neue Anrede",
+      "save": "Anrede speichern",
+      "saved": "Anrede gespeichert",
+      "titles": "Anreden"
     },
     "userAdd": {
       "addTo": "Hinzufügen zu ",
@@ -4659,16 +4785,6 @@
       "status": "Status",
       "title": "Webhooks",
       "url": "URL"
-    },
-    "titles": {
-      "addTitle": "Anrede hinzufügen",
-      "description": "Verwalten Sie die verfügbaren Anreden.",
-      "duplicate": "Anrede duplizieren",
-      "helper": "Wählen Sie eine Anrede aus oder erstellen Sie eine neue.",
-      "newTitle": "Neue Anrede",
-      "save": "Anrede speichern",
-      "saved": "Anrede gespeichert",
-      "titles": "Anreden"
     }
   },
   "site": {
@@ -4819,6 +4935,9 @@
       "date": "Datum",
       "deleteTitle": "Beitrag löschen",
       "draft": "Entwurf",
+      "footerDesc": "Beschreibung im Blog-Fußbereich",
+      "footerLabel": "Beschriftung im Fußbereich",
+      "footerTitle": "Titel im Fußbereich",
       "navHint": "Besucher können Ihre Beiträge unter /blog lesen. Fügen Sie auf der Seite „Seiten“ einen Navigationslink hinzu, damit sie sie finden:",
       "noPosts": "Keine Beiträge",
       "postCount": "{count} Beiträge",
@@ -4827,10 +4946,7 @@
       "state": "Status",
       "subtitle": "Blogbeiträge für Ihre Website erstellen und verwalten",
       "title": "Blog",
-      "view": "Auf der Website ansehen",
-      "footerDesc": "Beschreibung im Blog-Fußbereich",
-      "footerLabel": "Beschriftung im Fußbereich",
-      "footerTitle": "Titel im Fußbereich"
+      "view": "Auf der Website ansehen"
     },
     "blogEdit": {
       "author": "Autor",
@@ -4860,17 +4976,17 @@
       "display": "Anzeige",
       "displayMonth": "Monatskalender",
       "displayUpcoming": "Kommende Veranstaltungen",
-      "groupCalendar": "Gruppenkalender",
-      "select": "Auswählen",
-      "selectCalendar": "Kalender auswählen",
-      "tag": "Nur Veranstaltungen mit dem Tag",
-      "tagHelp": "Leer lassen, um alle Veranstaltungen anzuzeigen.",
       "groupBadge": "Gruppenkennzeichnung",
       "groupBadgeHide": "Gruppenkennzeichnung ausblenden",
       "groupBadgeShow": "Gruppenkennzeichnung anzeigen",
+      "groupCalendar": "Gruppenkalender",
       "layout": "Layout",
       "layoutAutoscroll": "Automatisches Scrollen",
-      "layoutGrid": "Raster-Layout"
+      "layoutGrid": "Raster-Layout",
+      "select": "Auswählen",
+      "selectCalendar": "Kalender auswählen",
+      "tag": "Nur Veranstaltungen mit dem Tag",
+      "tagHelp": "Leer lassen, um alle Veranstaltungen anzuzeigen."
     },
     "campaignProgressEdit": {
       "donateUrl": "Spenden-URL",
@@ -5018,6 +5134,7 @@
       "block": "Block",
       "blocks": "Blöcke",
       "box": "Box",
+      "buttonLink": "Button-Link",
       "calendar": "Kalender",
       "campaignProgress": "Kampagnen-Fortschritt",
       "card": "Karte",
@@ -5067,6 +5184,7 @@
       "form": "Form",
       "gallery": "Gallery",
       "groupList": "Group list",
+      "groups": "Gruppenübersicht",
       "html": "Html",
       "iconFeature": "Icon Funktion",
       "image": "Bild",
@@ -5090,8 +5208,6 @@
       "tryDifferentSearch": "Versuchen Sie einen anderen Suchbegriff",
       "untitledBlock": "Unbenannter Block",
       "video": "Video",
-      "buttonLink": "Button-Link",
-      "groups": "Gruppenübersicht",
       "whiteSpace": "Leerraum"
     },
     "elementEdit": {
@@ -5140,6 +5256,9 @@
       "javascriptExcludeTag": "JavaScript (ohne Script-Tag)",
       "javascriptUrlWarning": "Dies ist eine Webadresse, kein JavaScript. Um ein Bild anzuzeigen, verwenden Sie ein Bild-Element oder fügen Sie <img src=\"...\"> in HTML-Inhalt ein.",
       "label": "Beschriftung",
+      "layout": "Layout",
+      "layoutAutoscroll": "Automatisches Scrollen",
+      "layoutGrid": "Raster-Layout",
       "linkUrlOptional": "Link-URL (optional)",
       "loadingEditor": "Editor wird geladen...",
       "mode": "Modus",
@@ -5183,10 +5302,7 @@
       "warning": "Warnung",
       "youtube": "YouTube",
       "zoomLevel": "Zoomstufe",
-      "zoomLevelExample": "10 ist ein guter Standardwert. Höher bedeutet stärker vergrößert.",
-      "layout": "Layout",
-      "layoutAutoscroll": "Automatisches Scrollen",
-      "layoutGrid": "Raster-Layout"
+      "zoomLevelExample": "10 ist ein guter Standardwert. Höher bedeutet stärker vergrößert."
     },
     "emptyState": {
       "addFirstSection": "Fügen Sie Ihren ersten Abschnitt hinzu",
@@ -5395,8 +5511,7 @@
       "loading": "Wird geladen...",
       "pageSettings": "Seiteneinstellungen",
       "previewOf": "Vorschau von {title}",
-      "showingPublished": "Dies ist die veröffentlichte Version der Seite. Nicht veröffentlichte Bearbeitungen werden nicht angezeigt.",
-      "subtitle": "Vorschau: {title}"
+      "showingPublished": "Dies ist die veröffentlichte Version der Seite. Nicht veröffentlichte Bearbeitungen werden nicht angezeigt."
     },
     "pages": {
       "convert": "Konvertieren"
@@ -5749,9 +5864,10 @@
       "small": "Klein",
       "tiktok": "TikTok",
       "vimeo": "Vimeo",
+      "whatsapp": "WhatsApp",
+      "whatsappPlaceholder": "WhatsApp-Link",
       "x": "X",
-      "youtube": "YouTube",
-      "whatsappPlaceholder": "WhatsApp-Link"
+      "youtube": "YouTube"
     },
     "spacingScaleEdit": {
       "buttonOne": "Schaltfläche 1",
@@ -5877,40 +5993,6 @@
       "rotate": "Rotieren",
       "selectPhoto": "Foto auswählen",
       "single": "Alle anzeigen"
-    },
-    "tokenPicker": {
-      "accent": "Akzent",
-      "baseSize": "Basisgröße",
-      "bodyFont": "Textschrift",
-      "borderRadius": "Rahmenradius",
-      "colors": "Farben",
-      "dark": "Dunkel",
-      "darkAccent": "Dunkler Akzent",
-      "designToken": "Design-Token",
-      "error": "Fehler",
-      "extraLarge": "Extra Groß (32px)",
-      "extraSmall": "Extra Klein (4px)",
-      "full": "Vollständig (9999px)",
-      "headingFont": "Überschriftsschrift",
-      "large": "Groß (16px)",
-      "largeRadius": "Groß (16px)",
-      "largeSize": "Große Größe",
-      "lightAccent": "Heller Akzent",
-      "lineHeight": "Zeilenhöhe",
-      "medium": "Mittel (16px)",
-      "mediumRadius": "Mittel (8px)",
-      "noneRadius": "Keiner (0px)",
-      "primary": "Primär",
-      "secondary": "Sekundär",
-      "small": "Klein (8px)",
-      "smallRadius": "Klein (4px)",
-      "smallSize": "Kleine Größe",
-      "spacing": "Abstand",
-      "success": "Erfolg",
-      "tokenLight": "Hell",
-      "twoXLarge": "2X Groß (48px)",
-      "typography": "Typografie",
-      "warning": "Warnung"
     },
     "typographyEdit": {
       "baseSize": "Basisgröße (px)",
@@ -6062,11 +6144,11 @@
       "deleteSelectedConfirm": "Die ausgewählten Titel löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.",
       "deselectAll": "Alle abwählen",
       "resultCount": "{count} Lieder",
+      "resultCountOne": "{count} Lied",
       "searchSongs": "Lieder suchen",
       "selectAll": "Alles auswählen",
       "songs": "Lieder",
-      "subtitle": "Verwalten Sie Ihre Musikbibliothek",
-      "resultCountOne": "{count} Lied"
+      "subtitle": "Verwalten Sie Ihre Musikbibliothek"
     },
     "title": "Lieder"
   },
@@ -6116,11 +6198,11 @@
       "sat": "Samstag",
       "sun": "Sonntag",
       "thurs": "Donnerstag",
+      "today": "Heute",
       "tues": "Dienstag",
       "wed": "Mittwoch",
       "weekDay": "Wochentag",
-      "yearsE": "Verstrichene Jahre",
-      "today": "Heute"
+      "yearsE": "Verstrichene Jahre"
     },
     "conditionEdit": {
       "conDetails": "Zustandsdetails",
@@ -6130,10 +6212,18 @@
       "conditionTypeAria": "Bedingungstyp",
       "confirmMsg": "Sind Sie sicher, dass Sie diese Bedingung löschen möchten?",
       "gen": "Allgemein",
-      "persAtt": "Persönliche Attribute",
-      "today": "Heutiges Datum",
       "giving": "Spenden",
-      "lapsedGiver": "Länger nicht gespendet"
+      "lapsedGiver": "Länger nicht gespendet",
+      "persAtt": "Persönliche Attribute",
+      "today": "Heutiges Datum"
+    },
+    "conditionGiving": {
+      "gaveIn": "Hat gespendet in",
+      "ofTheLast": "der letzten",
+      "privacy": "Spendeninformationen sind vertraulich.",
+      "thenNothing": "Andernfalls keine Aktion ausführen.",
+      "weeks": "Wochen",
+      "weeksLower": "Wochen"
     },
     "conditionSelect": {
       "is": "ist",
@@ -6149,19 +6239,20 @@
       "startW": "beginnt mit"
     },
     "contentPicker": {
-      "group": "Gruppe",
-      "pers": "Person",
-      "sel": "Auswählen",
-      "selPers": "Wählen Sie eine Person oder Gruppe aus",
       "done": "Erledigt",
+      "group": "Gruppe",
       "none": "Keine Person oder Gruppe",
       "perMember": "Für jedes Mitglied eine separate Aufgabe erstellen",
-      "selPeople": "Personen oder eine Gruppe auswählen"
+      "pers": "Person",
+      "sel": "Auswählen",
+      "selPeople": "Personen oder eine Gruppe auswählen",
+      "selPers": "Wählen Sie eine Person oder Gruppe aus"
     },
     "eventTriggers": {
       "active": "Aktiv",
       "addCondition": "Bedingung hinzufügen",
       "addTrigger": "Auslöser hinzufügen",
+      "allowRepeatAfterClose": "Wiederholung nach Abschluss zulassen",
       "conditions": "Nur wenn",
       "editTrigger": "Auslöser bearbeiten",
       "event": "Wenn dies passiert",
@@ -6191,8 +6282,7 @@
       "step": "Startschritt",
       "subtitle": "Einen Workflow automatisch starten, wenn ein Datensatz hinzugefügt, geändert oder entfernt wird — einschließlich Formulareinreichungen.",
       "title": "Auslöser",
-      "value": "Wert",
-      "allowRepeatAfterClose": "Wiederholung nach Abschluss zulassen"
+      "value": "Wert"
     },
     "executions": {
       "attempts": "Versuche",
@@ -6236,21 +6326,21 @@
       "title": "Meine Aufgaben"
     },
     "newTask": {
+      "assignCount": "{{count}} Personen",
       "assignPers": "Bitte weisen Sie diese Aufgabe einer Person zu.",
       "assignTo": "Zuweisen an",
       "assignToAria": "Zuweisen an",
+      "associateHint": "Optional. Leer lassen, wenn sich die Aufgabe auf keine bestimmte Person bezieht.",
       "associateW": "Verknüpfen mit",
       "associateWithAria": "Verknüpfen mit",
+      "dueDate": "Fälligkeitsdatum",
       "newAssign": "Neue Aufgabe",
+      "perPersonHint": "Für jede Person wird eine Aufgabe erstellt.",
       "saving": "Wird gespeichert...",
       "taskNew": "Neue Aufgabe",
       "taskNotesAria": "Aufgabennotizen",
       "taskTitleAria": "Aufgabentitel",
       "titleTask": "Bitte geben Sie einen Titel für diese Aufgabe ein.",
-      "assignCount": "{{count}} Personen",
-      "associateHint": "Optional. Leer lassen, wenn sich die Aufgabe auf keine bestimmte Person bezieht.",
-      "dueDate": "Fälligkeitsdatum",
-      "perPersonHint": "Für jede Person wird eine Aufgabe erstellt.",
       "totalHint": "{{count}} Aufgaben werden erstellt."
     },
     "reminders": {
@@ -6266,6 +6356,10 @@
       "none": "Keine Erinnerungen eingerichtet.",
       "save": "Erinnerungen speichern",
       "saved": "Gespeichert",
+      "sendNow": "Jetzt senden",
+      "sentNow": "An {count} Personen gesendet",
+      "sentNowTexts": "An {count} Personen gesendet · {texts} per SMS, {skipped} übersprungen",
+      "skippedHint": "Übersprungene Personen haben SMS deaktiviert, keine Mobilnummer oder mit STOP geantwortet.",
       "text": "SMS",
       "textHint": "SMS werden über den SMS-Anbieter Ihrer Gemeinde nur an Personen gesendet, die SMS-Erinnerungen aktiviert haben. Jede SMS kann Ihrer Gemeinde Kosten verursachen.",
       "timeOfDay": "Uhrzeit",
@@ -6309,35 +6403,48 @@
       "associate": "Assoziieren",
       "associated": "Zugeordnet",
       "by": "von",
+      "cancelTitle": "Aufgabe abbrechen",
       "closeTask": "Aufgabe schließen",
       "closed": "Geschlossen",
+      "closedOn": "Abgeschlossen am",
+      "confirmDelete": "Möchten Sie diese Aufgabe wirklich löschen?",
       "created": "Erstellt",
+      "deleteTask": "Aufgabe löschen",
+      "due": "Fällig",
       "editAssigned": "Zugewiesen bearbeiten",
       "editAssoc": "Verknüpft bearbeiten",
+      "editTitle": "Aufgabe bearbeiten",
+      "history": "Verlauf",
       "notFound": "Aufgabe nicht gefunden",
       "notSpec": "Nicht angegeben",
       "open": "Offen",
       "opened": "Geöffnet",
       "reopenTask": "Aufgabe wieder öffnen",
-      "unassigned": "Nicht zugewiesen",
-      "cancelTitle": "Aufgabe abbrechen",
-      "closedOn": "Abgeschlossen am",
-      "confirmDelete": "Möchten Sie diese Aufgabe wirklich löschen?",
-      "deleteTask": "Aufgabe löschen",
-      "due": "Fällig",
-      "editTitle": "Aufgabe bearbeiten",
-      "history": "Verlauf",
-      "saveTitle": "Aufgabe speichern"
+      "saveTitle": "Aufgabe speichern",
+      "unassigned": "Nicht zugewiesen"
     },
     "workflowActions": {
       "add": "Aktion hinzufügen",
       "days": "Wartetage",
+      "emailNotApproved": "E-Mail-Versand ist nicht freigegeben.",
+      "emailPaused": "E-Mail-Versand ist pausiert.",
+      "giftMergeHint": "Verwenden Sie Platzhalter für Spendeninformationen.",
+      "mergeAmount": "Betrag",
+      "mergeDonorNumber": "Spendernummer",
+      "mergeFund": "Fonds",
+      "mergeGiftDate": "Spendendatum",
+      "mergeReceipt": "Quittung",
       "noAssignee": "Nicht zugewiesen",
       "noGroup": "Keine Gruppe ausgewählt",
+      "noPerson": "Keine Person ausgewählt",
       "noTextingProvider": "Es ist kein SMS-Anbieter eingerichtet. Füge unter Einstellungen → SMS einen hinzu, sonst werden keine SMS gesendet.",
       "note": "Notiz",
+      "notifyHint": "Benachrichtigen Sie die zuständige Person.",
+      "notifyMessage": "Benachrichtigungsnachricht",
       "pickAssignee": "Zugewiesenen auswählen",
       "pickGroup": "Gruppe auswählen",
+      "pickPerson": "Person auswählen",
+      "recordAttendanceHint": "Anwesenheit für die ausgewählte Person erfassen.",
       "saveFirst": "Schritt zuerst speichern, bevor Aktionen hinzugefügt werden.",
       "selectField": "Feld",
       "selectTemplate": "E-Mail-Vorlage auswählen",
@@ -6347,6 +6454,7 @@
       "taskTitle": "Aufgabentitel",
       "textMergeHint": "Klicken Sie unten auf ein Feld, um es einzufügen. Abgemeldete Personen werden übersprungen.",
       "textMessage": "SMS-Nachricht",
+      "textTemplate": "SMS-Vorlage",
       "title": "Automatisierte Aktionen",
       "type": {
         "addNote": "Notiz hinzufügen",
@@ -6354,23 +6462,17 @@
         "addToWorkflow": "Zum Workflow hinzufügen",
         "createTask": "Aufgabe erstellen",
         "delay": "Warten",
+        "notifyPerson": "Person benachrichtigen",
+        "recordAttendance": "Anwesenheit erfassen",
         "removeFromGroup": "Aus Gruppe entfernen",
+        "sendAssignmentRequest": "Dienstanfrage senden",
         "sendEmail": "E-Mail senden",
         "sendText": "SMS senden",
         "setField": "Feld festlegen",
         "webhook": "Webhook aufrufen"
       },
       "value": "Wert",
-      "webhookUrl": "Webhook-URL (https)",
-      "emailNotApproved": "E-Mail-Versand ist nicht freigegeben.",
-      "emailPaused": "E-Mail-Versand ist pausiert.",
-      "giftMergeHint": "Verwenden Sie Platzhalter für Spendeninformationen.",
-      "noPerson": "Keine Person ausgewählt",
-      "notifyHint": "Benachrichtigen Sie die zuständige Person.",
-      "notifyMessage": "Benachrichtigungsnachricht",
-      "pickPerson": "Person auswählen",
-      "recordAttendanceHint": "Anwesenheit für die ausgewählte Person erfassen.",
-      "textTemplate": "SMS-Vorlage"
+      "webhookUrl": "Webhook-URL (https)"
     },
     "workflowBoard": {
       "addCard": "Karte hinzufügen",
@@ -6379,12 +6481,11 @@
       "cardsCount": "Karten",
       "clearSelection": "Auswahl aufheben",
       "moveTo": "Verschieben nach…",
-      "selectedCount": "{count} ausgewählt",
+      "selectAll": "Alle auswählen",
       "step": "Schritt",
       "stepsCount": "Schritte",
       "subtitle": "Karten zwischen Schritten ziehen",
-      "unassigned": "Nicht zugewiesen",
-      "selectAll": "Alle auswählen"
+      "unassigned": "Nicht zugewiesen"
     },
     "workflowCard": {
       "assign": "Zuweisen",
@@ -6392,11 +6493,14 @@
       "complete": "Abschließen",
       "email": "E-Mail",
       "history": "Aktivität",
+      "openBoard": "Board öffnen",
       "outcome": "Ergebnis",
       "overdue": "Überfällig",
       "phone": "Telefon",
       "pin": "Zuweisung anheften",
       "pinnedNote": "Angeheftet — behält diesen Besitzer schrittübergreifend",
+      "remove": "Entfernen",
+      "removeConfirm": "Möchten Sie diese Karte wirklich entfernen?",
       "sendBack": "Zurücksenden",
       "skip": "Überspringen",
       "snooze": "Erinnern",
@@ -6404,10 +6508,7 @@
       "snooze1Week": "1 Woche",
       "snooze3Days": "3 Tage",
       "snoozed": "Erinnert",
-      "viewProfile": "Profil anzeigen",
-      "openBoard": "Board öffnen",
-      "remove": "Entfernen",
-      "removeConfirm": "Möchten Sie diese Karte wirklich entfernen?"
+      "viewProfile": "Profil anzeigen"
     },
     "workflowCategories": {
       "addCategory": "Kategorie hinzufügen",
@@ -6461,21 +6562,13 @@
       "blankWorkflow": "Leerer Workflow",
       "categories": "Workflow-Kategorien",
       "category": "Kategorie",
+      "creating": "Wird erstellt ...",
       "noWorkflows": "Noch keine Workflows. Fügen Sie einen hinzu, um zu beginnen.",
       "status": "Status",
       "subtitle": "Personen durch eine Reihe von Schritten führen",
+      "templateError": "Der Workflow konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
       "title": "Workflows",
-      "workflowCount": "{count} Workflows",
-      "creating": "Wird erstellt ...",
-      "templateError": "Der Workflow konnte nicht erstellt werden. Bitte versuchen Sie es erneut."
-    },
-    "conditionGiving": {
-      "gaveIn": "Hat gespendet in",
-      "ofTheLast": "der letzten",
-      "privacy": "Spendeninformationen sind vertraulich.",
-      "thenNothing": "Andernfalls keine Aktion ausführen.",
-      "weeks": "Wochen",
-      "weeksLower": "Wochen"
+      "workflowCount": "{count} Workflows"
     }
   }
 }
