@@ -15,12 +15,13 @@ import {
 import { ArrowBack as ArrowBackIcon } from "@mui/icons-material";
 import { ProviderChipSelector } from "./ProviderChipSelector";
 import { AppIconButton } from "../../components/ui/AppIconButton";
-import { ApiHelper, Locale } from "@churchapps/apphelper";
+import { Locale } from "@churchapps/apphelper";
 import { getProvider, type ContentFile, type ContentFolder, type Instructions, type InstructionItem } from "@churchapps/content-providers";
-import { generatePath, getProviderInstructions, selectionKey, type ActionSelectorProps, type ProviderItemSelection } from "./ActionSelectorHelpers";
+import { generatePath, selectionKey, type ActionSelectorProps, type ProviderItemSelection } from "./ActionSelectorHelpers";
 import { InstructionTree } from "./InstructionTree";
 import { BrowseGrid } from "./BrowseGrid";
 import { useProviderBrowser } from "../hooks/useProviderBrowser";
+import { fetchServingProviderInstructions } from "../servingProviders";
 
 export const ActionSelector: React.FC<ActionSelectorProps> = ({ open, onClose, onImport, contentPath, providerId, ministryId }) => {
   const browser = useProviderBrowser({
@@ -53,12 +54,7 @@ export const ActionSelector: React.FC<ActionSelectorProps> = ({ open, onClose, o
 
     browser.setLoading(true);
     try {
-      let result: Instructions | null = null;
-      if (ministryId && provider.requiresAuth) {
-        result = await ApiHelper.post("/providerProxy/getInstructions", { ministryId, providerId: provId, path }, "DoingApi");
-      } else {
-        result = await getProviderInstructions(provider, path, null);
-      }
+      const result = await fetchServingProviderInstructions(provId, path, provider.requiresAuth ? ministryId : undefined);
       setInstructions(result || null);
     } catch (error) {
       console.error("Error loading instructions:", error);
