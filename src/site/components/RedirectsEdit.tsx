@@ -77,9 +77,9 @@ export const RedirectsEdit: React.FC = () => {
             <TableBody>
               {redirects.map((r) => (
                 <TableRow key={r.id} data-testid="redirect-row">
-                  <TableCell><Typography variant="body2" sx={{ fontFamily: "monospace" }}>{r.fromPath}</Typography></TableCell>
-                  <TableCell><Typography variant="body2" sx={{ fontFamily: "monospace" }}>{r.toPath}</Typography></TableCell>
-                  <TableCell className="rowActions"><IconButton size="small" onClick={() => handleDelete(r.id!)} data-testid="redirect-delete"><Icon fontSize="small">delete</Icon></IconButton></TableCell>
+                  <TableCell><Typography variant="body2" sx={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{r.fromPath}</Typography></TableCell>
+                  <TableCell><Typography variant="body2" sx={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{r.toPath}</Typography></TableCell>
+                  <TableCell className="rowActions" sx={{ whiteSpace: "nowrap" }}><IconButton size="small" onClick={() => handleDelete(r.id!)} data-testid="redirect-delete"><Icon fontSize="small">delete</Icon></IconButton></TableCell>
                 </TableRow>
               ))}
             </TableBody>
