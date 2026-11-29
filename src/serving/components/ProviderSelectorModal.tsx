@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Button, Card, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
 import { Extension as ExtensionIcon, Link as LinkIcon } from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
+import { Link as RouterLink } from "react-router-dom";
 import { Locale } from "@churchapps/apphelper";
 import { type ProviderInfo } from "@churchapps/content-providers";
 import { CustomProvidersHelper } from "../../helpers/CustomProvidersHelper";
@@ -11,9 +12,10 @@ interface Props {
   onClose: () => void;
   providers: ProviderInfo[];
   onSelectProvider: (providerId: string) => void;
+  showCustomProvidersLink?: boolean;
 }
 
-export const ProviderSelectorModal: React.FC<Props> = ({ open, onClose, providers, onSelectProvider }) => {
+export const ProviderSelectorModal: React.FC<Props> = ({ open, onClose, providers, onSelectProvider, showCustomProvidersLink }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
 
@@ -88,6 +90,18 @@ export const ProviderSelectorModal: React.FC<Props> = ({ open, onClose, provider
         </Box>
       </DialogContent>
       <DialogActions>
+        {showCustomProvidersLink && (
+          <Button
+            component={RouterLink}
+            to="/settings#content-providers"
+            startIcon={<ExtensionIcon />}
+            onClick={onClose}
+            sx={{ mr: "auto" }}
+            data-testid="manage-custom-providers-link"
+          >
+            {Locale.label("plans.contentProviderAuth.manageCustom") || "Custom Providers"}
+          </Button>
+        )}
         <Button onClick={onClose}>
           {Locale.label("common.close") || "Close"}
         </Button>
