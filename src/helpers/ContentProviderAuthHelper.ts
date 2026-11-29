@@ -2,6 +2,7 @@ import { getProvider, TokenHelper } from "@churchapps/content-providers";
 import { ApiHelper } from "@churchapps/apphelper";
 import type { ContentProviderAuthData } from "@churchapps/content-providers";
 import type { ContentProviderAuthInterface } from "./Interfaces";
+import { CustomProvidersHelper } from "./CustomProvidersHelper";
 
 export class ContentProviderAuthHelper {
   // Convert DB record to ContentProviderAuthData format
@@ -89,6 +90,14 @@ export class ContentProviderAuthHelper {
     if (tokenHelper.isAuthValid(auth)) return auth;
 
     try {
+      if (CustomProvidersHelper.shouldRunClientSide(providerId)) {
+        const refreshed = await tokenHelper.refreshToken(provider.config, auth);
+        if (refreshed) {
+          await this.storeAuth(ministryId, providerId, refreshed);
+          return refreshed;
+        }
+        return null;
+      }
       const record = await ApiHelper.post("/contentProviderAuths/refresh", { ministryId, providerId }, "DoingApi");
       return record ? this.toAuthData(record) : null;
     } catch {

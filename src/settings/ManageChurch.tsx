@@ -7,7 +7,7 @@ import { useLocation, Link as RouterLink } from "react-router-dom";
 import { PermissionDenied } from "../components";
 import { Box, Link as MuiLink, Typography } from "@mui/material";
 import { VerbRow } from "../components/ui";
-import { Business as BusinessIcon, Tune as TuneIcon, VolunteerActivism as VolunteerActivismIcon, Sms as SmsIcon, Language as LanguageIcon, Code as CodeIcon, School as SchoolIcon, HowToReg as HowToRegIcon, ListAlt as ListAltIcon, Cloud as CloudIcon, Public as PublicIcon, ImportExport as ImportExportIcon, EventAvailable as EventAvailableIcon, VisibilityOff as VisibilityOffIcon } from "@mui/icons-material";
+import { Business as BusinessIcon, Tune as TuneIcon, VolunteerActivism as VolunteerActivismIcon, Sms as SmsIcon, Language as LanguageIcon, Code as CodeIcon, School as SchoolIcon, HowToReg as HowToRegIcon, ListAlt as ListAltIcon, Cloud as CloudIcon, Public as PublicIcon, ImportExport as ImportExportIcon, EventAvailable as EventAvailableIcon, VisibilityOff as VisibilityOffIcon, Extension as ExtensionIcon } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
 import { SettingsLayout, SettingsRow, eyebrowSx } from "./components/SettingsPage";
 import { type ConfigSection } from "./components/SettingsConfigList";
@@ -16,6 +16,7 @@ import { ChurchInfoSection } from "./components/ChurchInfoSection";
 import { SettingsToggleSection } from "./components/SettingsToggleSection";
 import { CampusesSection } from "./components/CampusesSection";
 import { CustomFieldsSection } from "./components/CustomFieldsSection";
+import { CustomProvidersSection } from "./components/CustomProvidersSection";
 import { DeveloperSection } from "./components/DeveloperSection";
 import { SupportContactSettingsEdit } from "./components/SupportContactSettingsEdit";
 import { GivingSettingsEdit } from "./components/GivingSettingsEdit";
@@ -28,9 +29,10 @@ import { VolunteerSignupSettingsEdit } from "./components/VolunteerSignupSetting
 import { GivingPrivacySettingsEdit } from "./components/GivingPrivacySettingsEdit";
 import { RegionSettingsEdit, regionName, regionSample } from "./components/RegionSettingsEdit";
 import { WorshipDayHelper, weekdayName } from "../helpers/WorshipDayHelper";
+import { CUSTOM_CONTENT_PROVIDERS_SETTING_KEY, parseCustomProvidersSetting } from "../helpers/CustomProvidersHelper";
 
 const SECTION_KEYS = [
-  "church-info", "general", "region", "giving", "texting", "storage", "domains", "grade-promotion", "check-ins", "volunteer-signup", "giving-privacy", "campuses", "custom-fields", "developer"
+  "church-info", "general", "region", "giving", "texting", "storage", "content-providers", "domains", "grade-promotion", "check-ins", "volunteer-signup", "giving-privacy", "campuses", "custom-fields", "developer"
 ];
 
 export const ManageChurch = () => {
@@ -135,6 +137,13 @@ export const ManageChurch = () => {
   const storageProviderName = (storage.data || []).find((p) => p.enabled)?.provider;
   const storageNames: Record<string, string> = { ministrystuff: "MinistryStuff", googledrive: "Google Drive", dropbox: "Dropbox", onedrive: "OneDrive", s3: "S3" };
   const storageSubtitle = (storageProviderName && storageNames[storageProviderName]) || Locale.label("settings.storageSettingsEdit.churchAppsFree");
+  const customProvidersRaw = (settingsQ.data || []).find((s) => s.keyName === CUSTOM_CONTENT_PROVIDERS_SETTING_KEY)?.value;
+  const customProviderCount = parseCustomProvidersSetting(customProvidersRaw).length;
+  const customProvidersSubtitle = customProviderCount === 0
+    ? (Locale.label("settings.landing.customProvidersNone") || "No custom providers")
+    : customProviderCount === 1
+      ? (Locale.label("settings.landing.customProvidersOne") || "1 custom provider")
+      : (Locale.label("settings.landing.customProvidersCount") || "{count} custom providers").replace("{count}", String(customProviderCount));
 
   const sections: ConfigSection[] = [
     { key: "church-info", title: Locale.label("settings.churchSettingsEdit.churchInfo"), subtitle: church.data.name || Locale.label("settings.churchSettingsEdit.churchInfoSubtitle"), icon: <BusinessIcon />, color: "primary", status: "ok" },
@@ -143,6 +152,7 @@ export const ManageChurch = () => {
     ...(hasGiving ? [{ key: "giving", title: Locale.label("settings.givingSettingsEdit.giving"), subtitle: givingSubtitle, icon: <VolunteerActivismIcon />, color: "success", status: gateway ? "ok" : "todo" } as ConfigSection] : []),
     { key: "texting", title: Locale.label("settings.churchSettingsEdit.textingTitle"), subtitle: textingSubtitle, icon: <SmsIcon />, color: "warning", status: textingProvider ? "ok" : "todo" },
     { key: "storage", title: Locale.label("settings.storageSettingsEdit.title"), subtitle: storageSubtitle, icon: <CloudIcon />, color: "info" },
+    { key: "content-providers", title: Locale.label("settings.customProviders.title") || "Content Providers", subtitle: customProvidersSubtitle, icon: <ExtensionIcon />, color: "secondary" },
     { key: "domains", title: Locale.label("settings.domainSettingsEdit.domains"), subtitle: domainsSubtitle, icon: <LanguageIcon />, color: "info", status: domainList.length ? "ok" : "todo" },
     { key: "grade-promotion", title: Locale.label("settings.gradePromotionSettingsEdit.title"), subtitle: gradePromotionSubtitle, icon: <SchoolIcon />, color: "secondary" },
     { key: "check-ins", title: Locale.label("settings.checkinSettingsEdit.title"), subtitle: checkinsSubtitle, icon: <HowToRegIcon />, color: "info" },
@@ -238,6 +248,8 @@ export const ManageChurch = () => {
             onSaved={handleSaved}
           />
         );
+      case "content-providers":
+        return <CustomProvidersSection churchId={churchId} rawSetting={customProvidersRaw} onUpdated={handleSaved} />;
       case "domains":
         return (
           <SettingsToggleSection

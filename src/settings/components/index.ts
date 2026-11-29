@@ -1,6 +1,7 @@
 export * from "../../components";
 export { CampusEdit } from "./CampusEdit";
 export { CampusesSection } from "./CampusesSection";
+export { CustomProvidersSection } from "./CustomProvidersSection";
 export { DeveloperSection } from "./DeveloperSection";
 export { SettingsConfigList } from "./SettingsConfigList";
 export { SettingsToggleSection } from "./SettingsToggleSection";

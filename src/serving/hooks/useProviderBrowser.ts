@@ -1,9 +1,8 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
-import { ApiHelper } from "@churchapps/apphelper";
-import { getProvider, getAvailableProviders, type ContentFolder, type ContentFile, type ContentItem } from "@churchapps/content-providers";
+import { onProvidersChanged, type ContentFolder, type ContentFile, type ContentItem } from "@churchapps/content-providers";
 import { type ContentProviderAuthInterface } from "../../helpers";
 import { ContentProviderAuthHelper } from "../../helpers/ContentProviderAuthHelper";
-import { SERVING_PROVIDER_IDS } from "../servingProviders";
+import { SERVING_PROVIDER_IDS, browseServingProvider, getServingProviders } from "../servingProviders";
 
 interface UseProviderBrowserOptions {
   ministryId?: string;
@@ -35,11 +34,14 @@ export function useProviderBrowser(options: UseProviderBrowserOptions) {
 
   const [currentItems, setCurrentItems] = useState<ContentFolder[]>([]);
   const [currentFiles, setCurrentFiles] = useState<ContentFile[]>([]);
+  const [providerVersion, setProviderVersion] = useState(0);
 
-  // getAvailableProviders returns registry (alphabetical) order; keep the filter's order so the default is the curated first choice.
+  useEffect(() => onProvidersChanged(() => setProviderVersion((v) => v + 1)), []);
+
+  // Keep curated order first, then any newly synced official providers and church custom providers.
   const availableProviders = useMemo(
-    () => getAvailableProviders(providerFilter).sort((a, b) => providerFilter.indexOf(a.id) - providerFilter.indexOf(b.id)),
-    [providerFilter]
+    () => getServingProviders(providerFilter),
+    [providerFilter, providerVersion]
   );
 
   const currentProviderInfo = useMemo(
@@ -68,12 +70,7 @@ export function useProviderBrowser(options: UseProviderBrowserOptions) {
   }, [ministryId]);
 
   const browseRaw = useCallback(async (path: string, provId: string): Promise<ContentItem[]> => {
-    const provider = getProvider(provId);
-    if (!provider) return [];
-    if (ministryId) {
-      return await ApiHelper.post("/providerProxy/browse", { ministryId, providerId: provId, path: path || null }, "DoingApi");
-    }
-    return await provider.browse(path || null, null);
+    return await browseServingProvider(provId, path || null, ministryId);
   }, [ministryId]);
 
   const loadContent = useCallback(async (path: string, provId?: string) => {

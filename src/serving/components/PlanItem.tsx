@@ -17,6 +17,7 @@ import { usePlanItemExpand } from "./planItem/usePlanItemExpand";
 import { useConfirmDelete } from "../../hooks";
 import { useQuery } from "@tanstack/react-query";
 import { type Instructions } from "@churchapps/content-providers";
+import { fetchServingProviderInstructions } from "../servingProviders";
 
 interface Props {
   planItem: PlanItemInterface;
@@ -353,9 +354,9 @@ export const PlanItem = React.memo((props: Props) => {
   // lookup; fetch their provider tree once (shared across rows by the query key) to name them.
   const knownSection = runSectionPath ? props.sectionLabels?.[runSectionPath] : undefined;
   const runProvider = { ministryId: props.ministryId, providerId: props.planItem.providerId, path: props.planItem.providerPath };
-  const runInstructions = useQuery<Instructions>({
+  const runInstructions = useQuery<Instructions | null>({
     queryKey: ["providerInstructions", runProvider.ministryId, runProvider.providerId, runProvider.path],
-    queryFn: () => ApiHelper.post("/providerProxy/getInstructions", runProvider, "DoingApi"),
+    queryFn: () => fetchServingProviderInstructions(runProvider.providerId!, runProvider.path!, runProvider.ministryId),
     enabled: isFolded && !knownSection && !!runProvider.ministryId && !!runProvider.providerId && !!runProvider.path,
     staleTime: 300_000
   });
