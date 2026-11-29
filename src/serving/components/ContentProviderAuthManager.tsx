@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { Box, Button, Chip, CircularProgress, Stack, Typography } from "@mui/material";
-import { Link as RouterLink } from "react-router-dom";
 import { CardWithHeader, EmptyState } from "../../components/ui";
 import { Link as LinkIcon, LinkOff as LinkOffIcon, Refresh as RefreshIcon, Add as AddIcon, Extension as ExtensionIcon } from "@mui/icons-material";
 import { ApiHelper, Locale, DateHelper, Permissions, UserHelper } from "@churchapps/apphelper";
@@ -428,22 +427,9 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
     <CardWithHeader
       title={Locale.label("plans.contentProviderAuth.title") || "Content Provider Accounts"}
       actions={(
-        <Stack direction="row" spacing={1}>
-          {canManageCustomProviders && (
-            <Button
-              variant="outlined"
-              component={RouterLink}
-              to="/settings#content-providers"
-              startIcon={<ExtensionIcon />}
-              data-testid="manage-custom-providers-link"
-            >
-              {Locale.label("plans.contentProviderAuth.manageCustom") || "Custom Providers"}
-            </Button>
-          )}
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowProviderSelector(true)} data-testid="link-new-provider-button">
-            {Locale.label("plans.contentProviderAuth.linkNew") || "Link New Provider"}
-          </Button>
-        </Stack>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowProviderSelector(true)} data-testid="link-new-provider-button">
+          {Locale.label("plans.contentProviderAuth.linkNew") || "Link New Provider"}
+        </Button>
       )}>
       {linkedProviders.length === 0 ? (
         <EmptyState
@@ -526,6 +512,7 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
         onClose={() => setShowProviderSelector(false)}
         providers={unlinkableProviders}
         onSelectProvider={handleLink}
+        showCustomProvidersLink={canManageCustomProviders}
       />
 
       <AuthFlowDialog
