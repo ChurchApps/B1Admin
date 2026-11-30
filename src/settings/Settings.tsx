@@ -21,7 +21,7 @@ export const Settings: React.FC = () => (
     <Route path="/audit-log" element={<AuditLogPage />} />
     <Route path="/batches" element={<BatchesPage />} />
     <Route path="/campuses" element={<Navigate to="/settings#campuses" replace />} />
-    <Route path="/custom-fields" element={<Navigate to="/settings#custom-fields" replace />} />
+    <Route path="/custom-fields" element={<Navigate to="/settings#customizations" replace />} />
     <Route
       path="/email-templates"
       element={canManageEmailTemplates() ? (

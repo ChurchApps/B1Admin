@@ -7,6 +7,7 @@ import { ContentPicker } from "./ContentPicker";
 import { notifyAssignee } from "./taskNotifications";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search as SearchIcon, Cancel as CancelIcon, Save as SaveIcon } from "@mui/icons-material";
+import { CustomSlot, useCustomValuesSaver, useEditScreenFields } from "../../../customizations";
 
 interface Assignee {
   contentType: string;
@@ -35,6 +36,9 @@ export const NewTask = (props: Props) => {
   const [associated, setAssociated] = React.useState<Assignee[]>([]);
   const [modalField, setModalField] = React.useState("");
   const [errors, setErrors] = React.useState<string[]>([]);
+  // task.edit: inputs a church's customization adds; native binds fold into the task, custom values save per task.
+  const extra = useEditScreenFields({ screenId: "task.edit", entityId: null, record: task });
+  const saveCustomValues = useCustomValuesSaver(extra);
 
   const createTaskMutation = useMutation({
     mutationFn: async (taskData: { task: TaskInterface; assignees: Assignee[]; associated: Assignee[]; message?: MessageInterface }) => {
@@ -50,6 +54,7 @@ export const NewTask = (props: Props) => {
         associatedWithLabel: w?.label
       })));
       const createdTasks: TaskInterface[] = await ApiHelper.post("/tasks", newTasks, "DoingApi");
+      for (const createdTask of createdTasks || []) if (createdTask.id) await saveCustomValues(createdTask.id);
 
       await Promise.all(createdTasks.map(async (createdTask) => {
         if (taskData.message?.content && taskData.message.content.trim() !== "") {
@@ -88,13 +93,14 @@ export const NewTask = (props: Props) => {
     const result = [];
     if (assignees.length === 0) result.push(Locale.label("tasks.newTask.assignPers"));
     if (!task.title?.trim()) result.push(Locale.label("tasks.newTask.titleTask"));
+    result.push(...extra.validate());
     setErrors(result);
     return result.length === 0;
   };
 
   const handleSave = () => {
     if (validate()) {
-      createTaskMutation.mutate({ task, assignees, associated, message });
+      createTaskMutation.mutate({ task: extra.applyNative(task), assignees, associated, message });
     }
   };
 
@@ -280,6 +286,8 @@ export const NewTask = (props: Props) => {
             />
           </Grid>
         </Grid>
+
+        <CustomSlot screenId="task.edit" slot="fields.extra" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={2}>{c}</Grid>} />
 
         <TextField
           fullWidth

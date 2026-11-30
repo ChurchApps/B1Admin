@@ -8,6 +8,7 @@ import { RecordHeading, TextAction, VerbRow, filterChipSx } from "../../componen
 import { useContentConversation } from "../../components/ContentNotes";
 import { PersonNotesSummary } from "../../people/components/PersonSummaries";
 import { canRecordAttendance } from "../../helpers";
+import { CustomBlocks, useSectionLayout, type SlotContext } from "../../customizations";
 
 interface SessionRow {
   id?: string;
@@ -32,6 +33,8 @@ interface Props {
   group: GroupInterface;
   onView: (view: string) => void;
   onEnableAttendance: () => void;
+  /** Refetch the group after a customization block saves. */
+  onSaved?: () => void;
 }
 
 const PREVIEW_COUNT = 6;
@@ -54,13 +57,18 @@ const Muted = ({ children }: { children: React.ReactNode }) => <Typography varia
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 // Default slice of the group record: one quiet summary per area, each with an "All …" verb into its slice.
-export const GroupPlate = ({ group, onView, onEnableAttendance }: Props) => {
+// "forms" isn't a registry section, so manifests can't target it; it keeps its place among the others.
+const PLATE_SECTIONS = ["members", "sessions", "calendar", "forms", "notes", "health"];
+
+export const GroupPlate = ({ group, onView, onEnableAttendance, onSaved }: Props) => {
   const isStandard = (group?.tags?.indexOf("standard") ?? -1) > -1;
   const canViewMembers = UserHelper.checkAccess(Permissions.membershipApi.groupMembers.view);
   const canOpenProfile = UserHelper.checkAccess(Permissions.membershipApi.people.view);
   const canSeeRoster = canViewMembers || canRecordAttendance();
   const canEditGroup = UserHelper.checkAccess(Permissions.membershipApi.groups.edit);
   const trackAttendance = !!group?.trackAttendance;
+  const layout = useSectionLayout("group.overview", PLATE_SECTIONS);
+  const slotContext = React.useMemo<SlotContext>(() => ({ entityType: "group", entityId: group?.id, record: group, onSaved }), [group, onSaved]);
 
   const members = useQuery<GroupMemberInterface[]>({
     queryKey: [`/groupmembers?groupId=${group?.id}`, "MembershipApi"],
@@ -256,36 +264,48 @@ export const GroupPlate = ({ group, onView, onEnableAttendance }: Props) => {
     );
   };
 
-  return (
-    <>
-      <Section id="group-plate-members" title={Locale.label("groups.groupNavigation.members")} testId="group-plate-members">
+  const builtIn: Record<string, React.ReactNode> = {
+    members: (
+      <Section id="group-plate-members" title={layout.label("members", Locale.label("groups.groupNavigation.members"))} testId="group-plate-members">
         {canSeeRoster ? membersBody() : <VerbRow>{allMembers}</VerbRow>}
       </Section>
-      {isStandard && (
-        <Section id="group-plate-sessions" title={Locale.label("groups.groupNavigation.sessions")} testId="group-plate-sessions">
-          {sessionsBody()}
-        </Section>
-      )}
-      {isStandard && (
-        <Section id="group-plate-calendar" title={Locale.label("groups.groupNavigation.calendar")} testId="group-plate-calendar">
-          {calendarBody()}
-        </Section>
-      )}
-      {formRows.length > 0 && (
-        <Section id="group-plate-forms" title={Locale.label("groups.groupNavigation.forms", "Linked forms")} testId="group-plate-forms">
-          {formsBody()}
-        </Section>
-      )}
-      {canViewNotes && (
-        <Section id="group-plate-notes" title={Locale.label("groups.groupNavigation.notes", "Leader notes")} testId="group-plate-notes">
-          <PersonNotesSummary conversationId={noteConversations.data?.[0]?.id || ""} onViewAll={() => onView("notes")} />
-        </Section>
-      )}
-      {isStandard && canViewMembers && (
-        <Section id="group-plate-health" title={Locale.label("groups.groupNavigation.health")} testId="group-plate-health">
-          {healthBody()}
-        </Section>
-      )}
+    ),
+    sessions: isStandard && (
+      <Section id="group-plate-sessions" title={layout.label("sessions", Locale.label("groups.groupNavigation.sessions"))} testId="group-plate-sessions">
+        {sessionsBody()}
+      </Section>
+    ),
+    calendar: isStandard && (
+      <Section id="group-plate-calendar" title={layout.label("calendar", Locale.label("groups.groupNavigation.calendar"))} testId="group-plate-calendar">
+        {calendarBody()}
+      </Section>
+    ),
+    forms: formRows.length > 0 && (
+      <Section id="group-plate-forms" title={Locale.label("groups.groupNavigation.forms", "Linked forms")} testId="group-plate-forms">
+        {formsBody()}
+      </Section>
+    ),
+    notes: canViewNotes && (
+      <Section id="group-plate-notes" title={layout.label("notes", Locale.label("groups.groupNavigation.notes", "Leader notes"))} testId="group-plate-notes">
+        <PersonNotesSummary conversationId={noteConversations.data?.[0]?.id || ""} onViewAll={() => onView("notes")} />
+      </Section>
+    ),
+    health: isStandard && canViewMembers && (
+      <Section id="group-plate-health" title={layout.label("health", Locale.label("groups.groupNavigation.health"))} testId="group-plate-health">
+        {healthBody()}
+      </Section>
+    )
+  };
+
+  return (
+    <>
+      {layout.sections.map((s) => (s.custom && s.block
+        ? (
+          <Box key={s.id} component="section" data-testid={`group-plate-${s.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`}>
+            <CustomBlocks screenId="group.overview" blocks={[s.block]} context={slotContext} />
+          </Box>
+        )
+        : <React.Fragment key={s.id}>{builtIn[s.id]}</React.Fragment>))}
     </>
   );
 };

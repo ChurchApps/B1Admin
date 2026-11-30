@@ -20,7 +20,8 @@ import { DirectoryHouseholds, groupHouseholds } from "./components/DirectoryHous
 import { PeopleBulkActions } from "./components/bulk/PeopleBulkActions";
 import { type BulkResult } from "./components/bulk/BulkFieldDialog";
 import { PossibleDuplicates } from "./components/PossibleDuplicates";
-import { addCustomFieldColumns, type PersonFieldValueMap } from "./peopleExport";
+import { addCustomFieldColumns, addManifestColumns, type PersonFieldValueMap } from "./peopleExport";
+import { TableColumnsButton, useTableCustomization } from "../customizations";
 
 interface BulkDeleteResponse {
   success: boolean;
@@ -70,6 +71,8 @@ const loadFieldValues = async (fields: PersonFieldInterface[]) => {
   }));
   return { values, failed };
 };
+
+const NO_PEOPLE: PersonInterface[] = [];
 
 export const PeoplePage = memo(() => {
   const [searchResults, setSearchResults] = React.useState<PersonInterface[] | null>(null);
@@ -168,6 +171,17 @@ export const PeoplePage = memo(() => {
     // omitting it here also suppresses a stale deleteOption saved in localStorage.
     ...(canEdit ? [{ key: "deleteOption", label: Locale.label("people.peoplePage.deleteOp"), shortName: Locale.label("common.delete") }] : [])
   ];
+
+  // people.directory customization: extra columns, relabels and row actions a church's packs add. Rows (and with
+  // them the custom-value batch query) are passed only while the table shows or an export is being prepared, so
+  // the default Households view makes no extra requests.
+  const directoryTable = useTableCustomization({
+    tableId: "people.directory",
+    builtInColumns: columns.map((c) => ({ id: c.key, label: c.shortName })),
+    rows: view === "table" || exportPending ? searchResults || NO_PEOPLE : NO_PEOPLE,
+    getRowId: (p: PersonInterface) => p.id
+  });
+  const manifestPickerColumns = directoryTable.pickerColumns.filter((c) => !c.builtIn);
 
   const handleToggleColumn = (key: string) => {
     const sc = [...selectedColumns];
@@ -269,7 +283,7 @@ export const PeoplePage = memo(() => {
     // Wait until the custom field values are in and, unless a search is showing, the whole directory is the
     // current result set, then click the real download link.
     // The table may re-sort the list into a new array, so compare people rather than the array reference.
-    if (!exportPending || exportNeedsFields) return;
+    if (!exportPending || exportNeedsFields || directoryTable.valuesLoading) return;
     if (!isSearchPerformed && (maybeMore || peopleQuery.isFetching || !samePeople(searchResults, allPeople))) return;
     let tries = 0;
     const timer = setInterval(() => {
@@ -283,7 +297,9 @@ export const PeoplePage = memo(() => {
       }
     }, 100);
     return () => clearInterval(timer);
-  }, [exportPending, exportNeedsFields, isSearchPerformed, maybeMore, peopleQuery.isFetching, searchResults, allPeople]);
+  }, [
+    exportPending, exportNeedsFields, directoryTable.valuesLoading, isSearchPerformed, maybeMore, peopleQuery.isFetching, searchResults, allPeople
+  ]);
 
   const handleSelectList = useCallback((list: ListInterface) => {
     const conditions = list.conditions;
@@ -471,11 +487,15 @@ export const PeoplePage = memo(() => {
 
       return formattedExport;
     });
-    if (!exportFieldValues) return rows;
-    return addCustomFieldColumns(rows, people.map((person) => person.id), customFields, exportFieldValues, {
-      formatValue: formatFieldValue,
-      collisionHeader: (name) => Locale.label("people.peoplePage.exportCustomColumn").replace("{name}", () => name)
-    });
+    const collisionHeader = (name: string) => Locale.label("people.peoplePage.exportCustomColumn").replace("{name}", () => name);
+    const withFields = exportFieldValues
+      ? addCustomFieldColumns(rows, people.map((person) => person.id), customFields, exportFieldValues, { formatValue: formatFieldValue, collisionHeader })
+      : rows;
+    if (!directoryTable.active) return withFields;
+    const plainCustom = new Set(directoryTable.customColumns.filter((c) => !c.expr && !!c.bind?.startsWith("custom.")).map((c) => `custom_${c.id}`));
+    const headers = directoryTable.getExportHeaders().filter((h) => !plainCustom.has(h.key));
+    const extras = directoryTable.getExportData(people.map(() => ({})), people);
+    return addManifestColumns(withFields, extras, headers, collisionHeader);
   };
 
   const householdNames = React.useMemo(() => {
@@ -530,6 +550,7 @@ export const PeoplePage = memo(() => {
           toggleAllVisiblePeople={toggleAllVisiblePeople}
           currentPersonId={currentPersonId}
           showCreatePerson={false}
+          tableCustomization={directoryTable}
         />
       );
     }
@@ -562,6 +583,16 @@ export const PeoplePage = memo(() => {
           </Box>
         )}
         <PeopleColumns selectedColumns={selectedColumns} toggleColumn={handleToggleColumn} columns={columns} />
+        {directoryTable.active && manifestPickerColumns.length > 0 && (
+          <TableColumnsButton
+            tableId="people.directory"
+            columns={manifestPickerColumns}
+            isColumnVisible={directoryTable.isColumnVisible}
+            setColumnVisible={(id, on) => { directoryTable.setColumnVisible(id, on); changeView("table"); }}
+            resetToChurchDefault={directoryTable.resetToChurchDefault}
+            hasUserOverrides={directoryTable.hasUserOverrides}
+          />
+        )}
         {canSaveList && (
           <HeaderTextButton onClick={() => setSaveListDialog({ ...emptySaveListDialog, open: true })}>
             {Locale.label("people.lists.saveAs")}

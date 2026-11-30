@@ -10,6 +10,10 @@ import { useMountedState } from "@churchapps/apphelper";
 import { DuplicateDialog } from "../people/components/DuplicateDialog";
 import { useQuery } from "@tanstack/react-query";
 import { HOUSEHOLD_ROLES, parseTitleOptions } from "../helpers/PersonConstants";
+import { CustomSlot } from "../customizations/slots/CustomSlot";
+import { useEditScreenFields } from "../customizations/hooks/useEditScreenFields";
+import { useFormCustomization } from "../customizations/hooks/useFormCustomization";
+import { requiredOverrideErrors } from "../customizations/helpers";
 
 interface CommonProps {
   onCreate?: (person: PersonInterface) => void;
@@ -31,11 +35,33 @@ export function CreatePerson({ onCreate = () => {}, showInModal = false, showHou
   const churchId = UserHelper.currentUserChurch?.church?.id || "";
   const publicSettings = useQuery<Record<string, string>>({ queryKey: ["/settings/public/" + churchId, "MembershipApi"], enabled: !!churchId });
   const titleOptions = React.useMemo(() => parseTitleOptions(publicSettings.data?.titleOptions), [publicSettings.data]);
+  // Inputs a church adds to "Add person" (person.create fields.extra); saved once the person exists.
+  const extra = useEditScreenFields({ screenId: "person.create", slots: ["fields.extra"], record: person });
+  // Church fieldOverrides (person.create) on the built-in fields; showIf sees the person as typed.
+  const fc = useFormCustomization("person.create", extra.scope);
+  const ov = fc.field;
+  const hid = (path: string) => ov(path).hidden;
+  const lbl = (path: string, fallback: string) => ov(path).label ?? fallback;
+  const ph = (path: string, fallback?: string) => ov(path).placeholder ?? fallback;
+  const fp = (path: string) => {
+    const o = ov(path);
+    return {
+      ...(o.helperText !== undefined ? { helperText: o.helperText } : {}),
+      ...(o.readOnly ? { disabled: true } : {}),
+      ...(o.required ? { required: true } : {})
+    };
+  };
 
   const validate = () => {
     const result = [];
     if (!person.name?.first) result.push(Locale.label("common.createPerson.validate.firstName"));
     if (!person.name?.last) result.push(Locale.label("common.createPerson.validate.lastName"));
+    result.push(...requiredOverrideErrors([
+      { override: ov("person.name.prefix"), value: person.name?.prefix, label: lbl("person.name.prefix", Locale.label("createPerson.title")) },
+      { override: ov("person.contactInfo.email"), value: person.contactInfo?.email, label: lbl("person.contactInfo.email", Locale.label("createPerson.email")) },
+      { override: ov("person.contactInfo.mobilePhone"), value: person.contactInfo?.mobilePhone, label: lbl("person.contactInfo.mobilePhone", Locale.label("createPerson.mobilePhone")) }
+    ]));
+    result.push(...extra.validate());
     setErrors(result);
     return result.length === 0;
   };
@@ -82,10 +108,12 @@ export function CreatePerson({ onCreate = () => {}, showInModal = false, showHou
     setIsSubmitting(true);
     ApiHelper.post("/households", [household], "MembershipApi").then((data: HouseholdInterface[]) => {
       household.id = data[0].id;
-      const newPerson: PersonInterface = { ...person, householdId: household.id, name: { ...person.name, display: [person.name.first, person.name.last].join(" ") } };
+      const newPerson: PersonInterface = extra.applyNative({ ...person, householdId: household.id, name: { ...person.name, display: [person.name.first, person.name.last].join(" ") } });
       ApiHelper.post("/people", [newPerson], "MembershipApi")
-        .then((data: PersonInterface[]) => {
+        .then(async (data: PersonInterface[]) => {
           newPerson.id = data[0].id;
+          await extra.save(newPerson.id).catch(() => { /* the person is saved; custom values are best effort */ });
+          extra.reset();
           onCreate(showHouseholdRole ? { ...newPerson, householdRole } : newPerson);
           setPerson({ name: { first: "", last: "" }, contactInfo: { email: "" } });
           setHouseholdRole("Other");
@@ -116,25 +144,27 @@ export function CreatePerson({ onCreate = () => {}, showInModal = false, showHou
     }
   }
 
-  const titleField = (size?: "small") => (
+  const titleField = (size?: "small") => !hid("person.name.prefix") && (
     <Autocomplete
       freeSolo
       size={size}
       options={titleOptions}
       value={person.name.prefix || ""}
       onInputChange={(_, val) => handlePrefixChange(val)}
-      renderInput={(params) => <TextField {...params} margin={size ? "none" : "dense"} fullWidth label={Locale.label("createPerson.title")} inputProps={{ ...params.inputProps, maxLength: 10, "data-testid": "create-person-title" }} />}
+      renderInput={(params) => <TextField {...params} margin={size ? "none" : "dense"} fullWidth label={lbl("person.name.prefix", Locale.label("createPerson.title"))} placeholder={ph("person.name.prefix")} {...fp("person.name.prefix")} inputProps={{ ...params.inputProps, maxLength: 10, "data-testid": "create-person-title" }} />}
     />
   );
 
-  const phoneField = (size?: "small") => (
+  const phoneField = (size?: "small") => !hid("person.contactInfo.mobilePhone") && (
     <TextField
       size={size}
       margin={size ? "none" : "dense"}
       fullWidth
       type="tel"
       aria-label="mobilePhone"
-      label={Locale.label("createPerson.mobilePhone")}
+      label={lbl("person.contactInfo.mobilePhone", Locale.label("createPerson.mobilePhone"))}
+      placeholder={ph("person.contactInfo.mobilePhone")}
+      {...fp("person.contactInfo.mobilePhone")}
       name="mobilePhone"
       value={person.contactInfo.mobilePhone || ""}
       onChange={handleChange}
@@ -170,12 +200,13 @@ export function CreatePerson({ onCreate = () => {}, showInModal = false, showHou
               fullWidth
               type="text"
               aria-label="firstName"
-              label={Locale.label("createPerson.firstName")}
+              label={lbl("person.name.first", Locale.label("createPerson.firstName"))}
               name="first"
               value={person.name.first || ""}
               onChange={handleChange}
               onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !isSubmitting && handleSubmit()}
-              placeholder={Locale.label("placeholders.person.firstName")}
+              placeholder={ph("person.name.first", Locale.label("placeholders.person.firstName"))}
+              {...fp("person.name.first")}
             />
             <TextField
               margin="dense"
@@ -183,27 +214,32 @@ export function CreatePerson({ onCreate = () => {}, showInModal = false, showHou
               fullWidth
               type="text"
               aria-label="lastName"
-              label={Locale.label("createPerson.lastName")}
+              label={lbl("person.name.last", Locale.label("createPerson.lastName"))}
               name="last"
               value={person.name.last || ""}
               onChange={handleChange}
               onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !isSubmitting && handleSubmit()}
-              placeholder={Locale.label("placeholders.person.lastName")}
+              placeholder={ph("person.name.last", Locale.label("placeholders.person.lastName"))}
+              {...fp("person.name.last")}
             />
-            <TextField
-              margin="dense"
-              fullWidth
-              type="text"
-              aria-label="email"
-              label={Locale.label("createPerson.email")}
-              name="email"
-              value={person.contactInfo.email || ""}
-              onChange={handleChange}
-              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !isSubmitting && handleSubmit()}
-              placeholder={Locale.label("placeholders.person.simpleEmail")}
-            />
+            {!hid("person.contactInfo.email") && (
+              <TextField
+                margin="dense"
+                fullWidth
+                type="text"
+                aria-label="email"
+                label={lbl("person.contactInfo.email", Locale.label("createPerson.email"))}
+                name="email"
+                value={person.contactInfo.email || ""}
+                onChange={handleChange}
+                onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !isSubmitting && handleSubmit()}
+                placeholder={ph("person.contactInfo.email", Locale.label("placeholders.person.simpleEmail"))}
+                {...fp("person.contactInfo.email")}
+              />
+            )}
             {phoneField()}
             {roleField}
+            <CustomSlot screenId="person.create" slot="fields.extra" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={2} sx={{ mt: 0.5 }}>{c}</Grid>} />
           </DialogContent>
           <DialogActions>
             <Button
@@ -235,12 +271,13 @@ export function CreatePerson({ onCreate = () => {}, showInModal = false, showHou
             fullWidth
             type="text"
             aria-label="firstName"
-            label={Locale.label("createPerson.firstName")}
+            label={lbl("person.name.first", Locale.label("createPerson.firstName"))}
             name="first"
             value={person.name.first || ""}
             onChange={handleChange}
             onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !isSubmitting && handleSubmit()}
-            placeholder={Locale.label("placeholders.person.firstName")}
+            placeholder={ph("person.name.first", Locale.label("placeholders.person.firstName"))}
+            {...fp("person.name.first")}
           />
         </Grid>
         <Grid size={{ xs: 12, md: 5 }}>
@@ -251,30 +288,35 @@ export function CreatePerson({ onCreate = () => {}, showInModal = false, showHou
             fullWidth
             type="text"
             aria-label="lastName"
-            label={Locale.label("createPerson.lastName")}
+            label={lbl("person.name.last", Locale.label("createPerson.lastName"))}
             name="last"
             value={person.name.last || ""}
             onChange={handleChange}
             onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !isSubmitting && handleSubmit()}
-            placeholder={Locale.label("placeholders.person.lastName")}
+            placeholder={ph("person.name.last", Locale.label("placeholders.person.lastName"))}
+            {...fp("person.name.last")}
           />
         </Grid>
         <Grid size={{ xs: 12, md: 7 }}>
-          <TextField
-            size="small"
-            margin="none"
-            fullWidth
-            type="text"
-            aria-label="email"
-            label={Locale.label("createPerson.email")}
-            name="email"
-            value={person.contactInfo.email || ""}
-            onChange={handleChange}
-            onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !isSubmitting && handleSubmit()}
-            placeholder={Locale.label("placeholders.person.simpleEmail")}
-          />
+          {!hid("person.contactInfo.email") && (
+            <TextField
+              size="small"
+              margin="none"
+              fullWidth
+              type="text"
+              aria-label="email"
+              label={lbl("person.contactInfo.email", Locale.label("createPerson.email"))}
+              name="email"
+              value={person.contactInfo.email || ""}
+              onChange={handleChange}
+              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && !isSubmitting && handleSubmit()}
+              placeholder={ph("person.contactInfo.email", Locale.label("placeholders.person.simpleEmail"))}
+              {...fp("person.contactInfo.email")}
+            />
+          )}
         </Grid>
         <Grid size={{ xs: 12, md: 5 }}>{phoneField("small")}</Grid>
+        <CustomSlot screenId="person.create" slot="fields.extra" layout="grid" context={extra.slotContext} wrap={(c) => <Grid size={12}><Grid container spacing={3}>{c}</Grid></Grid>} />
         <Grid size={12}>
           <Button type="submit" fullWidth variant="contained" disabled={isSubmitting} onClick={handleSubmit}>
             {Locale.label("common.add")}

@@ -1,6 +1,11 @@
 import React, { Suspense } from "react";
 import { Routes, Route, useNavigate, useLocation, Navigate, Outlet } from "react-router-dom";
-import { Wrapper, ErrorBoundary, NotFound } from "./components";
+import { useQueryClient } from "@tanstack/react-query";
+// Direct imports, not the ./components barrel: the barrel pulls CreatePerson (and with it the customization
+// renderers, the phone input and markdown preview) into the initial bundle.
+import { Wrapper } from "./components/Wrapper";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { NotFound } from "./components/NotFound";
 import { ApiHelper, DateHelper, NotificationService, Permissions, UserHelper } from "@churchapps/apphelper";
 import { Box } from "@mui/material";
 import { PageSkeleton } from "./components/ui/PageSkeleton";
@@ -10,6 +15,7 @@ import { churchBrandColor } from "./helpers/Themes";
 import { WorshipDayHelper } from "./helpers/WorshipDayHelper";
 import { CustomProvidersHelper } from "./helpers/CustomProvidersHelper";
 import { useThemeMode } from "./ThemeContext";
+import { CustomizationProvider } from "./customizations/CustomizationContext";
 
 const PeoplePage = React.lazy(() => import("./people/PeoplePage").then((module) => ({ default: module.PeoplePage })));
 const PersonPage = React.lazy(() => import("./people/PersonPage").then((module) => ({ default: module.PersonPage })));
@@ -108,6 +114,16 @@ export const Authenticated: React.FC = () => {
 
   // Dates follow the church's region setting; hold rendering until it is known so pages don't flash US formats.
   const churchId = context?.userChurch?.church?.id;
+  const queryClient = useQueryClient();
+
+  // Switching churches drops every cached query (manifests, custom field definitions and values, lists) so nothing
+  // from the previous church can render. Pages are unmounted at this point (the region skeleton below shows while
+  // the new church's settings load), so clearing can't disturb a mounted query.
+  const lastChurchId = React.useRef(churchId);
+  React.useEffect(() => {
+    if (lastChurchId.current && churchId && lastChurchId.current !== churchId) queryClient.clear();
+    lastChurchId.current = churchId;
+  }, [churchId, queryClient]);
   const [regionChurchId, setRegionChurchId] = React.useState<string | null>(null);
   const { setBrandColor } = useThemeMode();
   React.useEffect(() => {
@@ -143,6 +159,7 @@ export const Authenticated: React.FC = () => {
   React.useEffect(() => {
     if (UserHelper.churchChanged) {
       UserHelper.churchChanged = false;
+      queryClient.clear();
       navigate("/");
     }
   });
@@ -152,7 +169,7 @@ export const Authenticated: React.FC = () => {
 
   if (UserHelper.churchChanged) return null;
   else {
-    return (
+    const routes = (
       <Routes>
         <Route element={<LayoutWithWrapper />}>
           <Route path="/admin/report/:keyName" element={<AdminReportPage />} />
@@ -288,5 +305,7 @@ export const Authenticated: React.FC = () => {
         />
       </Routes>
     );
+    // Every authenticated screen (including the print pages) reads the church's customizations from here.
+    return <CustomizationProvider>{routes}</CustomizationProvider>;
   }
 };

@@ -24,11 +24,13 @@ const plainTableSx = { "& .MuiTableCell-root": { pl: 0, pr: 2 }, "& .MuiTableCel
 interface Props {
   personId: string;
   canEdit: boolean;
+  /** The church's label for the section (customizations); defaults to the localized one. */
+  title?: string;
 }
 
 // Staff-only records kept on a person (baptism certificates, event records). Files are private in the
 // Api and open through a short-lived signed link; links are plain URLs.
-export const PersonDocumentsSummary: React.FC<Props> = ({ personId, canEdit }) => {
+export const PersonDocumentsSummary: React.FC<Props> = ({ personId, canEdit, title }) => {
   const files = useQuery<FileInterface[]>({ queryKey: ["/files/person/" + personId, "ContentApi"], enabled: !!personId });
   const links = useQuery<LinkInterface[]>({ queryKey: ["/links?category=personLink&linkData=" + personId, "ContentApi"], enabled: !!personId });
   const [mode, setMode] = React.useState<"" | "upload" | "link">("");
@@ -165,7 +167,7 @@ export const PersonDocumentsSummary: React.FC<Props> = ({ personId, canEdit }) =
 
   return (
     <Box component="section" aria-labelledby="person-documents-heading" data-testid="person-documents-section">
-      <RecordHeading id="person-documents-heading" label={Locale.label("people.documents.title", "Documents")}>
+      <RecordHeading id="person-documents-heading" label={title ?? Locale.label("people.documents.title", "Documents")}>
         {canEdit && (
           <VerbRow>
             <TextAction small onClick={() => setMode(mode === "upload" ? "" : "upload")} data-testid="person-documents-upload-btn">{Locale.label("people.documents.upload", "Upload")}</TextAction>

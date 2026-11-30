@@ -7,6 +7,7 @@
   "dependencies": {
     "@churchapps/apphelper": "^1.15.3",
     "@churchapps/content-providers": "^0.18.0",
+    "@churchapps/customizations": "^0.1.0",
     "@churchapps/helpers": "^2.18.0",
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",

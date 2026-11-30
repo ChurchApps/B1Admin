@@ -11,6 +11,7 @@ import { Pill, TextAction, RecordActions } from "../../components/ui";
 import { useConfirmDelete } from "../../hooks";
 import { ShareLinkDialog } from "../../components/ShareLinkDialog";
 import { getPublicGroupUrl, hasPublicGroupPage } from "../../helpers/GroupLinkHelper";
+import { CustomSlot, useCustomizations, useSectionLayout, type SlotContext } from "../../customizations";
 
 // publicRoster is not on the published GroupInterface yet.
 type GroupWithRoster = GroupInterface & { publicRoster?: boolean };
@@ -19,13 +20,17 @@ interface Props {
   group: GroupInterface;
   onEdit?: () => void;
   editMode?: boolean;
+  /** Opens a record slice (used for church custom views). */
+  onView?: (view: string) => void;
+  /** Refetch the group after a customization block saves. */
+  onSaved?: () => void;
 }
 
 const flagChipSx = { fontWeight: 500, bgcolor: "transparent" };
 
 // Identity column of the group record: who the group is, when/where it meets, and its verbs.
 export const GroupBanner = memo((props: Props) => {
-  const { group, onEdit, editMode } = props;
+  const { group, onEdit, editMode, onView, onSaved } = props;
   const navigate = useNavigate();
   const [groupServiceTimes, setGroupServiceTimes] = React.useState<GroupServiceTimeInterface[]>([]);
   const [showTextDialog, setShowTextDialog] = React.useState(false);
@@ -39,6 +44,12 @@ export const GroupBanner = memo((props: Props) => {
   // Sending a group email or push notification requires groupMembers.edit on the Api.
   const canSendNotifications = useMemo(() => UserHelper.checkAccess(Permissions.membershipApi.groupMembers.edit), []);
   const canText = useMemo(() => UserHelper.checkAccess(Permissions.messagingApi.texting.send), []);
+
+  // Church customizations: header slots and custom views. Group custom fields show only where a pack places them.
+  const { resolveScreen } = useCustomizations();
+  const hasHeaderActions = (resolveScreen("group.overview").slots["header.actions"] || []).length > 0;
+  const { customViews } = useSectionLayout("group.overview", []);
+  const slotContext = useMemo<SlotContext>(() => ({ entityType: "group", entityId: group?.id, record: group, onSaved }), [group, onSaved]);
 
   const handleDuplicate = async () => {
     if (!group) return;
@@ -165,6 +176,8 @@ export const GroupBanner = memo((props: Props) => {
         </Stack>
       )}
 
+      <CustomSlot screenId="group.overview" slot="header.badges" layout="row" context={slotContext} sx={{ mt: 1.5 }} />
+
       {!editMode && (
         <RecordActions
           buttons={<>
@@ -179,6 +192,7 @@ export const GroupBanner = memo((props: Props) => {
                 {Locale.label("groups.groupBanner.text", "Text")}
               </Button>
             )}
+            {hasHeaderActions && <CustomSlot screenId="group.overview" slot="header.actions" layout="row" context={slotContext} />}
           </>}>
           {canSendNotifications && (
             <TextAction small onClick={() => setShowNotificationDialog(true)} aria-label={Locale.label("groups.groupBanner.notifyTooltip", "Send push notification")} data-testid="notify-group-button">
@@ -195,6 +209,9 @@ export const GroupBanner = memo((props: Props) => {
               {Locale.label("groups.groupBanner.duplicate", "Duplicate")}
             </TextAction>
           )}
+          {onView && customViews.map((v) => (
+            <TextAction key={v.id} small onClick={() => onView("custom:" + v.id)} data-testid={`group-custom-view-${v.id}`}>{v.label}</TextAction>
+          ))}
         </RecordActions>
       )}
 

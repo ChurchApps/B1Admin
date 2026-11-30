@@ -9,6 +9,7 @@ import { type CampaignInterface, type CampaignProgressInterface, type PledgeInte
 import { CampaignEdit, PledgeEdit } from "./components";
 import { PageHeader, PageContainer, Breadcrumbs, type BreadcrumbItem, EmptyState, ExportButton, HeaderPrimaryButton, HeaderSecondaryButton, RecordHeading, StatusBadge, type StatusTone, Surface, SortableTableHead, TextAction, hoverRowSx, numericCellSx, tableScrollSx, type SortDirection } from "../components/ui";
 import { loadPeopleNames } from "./loadPeopleNames";
+import { CustomSlot, useCustomizations, type SlotContext } from "../customizations";
 
 const statusColors: Record<PledgeStatus, StatusTone> = {
   notStarted: "neutral",
@@ -77,6 +78,10 @@ export const CampaignPage = () => {
   };
 
   const campaign = progress.data?.campaign;
+  const { resolveScreen } = useCustomizations();
+  const hasBadges = (resolveScreen("campaign.overview").slots["header.badges"] || []).length > 0;
+  const refetchProgress = progress.refetch;
+  const slotContext = React.useMemo<SlotContext>(() => ({ entityType: "campaign", entityId: params.id, record: campaign, onSaved: () => { refetchProgress(); } }), [params.id, campaign, refetchProgress]);
   const percent = campaign?.goalAmount ? Math.min(100, Math.round(((progress.data?.totalGiven || 0) / campaign.goalAmount) * 100)) : null;
   const canEdit = UserHelper.checkAccess(Permissions.givingApi.donations.edit);
 
@@ -202,20 +207,27 @@ export const CampaignPage = () => {
 
   return (
     <>
-      <PageHeader title={campaign?.name || ""} subtitle={lede} breadcrumbs={<Breadcrumbs items={breadcrumbItems} showHome={true} />}>
+      <PageHeader
+        title={campaign?.name || ""}
+        subtitle={lede}
+        breadcrumbs={<Breadcrumbs items={breadcrumbItems} showHome={true} />}
+        chips={hasBadges ? <CustomSlot screenId="campaign.overview" slot="header.badges" layout="row" context={slotContext} /> : undefined}>
         {exportRows.length > 0 && <ExportButton data={exportRows} filename="pledges.csv" text={Locale.label("donations.campaignsPage.export")} />}
         {canEdit && <HeaderSecondaryButton startIcon={<EditIcon />} onClick={() => openEditor("campaign")} data-testid="edit-campaign-button">{Locale.label("donations.campaignPage.editCampaign")}</HeaderSecondaryButton>}
         {canEdit && <HeaderPrimaryButton startIcon={<AddIcon />} onClick={() => openEditor("pledge")} data-testid="add-pledge-button">{Locale.label("donations.campaignPage.addPledge")}</HeaderPrimaryButton>}
+        <CustomSlot screenId="campaign.overview" slot="header.actions" layout="row" context={slotContext} />
       </PageHeader>
 
       <PageContainer>
         <Surface>
+          <CustomSlot screenId="campaign.overview" slot="overview.top" context={slotContext} sx={{ mb: 3 }} />
           {percent !== null && (
             <Box sx={{ mb: 4 }}>
               <Typography variant="h1" component="p" sx={{ fontVariantNumeric: "tabular-nums" }}>{percent}% <Typography component="span" variant="body1" color="text.secondary">{Locale.label("donations.campaignPage.ofGoal")}</Typography></Typography>
               <LinearProgress variant="determinate" value={percent} sx={{ mt: 1.5, height: 8, borderRadius: "var(--b1-radius-pill)" }} data-testid="campaign-progress-bar" />
             </Box>
           )}
+          <CustomSlot screenId="campaign.overview" slot="overview.bottom" context={slotContext} sx={{ mb: 3 }} />
 
           <RecordHeading label={Locale.label("donations.campaignPage.pledges") + " (" + sortedRows.length + ")"} />
           {getTable()}

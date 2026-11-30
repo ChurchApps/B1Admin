@@ -1,5 +1,5 @@
 import React, { useCallback, memo } from "react";
-import { Box, Typography, Stack, Link, Menu, MenuItem, ListItemIcon, ListItemText, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
+import { Box, Typography, Stack, Link, Menu, MenuItem, ListItemIcon, ListItemText, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel } from "@mui/material";
 import { PillTabs, Surface, TextAction, VerbRow, srOnlySx, tableScrollSx } from "../../components/ui";
 import { CalendarMonth as CalendarIcon, ContentCopyOutlined as TemplatesIcon, MenuBook as MenuBookIcon, DateRange as DateRangeIcon, WarningAmber as WarningIcon } from "@mui/icons-material";
 import { Link as RouterLink } from "react-router-dom";
@@ -13,8 +13,11 @@ import { BulkLessonSchedule } from "./BulkLessonSchedule";
 import { ApplyYearPlan } from "./ApplyYearPlan";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../../queryClient";
+import { useSortableData } from "../../hooks/useSortableData";
+import { CustomCell, TableColumnsButton, useTableCustomization } from "../../customizations";
 
 const toolLinkSx = { display: "inline-flex", alignItems: "center", gap: 0.5, "& .MuiSvgIcon-root": { fontSize: 18 } };
+const planId = (p: PlanInterface) => p.id;
 
 interface Props {
   ministry: GroupInterface;
@@ -70,6 +73,21 @@ export const PlanList = memo((props: Props) => {
 
   // Past keeps the API order (newest first).
   const plans = React.useMemo(() => (showPast ? allPlans.filter((p) => !upcomingPlans.includes(p)) : upcomingPlans), [allPlans, upcomingPlans, showPast]);
+
+  // Church column customization ("plans.list"); with none, the columns are exactly these built-ins in this order.
+  const tc = useTableCustomization({
+    tableId: "plans.list",
+    builtInColumns: [
+      { id: "name", label: Locale.label("common.name"), bind: "plan.name" },
+      { id: "serviceDate", label: Locale.label("plans.planList.serviceDate", "Service date"), bind: "plan.serviceDate" },
+      { id: "serviceOrder", label: Locale.label("plans.planList.serviceOrder"), bind: "plan.serviceOrder" },
+      ...(canEdit ? [{ id: "actions", label: "" }] : [])
+    ],
+    rows: plans,
+    getRowId: planId
+  });
+  // Only custom columns sort; built-in order stays upcoming soonest first / past newest first.
+  const { sorted, sortBy, sortDirection, handleSort } = useSortableData<PlanInterface>(plans, tc.defaultSort?.column || "", tc.defaultSort?.direction || "asc", tc.comparators);
 
   const addPlan = useCallback(() => {
     const lastSunday = DateHelper.getLastSunday();
@@ -174,6 +192,41 @@ export const PlanList = memo((props: Props) => {
     </Box>
   );
 
+  const builtInCell = (id: string, p: PlanInterface): React.ReactNode => {
+    switch (id) {
+      case "name":
+        return (
+          <TableCell>
+            <Link component={RouterLink} to={`/serving/plans/${p.id}`} underline="hover" sx={{ fontWeight: 600 }}>
+              {p.name}
+            </Link>
+            {p.lessonTrimWarning && (
+              <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.5, mt: 0.5, color: "warning.dark" }} data-testid="plan-lesson-trim-warning">
+                <WarningIcon aria-label={Locale.label("plans.planList.lessonTrimWarning")} sx={{ fontSize: 16, mt: "2px" }} />
+                <Typography variant="body2">{p.lessonTrimWarning}</Typography>
+              </Box>
+            )}
+          </TableCell>
+        );
+      case "serviceDate":
+        return <TableCell sx={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{p.serviceDate ? DateHelper.prettyDate(DateHelper.toDate(p.serviceDate)) : ""}</TableCell>;
+      case "serviceOrder":
+        return <TableCell sx={{ color: "text.secondary" }}>{p.serviceOrder ? Locale.label("common.yes", "Yes") : Locale.label("common.no", "No")}</TableCell>;
+      case "actions":
+        return (
+          <TableCell align="right">
+            <TextAction small onClick={() => setPlan(p)} aria-label={Locale.label("common.edit")}>{Locale.label("common.edit")}</TextAction>
+          </TableCell>
+        );
+      default:
+        return <TableCell />;
+    }
+  };
+
+  const columnsButton = tc.active && (
+    <TableColumnsButton tableId="plans.list" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} />
+  );
+
   if (allPlans.length === 0) {
     return (
       <Surface>
@@ -187,18 +240,22 @@ export const PlanList = memo((props: Props) => {
     );
   }
 
+  const verbs = (
+    <VerbRow plain>
+      {scheduleLessonVerb}
+      <TextAction onClick={() => setShowTemplates(true)} data-testid="plan-templates-button">
+        <Box component="span" sx={toolLinkSx}><TemplatesIcon />{Locale.label("plans.templates.button", "Templates")}</Box>
+      </TextAction>
+    </VerbRow>
+  );
+
   return (
     <Surface>
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems={{ xs: "flex-start", sm: "center" }} justifyContent="space-between" sx={{ mb: 2 }}>
         <Typography variant="h3" component="h2">{Locale.label("plans.planList.plans")}</Typography>
-        {canEdit && (
-          <VerbRow plain>
-            {scheduleLessonVerb}
-            <TextAction onClick={() => setShowTemplates(true)} data-testid="plan-templates-button">
-              <Box component="span" sx={toolLinkSx}><TemplatesIcon />{Locale.label("plans.templates.button", "Templates")}</Box>
-            </TextAction>
-          </VerbRow>
-        )}
+        {columnsButton
+          ? <Stack direction="row" spacing={1} alignItems="center">{canEdit && verbs}{columnsButton}</Stack>
+          : canEdit && verbs}
       </Stack>
       <PillTabs
         aria-label={Locale.label("plans.planList.plans")}
@@ -222,33 +279,35 @@ export const PlanList = memo((props: Props) => {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>{Locale.label("common.name")}</TableCell>
-                <TableCell>{Locale.label("plans.planList.serviceDate", "Service date")}</TableCell>
-                <TableCell>{Locale.label("plans.planList.serviceOrder")}</TableCell>
-                {canEdit && <TableCell align="right"><Box component="span" sx={srOnlySx}>{Locale.label("plans.servingPage.actions", "Actions")}</Box></TableCell>}
+                {tc.columns.map((c) => {
+                  if (c.builtIn) {
+                    const label = tc.relabeledIds.has(c.id) ? c.label : undefined;
+                    switch (c.id) {
+                      case "name": return <TableCell key={c.id}>{label ?? Locale.label("common.name")}</TableCell>;
+                      case "serviceDate": return <TableCell key={c.id}>{label ?? Locale.label("plans.planList.serviceDate", "Service date")}</TableCell>;
+                      case "serviceOrder": return <TableCell key={c.id}>{label ?? Locale.label("plans.planList.serviceOrder")}</TableCell>;
+                      case "actions": return <TableCell key={c.id} align="right"><Box component="span" sx={srOnlySx}>{Locale.label("plans.servingPage.actions", "Actions")}</Box></TableCell>;
+                      default: return <TableCell key={c.id}>{c.label}</TableCell>;
+                    }
+                  }
+                  return (
+                    <TableCell key={c.id} align={c.align} sx={{ minWidth: c.width }} sortDirection={sortBy === c.id ? sortDirection : false}>
+                      {c.sortable !== false
+                        ? <TableSortLabel active={sortBy === c.id} direction={sortBy === c.id ? sortDirection : "asc"} onClick={() => handleSort(c.id)}>{c.label}</TableSortLabel>
+                        : c.label}
+                    </TableCell>
+                  );
+                })}
+                {tc.rowActions.length > 0 && <TableCell align="right" />}
               </TableRow>
             </TableHead>
             <TableBody>
-              {plans.map((p) => (
+              {sorted.map((p) => (
                 <TableRow key={p.id}>
-                  <TableCell>
-                    <Link component={RouterLink} to={`/serving/plans/${p.id}`} underline="hover" sx={{ fontWeight: 600 }}>
-                      {p.name}
-                    </Link>
-                    {p.lessonTrimWarning && (
-                      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.5, mt: 0.5, color: "warning.dark" }} data-testid="plan-lesson-trim-warning">
-                        <WarningIcon aria-label={Locale.label("plans.planList.lessonTrimWarning")} sx={{ fontSize: 16, mt: "2px" }} />
-                        <Typography variant="body2">{p.lessonTrimWarning}</Typography>
-                      </Box>
-                    )}
-                  </TableCell>
-                  <TableCell sx={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{p.serviceDate ? DateHelper.prettyDate(DateHelper.toDate(p.serviceDate)) : ""}</TableCell>
-                  <TableCell sx={{ color: "text.secondary" }}>{p.serviceOrder ? Locale.label("common.yes", "Yes") : Locale.label("common.no", "No")}</TableCell>
-                  {canEdit && (
-                    <TableCell align="right">
-                      <TextAction small onClick={() => setPlan(p)} aria-label={Locale.label("common.edit")}>{Locale.label("common.edit")}</TextAction>
-                    </TableCell>
-                  )}
+                  {tc.columns.map((c) => (c.builtIn
+                    ? <React.Fragment key={c.id}>{builtInCell(c.id, p)}</React.Fragment>
+                    : <CustomCell key={c.id} tc={tc} row={p} col={c} />))}
+                  {tc.rowActions.length > 0 && <TableCell align="right">{tc.renderRowActions(p)}</TableCell>}
                 </TableRow>
               ))}
             </TableBody>

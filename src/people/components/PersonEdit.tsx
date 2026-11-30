@@ -1,12 +1,10 @@
 import React, { useState, memo, useCallback } from "react";
-import { useForm, Controller, useFormState } from "react-hook-form";
+import { useForm, Controller, useFormState, useWatch } from "react-hook-form";
 import { MuiTelInput } from "mui-tel-input";
 import { B1AdminPersonHelper, DuplicateDialog, UpdateHouseHold } from ".";
 import { type PersonInterface } from "@churchapps/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { PersonHelper, DateHelper, ApiHelper, Loading, ErrorMessages, Locale, PersonAvatar, UserHelper } from "@churchapps/apphelper";
-import { QuestionEdit } from "@churchapps/apphelper/forms";
-import { type QuestionInterface, type AnswerInterface } from "@churchapps/helpers";
 import { GdprActions } from "./GdprActions";
 import { FormCard } from "../../components/ui";
 import { useConfirmDelete } from "../../hooks";
@@ -16,11 +14,11 @@ import { Autocomplete, Button, FormControl, Grid, InputLabel, MenuItem, Select, 
 import { getMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
 import { CampusSelect } from "../../components/CampusSelect";
 import { GRADE_OPTIONS } from "../../helpers/GradeOptions";
-import { type PersonFieldInterface, type PersonFieldValueInterface } from "../../helpers/Interfaces";
-import { parseFieldChoices } from "../../helpers/PersonFieldHelper";
 import { AppDatePicker } from "../../components";
 import { parseTitleOptions } from "../../helpers/PersonConstants";
 import { normalizePhone } from "../helpers/PhoneFormatHelper";
+import { OBJECT_TYPES, getNestedValue } from "@churchapps/customizations";
+import { CustomSlot, useEditScreenFields, useFormCustomization } from "../../customizations";
 
 export { formattedPhoneNumber, normalizePhone } from "../helpers/PhoneFormatHelper";
 
@@ -70,8 +68,6 @@ export const PersonEdit = memo((props: Props) => {
   const [modalTitle, setModalTitle] = useState("");
   const [members, setMembers] = useState<PersonInterface[] | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [customFields, setCustomFields] = useState<PersonFieldInterface[]>([]);
-  const [customValues, setCustomValues] = useState<Record<string, string>>({});
   const [saveErrors, setSaveErrors] = useState<string[]>([]);
   const [duplicates, setDuplicates] = useState<PersonInterface[] | null>(null);
   const [pendingPerson, setPendingPerson] = useState<PersonInterface | null>(null);
@@ -87,6 +83,34 @@ export const PersonEdit = memo((props: Props) => {
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
   const { errors } = useFormState({ control });
+
+  // Church customizations for this form (person.edit). With none, every helper below is a no-op. showIf sees the
+  // live form: the typed native values over the record, plus the custom values being edited.
+  const extra = useEditScreenFields({ screenId: "person.edit", entityId: props.person?.id, record: props.person });
+  const watched = useWatch({ control }) as Partial<PersonFormValues>;
+  const liveScope = React.useMemo(() => {
+    const record = (extra.scope.person || {}) as Record<string, unknown>;
+    const live = (watched || {}) as Record<string, unknown>;
+    const merged: Record<string, unknown> = { ...record, ...live };
+    for (const k of ["name", "contactInfo"]) merged[k] = { ...(record[k] as object || {}), ...(live[k] as object || {}) };
+    return { ...extra.scope, person: merged };
+  }, [extra.scope, watched]);
+  const fc = useFormCustomization("person.edit", liveScope);
+  const ov = fc.field;
+  const hid = (path: string) => ov(path).hidden;
+  const lbl = (path: string, fallback: string) => ov(path).label ?? fallback;
+  const nativeLabel = (path: string) => ov(path).label ?? OBJECT_TYPES.person.nativeFields.find((f) => f.path === path)?.label ?? path;
+  const req = (path: string) => (ov(path).required ? { required: `${nativeLabel(path)} ${Locale.label("common.isRequired", "is required")}` } : undefined);
+  const fp = (path: string) => {
+    const o = ov(path);
+    const hasError = !!getNestedValue(errors, path.split(".").slice(1));
+    return {
+      ...(o.placeholder !== undefined ? { placeholder: o.placeholder } : {}),
+      ...(o.helperText !== undefined && !hasError ? { helperText: o.helperText } : {}),
+      ...(o.readOnly ? { disabled: true } : {}),
+      ...(o.required ? { required: true } : {})
+    };
+  };
 
   // Full reset only when the person changes; localPhones resolves after the form is
   // editable, so a full reset on that flip would wipe whatever was typed meanwhile.
@@ -111,28 +135,13 @@ export const PersonEdit = memo((props: Props) => {
     });
   }, [localPhones, props.person, getValues, resetField]);
 
-  React.useEffect(() => {
-    ApiHelper.get("/personfields", "MembershipApi")
-      .then((data: PersonFieldInterface[]) => setCustomFields(data || []))
-      .catch(() => setCustomFields([]));
-  }, []);
-
-  React.useEffect(() => {
-    if (!props.person?.id) return;
-    ApiHelper.get(`/personfieldvalues/person/${props.person.id}`, "MembershipApi")
-      .then((data: PersonFieldValueInterface[]) => {
-        const map: Record<string, string> = {};
-        (data || []).forEach((v) => { if (v.fieldId) map[v.fieldId] = v.value || ""; });
-        setCustomValues(map);
-      })
-      .catch(() => setCustomValues({}));
-  }, [props.person?.id]);
-
-  const saveCustomFields = useCallback(async () => {
-    if (customFields.length === 0 || !props.person?.id) return;
-    const payload = customFields.map((f) => ({ personId: props.person.id, fieldId: f.id, value: customValues[f.id || ""] || "" }));
-    await ApiHelper.post("/personfieldvalues", payload, "MembershipApi");
-  }, [customFields, customValues, props.person?.id]);
+  // Every custom field on this form comes from a customization pack placing it in a person.edit slot
+  // (before.name, after.demographics, after.contact, custom.sections); extra.save stores those values.
+  const saveCustomFields = useCallback(async (personId?: string) => {
+    const id = personId || props.person?.id;
+    if (!id) return;
+    await extra.save(id);
+  }, [props.person?.id, extra.save]);
 
   const e = errors;
   const summaryErrors: string[] = React.useMemo(() => {
@@ -140,8 +149,14 @@ export const PersonEdit = memo((props: Props) => {
     if (e.name?.first?.message) errs.push(e.name.first.message);
     if (e.name?.last?.message) errs.push(e.name.last.message);
     if (e.contactInfo?.email?.message) errs.push(e.contactInfo.email.message);
+    // Fields a church made required.
+    Object.keys(fc.overrides).forEach((path) => {
+      if (!path.startsWith("person.") || ["person.name.first", "person.name.last", "person.contactInfo.email"].includes(path)) return;
+      const message = (getNestedValue(e, path.split(".").slice(1)) as { message?: string } | undefined)?.message;
+      if (message) errs.push(message);
+    });
     return errs;
-  }, [errors]);
+  }, [errors, fc.overrides]);
 
   const fetchMembers = useCallback(() => {
     if (props.person.householdId != null) {
@@ -156,6 +171,7 @@ export const PersonEdit = memo((props: Props) => {
     Object.assign(p, values);
     // "" = the Unassigned option; store as null so it matches campusId IS NULL.
     if (!p.campusId) p.campusId = null as unknown as string;
+    Object.assign(p, extra.applyNative(p));
     if (p.contactInfo) {
       // A phone the user never touched still holds the normalized form default; keep the stored string.
       (["homePhone", "workPhone", "mobilePhone"] as const).forEach((field) => {
@@ -167,13 +183,13 @@ export const PersonEdit = memo((props: Props) => {
       p.contactInfo.mobilePhone = ((p.contactInfo.mobilePhone?.length ?? 0) <= 4 ? null : p.contactInfo.mobilePhone) as unknown as string;
     }
     return p;
-  }, [props.person, localPhones]);
+  }, [props.person, localPhones, extra.applyNative]);
 
   const updatePerson = useCallback(async (p: PersonInterface) => {
     try {
-      await ApiHelper.post("/people/", [p], "MembershipApi");
+      const saved: PersonInterface[] = await ApiHelper.post("/people/", [p], "MembershipApi");
       if (B1AdminPersonHelper.getExpandedPersonObject(p).id === context?.person?.id) context?.setPerson(p);
-      await saveCustomFields();
+      await saveCustomFields(saved?.[0]?.id || p.id);
       setSaveErrors([]);
       props.updatedFunction();
     } catch (error) {
@@ -206,6 +222,8 @@ export const PersonEdit = memo((props: Props) => {
   }), [props.person]);
 
   const onValid = useCallback(async (values: PersonFormValues) => {
+    const extraErrors = extra.validate();
+    if (extraErrors.length) { setSaveErrors(extraErrors); return; }
     setIsSubmitting(true);
     setSaveErrors([]);
     const p = buildPerson(values);
@@ -232,7 +250,7 @@ export const PersonEdit = memo((props: Props) => {
       return;
     }
     await updatePerson(p);
-  }, [members, updatePerson, buildPerson, checkDuplicates, getHouseholdChanges]);
+  }, [members, updatePerson, buildPerson, checkDuplicates, getHouseholdChanges, extra.validate]);
 
   const handleUseExisting = useCallback((existing: PersonInterface) => {
     setDuplicates(null);
@@ -295,6 +313,7 @@ export const PersonEdit = memo((props: Props) => {
       )}
       <UpdateHouseHold show={showUpdateAddressModal} title={modalTitle} text={modalText} onHide={() => setShowUpdateAddressModal(false)} handleNo={handleNo} handleYes={handleYes} />
       <FormCard id={props.id} icon="person" title={Locale.label("people.personEdit.persDet")} onCancel={props.updatedFunction} onDelete={handleDelete} onSave={handleSubmit(onValid)} isSubmitting={isSubmitting}
+        footerActions={<CustomSlot screenId="person.edit" slot="actions" layout="row" context={extra.slotContext} />}
         headerActions={
           <Button id="mergeButton" size="small" onClick={props.showMergeSearch} data-testid="merge-person-button" aria-label={Locale.label("people.personEdit.mergePersonAria")}>
             {Locale.label("people.personEdit.merge")}
@@ -312,126 +331,166 @@ export const PersonEdit = memo((props: Props) => {
           </Grid>
           <Grid size={{ sm: 1 }}></Grid>
           <Grid size={{ sm: 8 }}>
+            <CustomSlot screenId="person.edit" slot="before.name" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={3} sx={{ mb: 3 }}>{c}</Grid>} />
             <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 3 }}>
-                <Controller name="name.prefix" control={control} render={({ field }) => (
-                  <Autocomplete id="prefix" freeSolo sx={titleInputSx} options={titleOptions} value={field.value || ""} onInputChange={(_, val) => field.onChange(val)} renderInput={(params) => <TextField {...params} fullWidth label={Locale.label("person.prefix")} inputProps={{ ...params.inputProps, maxLength: 10 }} />} />
+              {!hid("person.name.prefix") && (
+                <Grid size={{ xs: 12, md: 3 }}>
+                  <Controller name="name.prefix" control={control} rules={req("person.name.prefix")} render={({ field }) => (
+                    <Autocomplete id="prefix" freeSolo sx={titleInputSx} options={titleOptions} value={field.value || ""} disabled={!!ov("person.name.prefix").readOnly} onInputChange={(_, val) => field.onChange(val)} renderInput={(params) => <TextField {...params} fullWidth label={lbl("person.name.prefix", Locale.label("person.prefix"))} {...fp("person.name.prefix")} error={!!e.name?.prefix} helperText={e.name?.prefix?.message || ov("person.name.prefix").helperText} inputProps={{ ...params.inputProps, maxLength: 10 }} />} />
+                  )} />
+                </Grid>
+              )}
+              {!hid("person.name.first") && (
+                <Grid size={{ xs: 12, md: 3 }}>
+                  <TextField fullWidth label={lbl("person.name.first", Locale.label("person.firstName"))} id="first" placeholder={Locale.label("placeholders.person.firstName")} data-testid="first-name-input" aria-label="First name" error={!!e.name?.first} helperText={e.name?.first?.message} {...fp("person.name.first")} {...register("name.first", { required: Locale.label("people.personEdit.firstReq") })} />
+                </Grid>
+              )}
+              {!hid("person.name.middle") && (
+                <Grid size={{ xs: 12, md: 3 }}>
+                  <TextField fullWidth label={lbl("person.name.middle", Locale.label("person.middleName"))} id="middle" placeholder={Locale.label("placeholders.person.middleName")} {...fp("person.name.middle")} {...register("name.middle", req("person.name.middle"))} />
+                </Grid>
+              )}
+              {!hid("person.name.last") && (
+                <Grid size={{ xs: 12, md: 3 }}>
+                  <TextField fullWidth label={lbl("person.name.last", Locale.label("person.lastName"))} id="last" placeholder={Locale.label("placeholders.person.lastName")} data-testid="last-name-input" aria-label="Last name" error={!!e.name?.last} helperText={e.name?.last?.message} {...fp("person.name.last")} {...register("name.last", { required: Locale.label("people.personEdit.lastReq") })} />
+                </Grid>
+              )}
+            </Grid>
+            <Grid container spacing={3}>
+              {!hid("person.contactInfo.email") && (
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <TextField fullWidth label={lbl("person.contactInfo.email", Locale.label("person.email"))} type="email" id="email" placeholder={Locale.label("placeholders.person.email")} data-testid="email-input" aria-label="Email address" error={!!e.contactInfo?.email} helperText={e.contactInfo?.email?.message} {...fp("person.contactInfo.email")} {...register("contactInfo.email", { validate: (v: string | undefined) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || Locale.label("people.personEdit.valEmail") })} />
+                </Grid>
+              )}
+              {!hid("person.nametagNotes") && (
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <TextField inputProps={{ maxLength: 20 }} fullWidth label={lbl("person.nametagNotes", Locale.label("people.personEdit.nameNote"))} id="nametagnotes" placeholder={Locale.label("placeholders.person.nameTag")} {...fp("person.nametagNotes")} {...register("nametagNotes", req("person.nametagNotes"))} />
+                </Grid>
+              )}
+              {!hid("person.donorNumber") && (
+                <Grid size={{ xs: 12, md: 4 }}>
+                  <TextField fullWidth label={lbl("person.donorNumber", Locale.label("people.personEdit.donorNumber"))} id="donorNumber" placeholder={Locale.label("placeholders.person.donorNumber")} data-testid="donor-number-input" aria-label="Donor number" {...fp("person.donorNumber")} {...register("donorNumber", req("person.donorNumber"))} />
+                </Grid>
+              )}
+            </Grid>
+          </Grid>
+        </Grid>
+
+        <Grid container spacing={3}>
+          {!hid("person.name.nick") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <TextField fullWidth id="nick" label={lbl("person.name.nick", Locale.label("person.nickName"))} placeholder={Locale.label("placeholders.person.nickname")} data-testid="nickname-input" aria-label="Nickname" {...fp("person.name.nick")} {...register("name.nick", req("person.name.nick"))} />
+            </Grid>
+          )}
+          {!hid("person.membershipStatus") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <FormControl fullWidth>
+                <InputLabel id="membershipStatus-label">{lbl("person.membershipStatus", Locale.label("person.membershipStatus"))}</InputLabel>
+                <Controller name="membershipStatus" control={control} rules={req("person.membershipStatus")} render={({ field }) => (
+                  <Select {...field} value={field.value ?? ""} id="membershipStatus" labelId="membershipStatus-label" label={lbl("person.membershipStatus", Locale.label("person.membershipStatus"))} data-testid="membership-status-select" aria-label="Membership status">
+                    {getMembershipStatusOptions().map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
+                  </Select>
                 )} />
-              </Grid>
-              <Grid size={{ xs: 12, md: 3 }}>
-                <TextField fullWidth label={Locale.label("person.firstName")} id="first" placeholder={Locale.label("placeholders.person.firstName")} data-testid="first-name-input" aria-label="First name" error={!!e.name?.first} helperText={e.name?.first?.message} {...register("name.first", { required: Locale.label("people.personEdit.firstReq") })} />
-              </Grid>
-              <Grid size={{ xs: 12, md: 3 }}>
-                <TextField fullWidth label={Locale.label("person.middleName")} id="middle" placeholder={Locale.label("placeholders.person.middleName")} {...register("name.middle")} />
-              </Grid>
-              <Grid size={{ xs: 12, md: 3 }}>
-                <TextField fullWidth label={Locale.label("person.lastName")} id="last" placeholder={Locale.label("placeholders.person.lastName")} data-testid="last-name-input" aria-label="Last name" error={!!e.name?.last} helperText={e.name?.last?.message} {...register("name.last", { required: Locale.label("people.personEdit.lastReq") })} />
-              </Grid>
+              </FormControl>
             </Grid>
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <TextField fullWidth label={Locale.label("person.email")} type="email" id="email" placeholder={Locale.label("placeholders.person.email")} data-testid="email-input" aria-label="Email address" error={!!e.contactInfo?.email} helperText={e.contactInfo?.email?.message} {...register("contactInfo.email", { validate: (v: string | undefined) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || Locale.label("people.personEdit.valEmail") })} />
-              </Grid>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <TextField inputProps={{ maxLength: 20 }} fullWidth label={Locale.label("people.personEdit.nameNote")} id="nametagnotes" placeholder={Locale.label("placeholders.person.nameTag")} {...register("nametagNotes")} />
-              </Grid>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <TextField fullWidth label={Locale.label("people.personEdit.donorNumber")} id="donorNumber" placeholder={Locale.label("placeholders.person.donorNumber")} data-testid="donor-number-input" aria-label="Donor number" {...register("donorNumber")} />
-              </Grid>
+          )}
+          {!hid("person.birthDate") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Controller name="birthDate" control={control} rules={req("person.birthDate")} render={({ field }) => (
+                <AppDatePicker fullWidth id="birthDate" InputLabelProps={{ shrink: true }} label={lbl("person.birthDate", Locale.label("person.birthDate"))} data-testid="birth-date-input" aria-label="Birth date" {...field} />
+              )} />
             </Grid>
-          </Grid>
+          )}
         </Grid>
 
         <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <TextField fullWidth id="nick" label={Locale.label("person.nickName")} placeholder={Locale.label("placeholders.person.nickname")} data-testid="nickname-input" aria-label="Nickname" {...register("name.nick")} />
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel id="membershipStatus-label">{Locale.label("person.membershipStatus")}</InputLabel>
-              <Controller name="membershipStatus" control={control} render={({ field }) => (
-                <Select {...field} value={field.value ?? ""} id="membershipStatus" labelId="membershipStatus-label" label={Locale.label("person.membershipStatus")} data-testid="membership-status-select" aria-label="Membership status">
-                  {getMembershipStatusOptions().map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
-                </Select>
+          {!hid("person.gender") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <FormControl fullWidth>
+                <InputLabel id="gender-label">{lbl("person.gender", Locale.label("person.gender"))}</InputLabel>
+                <Controller name="gender" control={control} rules={req("person.gender")} render={({ field }) => (
+                  <Select {...field} value={field.value ?? ""} id="gender" labelId="gender-label" label={lbl("person.gender", Locale.label("person.gender"))} data-testid="gender-select" aria-label="Gender">
+                    <MenuItem value="Unspecified">{Locale.label("person.unspecified")}</MenuItem>
+                    <MenuItem value="Male">{Locale.label("person.male")}</MenuItem>
+                    <MenuItem value="Female">{Locale.label("person.female")}</MenuItem>
+                  </Select>
+                )} />
+              </FormControl>
+            </Grid>
+          )}
+          {!hid("person.maritalStatus") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <FormControl fullWidth>
+                <InputLabel id="maritalStatus-label">{lbl("person.maritalStatus", Locale.label("person.maritalStatus"))}</InputLabel>
+                <Controller name="maritalStatus" control={control} rules={req("person.maritalStatus")} render={({ field }) => (
+                  <Select {...field} value={field.value ?? ""} id="maritalStatus" labelId="maritalStatus-label" label={lbl("person.maritalStatus", Locale.label("people.personEdit.maritalStatus"))} data-testid="marital-status-select" aria-label="Marital status">
+                    <MenuItem value="Unknown">{Locale.label("person.unknown")}</MenuItem>
+                    <MenuItem value="Single">{Locale.label("person.single")}</MenuItem>
+                    <MenuItem value="Married">{Locale.label("person.married")}</MenuItem>
+                    <MenuItem value="Divorced">{Locale.label("person.divorced")}</MenuItem>
+                    <MenuItem value="Widowed">{Locale.label("person.widowed")}</MenuItem>
+                  </Select>
+                )} />
+              </FormControl>
+            </Grid>
+          )}
+          {!hid("person.anniversary") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Controller name="anniversary" control={control} rules={req("person.anniversary")} render={({ field }) => (
+                <AppDatePicker fullWidth id="anniversary" InputLabelProps={{ shrink: true }} label={lbl("person.anniversary", Locale.label("person.anniversary"))} data-testid="anniversary-input" aria-label="Anniversary" {...field} />
               )} />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Controller name="birthDate" control={control} render={({ field }) => (
-              <AppDatePicker fullWidth id="birthDate" InputLabelProps={{ shrink: true }} label={Locale.label("person.birthDate")} data-testid="birth-date-input" aria-label="Birth date" {...field} />
-            )} />
-          </Grid>
+            </Grid>
+          )}
         </Grid>
 
         <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel id="gender-label">{Locale.label("person.gender")}</InputLabel>
-              <Controller name="gender" control={control} render={({ field }) => (
-                <Select {...field} value={field.value ?? ""} id="gender" labelId="gender-label" label={Locale.label("person.gender")} data-testid="gender-select" aria-label="Gender">
-                  <MenuItem value="Unspecified">{Locale.label("person.unspecified")}</MenuItem>
-                  <MenuItem value="Male">{Locale.label("person.male")}</MenuItem>
-                  <MenuItem value="Female">{Locale.label("person.female")}</MenuItem>
-                </Select>
-              )} />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel id="maritalStatus-label">{Locale.label("person.maritalStatus")}</InputLabel>
-              <Controller name="maritalStatus" control={control} render={({ field }) => (
-                <Select {...field} value={field.value ?? ""} id="maritalStatus" labelId="maritalStatus-label" label={Locale.label("people.personEdit.maritalStatus")} data-testid="marital-status-select" aria-label="Marital status">
-                  <MenuItem value="Unknown">{Locale.label("person.unknown")}</MenuItem>
-                  <MenuItem value="Single">{Locale.label("person.single")}</MenuItem>
-                  <MenuItem value="Married">{Locale.label("person.married")}</MenuItem>
-                  <MenuItem value="Divorced">{Locale.label("person.divorced")}</MenuItem>
-                  <MenuItem value="Widowed">{Locale.label("person.widowed")}</MenuItem>
-                </Select>
-              )} />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Controller name="anniversary" control={control} render={({ field }) => (
-              <AppDatePicker fullWidth id="anniversary" InputLabelProps={{ shrink: true }} label={Locale.label("person.anniversary")} data-testid="anniversary-input" aria-label="Anniversary" {...field} />
-            )} />
-          </Grid>
+          {!hid("person.campusId") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <CampusSelect control={control} label={ov("person.campusId").label} />
+            </Grid>
+          )}
+          {!hid("person.grade") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <FormControl fullWidth>
+                <InputLabel id="grade-label">{lbl("person.grade", Locale.label("person.grade"))}</InputLabel>
+                <Controller name="grade" control={control} rules={req("person.grade")} render={({ field }) => (
+                  <Select {...field} displayEmpty value={field.value ?? ""} id="grade" labelId="grade-label" label={lbl("person.grade", Locale.label("person.grade"))} data-testid="grade-select" aria-label="Grade">
+                    <MenuItem value="">{Locale.label("person.unspecified")}</MenuItem>
+                    {GRADE_OPTIONS.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+                  </Select>
+                )} />
+              </FormControl>
+            </Grid>
+          )}
+          {!hid("person.school") && (
+            <Grid size={{ xs: 12, md: 4 }}>
+              <TextField fullWidth id="school" label={lbl("person.school", Locale.label("person.school"))} data-testid="school-input" aria-label="School" {...fp("person.school")} {...register("school", req("person.school"))} />
+            </Grid>
+          )}
         </Grid>
-
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <CampusSelect control={control} />
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl fullWidth>
-              <InputLabel id="grade-label">{Locale.label("person.grade")}</InputLabel>
-              <Controller name="grade" control={control} render={({ field }) => (
-                <Select {...field} displayEmpty value={field.value ?? ""} id="grade" labelId="grade-label" label={Locale.label("person.grade")} data-testid="grade-select" aria-label="Grade">
-                  <MenuItem value="">{Locale.label("person.unspecified")}</MenuItem>
-                  {GRADE_OPTIONS.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
-                </Select>
-              )} />
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <TextField fullWidth id="school" label={Locale.label("person.school")} data-testid="school-input" aria-label="School" {...register("school")} />
-          </Grid>
-        </Grid>
+        <CustomSlot screenId="person.edit" slot="after.demographics" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={3}>{c}</Grid>} />
 
         <Grid container spacing={3}>
           <Grid size={{ md: 8 }}>
             <div className="section">{Locale.label("person.address")}</div>
-            <TextField fullWidth id="address1" label={Locale.label("person.line1")} placeholder={Locale.label("placeholders.person.address1")} data-testid="address1-input" aria-label="Address line 1" {...register("contactInfo.address1")} />
-            <TextField fullWidth id="address2" label={Locale.label("person.line2")} placeholder={Locale.label("placeholders.person.address2")} data-testid="address2-input" aria-label="Address line 2" {...register("contactInfo.address2")} />
+            {!hid("person.contactInfo.address1") && <TextField fullWidth id="address1" label={lbl("person.contactInfo.address1", Locale.label("person.line1"))} placeholder={Locale.label("placeholders.person.address1")} data-testid="address1-input" aria-label="Address line 1" {...fp("person.contactInfo.address1")} {...register("contactInfo.address1", req("person.contactInfo.address1"))} />}
+            {!hid("person.contactInfo.address2") && <TextField fullWidth id="address2" label={lbl("person.contactInfo.address2", Locale.label("person.line2"))} placeholder={Locale.label("placeholders.person.address2")} data-testid="address2-input" aria-label="Address line 2" {...fp("person.contactInfo.address2")} {...register("contactInfo.address2", req("person.contactInfo.address2"))} />}
             <Grid container spacing={3}>
-              <Grid size={{ xs: 6 }}>
-                <TextField fullWidth id="city" label={Locale.label("person.city")} placeholder={Locale.label("placeholders.person.city")} data-testid="city-input" aria-label="City" {...register("contactInfo.city")} />
-              </Grid>
-              <Grid size={{ xs: 3 }}>
-                <TextField fullWidth id="state" label={Locale.label("person.state")} placeholder={Locale.label("placeholders.person.state")} data-testid="state-input" aria-label="State" {...register("contactInfo.state")} />
-              </Grid>
-              <Grid size={{ xs: 3 }}>
-                <TextField fullWidth id="zip" label={Locale.label("person.zip")} placeholder={Locale.label("placeholders.person.zip")} data-testid="zip-input" aria-label="ZIP code" {...register("contactInfo.zip")} />
-              </Grid>
+              {!hid("person.contactInfo.city") && (
+                <Grid size={{ xs: 6 }}>
+                  <TextField fullWidth id="city" label={lbl("person.contactInfo.city", Locale.label("person.city"))} placeholder={Locale.label("placeholders.person.city")} data-testid="city-input" aria-label="City" {...fp("person.contactInfo.city")} {...register("contactInfo.city", req("person.contactInfo.city"))} />
+                </Grid>
+              )}
+              {!hid("person.contactInfo.state") && (
+                <Grid size={{ xs: 3 }}>
+                  <TextField fullWidth id="state" label={lbl("person.contactInfo.state", Locale.label("person.state"))} placeholder={Locale.label("placeholders.person.state")} data-testid="state-input" aria-label="State" {...fp("person.contactInfo.state")} {...register("contactInfo.state", req("person.contactInfo.state"))} />
+                </Grid>
+              )}
+              {!hid("person.contactInfo.zip") && (
+                <Grid size={{ xs: 3 }}>
+                  <TextField fullWidth id="zip" label={lbl("person.contactInfo.zip", Locale.label("person.zip"))} placeholder={Locale.label("placeholders.person.zip")} data-testid="zip-input" aria-label="ZIP code" {...fp("person.contactInfo.zip")} {...register("contactInfo.zip", req("person.contactInfo.zip"))} />
+                </Grid>
+              )}
             </Grid>
           </Grid>
 
@@ -461,12 +520,16 @@ export const PersonEdit = memo((props: Props) => {
           </Grid>
         </Grid>
 
+        <CustomSlot screenId="person.edit" slot="after.contact" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={3}>{c}</Grid>} />
+
         <Grid container spacing={3} sx={{ mt: 2 }}>
-          <Grid size={12}>
-            <Controller name="optedOut" control={control} render={({ field }) => (
-              <FormControlLabel control={<Checkbox checked={field.value ?? false} onChange={(ev) => field.onChange(ev.target.checked)} data-testid="opt-out-checkbox" />} label={Locale.label("profile.profilePage.noDirect")} />
-            )} />
-          </Grid>
+          {!hid("person.optedOut") && (
+            <Grid size={12}>
+              <Controller name="optedOut" control={control} rules={req("person.optedOut")} render={({ field }) => (
+                <FormControlLabel control={<Checkbox checked={field.value ?? false} onChange={(ev) => field.onChange(ev.target.checked)} data-testid="opt-out-checkbox" />} label={lbl("person.optedOut", Locale.label("profile.profilePage.noDirect"))} />
+              )} />
+            </Grid>
+          )}
           <Grid size={12}>
             <Controller name="disablePrivateMessages" control={control} render={({ field }) => (
               <FormControlLabel control={<Checkbox checked={field.value ?? false} onChange={(ev) => field.onChange(ev.target.checked)} data-testid="disable-private-messages-checkbox" />} label={Locale.label("people.personEdit.disablePrivateMessages", "Disable private messages")} />
@@ -474,22 +537,7 @@ export const PersonEdit = memo((props: Props) => {
           </Grid>
         </Grid>
 
-        {customFields.length > 0 && (
-          <Grid container spacing={3} sx={{ mt: 1 }} data-testid="person-custom-fields">
-            <Grid size={12}>
-              <div className="section">{Locale.label("people.personEdit.customFields")}</div>
-            </Grid>
-            {customFields.map((f) => {
-              const question = { id: f.id, title: f.name, fieldType: f.fieldType, choices: parseFieldChoices(f.choices) } as QuestionInterface;
-              const answer = { questionId: f.id, value: customValues[f.id || ""] || "" } as AnswerInterface;
-              return (
-                <Grid key={f.id} size={{ xs: 12, md: 4 }}>
-                  <QuestionEdit question={question} answer={answer} changeFunction={(id, value) => setCustomValues((prev) => ({ ...prev, [id]: value }))} />
-                </Grid>
-              );
-            })}
-          </Grid>
-        )}
+        <CustomSlot screenId="person.edit" slot="custom.sections" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={3} sx={{ mt: 2 }}>{c}</Grid>} />
         {props.person?.id && (
           <GdprActions personId={props.person.id} personName={props.person.name?.display || Locale.label("people.personPage.thisPerson")} onAnonymized={props.updatedFunction} />
         )}
