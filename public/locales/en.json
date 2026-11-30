@@ -1286,6 +1286,7 @@
     "choicesEdit": {
       "act": "Action",
       "choices": "Choices",
+      "sortAz": "Sort A–Z",
       "txt": "Text",
       "value": "Value"
     },
