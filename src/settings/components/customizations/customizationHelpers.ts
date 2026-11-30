@@ -5,7 +5,7 @@ import { ACTIVE_CUSTOMIZATIONS_QUERY_KEY, type CustomizationPackRow } from "../.
 import { BATCH_KEY } from "../../../customizations/hooks/useCustomFields";
 
 /** The manual authoring guide, with complete example packs (also fine to hand to an AI assistant). */
-export const CUSTOMIZATIONS_DOCS_URL = "https://github.com/ChurchApps/Packages/blob/main/customizations/CUSTOMIZATIONS.md";
+export const CUSTOMIZATIONS_DOCS_URL = "https://support.churchapps.org/docs/b1-admin/settings/customizations";
 
 export const PACKS_QUERY_KEY = ["/customizations", "MembershipApi"] as const;
 export const historyQueryKey = (packId: string) => ["/customizations/" + encodeURIComponent(packId) + "/history", "MembershipApi"] as const;

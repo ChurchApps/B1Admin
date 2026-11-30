@@ -19,7 +19,7 @@ const BG = "background-checks";
 const GL = "accounting-gl-codes";
 const CUSTOM = "zz-e2e-custom";
 const PACK_IDS = [BG, GL, CUSTOM];
-const DOCS_URL = "https://github.com/ChurchApps/Packages/blob/main/customizations/CUSTOMIZATIONS.md";
+const DOCS_URL = "https://support.churchapps.org/docs/b1-admin/settings/customizations";
 
 const PERSON_FIRST = "Zz";
 const PERSON_LAST = `Customizer${TS}`;
