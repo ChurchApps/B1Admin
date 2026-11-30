@@ -102,6 +102,11 @@ export const ApprovalsPage = () => {
     ApiHelper.delete("/events/" + id, "ContentApi").then(() => loadData());
   };
 
+  const deleteBooking = async (id: string) => {
+    if (!(await confirm(Locale.label("calendars.approvals.confirmDeleteBooking"), { confirmLabel: Locale.label("common.delete"), destructive: true }))) return;
+    ApiHelper.delete("/eventBookings/" + id, "ContentApi").then(() => loadData());
+  };
+
   if (!canResolve) return <PermissionDenied permissions={[Permissions.contentApi.content.edit]} />;
 
   const sectionHead = (title: string, count: number) => (
@@ -167,6 +172,14 @@ export const ApprovalsPage = () => {
     </>
   );
 
+  // #1729: booking rows get Edit and Delete like event rows; DELETE /eventBookings needs content edit.
+  const bookingActions = (b: EventBookingInterface) => (
+    <>
+      {b.eventId && <TextAction small onClick={() => setEditingEventId(b.eventId || "")} data-testid={`edit-booking-${b.id}`}>{Locale.label("common.edit")}</TextAction>}
+      {canEditContent && <TextAction small onClick={() => deleteBooking(b.id || "")} data-testid={`delete-booking-${b.id}`}>{Locale.label("common.delete")}</TextAction>}
+    </>
+  );
+
   const roomCell = (b: EventBookingInterface) => (
     <TableCell>
       {b.roomName || b.resourceName}
@@ -204,6 +217,7 @@ export const ApprovalsPage = () => {
                         {b.status === "approved"
                           ? <TextAction small onClick={() => resolveBooking(b.id || "", "reject")} data-testid={`reject-booking-${b.id}`}>{Locale.label("calendars.approvals.reject")}</TextAction>
                           : <TextAction small onClick={() => openApproveBooking(b.id || "")} data-testid={`approve-booking-${b.id}`}>{Locale.label("calendars.approvals.approve")}</TextAction>}
+                        {bookingActions(b)}
                       </VerbRow>
                     </TableCell>
                   </TableRow>
@@ -306,6 +320,7 @@ export const ApprovalsPage = () => {
                             <VerbRow sx={{ justifyContent: "flex-end" }}>
                               <TextAction small onClick={() => openApproveBooking(b.id || "")} data-testid={`approve-booking-${b.id}`}>{Locale.label("calendars.approvals.approve")}</TextAction>
                               <TextAction small onClick={() => resolveBooking(b.id || "", "reject")} data-testid={`reject-booking-${b.id}`}>{Locale.label("calendars.approvals.reject")}</TextAction>
+                              {bookingActions(b)}
                             </VerbRow>
                           </TableCell>
                         </TableRow>
