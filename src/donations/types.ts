@@ -4,6 +4,7 @@ import { type DonationInterface, type DonationStatus } from "@churchapps/helpers
 export type DonationRecord = Omit<DonationInterface, "status"> & {
   status?: DonationStatus | "refunded";
   enteredByName?: string;
+  entryTime?: string;
 };
 
 // A payment gateway event from GivingApi's /eventLog.

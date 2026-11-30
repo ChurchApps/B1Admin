@@ -226,6 +226,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
         date: (
           <TableCell key="date">
             <Typography variant="body2">{d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}</Typography>
+            {d.entryTime && <Typography variant="caption" color="text.secondary" sx={{ display: "block" }} data-testid="donation-entered-at">{Locale.label("donations.donations.enteredAt").replace("{time}", DateHelper.prettyDateTime(new Date(d.entryTime)))}</Typography>}
           </TableCell>
         ),
         memo: (
