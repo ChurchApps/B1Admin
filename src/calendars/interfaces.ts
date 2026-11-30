@@ -43,6 +43,7 @@ export interface EventBookingInterface {
   eventTitle?: string;
   eventStart?: Date | string;
   eventEnd?: Date | string;
+  eventExceptionDates?: (Date | string)[];
   eventRecurrenceRule?: string;
   conflicts?: ConflictInterface[];
 }
