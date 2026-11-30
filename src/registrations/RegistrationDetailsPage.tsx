@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Typography,
@@ -44,6 +44,7 @@ import { formatDateSafe } from "../helpers/DateFormatHelper";
 import { EventReminderEdit } from "../calendars/components/EventReminderEdit";
 import { ShareLinkDialog } from "../components/ShareLinkDialog";
 import { getPublicEventUrl } from "../helpers/EventLinkHelper";
+import { CustomCell, CustomSlot, TableColumnsButton, useCustomizations, useTableCustomization, type SlotContext } from "../customizations";
 import { type CommerceEventInterface, type CommerceRegistrationInterface, type RegistrationTypeInterface, type RegistrationSelectionInterface, type LoadedSelectionChoice } from "./registrationCommerce";
 
 const isActive = (status?: string) => status === "pending" || status === "confirmed";
@@ -334,18 +335,37 @@ export const RegistrationDetailsPage = () => {
     return <Box component="span" sx={{ textTransform: "capitalize" }}><StatusBadge tone={toneMap[status] || "neutral"}>{status}</StatusBadge></Box>;
   };
 
+  // Church customization: "registrations.overview" slots (the event is the record) and "registrations.list"
+  // columns / row actions on the roster. With neither, the page is unchanged.
+  const eventSlotContext = useMemo<SlotContext>(() => ({ entityType: "event", entityId: eventId, record: event ?? undefined, onSaved: () => { loadData(false); } }), [eventId, event]);
+  const { resolveScreen } = useCustomizations();
+  const hasHeaderActions = (resolveScreen("registrations.overview").slots["header.actions"] || []).length > 0;
+  const rosterColumns = [
+    { id: "name", label: Locale.label("registrations.registrationDetailsPage.name") },
+    { id: "members", label: Locale.label("registrations.registrationDetailsPage.members") },
+    { id: "type", label: Locale.label("registrations.commerce.type") },
+    { id: "paid", label: Locale.label("registrations.commerce.paidTotal") },
+    { id: "status", label: Locale.label("registrations.registrationDetailsPage.status") },
+    { id: "registeredDate", label: Locale.label("registrations.registrationDetailsPage.date") },
+    { id: "actions", label: "" }
+  ];
+  const tc = useTableCustomization({ tableId: "registrations.list", builtInColumns: rosterColumns, rows: visibleRegistrations, getRowId: (r: CommerceRegistrationInterface) => r.id, onSaved: () => loadData(false) });
+  const rosterHeaderSx: Record<string, typeof numericCellSx> = { members: numericCellSx, paid: numericCellSx };
+
   const getRows = () => visibleRegistrations.map((reg) => {
     const total = Number(reg.totalAmount) || 0;
     const paid = Number(reg.amountPaid) || 0;
     const balance = balanceOf(reg);
-    return (
-      <TableRow key={reg.id} data-testid="registration-row">
-        <TableCell>
+    const cells: Record<string, () => React.ReactNode> = {
+      name: () => (
+        <TableCell key="name">
           {getAttendeeNames(reg).join(", ") || Locale.label("registrations.registrationDetailsPage.unknown")}
         </TableCell>
-        <TableCell sx={numericCellSx}>{getPeopleCount(reg)}</TableCell>
-        <TableCell>{getTypeNames(reg)}</TableCell>
-        <TableCell sx={numericCellSx}>
+      ),
+      members: () => <TableCell key="members" sx={numericCellSx}>{getPeopleCount(reg)}</TableCell>,
+      type: () => <TableCell key="type">{getTypeNames(reg)}</TableCell>,
+      paid: () => (
+        <TableCell key="paid" sx={numericCellSx}>
           {total > 0 ? (
             <Stack direction="row" spacing={0.5} alignItems="center" justifyContent="flex-end">
               <Typography variant="body2">{money(paid)} / {money(total)}</Typography>
@@ -353,7 +373,9 @@ export const RegistrationDetailsPage = () => {
             </Stack>
           ) : ""}
         </TableCell>
-        <TableCell>
+      ),
+      status: () => (
+        <TableCell key="status">
           <Stack direction="row" spacing={0.5} alignItems="center">
             {getStatusChip(reg.status || "")}
             {reg.status === "waitlisted" && waitlistPos.get(reg.id || "") && (
@@ -361,29 +383,39 @@ export const RegistrationDetailsPage = () => {
             )}
           </Stack>
         </TableCell>
-        <TableCell>{reg.registeredDate ? new Date(reg.registeredDate).toLocaleDateString(DateHelper.locale) : ""}</TableCell>
-        <TableCell align="right" className="rowActions">
-          <AppIconButton label={Locale.label("registrations.commerce.registrationDetails")} icon={<ReceiptIcon />} onClick={() => setViewDetailId(reg.id || "")} />
-          {event?.formId && reg.formSubmissionId && (
-            <AppIconButton label={Locale.label("registrations.registrationDetailsPage.viewAnswers")} icon={<DescriptionIcon />} onClick={() => setViewSubmissionId(reg.formSubmissionId || "")} />
-          )}
-          {UserHelper.checkAccess(Permissions.contentApi.content.edit) && (
-            <>
-              {reg.status === "waitlisted" && (
-                <AppIconButton intent="add" label={Locale.label("registrations.commerce.promote")} icon={<PromoteIcon />} onClick={() => handlePromote(reg.id || "")} />
-              )}
-              {reg.status === "cancelled" ? (
-                <AppIconButton intent="add" label={Locale.label("registrations.registrationDetailsPage.restore")} icon={<RestoreIcon />} onClick={() => handleRestore(reg.id || "")} />
-              ) : (
-                <AppIconButton label={Locale.label("registrations.registrationDetailsPage.cancelRegistration")} icon={<CancelIcon />} onClick={() => handleCancel(reg.id || "")} />
-              )}
-              <AppIconButton intent="remove" label={Locale.label("common.delete")} icon={<DeleteIcon />} onClick={() => handleDelete(reg.id || "")} />
-            </>
-          )}
-        </TableCell>
+      ),
+      registeredDate: () => <TableCell key="registeredDate">{reg.registeredDate ? new Date(reg.registeredDate).toLocaleDateString(DateHelper.locale) : ""}</TableCell>,
+      actions: () => actionsCell(reg)
+    };
+    return (
+      <TableRow key={reg.id} data-testid="registration-row">
+        {tc.columns.map((c) => (c.builtIn ? cells[c.id]?.() ?? <TableCell key={c.id} /> : <CustomCell key={c.id} tc={tc} row={reg} col={c} />))}
+        {tc.rowActions.length > 0 && <TableCell align="right">{tc.renderRowActions(reg)}</TableCell>}
       </TableRow>
     );
   });
+
+  const actionsCell = (reg: CommerceRegistrationInterface) => (
+    <TableCell key="actions" align="right" className="rowActions">
+      <AppIconButton label={Locale.label("registrations.commerce.registrationDetails")} icon={<ReceiptIcon />} onClick={() => setViewDetailId(reg.id || "")} />
+      {event?.formId && reg.formSubmissionId && (
+        <AppIconButton label={Locale.label("registrations.registrationDetailsPage.viewAnswers")} icon={<DescriptionIcon />} onClick={() => setViewSubmissionId(reg.formSubmissionId || "")} />
+      )}
+      {UserHelper.checkAccess(Permissions.contentApi.content.edit) && (
+        <>
+          {reg.status === "waitlisted" && (
+            <AppIconButton intent="add" label={Locale.label("registrations.commerce.promote")} icon={<PromoteIcon />} onClick={() => handlePromote(reg.id || "")} />
+          )}
+          {reg.status === "cancelled" ? (
+            <AppIconButton intent="add" label={Locale.label("registrations.registrationDetailsPage.restore")} icon={<RestoreIcon />} onClick={() => handleRestore(reg.id || "")} />
+          ) : (
+            <AppIconButton label={Locale.label("registrations.registrationDetailsPage.cancelRegistration")} icon={<CancelIcon />} onClick={() => handleCancel(reg.id || "")} />
+          )}
+          <AppIconButton intent="remove" label={Locale.label("common.delete")} icon={<DeleteIcon />} onClick={() => handleDelete(reg.id || "")} />
+        </>
+      )}
+    </TableCell>
+  );
 
   if (denied) return denied;
   if (loading && !event) return <Box sx={{ p: 3, textAlign: "center" }}><Loading /></Box>;
@@ -401,7 +433,10 @@ export const RegistrationDetailsPage = () => {
       <Typography id="page-header-subtitle" color="text.secondary" sx={{ mt: 0.5 }}>
         {formatDateSafe(event.start) || Locale.label("registrations.registrationDetailsPage.subtitle")}
       </Typography>
-      <RecordActions sx={{ mt: 2 }} buttons={canEdit && view !== "settings" && <Button variant="contained" onClick={() => setView("settings")} data-testid="registration-settings-button">{Locale.label("registrations.registrationDetailsPage.editSettings", "Edit settings")}</Button>}>
+      <RecordActions sx={{ mt: 2 }} buttons={<>
+        {canEdit && view !== "settings" && <Button variant="contained" onClick={() => setView("settings")} data-testid="registration-settings-button">{Locale.label("registrations.registrationDetailsPage.editSettings", "Edit settings")}</Button>}
+        {hasHeaderActions && <CustomSlot screenId="registrations.overview" slot="header.actions" layout="row" context={eventSlotContext} />}
+      </>}>
         {view === "settings" && <TextAction small onClick={() => setView("")} data-testid="registration-roster-button">{Locale.label("registrations.registrationDetailsPage.registrations")}</TextAction>}
         <TextAction small to="/registrations" component={Link} data-testid="registration-back-to-list">{Locale.label("registrations.registrationsPage.title")}</TextAction>
       </RecordActions>
@@ -440,6 +475,7 @@ export const RegistrationDetailsPage = () => {
           )}
           <Button startIcon={<ShareIcon />} variant="outlined" onClick={() => setSharing(true)} data-testid="registration-share-button">{Locale.label("registrations.registrationDetailsPage.share")}</Button>
           <Button startIcon={<DownloadIcon />} onClick={handleExportCSV}>{Locale.label("registrations.registrationDetailsPage.exportCsv")}</Button>
+          {tc.active && <TableColumnsButton tableId="registrations.list" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} lockedIds={["name"]} />}
         </Stack>
       )}>
       {reminderResult && (
@@ -484,13 +520,10 @@ export const RegistrationDetailsPage = () => {
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell>{Locale.label("registrations.registrationDetailsPage.name")}</TableCell>
-                <TableCell sx={numericCellSx}>{Locale.label("registrations.registrationDetailsPage.members")}</TableCell>
-                <TableCell>{Locale.label("registrations.commerce.type")}</TableCell>
-                <TableCell sx={numericCellSx}>{Locale.label("registrations.commerce.paidTotal")}</TableCell>
-                <TableCell>{Locale.label("registrations.registrationDetailsPage.status")}</TableCell>
-                <TableCell>{Locale.label("registrations.registrationDetailsPage.date")}</TableCell>
-                <TableCell align="right" />
+                {tc.columns.map((c) => (c.builtIn
+                  ? <TableCell key={c.id} align={c.id === "actions" ? "right" : undefined} sx={rosterHeaderSx[c.id]}>{c.label}</TableCell>
+                  : <TableCell key={c.id} align={c.align} sx={{ minWidth: c.width }}>{c.label}</TableCell>))}
+                {tc.rowActions.length > 0 && <TableCell />}
               </TableRow>
             </TableHead>
             <TableBody>{getRows()}</TableBody>
@@ -510,7 +543,13 @@ export const RegistrationDetailsPage = () => {
               <Box><BackVerb name={Locale.label("registrations.registrationDetailsPage.registrations")} onClick={() => setView("")} data-testid="registration-record-back" /></Box>
               <RegistrationSettingsEdit event={event} onUpdate={() => { setView(""); loadData(); }} />
             </>
-          ) : roster}
+          ) : (
+            <>
+              <CustomSlot screenId="registrations.overview" slot="summary.top" context={eventSlotContext} />
+              {roster}
+              <CustomSlot screenId="registrations.overview" slot="summary.bottom" context={eventSlotContext} />
+            </>
+          )}
         </RecordLayout>
       </PageContainer>
       {showAddAttendee && (

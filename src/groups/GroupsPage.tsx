@@ -12,12 +12,15 @@ import { useConfirmDelete, useSortableData } from "../hooks";
 import { canSeeConfidentialGroups, getPublicGroupsUrl } from "../helpers";
 import { useCampuses } from "../hooks/useCampuses";
 import { ShareLinkDialog } from "../components/ShareLinkDialog";
+import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization } from "../customizations";
 
 const EXPORT_LABEL_KEYS = [
   "id", "churchId", "campusId", "categoryName", "joinPolicy", "labelCount", "memberCount", "meetingLocation", "meetingTime", "name", "labels", "tags"
 ];
 
 const VISIBLE_CATEGORIES = 5;
+
+const groupRowId = (g: GroupInterface) => g.id;
 
 const formatHeader = (key: string): string => {
   if (EXPORT_LABEL_KEYS.indexOf(key) > -1) return Locale.label("groups.export." + key);
@@ -70,7 +73,20 @@ const GroupsPage = () => {
   const visibleGroups = searchedGroups
     .filter((g) => !activeCategory || g.categoryName === activeCategory)
     .filter((g) => !activeCampus || g.campusId === activeCampus);
-  const { sorted: sortedGroups, sortBy, sortDirection, handleSort } = useSortableData(visibleGroups);
+  // Church table customization; with none, the columns are exactly the built-ins below.
+  const tc = useTableCustomization({
+    tableId: "groups.list",
+    builtInColumns: [
+      { id: "name", label: Locale.label("common.name"), bind: "group.name", sortable: true },
+      { id: "memberCount", label: Locale.label("groups.groupsPage.ppl"), bind: "group.memberCount", sortable: true },
+      { id: "actions", label: "" }
+    ],
+    rows: groups,
+    getRowId: groupRowId
+  });
+  // The restore column only exists in the archive.
+  const columns = tc.columns.filter((c) => c.id !== "actions" || showArchived);
+  const { sorted: sortedGroups, sortBy, sortDirection, handleSort } = useSortableData(visibleGroups, tc.defaultSort?.column || "", tc.defaultSort?.direction || "asc", tc.comparators);
   const filtersActive = !!query || !!activeCategory || !!activeCampus;
   const clearFilters = () => {
     setSearchText("");
@@ -125,12 +141,18 @@ const GroupsPage = () => {
 
     return formattedExport;
   });
+  // Custom columns export under their own headers.
+  const exportHeaders = tc.getExportHeaders();
+  if (exportHeaders.length) {
+    const customRows = tc.getExportData(groups.map(() => ({})), groups);
+    exportData.forEach((row, i) => exportHeaders.forEach((h) => { row[h.label] = customRows[i]?.[h.key] ?? ""; }));
+  }
 
   const getRows = () => {
     if (sortedGroups.length === 0) {
       return (
         <TableRow key="0">
-          <TableCell colSpan={showArchived ? 3 : 2}>{filtersActive ? Locale.label("groups.groupsPage.noMatchMsg") : Locale.label("groups.groupsPage.noGroupMsg")}</TableCell>
+          <TableCell colSpan={columns.length + (tc.rowActions.length ? 1 : 0)}>{filtersActive ? Locale.label("groups.groupsPage.noMatchMsg") : Locale.label("groups.groupsPage.noGroupMsg")}</TableCell>
         </TableRow>
       );
     }
@@ -139,26 +161,46 @@ const GroupsPage = () => {
       const memberCount = g.memberCount === 1 ? Locale.label("groups.groupsPage.pers") : (g.memberCount || 0).toString() + Locale.label("groups.groupsPage.spPpl");
       const labels = (g.labelArray || []).filter((l) => l && l.trim());
       const subLine = [g.categoryName, ...labels].filter(Boolean).join(" · ");
+      const builtInCell = (id: string) => {
+        switch (id) {
+          case "name":
+            return (
+              <TableCell key={id} sx={{ py: 1.5 }}>
+                <Link component={RouterLink} to={"/groups/" + (g.id || "")} underline="hover" sx={{ typography: "body1", fontWeight: 500, color: "text.primary" }}>{g.name}</Link>
+                {subLine && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>{subLine}</Typography>}
+              </TableCell>
+            );
+          case "memberCount":
+            return <TableCell key={id} sx={{ ...numericCellSx, color: "text.secondary", whiteSpace: "nowrap" }}>{memberCount}</TableCell>;
+          case "actions":
+            return (
+              <TableCell key={id} align="right" className="rowActions">
+                {canEditGroups && (
+                  <TextAction small onClick={() => handleRestore(g)} data-testid={`restore-group-${g.id}`}>
+                    {Locale.label("groups.groupsPage.restore")}
+                  </TextAction>
+                )}
+              </TableCell>
+            );
+          default:
+            return <TableCell key={id} />;
+        }
+      };
       return (
         <TableRow key={g.id}>
-          <TableCell sx={{ py: 1.5 }}>
-            <Link component={RouterLink} to={"/groups/" + (g.id || "")} underline="hover" sx={{ typography: "body1", fontWeight: 500, color: "text.primary" }}>{g.name}</Link>
-            {subLine && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>{subLine}</Typography>}
-          </TableCell>
-          <TableCell sx={{ ...numericCellSx, color: "text.secondary", whiteSpace: "nowrap" }}>{memberCount}</TableCell>
-          {showArchived && (
-            <TableCell align="right" className="rowActions">
-              {canEditGroups && (
-                <TextAction small onClick={() => handleRestore(g)} data-testid={`restore-group-${g.id}`}>
-                  {Locale.label("groups.groupsPage.restore")}
-                </TextAction>
-              )}
-            </TableCell>
-          )}
+          {columns.map((c) => (c.builtIn ? builtInCell(c.id) : <CustomCell key={c.id} tc={tc} row={g} col={c} />))}
+          {tc.rowActions.length > 0 && <TableCell align="right">{tc.renderRowActions(g)}</TableCell>}
         </TableRow>
       );
     });
   };
+
+  const headerColumns = toSortableColumns(tc, {
+    name: { label: Locale.label("common.name"), sortable: true },
+    memberCount: { label: Locale.label("groups.groupsPage.ppl"), align: "right", sortable: true },
+    actions: { label: "", align: "right" }
+  }).filter((c) => c.key !== "actions" || showArchived)
+    .map((c) => (c.key === ROW_ACTIONS_COLUMN || c.key === "actions" ? { ...c, sortable: false } : c));
 
   const archivedPill = canEditGroups && (
     <Box
@@ -216,7 +258,7 @@ const GroupsPage = () => {
           </Stack>
         )}
         {groups.length > 0 && (
-          <ResultsBar>
+          <ResultsBar end={tc.active ? <TableColumnsButton tableId="groups.list" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} lockedIds={["name"]} /> : undefined}>
             <Typography variant="body2" color="text.secondary">
               {Locale.label("groups.groupsPage.resultCount", "{shown} of {total} groups").replace("{shown}", visibleGroups.length.toString()).replace("{total}", groups.length.toString())}
             </Typography>
@@ -228,11 +270,7 @@ const GroupsPage = () => {
             <Table>
               {groups.length > 0 && (
                 <SortableTableHead
-                  columns={[
-                    { key: "name", label: Locale.label("common.name"), sortable: true },
-                    { key: "memberCount", label: Locale.label("groups.groupsPage.ppl"), align: "right" as const, sortable: true },
-                    ...(showArchived ? [{ key: "actions", label: "", align: "right" as const }] : [])
-                  ]}
+                  columns={headerColumns}
                   sortBy={sortBy}
                   sortDirection={sortDirection}
                   onSort={handleSort}

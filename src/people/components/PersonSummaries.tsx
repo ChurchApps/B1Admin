@@ -43,17 +43,19 @@ const plainTableSx = { "& .MuiTableCell-root": { pl: 0, pr: 2 }, "& .MuiTableCel
 
 interface AttendanceProps {
   personId: string;
+  /** The church's label for the section (customizations); defaults to the localized one. */
+  title?: string;
   onViewAll: () => void;
   onPrint: () => void;
 }
 
-export const PersonAttendanceSummary: React.FC<AttendanceProps> = ({ personId, onViewAll, onPrint }) => {
+export const PersonAttendanceSummary: React.FC<AttendanceProps> = ({ personId, onViewAll, onPrint, title: titleProp }) => {
   const records = useQuery<AttendanceRecordInterface[]>({
     queryKey: ["/attendancerecords?personId=" + personId, "AttendanceApi"],
     enabled: !UniqueIdHelper.isMissing(personId)
   });
   const groups = useQuery<GroupInterface[]>({ queryKey: ["/groups", "MembershipApi"], placeholderData: [] });
-  const title = Locale.label("people.personNavigation.attendance");
+  const title = titleProp ?? Locale.label("people.personNavigation.attendance");
 
   const summary = useMemo(() => {
     const today = new Date();
@@ -167,9 +169,10 @@ interface GivingProps {
   onViewAll: () => void;
   onLogGift?: () => void;
   hidden?: boolean;
+  title?: string;
 }
 
-export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, householdMembers, onViewAll, onLogGift, hidden }) => {
+export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, householdMembers, onViewAll, onLogGift, hidden, title: titleProp }) => {
   const [currency, setCurrency] = React.useState("usd");
   // The church's hideGivingOnPerson setting keeps amounts off the record (and unfetched) until someone asks for them.
   const [revealed, setRevealed] = React.useState(false);
@@ -185,7 +188,7 @@ export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, household
   const isLoading = results.some((r) => r.isLoading);
   const isError = results.some((r) => r.isError);
   const year = new Date().getFullYear();
-  const title = Locale.label("people.personNavigation.donations");
+  const title = titleProp ?? Locale.label("people.personNavigation.donations");
   const household = donors.length > 1;
 
   const { yearRows, total, lastGift } = (() => {
@@ -275,13 +278,13 @@ export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, household
   return <Section id="person-giving-heading" title={title} testId="person-giving-section">{body()}</Section>;
 };
 
-export const PersonGroupsSummary: React.FC<{ personId: string }> = ({ personId }) => {
+export const PersonGroupsSummary: React.FC<{ personId: string; title?: string }> = ({ personId, title: titleProp }) => {
   // joinDate is returned by the Api but not on the published GroupMemberInterface yet.
   const groupMembers = useQuery<(GroupMemberInterface & { joinDate?: Date | string })[]>({
     queryKey: ["/groupmembers?personId=" + personId, "MembershipApi"],
     enabled: !UniqueIdHelper.isMissing(personId)
   });
-  const title = Locale.label("people.personNavigation.groups");
+  const title = titleProp ?? Locale.label("people.personNavigation.groups");
 
   const body = () => {
     if (groupMembers.isLoading) return <Loading size="sm" />;
@@ -318,9 +321,10 @@ export const PersonGroupsSummary: React.FC<{ personId: string }> = ({ personId }
 interface NotesProps {
   conversationId: string;
   onViewAll: () => void;
+  title?: string;
 }
 
-export const PersonNotesSummary: React.FC<NotesProps> = ({ conversationId, onViewAll }) => {
+export const PersonNotesSummary: React.FC<NotesProps> = ({ conversationId, onViewAll, title }) => {
   const [messages, setMessages] = React.useState<MessageInterface[] | null>(null);
 
   React.useEffect(() => {
@@ -374,19 +378,20 @@ export const PersonNotesSummary: React.FC<NotesProps> = ({ conversationId, onVie
     );
   };
 
-  return <Section id="person-notes-heading" title={Locale.label("people.personNavigation.notes")} testId="person-notes-section">{body()}</Section>;
+  return <Section id="person-notes-heading" title={title ?? Locale.label("people.personNavigation.notes")} testId="person-notes-section">{body()}</Section>;
 };
 
 interface FormsProps {
   person: PersonInterface;
   forms: PersonFormOption[];
   onOpen: (formId?: string) => void;
+  title?: string;
 }
 
-export const PersonFormsSummary: React.FC<FormsProps> = ({ person, forms, onOpen }) => {
+export const PersonFormsSummary: React.FC<FormsProps> = ({ person, forms, onOpen, title }) => {
   const submitted = useMemo(() => new Set((person.formSubmissions || []).map((fs) => fs.formId)), [person.formSubmissions]);
   return (
-    <Section id="person-forms-heading" title={Locale.label("people.personNavigation.forms")} testId="person-forms-section">
+    <Section id="person-forms-heading" title={title ?? Locale.label("people.personNavigation.forms")} testId="person-forms-section">
       <Stack spacing={1.5}>
         <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
           {forms.map((form) => {
@@ -432,15 +437,16 @@ interface RequestsProps {
   canViewRequests: boolean;
   canViewRegistrations: boolean;
   onViewAll?: () => void;
+  title?: string;
 }
 
 // #1476: the staff side of the member's "Requests & registrations" on the Me screen.
 // Without onViewAll it is the full list ("All requests").
-export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canViewRequests, canViewRegistrations, onViewAll }) => {
+export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canViewRequests, canViewRegistrations, onViewAll, title: titleProp }) => {
   const hasId = !UniqueIdHelper.isMissing(personId);
   const requests = useQuery<RequestEvent[]>({ queryKey: ["/events/requests/person/" + personId, "ContentApi"], enabled: hasId && canViewRequests });
   const registrations = useQuery<PersonRegistration[]>({ queryKey: ["/registrations/person/" + personId, "ContentApi"], enabled: hasId && canViewRegistrations });
-  const title = Locale.label("people.personNavigation.requests", "Requests & registrations");
+  const title = titleProp ?? Locale.label("people.personNavigation.requests", "Requests & registrations");
 
   const rows = useMemo(() => {
     const list: RequestRow[] = [];
@@ -527,12 +533,12 @@ export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canVi
   return <Section id="person-requests-heading" title={title} testId="person-requests-section">{body()}</Section>;
 };
 
-interface TasksProps { personId: string; onViewAll?: () => void }
+interface TasksProps { personId: string; onViewAll?: () => void; title?: string }
 
 // Tasks about this person (open and closed, workflow cards included); the Api returns them newest first.
-export const PersonTasksSummary: React.FC<TasksProps> = ({ personId, onViewAll }) => {
+export const PersonTasksSummary: React.FC<TasksProps> = ({ personId, onViewAll, title: titleProp }) => {
   const tasks = useQuery<TaskInterface[]>({ queryKey: ["/tasks/person/" + personId, "DoingApi"], enabled: !UniqueIdHelper.isMissing(personId) });
-  const title = Locale.label("people.personNavigation.tasks", "Tasks");
+  const title = titleProp ?? Locale.label("people.personNavigation.tasks", "Tasks");
   const rows = tasks.data || [];
   const allVerb = onViewAll ? <ViewAll label={Locale.label("people.personRecord.allTasks", "All tasks")} onClick={onViewAll} testId="person-tasks-all" /> : null;
 
@@ -597,7 +603,7 @@ const channelLabel = (method?: string) => {
 };
 
 // Shown only to People editors and only when something failed; the Api returns no message content.
-export const PersonDeliveryProblemsSummary: React.FC<{ personId: string }> = ({ personId }) => {
+export const PersonDeliveryProblemsSummary: React.FC<{ personId: string; title?: string }> = ({ personId, title: titleProp }) => {
   const failures = useQuery<DeliveryFailure[]>({
     queryKey: [`/deliverylogs/person/${personId}/failures`, "MessagingApi"],
     enabled: !UniqueIdHelper.isMissing(personId)
@@ -616,7 +622,7 @@ export const PersonDeliveryProblemsSummary: React.FC<{ personId: string }> = ({ 
       <ViewAll label={Locale.label("people.deliveryProblems.all", "All problems")} onClick={() => setShowAll(true)} testId="person-delivery-problems-all" />
     </VerbRow>
   );
-  const title = Locale.label("people.deliveryProblems.title", "Delivery problems");
+  const title = titleProp ?? Locale.label("people.deliveryProblems.title", "Delivery problems");
   const when = (f: DeliveryFailure) => (f.attemptTime ? DateHelper.prettyDateTime(new Date(f.attemptTime)) : "");
   // A push address is a device token, which means nothing to staff.
   const address = (f: DeliveryFailure) => (f.deliveryMethod === "push" ? "" : f.deliveryAddress);

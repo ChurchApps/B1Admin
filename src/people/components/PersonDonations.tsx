@@ -1,13 +1,21 @@
-import React, { memo } from "react";
+import React, { memo, useMemo } from "react";
+import type { PersonInterface } from "@churchapps/helpers";
 import { DonationPage } from "../../donationComponents";
 import { UserHelper } from "@churchapps/apphelper";
 import { Box } from "@mui/material";
+import { CustomSlot, type SlotContext } from "../../customizations";
 
 interface Props {
   personId: string;
+  /** The person record, in scope as `person` for the person.giving slots. */
+  person?: PersonInterface | null;
+  /** After a customization block saves (e.g. an inlineEdit on a person field). */
+  onSaved?: () => void;
 }
 
 export const PersonDonations: React.FC<Props> = memo((props) => {
+  const { personId, person, onSaved } = props;
+  const slotContext = useMemo<SlotContext>(() => ({ entityType: "person", entityId: personId, record: person ?? undefined, onSaved }), [personId, person, onSaved]);
   return (
     <Box
       sx={{
@@ -101,9 +109,11 @@ export const PersonDonations: React.FC<Props> = memo((props) => {
           }
         }
       }}>
+      <CustomSlot screenId="person.giving" slot="summary.top" context={slotContext} sx={{ mb: 2 }} />
       <div className="donationPage">
         <DonationPage personId={props.personId} church={UserHelper.currentUserChurch?.church} />
       </div>
+      <CustomSlot screenId="person.giving" slot="summary.bottom" context={slotContext} sx={{ mt: 2 }} />
     </Box>
   );
 });

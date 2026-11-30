@@ -13,6 +13,7 @@ import { InRecordContext } from "../../components/ui/RecordLayout";
 import { PlanHeader } from "./components/PlanHeader";
 import { PlanOverview } from "./components/PlanOverview";
 import { getAdjacentPlans } from "./planNavigation";
+import { CustomSlot, type SlotContext } from "../../customizations";
 
 type Section = "" | "order" | "team";
 
@@ -66,6 +67,10 @@ export const PlanPage = () => {
   const allPlans = React.useMemo(() => typePlansQuery.data || [], [typePlansQuery.data]);
   const { previous: previousPlan, next: nextPlan } = React.useMemo(() => getAdjacentPlans(allPlans, plan?.id), [allPlans, plan?.id]);
 
+  // Church customization slots ("plan.overview"); each renders nothing when unused. Header slots show on every
+  // section (the header is shared); top/bottom wrap the overview only, not the edit form or the order/team subpages.
+  const slotContext = React.useMemo<SlotContext>(() => ({ entityType: "plan", entityId: plan?.id, record: plan, onSaved: () => { loadData(); } }), [plan, loadData]);
+
   if (!plan) {
     return (
       <PageContainer>
@@ -106,6 +111,7 @@ export const PlanPage = () => {
     ? Locale.label("plans.serviceOrder.orderOfService")
     : section === "team" ? Locale.label("plans.planPage.servingTeam", "Serving team") : undefined;
 
+
   let body: React.ReactNode;
   if (section === "order") {
     body = <Surface data-testid="plan-order-page"><ServiceOrder plan={plan} onPlanUpdate={loadData} /></Surface>;
@@ -119,7 +125,13 @@ export const PlanPage = () => {
       </Surface>
     );
   } else {
-    body = <Box data-testid="plan-record"><PlanOverview plan={plan} canEdit={canEdit} onPlanChanged={loadData} /></Box>;
+    body = (
+      <Box data-testid="plan-record">
+        <CustomSlot screenId="plan.overview" slot="overview.top" context={slotContext} sx={{ mb: { xs: 2, md: 2.5 } }} />
+        <PlanOverview plan={plan} canEdit={canEdit} onPlanChanged={loadData} />
+        <CustomSlot screenId="plan.overview" slot="overview.bottom" context={slotContext} sx={{ mt: { xs: 2, md: 2.5 } }} />
+      </Box>
+    );
   }
 
   return (
@@ -137,6 +149,8 @@ export const PlanPage = () => {
         previousPlan={previousPlan}
         nextPlan={nextPlan}
         sectionPath={section ? "/" + section : ""}
+        badges={<CustomSlot screenId="plan.overview" slot="header.badges" layout="row" context={slotContext} sx={{ mt: 1 }} />}
+        actions={<CustomSlot screenId="plan.overview" slot="header.actions" layout="row" context={slotContext} />}
       />
       {plan.lessonTrimWarning && canEdit && !editing && (
         <Alert severity="warning" sx={{ mb: { xs: 2, md: 2.5 } }} data-testid="lesson-trim-warning" action={<Button color="inherit" size="small" onClick={dismissLessonTrimWarning}>{Locale.label("plans.lessonTrim.dismiss")}</Button>}>

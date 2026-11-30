@@ -39,6 +39,7 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  TableSortLabel,
   TextField,
   Typography
 } from "@mui/material";
@@ -59,10 +60,22 @@ import { AppIconButton } from "../../components/ui/AppIconButton";
 import { ExportButton, StatusBadge } from "../../components/ui";
 import { useConfirmDelete } from "../../hooks";
 import { useCanPrintRoster } from "../../helpers";
+import { useSortableData } from "../../hooks/useSortableData";
+import { CustomCell, TableColumnsButton, useCustomizations, useTableCustomization } from "../../customizations";
 
 // On a phone the avatar column gives way so the leader and remove buttons stay on screen.
 const avatarCellSx = { width: 56, display: { xs: "none", sm: "table-cell" } };
 const roleCellSx = { width: { xs: "auto", sm: 120 } };
+const actionsCellSx = { width: 110, whiteSpace: "nowrap" };
+
+// Rows are group members; custom values for this table are keyed by the groupMember id.
+const memberRowId = (gm: GroupMemberInterface) => gm.id;
+const memberSort: Record<string, (a: GroupMemberInterface, b: GroupMemberInterface) => number> = {
+  name: (a, b) => (a.person?.name?.display || "").localeCompare(b.person?.name?.display || ""),
+  leader: (a, b) => Number(!!a.leader) - Number(!!b.leader),
+  email: (a, b) => (a.person?.contactInfo?.email || "").localeCompare(b.person?.contactInfo?.email || ""),
+  phone: (a, b) => (a.person?.contactInfo?.mobilePhone || "").localeCompare(b.person?.contactInfo?.mobilePhone || "")
+};
 
 interface Props {
   group: GroupInterface;
@@ -162,11 +175,33 @@ export const GroupMembers: React.FC<Props> = memo((props) => {
 
   const canEdit = useMemo(() => UserHelper.checkAccess(Permissions.membershipApi.groupMembers.edit), []);
 
+  // Church table customization. Email and phone are opt-in built-ins: they exist only when the church lists them.
+  const { merged } = useCustomizations();
+  const listedIds = (merged.tables["group.members"]?.columns || []).map((c) => c?.id);
+  const showEmail = listedIds.includes("email");
+  const showPhone = listedIds.includes("phone");
+  const tc = useTableCustomization({
+    tableId: "group.members",
+    entityType: "groupMember",
+    builtInColumns: [
+      { id: "photo", label: Locale.label("groups.groupMembers.photo", "Photo") },
+      { id: "name", label: Locale.label("common.name"), bind: "groupMember.person.name.display", sortable: true },
+      { id: "leader", label: Locale.label("groups.groupMembers.role"), bind: "groupMember.leader", sortable: true },
+      ...(showEmail ? [{ id: "email", label: Locale.label("common.email", "Email"), bind: "groupMember.person.contactInfo.email", sortable: true }] : []),
+      ...(showPhone ? [{ id: "phone", label: Locale.label("groups.groupMembers.phone", "Phone"), bind: "groupMember.person.contactInfo.mobilePhone", sortable: true }] : []),
+      { id: "actions", label: "" }
+    ],
+    rows: members,
+    getRowId: memberRowId
+  });
+  const comparators = useMemo(() => ({ ...memberSort, ...tc.comparators }), [tc.comparators]);
+  const { sorted: sortedMembers, sortBy, sortDirection, handleSort } = useSortableData(members, tc.defaultSort?.column || "", tc.defaultSort?.direction || "asc", comparators);
+
   const tableRows = useMemo(() => {
     const rows: JSX.Element[] = [];
 
-    for (let i = 0; i < members.length; i++) {
-      const gm = members[i];
+    for (let i = 0; i < sortedMembers.length; i++) {
+      const gm = sortedMembers[i];
       const personName = gm.person?.name?.display || Locale.label("groups.groupMembers.unknown");
 
       const roleCell = gm.leader ? <StatusBadge tone="warning"><StarIcon sx={{ fontSize: 14 }} />{Locale.label("groups.groupMembers.leader")}</StatusBadge> : null;
@@ -202,57 +237,97 @@ export const GroupMembers: React.FC<Props> = memo((props) => {
         />
       ) : null;
 
+      const builtInCell = (id: string) => {
+        switch (id) {
+          case "photo":
+            return (
+              <TableCell key={id} sx={avatarCellSx}>
+                <PersonAvatar person={gm.person as PersonInterface} size="small" />
+              </TableCell>
+            );
+          case "name":
+            return (
+              <TableCell key={id}>
+                {canOpenProfile ? (
+                  <Link component={RouterLink} to={"/people/" + gm.personId} underline="hover" sx={{ fontWeight: 600 }}>
+                    {personName}
+                  </Link>
+                ) : (
+                  <Box component="span" sx={{ fontWeight: 600 }}>{personName}</Box>
+                )}
+              </TableCell>
+            );
+          case "leader":
+            return <TableCell key={id} sx={roleCellSx}>{roleCell}</TableCell>;
+          case "email": {
+            const email = gm.person?.contactInfo?.email;
+            return <TableCell key={id}>{email && <Link href={"mailto:" + email} underline="hover">{email}</Link>}</TableCell>;
+          }
+          case "phone": {
+            const phone = gm.person?.contactInfo?.mobilePhone;
+            return <TableCell key={id} sx={{ whiteSpace: "nowrap" }}>{phone && <Link href={"tel:" + phone.replace(/[^0-9+]/g, "")} underline="hover">{phone}</Link>}</TableCell>;
+          }
+          case "actions":
+            return (
+              <TableCell key={id} align="right" className="rowActions" sx={actionsCellSx}>
+                {canEdit && (
+                  <Stack
+                    direction="row"
+                    spacing={0.25}
+                    justifyContent="flex-end"
+                    alignItems="center"
+                    divider={
+                      <Divider
+                        orientation="vertical"
+                        flexItem
+                        sx={{ height: 16, alignSelf: "center", borderColor: "divider", opacity: 0.6 }}
+                      />
+                    }>
+                    {leaderToggle}
+                    {removeButton}
+                  </Stack>
+                )}
+              </TableCell>
+            );
+          default:
+            return <TableCell key={id} />;
+        }
+      };
+
       rows.push(
         <TableRow key={gm.id}>
-          <TableCell sx={avatarCellSx}>
-            <PersonAvatar person={gm.person as PersonInterface} size="small" />
-          </TableCell>
-          <TableCell>
-            {canOpenProfile ? (
-              <Link component={RouterLink} to={"/people/" + gm.personId} underline="hover" sx={{ fontWeight: 600 }}>
-                {personName}
-              </Link>
-            ) : (
-              <Box component="span" sx={{ fontWeight: 600 }}>{personName}</Box>
-            )}
-          </TableCell>
-          <TableCell sx={roleCellSx}>{roleCell}</TableCell>
-          <TableCell align="right" className="rowActions" sx={{ width: 110, whiteSpace: "nowrap" }}>
-            {canEdit && (
-              <Stack
-                direction="row"
-                spacing={0.25}
-                justifyContent="flex-end"
-                alignItems="center"
-                divider={
-                  <Divider
-                    orientation="vertical"
-                    flexItem
-                    sx={{ height: 16, alignSelf: "center", borderColor: "divider", opacity: 0.6 }}
-                  />
-                }>
-                {leaderToggle}
-                {removeButton}
-              </Stack>
-            )}
-          </TableCell>
+          {tc.columns.map((c) => (c.builtIn ? builtInCell(c.id) : <CustomCell key={c.id} tc={tc} row={gm} col={c} />))}
+          {tc.rowActions.length > 0 && <TableCell align="right">{tc.renderRowActions(gm)}</TableCell>}
         </TableRow>
       );
     }
     return rows;
-  }, [members, canEdit, canOpenProfile, handleToggleLeader, handleRemove]);
+  }, [sortedMembers, canEdit, canOpenProfile, handleToggleLeader, handleRemove, tc]);
 
   const tableHeader = useMemo(() => {
     if (members.length === 0) return null;
+    // Sorting is offered only when the church customizes this table.
+    const label = (key: string, text: React.ReactNode, sortable?: boolean) => (tc.active && sortable
+      ? <TableSortLabel active={sortBy === key} direction={sortBy === key ? sortDirection : "asc"} onClick={() => handleSort(key)}>{text}</TableSortLabel>
+      : text);
+    const builtInHeader = (id: string, text: string, sortable?: boolean) => {
+      switch (id) {
+        case "photo": return <TableCell key={id} sx={avatarCellSx} />;
+        case "name": return <TableCell key={id}>{label(id, text, sortable)}</TableCell>;
+        case "leader": return <TableCell key={id} sx={roleCellSx}>{label(id, text, sortable)}</TableCell>;
+        case "actions": return <TableCell key={id} sx={{ width: 110, textAlign: "right" }} />;
+        default: return <TableCell key={id}>{label(id, text, sortable)}</TableCell>;
+      }
+    };
     return (
       <TableRow>
-        <TableCell sx={avatarCellSx} />
-        <TableCell>{Locale.label("common.name")}</TableCell>
-        <TableCell sx={roleCellSx}>{Locale.label("groups.groupMembers.role")}</TableCell>
-        <TableCell sx={{ width: 110, textAlign: "right" }} />
+        {tc.columns.map((c) => (c.builtIn
+          ? builtInHeader(c.id, c.label, c.sortable)
+          : <TableCell key={c.id} align={c.align} sx={{ minWidth: c.width }}>{label(c.id, c.label, c.sortable !== false)}</TableCell>))}
+        {tc.rowActions.length > 0 && <TableCell />}
       </TableRow>
     );
-  }, [members.length]);
+  }, [members.length, tc, sortBy, sortDirection, handleSort]);
 
   const handleTemplateMessage = (templateType: string) => {
     let newMessage = "";
@@ -285,8 +360,14 @@ export const GroupMembers: React.FC<Props> = memo((props) => {
       personCity: contactInfo?.city,
       personState: contactInfo?.state,
       personZip: contactInfo?.zip
-    };
+    } as Record<string, unknown>;
   });
+  // Custom columns export under their own headers.
+  const exportHeaders = tc.getExportHeaders();
+  if (exportHeaders.length) {
+    const customRows = tc.getExportData(members.map(() => ({})), members);
+    exportData.forEach((row, i) => exportHeaders.forEach((h) => { row[h.label] = customRows[i]?.[h.key] ?? ""; }));
+  }
 
   const openPrint = (extra: string) => {
     setPrintAnchor(null);
@@ -307,6 +388,7 @@ export const GroupMembers: React.FC<Props> = memo((props) => {
           </Menu>
         </>
       )}
+      {tc.active && <TableColumnsButton tableId="group.members" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} lockedIds={["name"]} />}
       <ExportButton data={exportData} filename="groupmembers.csv" text={Locale.label("groups.groupsPage.export")} />
     </Stack>
   );

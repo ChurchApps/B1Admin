@@ -12,6 +12,7 @@ import { useConfirmDelete } from "../../hooks";
 import { formatFieldValue } from "../../helpers/PersonFieldHelper";
 import type { PersonFieldInterface, PersonFieldValueInterface, WithId } from "../../helpers/Interfaces";
 import { Delete as DeleteIcon, Email as EmailIcon, Phone as PhoneIcon } from "@mui/icons-material";
+import { CustomCell, ROW_ACTIONS_COLUMN, type TableCustomization } from "../../customizations";
 
 interface Props {
   people: PersonInterface[];
@@ -25,6 +26,8 @@ interface Props {
   toggleAllVisiblePeople?: () => void;
   currentPersonId?: string;
   showCreatePerson?: boolean;
+  /** people.directory customization (from PeoplePage). Built-in columns still follow selectedColumns. */
+  tableCustomization?: TableCustomization<PersonInterface>;
 }
 
 // The chosen sort is kept across refreshes, like the view and the selected columns.
@@ -53,9 +56,21 @@ const compareValues = (a: unknown, b: unknown): number => {
 const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
   const { people, columns, selectedColumns } = props;
   const navigate = useNavigate();
+  // A church's people.directory customization: manifest columns placed among the built-ins (which keep
+  // following the column picker), relabels, hidden built-ins and row actions. Inactive → the original table.
+  const tc = props.tableCustomization?.active ? props.tableCustomization : undefined;
+  const manifestColumns = useMemo(() => (tc ? tc.columns.filter((c) => !c.builtIn || (selectedColumns.includes(c.id) && columns.some((k) => k.key === c.id))) : []), [tc, selectedColumns, columns]);
 
   const [sortDirection, setSortDirection] = useState<boolean | null>(() => loadStoredSort()?.asc ?? null);
   const [currentSortedCol, setCurrentSortedCol] = useState<string>(() => loadStoredSort()?.key ?? "");
+  // The church's default sort (it loads with the customizations) applies until the user picks a sort of their own.
+  const defaultSortColumn = tc?.defaultSort?.column || "";
+  const defaultSortAsc = tc?.defaultSort?.direction !== "desc";
+  useEffect(() => {
+    if (!defaultSortColumn || loadStoredSort()) return;
+    setCurrentSortedCol(defaultSortColumn);
+    setSortDirection(defaultSortAsc);
+  }, [defaultSortColumn, defaultSortAsc]);
   const [optionalColumns, setOptionalColumns] = React.useState<OptionalColumn[]>([]);
   const [formSubmissions, setFormSubmissions] = React.useState<FormSubmissionInterface[]>([]);
   // Custom person field values by fieldId, then personId.
@@ -233,13 +248,17 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
   const getColumns = useCallback(
     (p: PersonInterface) => {
       const result: JSX.Element[] = [];
-      columns.forEach((c) => {
-        if (selectedColumns.indexOf(c.key) > -1) {
-          if (c.key === "deleteOption") result.push(<TableCell key={c.key} align="right" className="rowActions">{getColumn(p, c.key)}</TableCell>);
-          else if (c.key === "age") result.push(<TableCell key={c.key} align="right">{getColumn(p, c.key)}</TableCell>);
-          else result.push(<TableCell key={c.key}>{getColumn(p, c.key)}</TableCell>);
-        }
-      });
+      const builtInCell = (key: string) => {
+        if (key === "deleteOption") return <TableCell key={key} align="right" className="rowActions">{getColumn(p, key)}</TableCell>;
+        if (key === "age") return <TableCell key={key} align="right">{getColumn(p, key)}</TableCell>;
+        return <TableCell key={key}>{getColumn(p, key)}</TableCell>;
+      };
+      if (tc) manifestColumns.forEach((c) => result.push(c.builtIn ? builtInCell(c.id) : <CustomCell key={c.id} tc={tc} row={p} col={c} />));
+      else {
+        columns.forEach((c) => {
+          if (selectedColumns.indexOf(c.key) > -1) result.push(builtInCell(c.key));
+        });
+      }
       if (optionalColumns.length > 0) {
         optionalColumns.forEach((c) => {
           if (selectedColumns.indexOf(c.id) > -1) {
@@ -247,9 +266,10 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
           }
         });
       }
+      if (tc && tc.rowActions.length > 0) result.push(<TableCell key={ROW_ACTIONS_COLUMN} align="right">{tc.renderRowActions(p)}</TableCell>);
       return result;
     },
-    [columns, selectedColumns, optionalColumns, getColumn]
+    [columns, selectedColumns, optionalColumns, getColumn, tc, manifestColumns]
   );
 
   useEffect(() => {
@@ -293,6 +313,8 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
 
   // Sort value as shown in the cell: Phone shows the first of mobile/home/work and Campus shows the name.
   const getSortValue = useCallback((p: PersonInterface, key: string): unknown => {
+    const manifestColumn = tc?.customColumns.find((c) => c.id === key);
+    if (manifestColumn && tc) return tc.getSortValue(p, manifestColumn);
     if (optionalColumns.some((c) => c.id === key)) return getAnswerValue(p.id as string, key);
     if (key === "phone") return p.contactInfo?.mobilePhone || p.contactInfo?.homePhone || p.contactInfo?.workPhone || "";
     if (key === "campus") return p.campusId ? (campusMap[p.campusId] || "") : "";
@@ -302,7 +324,7 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
     const birthDate = p.birthDate as string | Date | undefined;
     if (key === "birthDay") return birthDate ? new Date(2000, (birthDate as Date).getMonth(), (birthDate as Date).getDate()) : null;
     return p[key as keyof PersonInterface];
-  }, [optionalColumns, getAnswerValue, campusMap]);
+  }, [optionalColumns, getAnswerValue, campusMap, tc]);
 
   const sortPeople = useCallback((list: PersonInterface[], key: string, asc: boolean) => [...list].sort((a, b) => {
     const valA = getSortValue(a, key);
@@ -364,22 +386,32 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
 
   const headColumns = useMemo<SortableColumn[]>(() => {
     const result: SortableColumn[] = [];
-    columns.forEach((c) => {
-      if (selectedColumns.indexOf(c.key) > -1) {
-        result.push({
-          key: c.key,
-          label: c.key === "deleteOption" ? "" : c.shortName,
-          sortable: c.key !== "photo" && c.key !== "deleteOption",
-          minWidth: c.key === "photo" ? 88 : 160,
-          align: c.key === "deleteOption" || c.key === "age" ? "right" : undefined
-        });
-      }
+    const builtInHeader = (key: string, shortName: string): SortableColumn => ({
+      key,
+      label: key === "deleteOption" ? "" : shortName,
+      sortable: key !== "photo" && key !== "deleteOption",
+      minWidth: key === "photo" ? 88 : 160,
+      align: key === "deleteOption" || key === "age" ? "right" : undefined
     });
+    if (tc) {
+      manifestColumns.forEach((c) => {
+        if (!c.builtIn) result.push({ key: c.id, label: c.label, sortable: c.sortable !== false, minWidth: c.width ?? 160, align: c.align });
+        else {
+          const native = columns.find((k) => k.key === c.id);
+          result.push(builtInHeader(c.id, tc.relabeledIds.has(c.id) ? c.label : native?.shortName || c.label));
+        }
+      });
+    } else {
+      columns.forEach((c) => {
+        if (selectedColumns.indexOf(c.key) > -1) result.push(builtInHeader(c.key, c.shortName));
+      });
+    }
     optionalColumns.forEach((c) => {
       if (selectedColumns.indexOf(c.id) > -1) result.push({ key: c.id, label: c.title, sortable: true, minWidth: 160 });
     });
+    if (tc && tc.rowActions.length > 0) result.push({ key: ROW_ACTIONS_COLUMN, label: "", sortable: false, align: "right" });
     return result;
-  }, [columns, selectedColumns, optionalColumns]);
+  }, [columns, selectedColumns, optionalColumns, tc, manifestColumns]);
 
   // A fresh list (after a refresh or a new search) comes back in the default order, so re-apply the
   // remembered sort. Sorting is stable, so once the list is in order this hands nothing up.

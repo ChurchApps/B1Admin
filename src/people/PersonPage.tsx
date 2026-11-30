@@ -12,6 +12,7 @@ import { useHousehold } from "./components/Household";
 import { PersonAttendanceSummary, PersonDeliveryProblemsSummary, PersonFormsSummary, PersonGivingSummary, PersonGroupsSummary, PersonNotesSummary, PersonRequestsSummary, PersonTasksSummary } from "./components/PersonSummaries";
 import { LogGiftDialog } from "../donations/components/LogGiftDialog";
 import { PersonDocumentsSummary } from "./components/PersonDocumentsSummary";
+import { CustomBlocks, CustomSlot, useSectionLayout, type SlotContext } from "../customizations";
 
 const FORM_VIEWS = ["edit", "household"];
 
@@ -149,7 +150,24 @@ export const PersonPage = () => {
     requests: canViewRequests || canViewRegistrations,
     tasks: canViewTasks
   };
-  const view = allowedViews[requestedView] ? requestedView : "";
+  // Built-in summary sections in their native order; only the ones this user can see.
+  const builtInSections = [
+    canViewAttendance && "attendance",
+    canViewGiving && !publicSettings.isLoading && "giving",
+    "groups",
+    canEdit && "notes",
+    canEdit && "deliveryProblems",
+    canViewPeople && "documents",
+    showForms && "forms",
+    (canViewRequests || canViewRegistrations) && "requests",
+    canViewTasks && "tasks"
+  ].filter(Boolean) as string[];
+  const sectionLayout = useSectionLayout("person.overview", builtInSections);
+  const customView = requestedView.startsWith("custom:") ? sectionLayout.getCustomView(requestedView) : undefined;
+  const view = allowedViews[requestedView] || customView ? requestedView : "";
+  const slotContext = useMemo<SlotContext>(() => ({ entityType: "person", entityId: person?.id, record: person, onSaved: refetch }), [person, refetch]);
+  /** The church's label for a built-in section, or undefined to keep the section's own. */
+  const sectionTitle = (id: string) => sectionLayout.label(id, "") || undefined;
 
   const handleCreateConversation = async () => {
     if (!person) return "";
@@ -254,8 +272,9 @@ export const PersonPage = () => {
             <VerbRow plain>
               <BackVerb name={person.name?.display || ""} onClick={() => setView("")} labelKey="people.personRecord.backTo" data-testid="person-record-back" />
               {canLogGift && <TextAction onClick={() => setShowLogGift(true)} data-testid="person-log-gift">{Locale.label("donations.logGift.title", "Log a gift")}</TextAction>}
+              <CustomSlot screenId="person.giving" slot="header.actions" layout="row" context={slotContext} />
             </VerbRow>
-            <PersonDonations key={giftVersion} personId={person.id!} />
+            <PersonDonations key={giftVersion} personId={person.id!} person={person} onSaved={refetch} />
           </>
         );
       case "notes":
@@ -266,20 +285,29 @@ export const PersonPage = () => {
         return <>{backButton}<PersonRequestsSummary personId={person.id!} canViewRequests={canViewRequests} canViewRegistrations={canViewRegistrations} /></>;
       case "tasks":
         return <>{backButton}<PersonTasksSummary personId={person.id!} /></>;
-      default:
+      default: {
+        if (customView) return <>{backButton}<CustomBlocks screenId="person.overview" blocks={customView.blocks} context={slotContext} /></>;
+        const summaries: Record<string, () => React.ReactNode> = {
+          attendance: () => <PersonAttendanceSummary personId={person.id!} title={sectionTitle("attendance")} onViewAll={() => setView("attendance")} onPrint={() => setView("attendance", { print: "1" })} />,
+          giving: () => <PersonGivingSummary personId={person.id!} title={sectionTitle("giving")} householdMembers={household.members} onViewAll={() => setView("giving")} onLogGift={canLogGift ? () => setShowLogGift(true) : undefined} hidden={givingHidden} />,
+          groups: () => <PersonGroupsSummary personId={person.id!} title={sectionTitle("groups")} />,
+          notes: () => <PersonNotesSummary title={sectionTitle("notes")} conversationId={person.conversationId || ""} onViewAll={() => setView("notes")} />,
+          deliveryProblems: () => <PersonDeliveryProblemsSummary personId={person.id!} title={sectionTitle("deliveryProblems")} />,
+          documents: () => <PersonDocumentsSummary personId={person.id!} canEdit={canEdit} title={sectionTitle("documents")} />,
+          forms: () => <PersonFormsSummary title={sectionTitle("forms")} person={person} forms={visibleForms} onOpen={(formId) => setView("forms", { form: formId || "" })} />,
+          requests: () => <PersonRequestsSummary personId={person.id!} title={sectionTitle("requests")} canViewRequests={canViewRequests} canViewRegistrations={canViewRegistrations} onViewAll={() => setView("requests")} />,
+          tasks: () => <PersonTasksSummary personId={person.id!} title={sectionTitle("tasks")} onViewAll={() => setView("tasks")} />
+        };
         return (
           <>
-            {canViewAttendance && <PersonAttendanceSummary personId={person.id!} onViewAll={() => setView("attendance")} onPrint={() => setView("attendance", { print: "1" })} />}
-            {canViewGiving && !publicSettings.isLoading && <PersonGivingSummary personId={person.id!} householdMembers={household.members} onViewAll={() => setView("giving")} onLogGift={canLogGift ? () => setShowLogGift(true) : undefined} hidden={givingHidden} />}
-            <PersonGroupsSummary personId={person.id!} />
-            {canEdit && <PersonNotesSummary conversationId={person.conversationId || ""} onViewAll={() => setView("notes")} />}
-            {canEdit && <PersonDeliveryProblemsSummary personId={person.id!} />}
-            {canViewPeople && <PersonDocumentsSummary personId={person.id!} canEdit={canEdit} />}
-            {showForms && <PersonFormsSummary person={person} forms={visibleForms} onOpen={(formId) => setView("forms", { form: formId || "" })} />}
-            {(canViewRequests || canViewRegistrations) && <PersonRequestsSummary personId={person.id!} canViewRequests={canViewRequests} canViewRegistrations={canViewRegistrations} onViewAll={() => setView("requests")} />}
-            {canViewTasks && <PersonTasksSummary personId={person.id!} onViewAll={() => setView("tasks")} />}
+            <CustomSlot screenId="person.overview" slot="summary.top" context={slotContext} />
+            {sectionLayout.sections.map((s) => (s.custom && s.block
+              ? <CustomBlocks key={s.id} screenId="person.overview" blocks={[s.block]} context={slotContext} />
+              : <React.Fragment key={s.id}>{summaries[s.id]?.()}</React.Fragment>))}
+            <CustomSlot screenId="person.overview" slot="summary.bottom" context={slotContext} />
           </>
         );
+      }
     }
   };
 
@@ -301,6 +329,8 @@ export const PersonPage = () => {
             onMerge={() => setShowMergeSearch(true)}
             onExport={() => setShowExportDialog(true)}
             onPhoto={() => setInPhotoEditMode(true)}
+            onView={setView}
+            onUpdated={refetch}
           />
         )}>
         {showMergeSearch && <Merge hideMergeBox={() => setShowMergeSearch(false)} person={person} />}

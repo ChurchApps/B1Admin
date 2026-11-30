@@ -1,6 +1,8 @@
 import { type ConversationInterface, type GroupMemberInterface, type MessageInterface, type VisitInterface, type FormSubmissionInterface, type PersonInterface, type DonationInterface } from "@churchapps/helpers";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { type PersonFieldValueInterface } from "../../helpers/Interfaces";
+import { queryClient } from "../../queryClient";
+import { invalidateCustomValues } from "../../customizations/hooks/useCustomFields";
 
 const fetchHouseholdMembers = (householdId: string): Promise<PersonInterface[]> => ApiHelper.get("/people/household/" + householdId, "MembershipApi");
 
@@ -80,4 +82,6 @@ export const mergePeople = async (winner: PersonInterface, loser: PersonInterfac
   await Promise.all(promises);
   // Only delete once everything has been reassigned, so a failure never orphans the loser's records.
   await ApiHelper.delete(`/people/${id}`, "MembershipApi");
+  // The winner may have taken over the loser's custom values; cached ones are stale for both records.
+  invalidateCustomValues(queryClient, "person");
 };

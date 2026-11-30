@@ -1,54 +1,63 @@
-import { test, expect, chromium, type Browser, type Page } from "@playwright/test";
+import { test, expect, chromium, request as pwRequest, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import { login } from "./helpers/auth";
 import { STORAGE_STATE_PATH } from "./global-setup";
 import { navigateToPeople } from "./helpers/navigation";
-import { openPersonRow, SEED_PEOPLE, confirmDelete } from "./helpers/fixtures";
+import { openPersonRow, SEED_PEOPLE } from "./helpers/fixtures";
+import { apiLogin, deletePack, publishPack } from "./helpers/customizations";
 
-// P-2 Custom fields as first-class schema: define a field, set a value on a
-// person (round-trip), then filter by it in Advanced Search. Uses a "Zz"-prefixed
-// disposable field name and cleans it up in afterAll (see the FormCard getByRole
-// gotcha in workspace memory — Save/Delete are matched by role, not text+force).
+// Person custom fields come from customization packs (Settings → Customizations): a pack defines the field and
+// places it on the edit form and the person record. Each describe publishes its own disposable "zz-e2e-…" pack
+// through the Api and deletes it (purging the field and its values) before and after.
+const isCustomValuesSave = (r: { url: () => string; request: () => { method: () => string } }) =>
+  r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/customfieldvalues");
+
+// A pack with one person field, edited in person.edit custom.sections and shown in person.overview identity.details.
+const personFieldPack = (packId: string, key: string, label: string, type: string, display: string, input: string) => ({
+  engine: 1,
+  id: packId,
+  name: `Zz E2E ${label}`,
+  description: "Playwright fixture pack (tests/custom-fields.spec.ts). Safe to delete.",
+  version: "1.0.0",
+  objects: { person: { fields: [{ key, label, type }] } },
+  screens: {
+    "person.overview": { slots: { "identity.details": [{ type: display, label, bind: `custom.${key}` }] } },
+    "person.edit": { slots: { "custom.sections": [{ bind: `custom.${key}`, input, grid: { xs: 12, sm: 6 } }] } }
+  }
+});
+
+// P-2 Custom fields as first-class schema: define a field, set a value on a person (round-trip), then filter by it
+// in Advanced Search.
+const FIELD_PACK = "zz-e2e-p2-shirt-size";
+const FIELD_KEY = "zz_p2_shirt_size";
 const FIELD_NAME = "Zz Playwright Shirt Size";
 const FIELD_VALUE = "Large";
-
-const deleteFieldsMatching = async (page: Page, name: string | RegExp) => {
-  await page.goto("/settings/custom-fields").catch(() => { });
-  await page.locator('[data-testid="add-custom-field-button"], [data-testid="add-custom-field-button-empty"]').first().waitFor({ timeout: 10000 }).catch(() => { });
-  const rows = page.locator('[data-testid^="custom-field-row-"]').filter({ hasText: name });
-  while (await rows.first().isVisible().catch(() => false)) {
-    await rows.first().click();
-    await page.locator("#customFieldBox").getByRole("button", { name: "Delete" }).click().catch(() => { });
-    await confirmDelete(page).catch(() => { });
-    await page.locator("#customFieldBox").waitFor({ state: "hidden", timeout: 10000 }).catch(() => { });
-    await page.waitForTimeout(500);
-  }
-};
 
 test.describe.serial("Custom Fields (P-2)", () => {
   let browser: Browser;
   let page: Page;
+  let api: APIRequestContext;
+  let jwt: string;
 
   test.beforeAll(async () => {
+    api = await pwRequest.newContext();
+    jwt = await apiLogin(api);
+    await deletePack(api, jwt, FIELD_PACK);
     browser = await chromium.launch();
     const ctx = await browser.newContext({ storageState: STORAGE_STATE_PATH });
     page = await ctx.newPage();
     await login(page);
   });
 
-  test.beforeAll(() => deleteFieldsMatching(page, FIELD_NAME));
-
   test.afterAll(async () => {
-    await deleteFieldsMatching(page, FIELD_NAME);
-    await browser.close();
+    if (api && jwt) await deletePack(api, jwt, FIELD_PACK);
+    await api?.dispose();
+    await browser?.close();
   });
 
-  test("admin can define a custom field", async () => {
-    await page.goto("/settings/custom-fields");
-    await page.locator('[data-testid="add-custom-field-button"], [data-testid="add-custom-field-button-empty"]').first().click();
-    await page.locator('[data-testid="custom-field-name-input"] input').fill(FIELD_NAME);
-    // fieldType defaults to "Textbox" — no select interaction needed.
-    await page.locator("#customFieldBox").getByRole("button", { name: "Save" }).click();
-    await expect(page.locator('[data-testid^="custom-field-row-"]').filter({ hasText: FIELD_NAME }).first()).toBeVisible({ timeout: 10000 });
+  test("admin can define a custom field with a customization pack", async () => {
+    await publishPack(api, jwt, personFieldPack(FIELD_PACK, FIELD_KEY, FIELD_NAME, "text", "text", "text"));
+    await page.goto("/settings#customizations");
+    await expect(page.getByTestId(`pack-row-${FIELD_PACK}`)).toBeVisible({ timeout: 15000 });
   });
 
   test("a value set through the edit form shows in Personal Details", async () => {
@@ -57,17 +66,21 @@ test.describe.serial("Custom Fields (P-2)", () => {
 
     await page.getByTestId("edit-person-button").click();
     const form = page.locator("#personDetailsBox");
-    await form.locator('[data-testid="person-custom-fields"]').getByLabel(FIELD_NAME).fill(FIELD_VALUE);
-    const saved = page.waitForResponse((r) => r.url().includes("/personfieldvalues") && r.request().method() === "POST" && r.status() === 200, { timeout: 10000 }).catch((): null => null);
+    const input = form.getByTestId("custom-slot-person-edit-custom-sections").getByTestId(`custom-input-${FIELD_KEY}`);
+    await expect(input).toBeVisible({ timeout: 10000 });
+    await input.fill(FIELD_VALUE);
+    const saved = page.waitForResponse(isCustomValuesSave, { timeout: 10000 });
     await form.getByRole("button", { name: "Save" }).click();
-    await saved;
+    expect((await saved).status()).toBe(200);
 
-    // Value appears in the read-only Personal Details section...
-    await expect(page.getByText(FIELD_VALUE, { exact: true })).toBeVisible({ timeout: 10000 });
+    // Value appears in the read-only Personal Details section, where the pack placed it...
+    const details = page.getByTestId("custom-slot-person-overview-identity-details");
+    await expect(details).toContainText(FIELD_NAME, { timeout: 10000 });
+    await expect(details.getByText(FIELD_VALUE, { exact: true })).toBeVisible({ timeout: 10000 });
 
     // ...and persists across a reload.
     await page.reload();
-    await expect(page.getByText(FIELD_VALUE, { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId("custom-slot-person-overview-identity-details").getByText(FIELD_VALUE, { exact: true })).toBeVisible({ timeout: 10000 });
   });
 
   test("advanced search filters people by the custom field", async () => {
@@ -90,6 +103,8 @@ test.describe.serial("Custom Fields (P-2)", () => {
 
 // Issue #1193: a custom field (e.g. a "Date Joined" Date field) can be turned on as
 // a People list column from the column chooser's Custom tab.
+const DATE_PACK = "zz-e2e-date-joined";
+const DATE_FIELD_KEY = "zz_date_joined";
 const DATE_FIELD_NAME = `Zz Date Joined ${Date.now()}`;
 // A first-page person no other spec edits, so the parallel P-2 describe (Donald) never races this one.
 const COLUMN_PERSON = "Elizabeth Anderson";
@@ -97,8 +112,13 @@ const COLUMN_PERSON = "Elizabeth Anderson";
 test.describe.serial("Custom field as a People list column", () => {
   let browser: Browser;
   let page: Page;
+  let api: APIRequestContext;
+  let jwt: string;
 
   test.beforeAll(async () => {
+    api = await pwRequest.newContext();
+    jwt = await apiLogin(api);
+    await deletePack(api, jwt, DATE_PACK);
     browser = await chromium.launch();
     const ctx = await browser.newContext({ storageState: STORAGE_STATE_PATH });
     page = await ctx.newPage();
@@ -106,27 +126,27 @@ test.describe.serial("Custom field as a People list column", () => {
   });
 
   test.afterAll(async () => {
-    await deleteFieldsMatching(page, /Zz Date Joined/);
-    await browser.close();
+    if (api && jwt) await deletePack(api, jwt, DATE_PACK);
+    await api?.dispose();
+    await browser?.close();
   });
 
   test("setup: a Date custom field set on Elizabeth Anderson", async () => {
-    await page.goto("/settings/custom-fields");
-    await page.locator('[data-testid="add-custom-field-button"], [data-testid="add-custom-field-button-empty"]').first().click();
-    await page.locator('[data-testid="custom-field-name-input"] input').fill(DATE_FIELD_NAME);
-    await page.locator('[data-testid="custom-field-type-select"]').click();
-    await page.getByRole("option", { name: "Date", exact: true }).click();
-    await page.locator("#customFieldBox").getByRole("button", { name: "Save" }).click();
-    await expect(page.locator('[data-testid^="custom-field-row-"]').filter({ hasText: DATE_FIELD_NAME }).first()).toBeVisible({ timeout: 10000 });
+    await publishPack(api, jwt, personFieldPack(DATE_PACK, DATE_FIELD_KEY, DATE_FIELD_NAME, "date", "date", "date"));
+    // The page loaded /customizations/active at login (cached for 5 minutes); the pack was published through the
+    // Api behind its back, so reload for the app to pick up the new person.edit custom.sections input.
+    await page.reload();
 
     await navigateToPeople(page);
     await openPersonRow(page, COLUMN_PERSON);
     await page.getByTestId("edit-person-button").click();
     const form = page.locator("#personDetailsBox");
-    await form.locator('[data-testid="person-custom-fields"]').getByLabel(DATE_FIELD_NAME, { exact: true }).fill("2024-05-01");
-    const saved = page.waitForResponse((r) => r.url().includes("/personfieldvalues") && r.request().method() === "POST" && r.status() === 200, { timeout: 10000 }).catch((): null => null);
+    const input = form.getByTestId("custom-slot-person-edit-custom-sections").getByTestId(`custom-input-${DATE_FIELD_KEY}`);
+    await expect(input).toBeVisible({ timeout: 10000 });
+    await input.fill("2024-05-01");
+    const saved = page.waitForResponse(isCustomValuesSave, { timeout: 10000 });
     await form.getByRole("button", { name: "Save" }).click();
-    await saved;
+    expect((await saved).status()).toBe(200);
   });
 
   test("the custom field can be shown as a column in the People list", async () => {
@@ -183,8 +203,8 @@ test.describe("Custom field columns with no person forms", () => {
   });
 });
 
-// ChurchAppsSupport#1481: a church edits its own Title list under Custom Fields, and the
-// Title box on the person editor offers that list.
+// ChurchAppsSupport#1481: a church edits its own Title list (Settings → Customizations, where the retired Custom
+// Fields section's titles card moved), and the Title box on the person editor offers that list.
 test.describe.serial("Custom Fields Titles list", () => {
   const TITLE = "Deacon";
   let browser: Browser;
@@ -192,9 +212,9 @@ test.describe.serial("Custom Fields Titles list", () => {
 
   const removeTitle = async (title: string) => {
     const loaded = page.waitForResponse((r) => /\/membership\/settings$/.test(r.url()) && r.request().method() === "GET", { timeout: 15000 }).catch((): null => null);
-    await page.goto("/settings/custom-fields");
+    await page.goto("/settings#customizations");
     await loaded;
-    const card = page.getByTestId("titles-card");
+    const card = page.locator("#section-customizations").getByTestId("titles-card");
     if (!(await card.waitFor({ timeout: 10000 }).then(() => true).catch(() => false))) return;
     const chip = card.getByTestId(`title-chip-${title}`);
     if (!(await chip.isVisible().catch(() => false))) return;
@@ -218,8 +238,8 @@ test.describe.serial("Custom Fields Titles list", () => {
   });
 
   test("admin adds a title to the church's title list", async () => {
-    await page.goto("/settings/custom-fields");
-    const card = page.getByTestId("titles-card");
+    await page.goto("/settings#customizations");
+    const card = page.locator("#section-customizations").getByTestId("titles-card");
     await expect(card).toBeVisible({ timeout: 15000 });
     await expect(card.getByTestId("title-chip-Mr")).toBeVisible();
 

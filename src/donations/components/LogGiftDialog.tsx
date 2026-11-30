@@ -1,8 +1,9 @@
 import React from "react";
 import { type DonationBatchInterface, type DonationInterface, type FundDonationInterface, type FundInterface, type PersonInterface } from "@churchapps/helpers";
 import { ApiHelper, CurrencyHelper, DateHelper, Locale } from "@churchapps/apphelper";
-import { FormControl, InputAdornment, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
+import { FormControl, FormHelperText, Grid, InputAdornment, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { Sheet } from "../../components/ui";
+import { CustomSlot, useEditScreenFields, useFormCustomization, requiredOverrideErrors, useCustomValuesSaver } from "../../customizations";
 
 interface Props {
   open: boolean;
@@ -24,6 +25,17 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
   const [amountError, setAmountError] = React.useState("");
   const [saveError, setSaveError] = React.useState("");
 
+  // The gift as entered so far, for donation.edit inputs and fieldOverrides showIf.
+  const draft = React.useMemo<DonationInterface>(() => ({ personId: person.id, amount: Number(amount.replace(/[^0-9.]/g, "")) || undefined, donationDate: date, method, methodDetails, notes }), [person.id, amount, date, method, methodDetails, notes]);
+  const extra = useEditScreenFields({ screenId: "donation.edit", entityId: null, record: draft });
+  const saveCustomValues = useCustomValuesSaver(extra);
+  const fc = useFormCustomization("donation.edit", extra.scope);
+  const dateO = fc.field("donation.donationDate");
+  const amountO = fc.field("donation.amount");
+  const methodO = fc.field("donation.method");
+  const detailsO = fc.field("donation.methodDetails");
+  const notesO = fc.field("donation.notes");
+
   React.useEffect(() => {
     if (!open) return;
     setDate(DateHelper.formatHtml5Date(new Date()));
@@ -33,6 +45,7 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
     setNotes("");
     setAmountError("");
     setSaveError("");
+    extra.reset();
     CurrencyHelper.loadCurrency().then(setCurrency).catch(() => setCurrency("usd"));
     ApiHelper.get("/funds", "GivingApi")
       .then((data: FundInterface[]) => {
@@ -58,15 +71,28 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
     }
     setAmountError("");
     setSaveError("");
+    const errs = [
+      ...requiredOverrideErrors([
+        { override: method === "Cash" ? { hidden: true } : detailsO, value: methodDetails, label: detailsO.label ?? detailsLabel },
+        { override: notesO, value: notes, label: notesO.label ?? Locale.label("donation.page.notes") }
+      ]),
+      ...extra.validate()
+    ];
+    if (errs.length) {
+      setSaveError(errs.join(" "));
+      return;
+    }
     let batch: { id?: string; created: boolean } = { created: false };
     let donationId = "";
     try {
       batch = await resolveBatch();
       // The fund row rides with the gift so a Donation trigger sees the fund when it fires.
       const fundDonation: FundDonationInterface = { fundId, amount: amt, currency };
-      const donation = { personId: person.id, batchId: batch.id, amount: amt, currency, donationDate: date, method, methodDetails: methodDetails || undefined, notes: notes || undefined, fundDonations: [fundDonation] };
+      const donation = extra.applyNative({ personId: person.id, batchId: batch.id, amount: amt, currency, donationDate: date, method, methodDetails: methodDetails || undefined, notes: notes || undefined, fundDonations: [fundDonation] });
       const saved: DonationInterface[] = await ApiHelper.post("/donations", [donation], "GivingApi");
       donationId = saved[0].id || "";
+      // Reports its own failure: the gift is saved, so it isn't rolled back for a custom value.
+      await saveCustomValues(donationId);
       onSaved();
     } catch {
       if (donationId) await ApiHelper.delete("/donations/" + donationId, "GivingApi").catch(() => { /* best effort */ });
@@ -89,15 +115,27 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
       data-testid="log-gift-form"
       saveTestId="log-gift-save">
       <Typography variant="body2" color="text.secondary">{person.name?.display}</Typography>
-      <TextField label={Locale.label("donations.donationEdit.date")} type="date" value={date} onChange={(e) => setDate(e.target.value)} required slotProps={{ inputLabel: { shrink: true } }} />
+      {!dateO.hidden && (
+        <TextField
+          label={dateO.label ?? Locale.label("donations.donationEdit.date")}
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          required
+          helperText={dateO.helperText}
+          disabled={dateO.readOnly}
+          slotProps={{ inputLabel: { shrink: true } }}
+        />
+      )}
       <TextField
-        label={Locale.label("donation.page.amount")}
+        label={amountO.label ?? Locale.label("donation.page.amount")}
+        placeholder={amountO.placeholder}
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
         required
         autoFocus
         error={!!amountError}
-        helperText={amountError || undefined}
+        helperText={amountError || amountO.helperText || undefined}
         slotProps={{
           htmlInput: { inputMode: "decimal", "data-testid": "log-gift-amount" },
           input: { endAdornment: <InputAdornment position="end">{currencyCode}</InputAdornment> }
@@ -109,22 +147,32 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
           {funds.map((f) => <MenuItem key={f.id} value={f.id}>{f.name}</MenuItem>)}
         </Select>
       </FormControl>
-      <FormControl fullWidth>
-        <InputLabel id="log-gift-method-label">{Locale.label("donations.donationEdit.method")}</InputLabel>
-        <Select labelId="log-gift-method-label" label={Locale.label("donations.donationEdit.method")} value={method} onChange={(e) => setMethod(e.target.value)}>
-          <MenuItem value="Check">{Locale.label("donations.donationEdit.check")}</MenuItem>
-          <MenuItem value="Cash">{Locale.label("donations.donationEdit.cash")}</MenuItem>
-          <MenuItem value="Card">{Locale.label("donations.donationEdit.card")}</MenuItem>
-          <MenuItem value="In-Kind">{Locale.label("donations.donationEdit.inKind")}</MenuItem>
-        </Select>
-      </FormControl>
-      {detailsLabel && <TextField label={detailsLabel} value={methodDetails} onChange={(e) => setMethodDetails(e.target.value)} />}
-      <TextField
-        label={Locale.label("donation.page.notes")}
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        helperText={Locale.label("donations.logGift.batchHint", "Saved to the batch for this date; one is created if needed.")}
-      />
+      {!methodO.hidden && (
+        <FormControl fullWidth>
+          <InputLabel id="log-gift-method-label">{methodO.label ?? Locale.label("donations.donationEdit.method")}</InputLabel>
+          <Select labelId="log-gift-method-label" label={methodO.label ?? Locale.label("donations.donationEdit.method")} value={method} onChange={(e) => setMethod(e.target.value)} readOnly={methodO.readOnly}>
+            <MenuItem value="Check">{Locale.label("donations.donationEdit.check")}</MenuItem>
+            <MenuItem value="Cash">{Locale.label("donations.donationEdit.cash")}</MenuItem>
+            <MenuItem value="Card">{Locale.label("donations.donationEdit.card")}</MenuItem>
+            <MenuItem value="In-Kind">{Locale.label("donations.donationEdit.inKind")}</MenuItem>
+          </Select>
+          {methodO.helperText && <FormHelperText>{methodO.helperText}</FormHelperText>}
+        </FormControl>
+      )}
+      {detailsLabel && !detailsO.hidden && (
+        <TextField label={detailsO.label ?? detailsLabel} placeholder={detailsO.placeholder} helperText={detailsO.helperText} value={methodDetails} onChange={(e) => setMethodDetails(e.target.value)} disabled={detailsO.readOnly} />
+      )}
+      {!notesO.hidden && (
+        <TextField
+          label={notesO.label ?? Locale.label("donation.page.notes")}
+          placeholder={notesO.placeholder}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          disabled={notesO.readOnly}
+          helperText={notesO.helperText ?? Locale.label("donations.logGift.batchHint", "Saved to the batch for this date; one is created if needed.")}
+        />
+      )}
+      <CustomSlot screenId="donation.edit" slot="fields.extra" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={2}>{c}</Grid>} />
     </Sheet>
   );
 };

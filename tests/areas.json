@@ -92,6 +92,10 @@
       "src": ["src/helpers/basePath.ts", "src/helpers/basePath.test.ts", "src/serving/plans/components/PlanHeader.tsx", "src/groups/components/GroupMembers.tsx", "src/groups/components/SessionAttendance.tsx", "src/groups/components/SendEmailDialog.tsx", "src/groups/components/SendTextDialog.tsx", "src/people/PeoplePage.tsx", "src/donations/BatchGivingStatementsPage.tsx", "src/components/reporting/ReportOutput.tsx"],
       "specs": ["base-path-links.spec.ts"]
     },
+    "customizations": {
+      "src": ["src/settings/components/CustomizationsSection.tsx", "src/settings/components/customizations/**", "src/donations/components/GivingCustomFields.tsx"],
+      "specs": ["customizations.spec.ts"]
+    },
     "affectedSelector": {
       "src": ["tests/setup/affected.mjs"],
       "specs": ["affected-selector.spec.ts"]

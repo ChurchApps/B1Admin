@@ -554,7 +554,7 @@ test.describe.serial("Settings Management", () => {
     test.beforeAll(async () => {
       regionCtx = await pwRequest.newContext();
       const body = await (await regionCtx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
-      const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
+      const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
       regionAuth = { headers: { Authorization: "Bearer " + uc.jwt } };
       originalMobile = (await (await regionCtx.get(`${API}/membership/people/${DONALD_ID}`, regionAuth)).json()).contactInfo?.mobilePhone;
     });
@@ -691,14 +691,32 @@ test.describe.serial("Settings Management", () => {
 
 });
 
-// One custom field reads in the singular on the Settings landing page.
-loggedInTest.describe("Settings custom field count", () => {
-  loggedInTest("one custom field reads in the singular", async ({ page }) => {
-    await page.route(/\/membership\/personfields(\?|$)/, (route) => route.fulfill({ json: [{ id: "PF1", name: "Shirt Size", fieldType: "text" }] }));
-    await page.goto("/settings");
-    await expect(page.getByText(/^1 custom fields?$/)).toBeVisible({ timeout: 15000 });
-    await expect(page.getByText("1 custom field", { exact: true })).toBeVisible();
+// The Customizations row on the Settings landing page counts packs in the singular and plural. It replaced the
+// retired Custom Fields row, which is gone.
+loggedInTest.describe("Settings customizations count", () => {
+  const stubPack = (n: number, enabled: boolean) => ({
+    id: `ZZSTUB${n}`,
+    packId: `zz-stub-${n}`,
+    name: `Zz Stub Pack ${n}`,
+    version: 1,
+    enabled,
+    sort: n,
+    status: "published",
+    manifestJson: JSON.stringify({ engine: 1, id: `zz-stub-${n}`, name: `Zz Stub Pack ${n}` })
   });
+  const cases = [
+    { title: "one pack reads in the singular", packs: [stubPack(1, true)], subtitle: "1 customization pack · 1 enabled" },
+    { title: "two packs read in the plural", packs: [stubPack(1, true), stubPack(2, false)], subtitle: "2 customization packs · 1 enabled" }
+  ];
+  for (const c of cases) {
+    loggedInTest(c.title, async ({ page }) => {
+      await page.route(/\/membership\/customizations(\?|$)/, (route) => (route.request().method() === "GET" ? route.fulfill({ json: c.packs }) : route.continue()));
+      await page.goto("/settings");
+      const row = page.getByTestId("settings-section-customizations");
+      await expect(row).toContainText(c.subtitle, { timeout: 15000 });
+      await expect(page.getByTestId("settings-section-custom-fields")).toHaveCount(0);
+    });
+  }
 });
 
 // ChurchAppsSupport#1180: typing a domain and clicking Save (without +) closed the panel and saved nothing.
@@ -1030,11 +1048,11 @@ test.describe.serial("Volunteer signup next week only", () => {
 
   const signupPlanIds = async () => {
     const res = await ctx.get(`${API}/doing/plans/public/signup/CHU00000001`);
-    return ((await res.json()) as any[]).map((r) => r.plan.id).filter((id: string) => planIds.includes(id));
+    return ((await res.json()) as { plan: { id: string } }[]).map((r) => r.plan.id).filter((id: string) => planIds.includes(id));
   };
   const deleteSetting = async () => {
     const settings = await (await ctx.get(`${API}/membership/settings`, auth)).json();
-    const found = (settings || []).find((s: any) => s.keyName === "volunteerSignupNextOnly");
+    const found = (settings || []).find((s: { keyName?: string }) => s.keyName === "volunteerSignupNextOnly");
     if (found?.id) await ctx.delete(`${API}/membership/settings/${found.id}`, auth);
   };
 
@@ -1043,7 +1061,7 @@ test.describe.serial("Volunteer signup next week only", () => {
     const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
     expect(loginRes.ok()).toBeTruthy();
     const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
+    const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
     auth = { headers: { Authorization: "Bearer " + uc.jwt } };
     await deleteSetting();
     const typeRes = await ctx.post(`${API}/doing/planTypes`, { ...auth, data: [{ ministryId: "GRP0000000a", name: PLAN_TYPE_NAME }] });
@@ -1055,7 +1073,7 @@ test.describe.serial("Volunteer signup next week only", () => {
         { name: "Signup Week Two", serviceDate: "2033-04-10", ministryId: "GRP0000000a", planTypeId }
       ]
     });
-    planIds.push(...(await planRes.json()).map((p: any) => p.id));
+    planIds.push(...(await planRes.json()).map((p: { id: string }) => p.id));
     await ctx.post(`${API}/doing/positions`, { ...auth, data: planIds.map((planId) => ({ planId, categoryName: "Band", name: "Greeter", count: 2, allowSelfSignup: true })) });
   });
 
@@ -1107,7 +1125,7 @@ test.describe.serial("Giving privacy on person records", () => {
 
   const deleteSetting = async () => {
     const settings = await (await ctx.get(`${API}/membership/settings`, auth)).json();
-    const found = (settings || []).find((s: any) => s.keyName === "hideGivingOnPerson");
+    const found = (settings || []).find((s: { keyName?: string }) => s.keyName === "hideGivingOnPerson");
     if (found?.id) await ctx.delete(`${API}/membership/settings/${found.id}`, auth);
   };
   const openDemoUser = async (page: Page) => {
@@ -1123,7 +1141,7 @@ test.describe.serial("Giving privacy on person records", () => {
     const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
     expect(loginRes.ok()).toBeTruthy();
     const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
+    const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
     auth = { headers: { Authorization: "Bearer " + uc.jwt } };
     await deleteSetting();
   });
@@ -1247,7 +1265,7 @@ test.describe.serial("Church currency without a giving provider", () => {
 
   const deleteCurrencySetting = async () => {
     const settings = await (await ctx.get(`${API}/membership/settings`, auth)).json();
-    for (const s of (settings || []).filter((r: any) => r.keyName === "currency")) await ctx.delete(`${API}/membership/settings/${s.id}`, auth);
+    for (const s of (settings || []).filter((r: { id: string; keyName?: string }) => r.keyName === "currency")) await ctx.delete(`${API}/membership/settings/${s.id}`, auth);
   };
   const openGivingSettings = async (page: Page) => {
     await page.route(/\/giving\/gateways$/, (route) => (route.request().method() === "GET" ? route.fulfill({ json: [] }) : route.continue()));
@@ -1264,7 +1282,7 @@ test.describe.serial("Church currency without a giving provider", () => {
     const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
     expect(loginRes.ok()).toBeTruthy();
     const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
+    const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
     auth = { headers: { Authorization: "Bearer " + uc.jwt } };
     await deleteCurrencySetting();
   });
@@ -1298,7 +1316,7 @@ test.describe.serial("Church currency without a giving provider", () => {
     const saved = page.waitForResponse((r) => /\/membership\/settings$/.test(r.url()) && r.request().method() === "POST");
     await section.locator("button").getByText("Save").click();
     const rows = await (await saved).json();
-    expect(rows.find((r: any) => r.keyName === "currency")?.value).toBe("php");
+    expect(rows.find((r: { keyName?: string; value?: string }) => r.keyName === "currency")?.value).toBe("php");
 
     const reopened = await openGivingSettings(page);
     await expect(reopened.getByTestId("church-currency-select").getByRole("combobox")).toHaveText("PHP", { timeout: 10000 });

@@ -1,5 +1,7 @@
 import React from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
+import { invalidateCustomValues } from "../../../customizations/hooks/useCustomFields";
 import { type PersonFieldInterface } from "../../../helpers/Interfaces";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, FormControl, InputLabel, Select, MenuItem, Typography } from "@mui/material";
 import { useBulkApplyDialog } from "./useBulkApplyDialog";
@@ -15,6 +17,7 @@ interface Props {
 export const BulkCustomFieldDialog: React.FC<Props> = (props) => {
   const [fieldId, setFieldId] = React.useState("");
   const [value, setValue] = React.useState("");
+  const queryClient = useQueryClient();
 
   const { options, isSubmitting, handleApply } = useBulkApplyDialog<PersonFieldInterface>({
     open: props.open,
@@ -29,6 +32,8 @@ export const BulkCustomFieldDialog: React.FC<Props> = (props) => {
     apply: async () => {
       const payload = props.personIds.map((personId) => ({ personId, fieldId, value }));
       await ApiHelper.post("/personfieldvalues", payload, "MembershipApi");
+      // Person custom values show on records and in tables from cache; drop them so the new value appears.
+      invalidateCustomValues(queryClient, "person");
       return {
         message: Locale.label("people.bulk.fieldSuccess").replace("{count}", props.personIds.length.toString()),
         severity: "success"

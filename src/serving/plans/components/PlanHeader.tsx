@@ -20,6 +20,8 @@ interface Props {
   editing?: boolean;
   onEdit?: () => void;
   actions?: React.ReactNode;
+  /** Chips under the date line (church customization badges). */
+  badges?: React.ReactNode;
   /** Neighboring plans of the same plan type by service date; arrows show when either exists. */
   previousPlan?: PlanInterface | null;
   nextPlan?: PlanInterface | null;
@@ -65,6 +67,7 @@ export const PlanHeader = (props: Props) => {
               <AppIconButton label={arrowLabel(Locale.label("plans.planPage.nextPlan", "Next plan"), props.nextPlan)} icon={<NextIcon />} tone="card" disabled={!props.nextPlan} onClick={() => goTo(props.nextPlan)} data-testid="plan-next-button" />
             )}
           </Stack>
+          {props.badges}
         </Box>
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1} sx={{ "& .MuiButton-root": { flex: { xs: 1, sm: "none" } } }}>
           {props.actions}

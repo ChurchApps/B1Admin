@@ -8,6 +8,12 @@ import { useQuery } from "@tanstack/react-query";
 import { type CampaignInterface, type CampaignProgressInterface } from "../helpers";
 import { CampaignEdit } from "./components";
 import { PageHeader, PageContainer, Surface, EmptyState, HeaderPrimaryButton, ResultsBar, SortableTableHead, TextAction, hoverRowSx, numericCellSx, tableScrollSx, type SortDirection } from "../components/ui";
+import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization } from "../customizations";
+
+// A campaigns-table row as the customization sees it: the campaign plus its progress totals.
+type CampaignRow = CampaignInterface & { totalPledged?: number; totalGiven?: number; pledgeCount?: number; donorCount?: number };
+const toCampaignRow = (cp: CampaignProgressInterface): CampaignRow => ({ ...(cp.campaign || {}), totalPledged: cp.totalPledged, totalGiven: cp.totalGiven, pledgeCount: cp.pledgeCount, donorCount: cp.donorCount });
+const getCampaignId = (r: CampaignRow) => r.id;
 
 export const CampaignsPage = () => {
   const [editCampaignId, setEditCampaignId] = React.useState("notset");
@@ -51,17 +57,62 @@ export const CampaignsPage = () => {
     return <CampaignEdit campaign={campaign} funds={funds.data || []} updatedFunction={campaignUpdated} />;
   };
 
+  const nativeColumns = {
+    name: { key: "name", label: Locale.label("common.name"), sortable: true },
+    fund: { key: "fund", label: Locale.label("donations.campaignsPage.fund") },
+    startDate: { key: "startDate", label: Locale.label("donations.campaignsPage.dates"), sortable: true },
+    goal: { key: "goal", label: Locale.label("donations.campaignsPage.goal"), align: "right" as const },
+    pledged: { key: "pledged", label: Locale.label("donations.campaignsPage.pledged"), align: "right" as const },
+    given: { key: "given", label: Locale.label("donations.campaignsPage.given"), align: "right" as const },
+    progress: { key: "progress", label: Locale.label("donations.campaignsPage.progress") },
+    edit: { key: "edit", label: "", align: "right" as const }
+  };
+  const campaignRows = React.useMemo(() => (progress.data || []).map(toCampaignRow), [progress.data]);
+  const tc = useTableCustomization<CampaignRow>({
+    tableId: "campaigns.list",
+    builtInColumns: [
+      { id: "name", label: nativeColumns.name.label, sortable: true },
+      { id: "fund", label: nativeColumns.fund.label },
+      { id: "startDate", label: nativeColumns.startDate.label, sortable: true },
+      { id: "goal", label: nativeColumns.goal.label },
+      { id: "pledged", label: nativeColumns.pledged.label },
+      { id: "given", label: nativeColumns.given.label },
+      { id: "progress", label: nativeColumns.progress.label },
+      { id: "edit", label: "" }
+    ],
+    rows: campaignRows,
+    getRowId: getCampaignId
+  });
+  // The church's default sort (it loads with the customizations) applies until the user clicks a header.
+  const userSorted = React.useRef(false);
+  const defaultSortColumn = tc.defaultSort?.column || "";
+  const defaultSortDirection = tc.defaultSort?.direction || "asc";
+  React.useEffect(() => {
+    if (userSorted.current || !defaultSortColumn) return;
+    setSortBy(defaultSortColumn);
+    setSortDirection(defaultSortDirection);
+  }, [defaultSortColumn, defaultSortDirection]);
+
+
   const sortedCampaigns = React.useMemo(() => {
-    const result = [...(progress.data || [])];
+    const data = progress.data || [];
+    const result = [...data];
     if (sortBy) {
       const dir = sortDirection === "asc" ? 1 : -1;
-      const sortKey = sortBy as keyof CampaignInterface;
-      result.sort((a, b) => ((a.campaign?.[sortKey] || "").toString().toUpperCase().localeCompare((b.campaign?.[sortKey] || "").toString().toUpperCase())) * dir);
+      const custom = tc.active ? tc.comparators[sortBy] : undefined;
+      if (custom) {
+        const rowFor = new Map(data.map((cp, i) => [cp, campaignRows[i]]));
+        result.sort((a, b) => custom(rowFor.get(a) || {}, rowFor.get(b) || {}) * dir);
+      } else {
+        const sortKey = sortBy as keyof CampaignInterface;
+        result.sort((a, b) => ((a.campaign?.[sortKey] || "").toString().toUpperCase().localeCompare((b.campaign?.[sortKey] || "").toString().toUpperCase())) * dir);
+      }
     }
     return result;
-  }, [progress.data, sortBy, sortDirection]);
+  }, [progress.data, sortBy, sortDirection, tc.active, tc.comparators, campaignRows]);
 
   const handleSort = (key: string) => {
+    userSorted.current = true;
     setSortDirection(sortBy === key && sortDirection === "asc" ? "desc" : "asc");
     setSortBy(key);
   };
@@ -73,7 +124,7 @@ export const CampaignsPage = () => {
     if (sortedCampaigns.length === 0) {
       result.push(
         <TableRow key="0">
-          <EmptyState variant="table" colSpan={7} icon={<CampaignIcon />} title={Locale.label("donations.campaignsPage.noCampaigns")} />
+          <EmptyState variant="table" colSpan={tc.active ? tc.columns.length + (tc.rowActions.length ? 1 : 0) : 7} icon={<CampaignIcon />} title={Locale.label("donations.campaignsPage.noCampaigns")} />
         </TableRow>
       );
       return result;
@@ -87,19 +138,21 @@ export const CampaignsPage = () => {
       const percent = c.goalAmount ? Math.min(100, Math.round(((cp.totalGiven || 0) / c.goalAmount) * 100)) : null;
       const dates = formatDate(c.startDate) + " - " + (c.endDate ? formatDate(c.endDate) : Locale.label("donations.campaignsPage.ongoing"));
 
-      result.push(
-        <TableRow key={c.id || i} sx={hoverRowSx}>
-          <TableCell>
+      const builtInCells: Record<string, React.ReactNode> = {
+        name: (
+          <TableCell key="name">
             <MuiLink component={Link} to={"/donations/campaigns/" + c.id} underline="hover" variant="body2" sx={{ fontWeight: 600 }}>
               {c.name}
             </MuiLink>
           </TableCell>
-          <TableCell><Typography variant="body2">{fund?.name}</Typography></TableCell>
-          <TableCell><Typography variant="body2">{dates}</Typography></TableCell>
-          <TableCell align="right" sx={numericCellSx}><Typography variant="body2">{c.goalAmount ? CurrencyHelper.formatCurrencyWithLocale(c.goalAmount, currency) : "-"}</Typography></TableCell>
-          <TableCell align="right" sx={numericCellSx}><Typography variant="body2">{CurrencyHelper.formatCurrencyWithLocale(cp.totalPledged || 0, currency)}</Typography></TableCell>
-          <TableCell align="right" sx={numericCellSx}><Typography variant="body2" sx={{ fontWeight: 600 }}>{CurrencyHelper.formatCurrencyWithLocale(cp.totalGiven || 0, currency)}</Typography></TableCell>
-          <TableCell>
+        ),
+        fund: <TableCell key="fund"><Typography variant="body2">{fund?.name}</Typography></TableCell>,
+        startDate: <TableCell key="startDate"><Typography variant="body2">{dates}</Typography></TableCell>,
+        goal: <TableCell key="goal" align="right" sx={numericCellSx}><Typography variant="body2">{c.goalAmount ? CurrencyHelper.formatCurrencyWithLocale(c.goalAmount, currency) : "-"}</Typography></TableCell>,
+        pledged: <TableCell key="pledged" align="right" sx={numericCellSx}><Typography variant="body2">{CurrencyHelper.formatCurrencyWithLocale(cp.totalPledged || 0, currency)}</Typography></TableCell>,
+        given: <TableCell key="given" align="right" sx={numericCellSx}><Typography variant="body2" sx={{ fontWeight: 600 }}>{CurrencyHelper.formatCurrencyWithLocale(cp.totalGiven || 0, currency)}</Typography></TableCell>,
+        progress: (
+          <TableCell key="progress">
             {percent !== null && (
               <Stack direction="row" spacing={1} alignItems="center">
                 <LinearProgress variant="determinate" value={percent} sx={{ width: 80, height: 8 }} />
@@ -107,9 +160,19 @@ export const CampaignsPage = () => {
               </Stack>
             )}
           </TableCell>
-          <TableCell align="right">
+        ),
+        edit: (
+          <TableCell key="edit" align="right">
             {canEdit && <TextAction small onClick={() => openCampaign(c.id || "")}>{Locale.label("common.edit")}</TextAction>}
           </TableCell>
+        )
+      };
+      const row = toCampaignRow(cp);
+
+      result.push(
+        <TableRow key={c.id || i} sx={hoverRowSx}>
+          {tc.columns.map((col) => (col.builtIn ? builtInCells[col.id] ?? <TableCell key={col.id} /> : <CustomCell key={col.id} tc={tc} row={row} col={col} />))}
+          {tc.rowActions.length > 0 && <TableCell key={ROW_ACTIONS_COLUMN} align="right">{tc.renderRowActions(row)}</TableCell>}
         </TableRow>
       );
     });
@@ -123,16 +186,7 @@ export const CampaignsPage = () => {
         <Table sx={{ minWidth: 650 }}>
           {sortedCampaigns.length > 0 && (
             <SortableTableHead
-              columns={[
-                { key: "name", label: Locale.label("common.name"), sortable: true },
-                { key: "fund", label: Locale.label("donations.campaignsPage.fund") },
-                { key: "startDate", label: Locale.label("donations.campaignsPage.dates"), sortable: true },
-                { key: "goal", label: Locale.label("donations.campaignsPage.goal"), align: "right" },
-                { key: "pledged", label: Locale.label("donations.campaignsPage.pledged"), align: "right" },
-                { key: "given", label: Locale.label("donations.campaignsPage.given"), align: "right" },
-                { key: "progress", label: Locale.label("donations.campaignsPage.progress") },
-                { key: "edit", label: "", align: "right" }
-              ]}
+              columns={tc.active ? toSortableColumns(tc, nativeColumns) : Object.values(nativeColumns)}
               sortBy={sortBy}
               sortDirection={sortDirection}
               onSort={handleSort}
@@ -164,7 +218,7 @@ export const CampaignsPage = () => {
         <Surface>
           <Stack spacing={3}>
             {!progress.isLoading && stats.totalCampaigns > 0 && (
-              <ResultsBar>
+              <ResultsBar end={tc.active ? <TableColumnsButton tableId="campaigns.list" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} lockedIds={["name"]} /> : undefined}>
                 <Typography variant="body2" color="text.secondary" sx={{ fontVariantNumeric: "tabular-nums" }}>{lede}</Typography>
               </ResultsBar>
             )}

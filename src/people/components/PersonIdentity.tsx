@@ -6,8 +6,6 @@ import { Box, Button, ButtonBase, Link, Stack, Tooltip, Typography } from "@mui/
 import { ChatBubbleOutline as TextIcon, ErrorOutline as BouncedIcon, MailOutline as MailIcon, WarningAmber as WarningIcon } from "@mui/icons-material";
 import { SendEmailDialog } from "../../groups/components/SendEmailDialog";
 import { SendTextDialog } from "../../groups/components/SendTextDialog";
-import { type PersonFieldInterface, type PersonFieldValueInterface } from "../../helpers/Interfaces";
-import { formatFieldValue } from "../../helpers/PersonFieldHelper";
 import { useCampuses } from "../../hooks/useCampuses";
 import { AddToWorkflowDialog } from "./AddToWorkflowDialog";
 import CopyableText from "./CopyTextContainer";
@@ -16,6 +14,7 @@ import { PickupPeople } from "./PickupPeople";
 import { formattedPhoneNumber } from "./PersonEdit";
 import { downloadPersonData } from "./personDataExport";
 import { Pill, RecordActions, StatusChip, TextAction, srOnlySx } from "../../components/ui";
+import { CustomSlot, blocksNeedCustom, useCustomizations, useEntityCustomFields, useSectionLayout, type SlotContext } from "../../customizations";
 
 interface Props {
   person: PersonInterface;
@@ -27,6 +26,10 @@ interface Props {
   onMerge: () => void;
   onExport: () => void;
   onPhoto: () => void;
+  /** Open a record view (custom views use "custom:<id>"). */
+  onView?: (view: string) => void;
+  /** After a customization block saves native person fields, so the page reloads the person. */
+  onUpdated?: () => void;
 }
 
 
@@ -35,8 +38,6 @@ export const PersonIdentity: React.FC<Props> = (props) => {
   const smsOptedOut = !!(person as PersonInterface & { smsOptedOut?: boolean }).smsOptedOut;
   const noPrivateMessages = !!(person as PersonInterface & { disablePrivateMessages?: boolean }).disablePrivateMessages;
   const [userEmail, setUserEmail] = React.useState("");
-  const [customFields, setCustomFields] = React.useState<PersonFieldInterface[]>([]);
-  const [customValues, setCustomValues] = React.useState<Record<string, string>>({});
   const [hasTextingProvider, setHasTextingProvider] = React.useState(false);
   const [textRemindersOn, setTextRemindersOn] = React.useState<boolean | null>(null);
   const [textRemindersError, setTextRemindersError] = React.useState(false);
@@ -62,25 +63,16 @@ export const PersonIdentity: React.FC<Props> = (props) => {
       .catch(() => setUserEmail(""));
   }, [person]);
 
-  // Custom field values are saved separately from the person record, so a save that leaves the person
-  // unchanged hands back the same object. Reload them when the edit form closes as well.
-  const isEditing = props.view === "edit";
-  React.useEffect(() => {
-    if (!person.id || isEditing) return;
-    ApiHelper.get(`/personfieldvalues/person/${person.id}`, "MembershipApi")
-      .then((data: PersonFieldValueInterface[]) => {
-        const map: Record<string, string> = {};
-        (data || []).forEach((v) => { if (v.fieldId) map[v.fieldId] = v.value || ""; });
-        setCustomValues(map);
-      })
-      .catch(() => setCustomValues({}));
-  }, [person, isEditing]);
-
-  React.useEffect(() => {
-    ApiHelper.get("/personfields", "MembershipApi")
-      .then((data: PersonFieldInterface[]) => setCustomFields(data || []))
-      .catch(() => setCustomFields([]));
-  }, []);
+  // Custom field values feed the person.overview identity slots; they load (once, shared by the four slots) only
+  // when one of those slots reads a custom field. Saves anywhere invalidate them, so no manual refetch is needed.
+  const { resolveScreen } = useCustomizations();
+  const identitySlots = resolveScreen("person.overview").slots;
+  const hasSlot = (slot: string) => (identitySlots[slot] || []).length > 0;
+  const needsCustom = useMemo(() => ["identity.header", "identity.badges", "identity.details", "identity.actions"].some((slot) => blocksNeedCustom(identitySlots[slot])), [identitySlots]);
+  const customFields = useEntityCustomFields("person", person.id, needsCustom);
+  const { customViews } = useSectionLayout("person.overview", []);
+  const { onUpdated, onView } = props;
+  const slotContext = useMemo<SlotContext>(() => ({ entityType: "person", entityId: person.id, record: person, custom: needsCustom ? customFields.values : undefined, onSaved: onUpdated }), [person, needsCustom, customFields.values, onUpdated]);
 
   React.useEffect(() => {
     if (!canText) return;
@@ -121,11 +113,6 @@ export const PersonIdentity: React.FC<Props> = (props) => {
     if (campus) list.push(campus);
     return list.join(" · ");
   }, [person, campuses]);
-
-  const extraFields = useMemo(
-    () => customFields.map((f) => ({ f, text: formatFieldValue(f, customValues[f.id || ""]) })).filter((x) => x.text),
-    [customFields, customValues]
-  );
 
   const contact = person.contactInfo ?? ({} as NonNullable<PersonInterface["contactInfo"]>);
   const phones = [
@@ -174,8 +161,9 @@ export const PersonIdentity: React.FC<Props> = (props) => {
         : avatar}
       <Typography id="page-header-title" variant="h1" component="h1" sx={{ mt: 2, overflowWrap: "anywhere" }}>{person.name?.display}</Typography>
       {facts && <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>{facts}</Typography>}
+      <CustomSlot screenId="person.overview" slot="identity.header" context={slotContext} sx={{ mt: 1 }} />
 
-      {(person.membershipStatus || userEmail || person.nametagNotes || person.optedOut || smsOptedOut || noPrivateMessages) && (
+      {(person.membershipStatus || userEmail || person.nametagNotes || person.optedOut || smsOptedOut || noPrivateMessages || hasSlot("identity.badges")) && (
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
           {person.membershipStatus && <StatusChip status={person.membershipStatus} />}
           {person.nametagNotes && (
@@ -189,10 +177,11 @@ export const PersonIdentity: React.FC<Props> = (props) => {
           {person.optedOut && <Pill>{Locale.label("people.personRecord.noDirectory", "Hidden from directory")}</Pill>}
           {smsOptedOut && <Pill data-testid="person-sms-opted-out">{Locale.label("people.personRecord.noTexts", "Opted out of texts")}</Pill>}
           {noPrivateMessages && <Pill data-testid="person-no-private-messages">{Locale.label("people.personRecord.noPrivateMessages", "Private messages off")}</Pill>}
+          <CustomSlot screenId="person.overview" slot="identity.badges" layout="row" context={slotContext} />
         </Stack>
       )}
 
-      {(contact.email || phones.length > 0 || addressLines.length > 0 || userEmail || person.donorNumber || extraFields.length > 0) && (
+      {(contact.email || phones.length > 0 || addressLines.length > 0 || userEmail || person.donorNumber || hasSlot("identity.details")) && (
         <Stack spacing={1} sx={{ mt: 2 }} data-testid="person-contact">
           {contact.mobilePhone && (
             <Link href={"tel:" + contact.mobilePhone.replace(/[^0-9+]/g, "")} underline="hover" sx={{ typography: "h3", fontWeight: 600, color: "text.primary", width: "fit-content" }} aria-label={`${Locale.label("people.personView.mobile")} ${formattedPhoneNumber(contact.mobilePhone, localPhones)}`}>
@@ -231,9 +220,7 @@ export const PersonIdentity: React.FC<Props> = (props) => {
           )}
           {person.donorNumber && <Typography sx={quiet}>{Locale.label("people.personEdit.donorNumber")} <Box component="span" sx={strong}>{person.donorNumber}</Box></Typography>}
           {userEmail && <Typography sx={quiet}>{Locale.label("people.personView.hasLoginLabel").replace("{email}", userEmail)}</Typography>}
-          {extraFields.map((x) => (
-            <Typography key={x.f.id || x.f.name} sx={quiet}>{x.f.name}: <Box component="span" sx={strong}>{x.text}</Box></Typography>
-          ))}
+          <CustomSlot screenId="person.overview" slot="identity.details" layout="rows" context={slotContext} />
         </Stack>
       )}
 
@@ -253,9 +240,13 @@ export const PersonIdentity: React.FC<Props> = (props) => {
             {canEdit && <Button variant="contained" onClick={props.onEdit} data-testid="edit-person-button">{Locale.label("common.edit")}</Button>}
             {contact.email && <Button variant="outlined" {...(canEmail ? { onClick: () => setShowEmailDialog(true) } : { href: "mailto:" + contact.email })} startIcon={<MailIcon />} data-testid="email-person-button" aria-label={Locale.label("people.personBanner.emailPerson")}>{Locale.label("people.personRecord.email", "Email")}</Button>}
             {canSendText && <Button variant="outlined" onClick={() => setShowTextDialog(true)} startIcon={<TextIcon />} aria-label={Locale.label("people.personBanner.sendTextMessage")}>{Locale.label("people.personRecord.text", "Text")}</Button>}
+            {hasSlot("identity.actions") && <CustomSlot screenId="person.overview" slot="identity.actions" layout="row" context={slotContext} />}
           </>}>
           {canEdit && <TextAction small onClick={() => setShowWorkflowDialog(true)} data-testid="add-to-workflow-button">{Locale.label("people.personRecord.workflow", "Workflow")}</TextAction>}
           {canEdit && <TextAction small onClick={props.onMerge} data-testid="person-merge-action">{Locale.label("people.personEdit.merge")}</TextAction>}
+          {onView && customViews.map((v) => (
+            <TextAction key={v.id} small onClick={() => onView("custom:" + v.id)} data-testid={`person-custom-view-${v.id}`}>{v.label}</TextAction>
+          ))}
           {formPermission && <TextAction small onClick={props.onExport}>{Locale.label("people.peoplePage.export")}</TextAction>}
           {canEdit && (
             <TextAction small onClick={handleExportData} disabled={exporting} data-testid="export-person-data-button">

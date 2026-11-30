@@ -7,6 +7,7 @@ import { GroupCalendarTab } from "./components/GroupCalendarTab";
 import { GroupHealthTab } from "./components/GroupHealthTab";
 import { GroupPlate } from "./components/GroupPlate";
 import { TeamBlockoutsCard } from "./components/TeamBlockoutsCard";
+import React from "react";
 import { Box, Button, Stack } from "@mui/material";
 import { CalendarMonth as AttendanceIcon } from "@mui/icons-material";
 import { ApiHelper, UserHelper, Permissions, Locale } from "@churchapps/apphelper";
@@ -14,6 +15,7 @@ import { BackVerb, EmptyState, PageContainer, RecordLayout, useRecordView } from
 import { canSeeConfidentialGroups } from "../helpers";
 import { useQuery } from "@tanstack/react-query";
 import { ContentNotes } from "../components/ContentNotes";
+import { CustomBlocks, CustomSlot, useSectionLayout, type SlotContext } from "../customizations";
 
 export const GroupPage = () => {
   const params = useParams();
@@ -39,7 +41,13 @@ export const GroupPage = () => {
     calendar: isStandard,
     health: isStandard && UserHelper.checkAccess(Permissions.membershipApi.groupMembers.view)
   };
-  const view = allowedViews[requestedView] ? requestedView : "";
+  // Church custom views open at ?view=custom:<id>.
+  const { sections, getCustomView } = useSectionLayout("group.overview", ["members", "sessions", "calendar", "notes", "health"]);
+  const customView = groupData?.id && requestedView.startsWith("custom:") ? getCustomView(requestedView) : undefined;
+  const view = allowedViews[requestedView] || customView ? requestedView : "";
+  const refetchGroup = group.refetch;
+  const handleSaved = React.useCallback(() => { refetchGroup(); }, [refetchGroup]);
+  const slotContext = React.useMemo<SlotContext>(() => ({ entityType: "group", entityId: groupData?.id, record: groupData, onSaved: handleSaved }), [groupData, handleSaved]);
 
   const enableAttendance = () => {
     ApiHelper.post("/groups", [{ ...groupData, trackAttendance: true }], "MembershipApi").then(() => group.refetch());
@@ -74,7 +82,23 @@ export const GroupPage = () => {
     </Box>
   );
 
+  // Teams and ministries skip the plate, so their custom overview cards follow the members list.
+  const customCards = () => sections.filter((s) => s.custom && s.block).map((s) => (
+    <Box key={s.id} component="section" data-testid={`group-plate-${s.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`}>
+      <CustomBlocks screenId="group.overview" blocks={[s.block!]} context={slotContext} />
+    </Box>
+  ));
+
+  const overview = () => {
+    if (!groupData?.id) return null;
+    // Teams and ministries only have members, so a one-block plate would just be a detour.
+    if (isTeam) return <Stack spacing={3}><GroupMembersTab key="members" group={groupData} /><TeamBlockoutsCard group={groupData} />{customCards()}</Stack>;
+    if (!isStandard) return <><GroupMembersTab key="members" group={groupData} />{customCards()}</>;
+    return <GroupPlate group={groupData} onView={setView} onEnableAttendance={enableAttendance} onSaved={handleSaved} />;
+  };
+
   const slice = () => {
+    if (customView) return <>{back}<CustomBlocks key={view} screenId="group.overview" blocks={customView.blocks} context={slotContext} /></>;
     switch (view) {
       case "edit": return <GroupDetailsEdit id="groupDetailsBox" group={groupData} updatedFunction={handleUpdated} />;
       case "members": return <>{back}<GroupMembersTab key="members" group={groupData} /></>;
@@ -84,10 +108,13 @@ export const GroupPage = () => {
       case "notes": return <>{back}<ContentNotes key="notes" contentType="groupNote" contentId={groupData.id || ""} title={(groupData.name || "") + Locale.label("groups.groupRecord.notesSuffix", " Leader Notes")} /></>;
       default:
         if (!groupData?.id) return null;
-        // Teams and ministries only have members, so a one-block plate would just be a detour.
-        if (isTeam) return <Stack spacing={3}><GroupMembersTab key="members" group={groupData} /><TeamBlockoutsCard group={groupData} /></Stack>;
-        if (!isStandard) return <GroupMembersTab key="members" group={groupData} />;
-        return <GroupPlate group={groupData} onView={setView} onEnableAttendance={enableAttendance} />;
+        return (
+          <>
+            <CustomSlot screenId="group.overview" slot="overview.top" context={slotContext} />
+            {overview()}
+            <CustomSlot screenId="group.overview" slot="overview.bottom" context={slotContext} />
+          </>
+        );
     }
   };
 
@@ -102,7 +129,7 @@ export const GroupPage = () => {
       <RecordLayout
         spacing={view ? 3 : 5}
         data-testid="group-record"
-        identity={<GroupBanner group={groupData} onEdit={() => setView("edit")} editMode={view === "edit"} />}>
+        identity={<GroupBanner group={groupData} onEdit={() => setView("edit")} editMode={view === "edit"} onView={setView} onSaved={handleSaved} />}>
         {slice()}
       </RecordLayout>
     </PageContainer>

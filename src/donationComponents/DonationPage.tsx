@@ -11,6 +11,7 @@ import { Box, Table, TableBody, TableRow, TableCell, TableHead, Alert, Link } fr
 import { BackVerb, RecordHeading, TextAction, VerbRow, YearLedger, numericCellSx, pickDefaultYear, tableScrollSx, withCurrentYear } from "../components/ui";
 import { currentStatementYear, parseStartMonth, statementYearLabel, statementYearOf } from "../donations/statementPeriod";
 import { CsvVerb } from "../donations/components/GivingParts";
+import { CustomCell, TableColumnsButton, useTableCustomization } from "../customizations";
 
 interface Props {
   personId: string;
@@ -151,6 +152,17 @@ export const DonationPage: React.FC<Props> = (props) => {
   const years = withCurrentYear(dataYears, thisYear);
   const selectedYear = year === undefined ? pickDefaultYear(dataYears, thisYear) : year;
   const yearGifts = selectedYear === null ? all : all.filter((d) => yearOfGift(d) === selectedYear);
+  // person.donations: church columns and row actions on the gift table. With none, the table is unchanged.
+  const tableColumns = [
+    ...(isStaff ? [{ id: "batch", label: Locale.label("donation.page.batch") }] : []),
+    { id: "date", label: Locale.label("donation.page.date") },
+    { id: "method", label: Locale.label("donation.page.method") },
+    { id: "fund", label: Locale.label("donation.page.fund") },
+    { id: "notes", label: Locale.label("donation.page.notes") },
+    { id: "amount", label: Locale.label("donation.page.amount") }
+  ];
+  const tc = useTableCustomization({ tableId: "person.donations", builtInColumns: tableColumns, rows: yearGifts, getRowId: (d: DonationInterface) => d.id });
+  const columnCount = tc.columns.length + (tc.rowActions.length ? 1 : 0);
   const yearLabel = (y: number) => statementYearLabel(y, startMonth);
   const yearTotal = yearGifts.reduce((sum, d) => sum + giftAmount(d), 0);
   const lifetime = all.reduce((sum, d) => sum + giftAmount(d), 0);
@@ -168,26 +180,32 @@ export const DonationPage: React.FC<Props> = (props) => {
       const text = all.length === 0 ? Locale.label("donation.page.willAppear") : Locale.label("donation.page.noGiftsInYear", "No gifts in {year}.").replace("{year}", selectedYear === null ? "" : yearLabel(selectedYear));
       return (
         <TableRow>
-          <TableCell colSpan={isStaff ? 6 : 5} sx={{ color: "text.secondary" }}>{text}</TableCell>
+          <TableCell colSpan={tc.active ? columnCount : isStaff ? 6 : 5} sx={{ color: "text.secondary" }}>{text}</TableCell>
         </TableRow>
       );
     }
-    return yearGifts.map((d, i) => (
-      <TableRow key={(d.id || "") + i}>
-        {isStaff && (
-          <TableCell>
-            {d.batchId ? <Link component={RouterLink} to={"/donations/batches/" + d.batchId} underline="hover">{Locale.label("donation.page.viewBatch")}</Link> : ""}
-          </TableCell>
-        )}
-        <TableCell>{d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}</TableCell>
-        <TableCell>{[d.method, d.methodDetails].filter(Boolean).join(" - ")}</TableCell>
-        <TableCell>{d.fund?.name}</TableCell>
-        <TableCell>
+    const cells: Record<string, (d: DonationInterface) => React.ReactNode> = {
+      batch: (d) => (
+        <TableCell key="batch">
+          {d.batchId ? <Link component={RouterLink} to={"/donations/batches/" + d.batchId} underline="hover">{Locale.label("donation.page.viewBatch")}</Link> : ""}
+        </TableCell>
+      ),
+      date: (d) => <TableCell key="date">{d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}</TableCell>,
+      method: (d) => <TableCell key="method">{[d.method, d.methodDetails].filter(Boolean).join(" - ")}</TableCell>,
+      fund: (d) => <TableCell key="fund">{d.fund?.name}</TableCell>,
+      notes: (d) => (
+        <TableCell key="notes">
           <Box component="span" sx={{ display: "inline-block", maxWidth: 360, whiteSpace: "pre-wrap", overflowWrap: "anywhere", verticalAlign: "bottom" }}>
             {d.notes || ""}
           </Box>
         </TableCell>
-        <TableCell align="right" sx={{ ...numericCellSx, fontWeight: 600 }}>{money(giftAmount(d))}</TableCell>
+      ),
+      amount: (d) => <TableCell key="amount" align="right" sx={{ ...numericCellSx, fontWeight: 600 }}>{money(giftAmount(d))}</TableCell>
+    };
+    return yearGifts.map((d, i) => (
+      <TableRow key={(d.id || "") + i}>
+        {tc.columns.map((c) => (c.builtIn ? cells[c.id]?.(d) : <CustomCell key={c.id} tc={tc} row={d} col={c} />))}
+        {tc.rowActions.length > 0 && <TableCell align="right">{tc.renderRowActions(d)}</TableCell>}
       </TableRow>
     ));
   };
@@ -209,10 +227,11 @@ export const DonationPage: React.FC<Props> = (props) => {
             {selectedYear !== null && yearGifts.length > 0 && person?.id && (
               <TextAction to={"/donations/print/" + person.id + "?year=" + selectedYear} component={RouterLink} data-testid="giving-statement">{Locale.label("donation.page.statement", "Statement")}</TextAction>
             )}
-            {yearGifts.length > 0 && <CsvVerb data={yearGifts} filename={(selectedYear ?? "all") + "_donations"} customHeaders={csvHeaders} text={Locale.label("donation.page.csv", "CSV")} />}
+            {yearGifts.length > 0 && <CsvVerb data={tc.active ? tc.getExportData(yearGifts) : yearGifts} filename={(selectedYear ?? "all") + "_donations"} customHeaders={tc.active ? [...csvHeaders, ...tc.getExportHeaders()] : csvHeaders} text={Locale.label("donation.page.csv", "CSV")} />}
             {paymentGateways.length > 0 && <TextAction onClick={() => setSlice("give")} data-testid="giving-give">{Locale.label("donation.page.give", "Give")}</TextAction>}
             <TextAction onClick={() => setSlice("recurring")} data-testid="giving-recurring">{Locale.label("donation.page.recurring", "Recurring")}</TextAction>
             <TextAction onClick={() => setSlice("methods")} data-testid="giving-payment-methods">{Locale.label("donation.page.paymentMethods", "Payment methods")}</TextAction>
+            {tc.active && <TableColumnsButton tableId="person.donations" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} />}
           </VerbRow>
         )}>
         <Box sx={tableScrollSx} role="region" aria-label={Locale.label("donation.donationPage.donations")} tabIndex={0}>
@@ -220,12 +239,10 @@ export const DonationPage: React.FC<Props> = (props) => {
             {all.length > 0 && (
               <TableHead>
                 <TableRow>
-                  {isStaff && <TableCell>{Locale.label("donation.page.batch")}</TableCell>}
-                  <TableCell>{Locale.label("donation.page.date")}</TableCell>
-                  <TableCell>{Locale.label("donation.page.method")}</TableCell>
-                  <TableCell>{Locale.label("donation.page.fund")}</TableCell>
-                  <TableCell>{Locale.label("donation.page.notes")}</TableCell>
-                  <TableCell align="right" sx={numericCellSx}>{Locale.label("donation.page.amount")}</TableCell>
+                  {tc.columns.map((c) => (c.id === "amount" && c.builtIn
+                    ? <TableCell key={c.id} align="right" sx={numericCellSx}>{c.label}</TableCell>
+                    : <TableCell key={c.id} align={c.builtIn ? undefined : c.align}>{c.label}</TableCell>))}
+                  {tc.rowActions.length > 0 && <TableCell />}
                 </TableRow>
               </TableHead>
             )}
