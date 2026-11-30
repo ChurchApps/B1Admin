@@ -705,6 +705,30 @@ test.describe("Donations list — entered by", () => {
     await ctx.dispose();
   });
 
+  // ChurchAppsSupport#1725: the moment each gift was keyed in shows under its date, so same-day gifts can be told apart.
+  test("a gift shows when it was entered under its date, on the batch page and its printout", async ({ page }) => {
+    const ctx = await request.newContext();
+    const before = Date.now();
+    const created = await ctx.post(`${API_BASE}/giving/donations`, { ...(await apiAuth(ctx)), data: [{ batchId, donationDate: "2025-11-09", amount: 12, method: "Cash" }] });
+    const gift = (await created.json())[0];
+    await ctx.dispose();
+
+    const enteredWithinTwoMinutes = (text: string) => {
+      const entered = new Date(text.replace(/^Entered /, "").replace(/\u202f/g, " ")).getTime();
+      return Math.abs(entered - before) < 2 * 60 * 1000;
+    };
+
+    await page.goto(`/donations/batches/${batchId}`);
+    const caption = page.getByTestId("donation-row-" + gift.id).getByTestId("donation-entered-at");
+    await expect(caption).toHaveText(/^Entered .*\d{1,2}:\d{2}/, { timeout: 10000 });
+    expect(enteredWithinTwoMinutes((await caption.textContent()) || "")).toBe(true);
+
+    await page.addInitScript(() => { window.print = () => {}; });
+    await page.goto("/donations/batches/print-all?start=2025-11-09&end=2025-11-09");
+    const doc = page.getByTestId("batch-print-document").filter({ hasText: ENTERED_BY_BATCH_NAME });
+    await expect(doc.getByTestId("donation-entered-at").first()).toHaveText(/^Entered .*\d{1,2}:\d{2}/, { timeout: 15000 });
+  });
+
   test("gifts with no recorded enterer show no caption", async ({ page }) => {
     await page.goto("/donations/batches/BAT00000001");
     await expect(page.locator('[data-testid^="donation-row-"]').first()).toBeVisible({ timeout: 15000 });

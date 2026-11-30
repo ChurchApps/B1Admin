@@ -1026,6 +1026,7 @@
       "date": "Date",
       "don": "Donations",
       "enteredBy": "Entered by {name}",
+      "enteredAt": "Entered {time}",
       "errMsg": "No fund found. Please create a fund before making a donation",
       "export": "Export",
       "exportQbo": "Export for QuickBooks",
