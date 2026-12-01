@@ -217,7 +217,7 @@ export const PlanItemEdit = (props: Props) => {
       relatedId: song.arrangementKeyId,
       label: song.title,
       description: `${song.artist} - ${songKeyLabel(song)}`,
-      seconds: song.seconds,
+      seconds: song.arrangementSeconds || song.seconds,
       thumbnailUrl: song.thumbnail
     };
     setPlanItem(pi);

@@ -26,6 +26,7 @@ export const SongDialog: React.FC<Props> = (props) => {
   const [links, setLinks] = React.useState<LinkInterface[]>([]);
   const [audioFiles, setAudioFiles] = React.useState<FileInterface[]>([]);
   const [keyOffset, setKeyOffset] = React.useState(0);
+  const [planKeyOffset, setPlanKeyOffset] = React.useState(0);
 
   const loadData = async () => {
     if (!props.arrangementKeyId) return;
@@ -101,6 +102,15 @@ export const SongDialog: React.FC<Props> = (props) => {
     loadData();
   }, [props.arrangementKeyId]);
 
+  // Open in the key chosen for the plan, not the library's key.
+  useEffect(() => {
+    const from = ChordProHelper.keyRoot(songDetail?.keySignature);
+    const to = ChordProHelper.keyRoot(arrangementKey?.keySignature);
+    const offset = from === undefined || to === undefined ? 0 : to - from;
+    setPlanKeyOffset(offset);
+    setKeyOffset(offset);
+  }, [arrangementKey, songDetail]);
+
   useEffect(() => {
     if (songDetail && arrangementKey) {
       loadPraiseCharts();
@@ -115,6 +125,10 @@ export const SongDialog: React.FC<Props> = (props) => {
 
   const originalKeyIndex = songDetail?.keySignature ? ChordProHelper.noteMap[songDetail.keySignature] : undefined;
   const useFlats = originalKeyIndex === undefined ? undefined : ChordProHelper.usesFlats(originalKeyIndex + keyOffset);
+
+  const shownKey = originalKeyIndex !== undefined && keyOffset !== planKeyOffset
+    ? ChordProHelper.keyNames[(((originalKeyIndex + keyOffset) % 12) + 12) % 12]
+    : (arrangementKey?.keySignature || songDetail?.keySignature);
 
   const handleKeyChange = (e: SelectChangeEvent) => { setKeyOffset(parseInt(e.target.value)); };
 
@@ -157,7 +171,7 @@ export const SongDialog: React.FC<Props> = (props) => {
             )}
           </Grid>
           <Grid size={{ xs: 12, md: 3 }}>
-            <SongDetails songDetail={songDetail as SongDetailInterface} />
+            <SongDetails songDetail={songDetail as SongDetailInterface} arrangement={arrangement} keySignature={shownKey} />
           </Grid>
         </Grid>
       </DialogContent>
