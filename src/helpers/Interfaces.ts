@@ -93,6 +93,7 @@ export interface SongInterface {
   songDetailId?: string;
   name?: string;
   dateAdded: Date;
+  categoryName?: string;
 }
 
 export interface SongDetailInterface {
