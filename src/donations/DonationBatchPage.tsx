@@ -7,8 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Alert, Box, Grid, Stack } from "@mui/material";
 import { Add as AddIcon, EditOutlined as EditIcon, LockOutlined as LockIcon, LockOpenOutlined as LockOpenIcon, UploadFile as UploadIcon } from "@mui/icons-material";
 import { PageHeader, PageContainer, Breadcrumbs, type BreadcrumbItem, Surface, HeaderPrimaryButton, HeaderTextButton, StatusChip } from "../components/ui";
-import { useRequirePermission } from "../hooks";
-import { type BatchWithStatus, canChangeBatch, canEditDonations, isBatchClosed } from "./batchAccess";
+import { PermissionDenied } from "../components/PermissionDenied";
+import { type BatchWithStatus, canChangeBatch, canEditDonations, canOpenBatch, canSeeBatches, canViewDonations, enterDonationsPermission, isBatchClosed } from "./batchAccess";
 import { CustomSlot, type SlotContext } from "../customizations";
 
 export const DonationBatchPage = () => {
@@ -30,9 +30,12 @@ export const DonationBatchPage = () => {
     placeholderData: []
   });
 
+  // View Donations opens any batch; Enter Donations alone opens a batch only while it is open (the Api 404s a closed one).
+  const canOpen = canOpenBatch(batch.data);
   const donations = useQuery<DonationInterface[]>({
     queryKey: ["/donations?batchId=" + params.id, "GivingApi"],
-    placeholderData: []
+    placeholderData: [],
+    enabled: canOpen
   });
 
   const showEditDonation = (id: string) => {
@@ -83,8 +86,7 @@ export const DonationBatchPage = () => {
     });
   }, []);
 
-  const denied = useRequirePermission(Permissions.givingApi.donations.view);
-  if (denied) return denied;
+  if (!canSeeBatches() || (batch.isError && !canViewDonations()) || (batch.data && !canOpen)) return <PermissionDenied permissions={[Permissions.givingApi.donations.view, enterDonationsPermission]} />;
 
   // Enter Donations can work in an open batch; once it is closed only Edit Donations can change it.
   const canEdit = canChangeBatch(batch.data);
@@ -159,7 +161,7 @@ export const DonationBatchPage = () => {
           <Grid size={{ xs: 12, lg: showSide ? 8 : 12 }} sx={{ order: { xs: 2, lg: 1 } }}>
             <Surface>
               <CustomSlot screenId="donationBatch.overview" slot="summary.top" context={slotContext} sx={{ mb: 3 }} />
-              <Donations key={donationsKey} batch={batch.data || {}} canEdit={canEdit} editFunction={showEditDonation} funds={funds.data || []} currency={currency} />
+              {canOpen && batch.data?.id && <Donations key={donationsKey} batch={batch.data} canEdit={canEdit} editFunction={showEditDonation} funds={funds.data || []} currency={currency} />}
               <CustomSlot screenId="donationBatch.overview" slot="summary.bottom" context={slotContext} sx={{ mt: 3 }} />
             </Surface>
           </Grid>

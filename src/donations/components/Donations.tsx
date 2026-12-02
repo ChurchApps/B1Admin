@@ -110,10 +110,10 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
   }, []);
 
   const loadData = React.useCallback(() => {
+    if (!batch?.id) return;
     Promise.all([
-      ApiHelper.get("/donations?batchId=" + batch?.id, "GivingApi"),
-      // ponytail: fetches every fundDonation for the church and filters client-side (matches BatchGivingStatementsPage's existing pattern); add a batchId-filtered endpoint if this gets slow
-      ApiHelper.get("/fundDonations", "GivingApi"),
+      ApiHelper.get("/donations?batchId=" + batch.id, "GivingApi"),
+      ApiHelper.get("/funddonations?batchId=" + batch.id, "GivingApi"),
       // Server-owned exchange rates for the church currency; the total row converts gifts made in other currencies.
       ApiHelper.get("/donations/exchange-rates", "GivingApi").catch(() => null)
     ]).then(([donationsData, fundDonationsData, rateTable]: [DonationRecord[], FundDonationInterface[], { rates?: Record<string, number> } | null]) => {
