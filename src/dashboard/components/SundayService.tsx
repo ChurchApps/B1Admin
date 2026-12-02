@@ -22,7 +22,8 @@ const prettyWhen = (date?: Date | string | null, start?: Date | null) => {
   return [weekday, rest, time].filter(Boolean).join(" · ");
 };
 
-export const SundayService: React.FC = () => {
+/** `label`: the church's name for this card (dashboard customization), shown ahead of the service date. */
+export const SundayService: React.FC<{ label?: string }> = ({ label }) => {
   const sunday = useSunday();
   const data = sunday.data;
   // Placeholder data stands in while the first load runs; don't read it as "nothing planned".
@@ -49,7 +50,7 @@ export const SundayService: React.FC = () => {
   return (
     <div className={"om-sunday" + (hasLive ? " has-live" : "")} data-testid="sunday-home">
       <section className="om-bulletin">
-        <p className="om-eyebrow">{prettyWhen(data?.focusDate, data?.planStart) || Locale.label("components.wrapper.dash", "Sunday")}</p>
+        <p className="om-eyebrow" data-testid="sunday-eyebrow">{[label, prettyWhen(data?.focusDate, data?.planStart) || (label ? "" : Locale.label("components.wrapper.dash", "Sunday"))].filter(Boolean).join(" · ")}</p>
         <h1 className="om-sermon">
           {plan?.id && data?.canOpenPlan
             ? <Link to={"/serving/plans/" + plan.id}>{title}</Link>

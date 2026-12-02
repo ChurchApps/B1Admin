@@ -7,8 +7,9 @@ import {
 import { MenuBook as MenuBookIcon } from "@mui/icons-material";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { FormCard } from "../../components/ui";
-import { getProvider, type ContentFolder, type ContentItem } from "@churchapps/content-providers";
+import { type ContentFolder } from "@churchapps/content-providers";
 import { type PlanInterface } from "../../helpers";
+import { browseServingProvider } from "../servingProviders";
 import { LessonSelector } from "./LessonSelector";
 import { AppDatePicker } from "../../components";
 
@@ -61,16 +62,9 @@ export const BulkLessonSchedule: React.FC<Props> = (props) => {
     return withLesson[0] || null;
   }, [props.plans]);
 
-  // Use the proxy when available to match caching/CORS behavior of lesson selector elsewhere.
+  // Use the proxy for built-in providers and client-side execution for church custom providers.
   const browseAt = useCallback(async (path: string, provId: string): Promise<ContentFolder[]> => {
-    const provider = getProvider(provId);
-    if (!provider) return [];
-    let items: ContentItem[];
-    if (props.ministryId) {
-      items = await ApiHelper.post("/providerProxy/browse", { ministryId: props.ministryId, providerId: provId, path: path || null }, "DoingApi");
-    } else {
-      items = await provider.browse(path || null, null);
-    }
+    const items = await browseServingProvider(provId, path || null, props.ministryId);
     return items.filter((item): item is ContentFolder => item.type === "folder");
   }, [props.ministryId]);
 

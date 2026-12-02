@@ -12,6 +12,7 @@ import { BatchPrintDocument, getFundTotals, setEnteredByName } from "./BatchPrin
 import { loadPeopleNames } from "../loadPeopleNames";
 import { type DonationRecord } from "../types";
 import { usePrintLogo } from "../../components/PrintChurchHeader";
+import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, useTableCustomization, exportHeadersWithCustom } from "../../customizations";
 
 interface Props {
   batch: DonationBatchInterface;
@@ -47,6 +48,8 @@ const buildQboJournalRows = (batch: DonationBatchInterface, donationIds: string[
   return rows;
 };
 
+const getDonationId = (d: DonationRecord) => d.id;
+
 export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
   const { batch, funds, editFunction } = props;
   const context = React.useContext(UserContext);
@@ -70,6 +73,30 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
   const hasEditPermission = React.useMemo(() => UserHelper.checkAccess(Permissions.givingApi.donations.edit), []);
   const canEdit = props.canEdit ?? hasEditPermission;
 
+  const nativeLabels: Record<string, string> = {
+    method: Locale.label("donations.donations.method"),
+    donor: Locale.label("common.name"),
+    date: Locale.label("donations.donations.date"),
+    memo: Locale.label("donations.donations.memo"),
+    notes: Locale.label("donations.donations.notes"),
+    amount: Locale.label("donations.donations.amt"),
+    edit: ""
+  };
+  const tc = useTableCustomization<DonationRecord>({
+    tableId: "donations.batchItems",
+    builtInColumns: [
+      { id: "method", label: nativeLabels.method },
+      { id: "donor", label: nativeLabels.donor },
+      { id: "date", label: nativeLabels.date },
+      { id: "memo", label: nativeLabels.memo },
+      { id: "notes", label: nativeLabels.notes },
+      { id: "amount", label: nativeLabels.amount },
+      { id: "edit", label: "" }
+    ],
+    rows: donations || [],
+    getRowId: getDonationId
+  });
+
   const populatePeople = React.useCallback(async (data: DonationRecord[]) => {
     const peopleIds = [...ArrayHelper.getIds(data, "personId"), ...ArrayHelper.getIds(data, "enteredBy")];
     if (peopleIds.length > 0) {
@@ -83,10 +110,10 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
   }, []);
 
   const loadData = React.useCallback(() => {
+    if (!batch?.id) return;
     Promise.all([
-      ApiHelper.get("/donations?batchId=" + batch?.id, "GivingApi"),
-      // ponytail: fetches every fundDonation for the church and filters client-side (matches BatchGivingStatementsPage's existing pattern); add a batchId-filtered endpoint if this gets slow
-      ApiHelper.get("/fundDonations", "GivingApi"),
+      ApiHelper.get("/donations?batchId=" + batch.id, "GivingApi"),
+      ApiHelper.get("/funddonations?batchId=" + batch.id, "GivingApi"),
       // Server-owned exchange rates for the church currency; the total row converts gifts made in other currencies.
       ApiHelper.get("/donations/exchange-rates", "GivingApi").catch(() => null)
     ]).then(([donationsData, fundDonationsData, rateTable]: [DonationRecord[], FundDonationInterface[], { rates?: Record<string, number> } | null]) => {
@@ -103,11 +130,14 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
     return (
       <VerbRow>
         {donations.length > 0 && <TextAction small onClick={() => setPrinting(true)}>{Locale.label("common.print")}</TextAction>}
-        {donations.length > 0 && <CsvVerb data={donations} filename="donations.csv" text={Locale.label("donations.donations.export")} />}
+        {donations.length > 0 && (tc.active
+          ? <CsvVerb data={tc.getExportData(donations)} customHeaders={exportHeadersWithCustom(donations, tc.getExportHeaders())} filename="donations.csv" text={Locale.label("donations.donations.export")} />
+          : <CsvVerb data={donations} filename="donations.csv" text={Locale.label("donations.donations.export")} />)}
         {qboRows.length > 1 && <CsvVerb data={qboRows} filename="qbo-journal-entry.csv" customHeaders={QBO_HEADERS} text={Locale.label("donations.donations.exportQbo")} />}
+        {tc.active && <TableColumnsButton tableId="donations.batchItems" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} />}
       </VerbRow>
     );
-  }, [funds, donations, fundDonations, batch, currency, rates]);
+  }, [funds, donations, fundDonations, batch, currency, rates, tc]);
 
   // Memoize the total calculation to avoid recalculating on every render
   const donationsTotal = React.useMemo(() => {
@@ -128,6 +158,23 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
       return null;
     }
 
+    if (tc.active) {
+      const label = (id: string) => (tc.relabeledIds.has(id) ? tc.columns.find((c) => c.id === id)?.label ?? nativeLabels[id] : nativeLabels[id]);
+      return (
+        <TableHead>
+          <TableRow>
+            {tc.columns.map((c) => {
+              if (!c.builtIn) return <TableCell key={c.id} align={c.align} sx={{ minWidth: c.width }}>{c.label}</TableCell>;
+              if (c.id === "amount") return <TableCell key={c.id} align="right" sx={numericCellSx}>{label(c.id)}</TableCell>;
+              if (c.id === "edit") return <TableCell key={c.id} align="right" />;
+              return <TableCell key={c.id}>{label(c.id)}</TableCell>;
+            })}
+            {tc.rowActions.length > 0 && <TableCell key={ROW_ACTIONS_COLUMN} align="right" />}
+          </TableRow>
+        </TableHead>
+      );
+    }
+
     return (
       <TableHead>
         <TableRow>
@@ -141,7 +188,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
         </TableRow>
       </TableHead>
     );
-  }, [donations, props.funds.length]);
+  }, [donations, props.funds.length, tc]);
 
   const getRows = React.useCallback(() => {
     const rows: React.ReactNode[] = [];
@@ -160,42 +207,83 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
 
       const isPending = d.status === "pending";
       const isRefunded = d.status === "refunded";
-      rows.push(
-        <TableRow key={i} sx={{ ...hoverRowSx, opacity: isPending || isRefunded ? 0.8 : 1 }} data-testid={"donation-row-" + d.id}>
-          <TableCell>
+      const builtInCells: Record<string, React.ReactNode> = {
+        method: (
+          <TableCell key="method">
             <Stack direction="row" spacing={1} alignItems="center">
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{[d.method, d.methodDetails].filter(Boolean).join(" - ") || "—"}</Typography>
               {isPending && <StatusBadge tone="warning">{Locale.label("donations.donations.pending")}</StatusBadge>}
               {isRefunded && <StatusBadge>{Locale.label("donations.donations.refunded")}</StatusBadge>}
             </Stack>
           </TableCell>
-          <TableCell>
+        ),
+        donor: (
+          <TableCell key="donor">
             <Typography variant="body2">{d.person?.name.display || Locale.label("donations.donations.anon")}</Typography>
             {d.enteredByName && <Typography variant="caption" color="text.secondary" sx={{ display: "block" }} data-testid="donation-entered-by">{Locale.label("donations.donations.enteredBy").replace("{name}", d.enteredByName)}</Typography>}
           </TableCell>
-          <TableCell>
+        ),
+        date: (
+          <TableCell key="date">
             <Typography variant="body2">{d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}</Typography>
+            {d.entryTime && <Typography variant="caption" color="text.secondary" sx={{ display: "block" }} data-testid="donation-entered-at">{Locale.label("donations.donations.enteredAt").replace("{time}", DateHelper.prettyDateTime(new Date(d.entryTime)))}</Typography>}
           </TableCell>
-          <TableCell>
+        ),
+        memo: (
+          <TableCell key="memo">
             <Typography variant="body2" sx={{ maxWidth: 240, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }} data-testid="donation-memo">
               {d.memo || ""}
             </Typography>
           </TableCell>
-          <TableCell>
+        ),
+        notes: (
+          <TableCell key="notes">
             <Typography variant="body2" sx={{ maxWidth: 360, whiteSpace: "pre-wrap", overflowWrap: "anywhere", color: "text.secondary" }}>
               {d.notes || ""}
             </Typography>
           </TableCell>
-          <TableCell align="right" sx={numericCellSx}>
+        ),
+        amount: (
+          <TableCell key="amount" align="right" sx={numericCellSx}>
             <Typography variant="body2" sx={{ fontWeight: 600, color: isPending ? "warning.main" : isRefunded ? "text.disabled" : "text.primary", textDecoration: isRefunded ? "line-through" : undefined }}>
               {CurrencyHelper.formatCurrencyWithLocale(d.amount || 0, d.currency || currency)}
             </Typography>
           </TableCell>
-          <TableCell align="right" className="rowActions">
+        ),
+        edit: (
+          <TableCell key="edit" align="right" className="rowActions">
             <Stack direction="row" spacing={1} justifyContent="flex-end">{receiptButton}{editButton}</Stack>
           </TableCell>
+        )
+      };
+      rows.push(
+        <TableRow key={i} sx={{ ...hoverRowSx, opacity: isPending || isRefunded ? 0.8 : 1 }} data-testid={"donation-row-" + d.id}>
+          {tc.columns.map((c) => (c.builtIn ? builtInCells[c.id] ?? <TableCell key={c.id} /> : <CustomCell key={c.id} tc={tc} row={d} col={c} />))}
+          {tc.rowActions.length > 0 && <TableCell key={ROW_ACTIONS_COLUMN} align="right">{tc.renderRowActions(d)}</TableCell>}
         </TableRow>
       );
+    }
+
+    const totalAmount = (
+      <>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+          {CurrencyHelper.formatCurrencyWithLocale(donationsTotal, currency)}
+        </Typography>
+        {isConverted && <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>{Locale.label("donations.donations.convertedNote")}</Typography>}
+      </>
+    );
+    if (tc.active) {
+      rows.push(
+        <TableRow key="total" sx={{ borderTop: 2, borderColor: "divider" }}>
+          {tc.columns.map((c, idx) => {
+            if (c.id === "amount" && c.builtIn) return <TableCell key={c.id} align="right" sx={numericCellSx}>{totalAmount}</TableCell>;
+            if (idx === 0) return <TableCell key={c.id}><Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{Locale.label("donations.donations.total")}</Typography></TableCell>;
+            return <TableCell key={c.id} />;
+          })}
+          {tc.rowActions.length > 0 && <TableCell key={ROW_ACTIONS_COLUMN} />}
+        </TableRow>
+      );
+      return rows;
     }
 
     rows.push(
@@ -209,10 +297,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
         <TableCell></TableCell>
         <TableCell></TableCell>
         <TableCell align="right" sx={numericCellSx}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-            {CurrencyHelper.formatCurrencyWithLocale(donationsTotal, currency)}
-          </Typography>
-          {isConverted && <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>{Locale.label("donations.donations.convertedNote")}</Typography>}
+          {totalAmount}
         </TableCell>
         <TableCell></TableCell>
       </TableRow>
@@ -220,7 +305,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
 
     return rows;
   }, [
-    donations, props.funds.length, canEdit, editFunction, navigate, donationsTotal, isConverted, currency
+    donations, props.funds.length, canEdit, editFunction, navigate, donationsTotal, isConverted, currency, tc
   ]);
 
   const getPrintContent = React.useCallback(() => {

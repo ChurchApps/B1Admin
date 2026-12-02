@@ -1,5 +1,5 @@
 import React from "react";
-import { useForm, Controller, useFormState } from "react-hook-form";
+import { useForm, Controller, useFormState, useWatch } from "react-hook-form";
 import { CategorySelect, ServiceTimesEdit } from ".";
 import { ApiHelper, ErrorMessages, Locale } from "@churchapps/apphelper";
 import { FormCard } from "../../components/ui";
@@ -14,6 +14,7 @@ import { MarkdownEditor } from "@churchapps/apphelper/markdown";
 import { GroupLabelsEdit } from "./GroupLabelsEdit";
 import { CampusSelect } from "../../components/CampusSelect";
 import { GRADE_OPTIONS } from "../../helpers/GradeOptions";
+import { CustomSlot, requiredOverrideErrors, useEditScreenFields, useFormCustomization, type ResolvedFieldOverride } from "../../customizations";
 
 // Every field is a string in the form (booleans as "true"/"false", numbers as text).
 type GroupDetailsForm = Record<"name" | "categoryName" | "meetingTime" | "meetingLocation" | "trackAttendance" | "attendanceReminders" | "parentPickup" | "printNametag" | "slug" | "campusId" | "joinPolicy" | "discussionsEnabled" | "announcementsEnabled" | "publicRoster" | "confidential" | "minYears" | "minMonths" | "maxYears" | "maxMonths" | "minGrade" | "maxGrade" | "capacity" | "guestCapacity" | "checkinClosed" | "volunteerRatio" | "minVolunteers", string>;
@@ -48,6 +49,10 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
   const [photoUrl, setPhotoUrl] = React.useState("");
   const [labelArray, setLabelArray] = React.useState<string[]>([]);
   const isMounted = useMountedState();
+
+  // Inputs a church customization adds to this form (fields.extra / custom.sections). Group custom fields appear
+  // only where a pack's JSON places them; nothing lists them automatically.
+  const extra = useEditScreenFields({ screenId: "group.edit", entityId: props.group?.id, record: props.group });
 
   const { control, register, handleSubmit, reset } = useForm<GroupDetailsForm>({
     defaultValues: {
@@ -91,6 +96,29 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
   };
 
   const { errors } = useFormState({ control });
+
+  // Church fieldOverrides (group.edit): label, placeholder, helper text, required, read-only and hidden on the
+  // native fields. showIf sees the live form ("true"/"false" selects as booleans) and the custom values being edited.
+  const watched = useWatch({ control }) as Partial<GroupDetailsForm>;
+  const liveScope = React.useMemo(() => {
+    const live: Record<string, unknown> = {};
+    Object.entries(watched || {}).forEach(([k, v]) => { live[k] = v === "true" ? true : v === "false" ? false : v; });
+    return { ...extra.scope, group: { ...((extra.scope.group as object) || {}), ...live } };
+  }, [extra.scope, watched]);
+  const fc = useFormCustomization("group.edit", liveScope);
+  const ov = fc.field;
+  const hid = (path: string) => ov(path).hidden;
+  /** Props a church's override adds to a native TextField; with none, `{ label: fallback }`. */
+  const fp = (path: string, fallbackLabel: string, error?: string) => {
+    const o: ResolvedFieldOverride = ov(path);
+    return {
+      label: o.label ?? fallbackLabel,
+      ...(o.placeholder !== undefined ? { placeholder: o.placeholder } : {}),
+      ...(error ? { error: true, helperText: error } : o.helperText !== undefined ? { helperText: o.helperText } : {}),
+      ...(o.readOnly ? { disabled: true } : {}),
+      ...(o.required ? { required: true } : {})
+    };
+  };
   const e = errors;
   const summaryErrors = useErrorSummary(errors, ["categoryName", "name"]);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
@@ -167,8 +195,23 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
     group.checkinClosed = values.checkinClosed === "true";
     group.volunteerRatio = fieldToNum(values.volunteerRatio);
     group.minVolunteers = fieldToNum(values.minVolunteers);
+    const customErrors = [
+      ...requiredOverrideErrors([
+        { override: ov("group.meetingTime"), value: values.meetingTime, label: ov("group.meetingTime").label ?? Locale.label("groups.groupDetailsEdit.meetingTime") },
+        { override: ov("group.meetingLocation"), value: values.meetingLocation, label: ov("group.meetingLocation").label ?? Locale.label("groups.groupDetailsEdit.meetingLocation") },
+        { override: ov("group.slug"), value: values.slug, label: ov("group.slug").label ?? Locale.label("groups.groupDetailsEdit.slug") },
+        { override: ov("group.capacity"), value: values.capacity, label: ov("group.capacity").label ?? Locale.label("groups.groupDetailsEdit.capacity") }
+      ]),
+      ...extra.validate()
+    ];
+    if (customErrors.length) {
+      setSaveErrors(customErrors);
+      return;
+    }
     setSaveErrors([]);
-    ApiHelper.post("/groups", [group], "MembershipApi").then(() => {
+    ApiHelper.post("/groups", [extra.applyNative(group)], "MembershipApi").then(async (saved: GroupInterface[]) => {
+      const groupId = saved?.[0]?.id || props.group?.id;
+      if (groupId) await extra.save(groupId);
       props.updatedFunction();
     }).catch(() => setSaveErrors([Locale.label("common.saveError")]));
   };
@@ -263,6 +306,9 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
     />
   );
 
+  // Teams have no detail block, so their extra inputs follow the location field.
+  const fieldsExtra = <CustomSlot screenId="group.edit" slot="fields.extra" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={3}>{c}</Grid>} />;
+
   if (redirect !== "") return <Navigate to={redirect} />;
 
   return (
@@ -292,20 +338,23 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
           )}
           <Grid size={{ xs: 12, md: 6 }}>
             <Controller name="name" control={control} rules={{ required: Locale.label("groups.groupDetailsEdit.groupNameMsg") }} render={({ field }) => (
-              <TextField {...field} value={field.value ?? ""} fullWidth label={Locale.label("groups.groupDetailsEdit.groupName")} type="text" placeholder={Locale.label("placeholders.group.name")} data-testid="group-name-input" aria-label={Locale.label("groups.groupDetailsEdit.groupNameAria")} error={!!e.name} helperText={e.name?.message} />
+              <TextField {...field} value={field.value ?? ""} fullWidth type="text" placeholder={Locale.label("placeholders.group.name")} data-testid="group-name-input" aria-label={Locale.label("groups.groupDetailsEdit.groupNameAria")} {...fp("group.name", Locale.label("groups.groupDetailsEdit.groupName"), e.name?.message)} />
             )} />
           </Grid>
         </Grid>
         <Grid container spacing={3}>
-          {!teamMode && (
+          {!teamMode && !hid("group.meetingTime") && (
             <Grid size={{ xs: 12, md: 6 }}>
-              <TextField fullWidth type="text" placeholder={Locale.label("groups.groupDetails.meetingTimePlaceholder")} label={Locale.label("groups.groupDetailsEdit.meetingTime")} data-testid="meeting-time-input" aria-label={Locale.label("groups.groupDetailsEdit.meetingTimeAria")} {...register("meetingTime")} />
+              <TextField fullWidth type="text" placeholder={Locale.label("groups.groupDetails.meetingTimePlaceholder")} data-testid="meeting-time-input" aria-label={Locale.label("groups.groupDetailsEdit.meetingTimeAria")} {...fp("group.meetingTime", Locale.label("groups.groupDetailsEdit.meetingTime"))} {...register("meetingTime")} />
             </Grid>
           )}
-          <Grid size={{ xs: 12, md: 6 }}>
-            <TextField fullWidth type="text" placeholder={Locale.label("groups.groupDetails.locationPlaceholder")} label={Locale.label("groups.groupDetailsEdit.meetingLocation")} data-testid="meeting-location-input" aria-label={Locale.label("groups.groupDetailsEdit.meetingLocationAria")} {...register("meetingLocation")} />
-          </Grid>
+          {!hid("group.meetingLocation") && (
+            <Grid size={{ xs: 12, md: 6 }}>
+              <TextField fullWidth type="text" placeholder={Locale.label("groups.groupDetails.locationPlaceholder")} data-testid="meeting-location-input" aria-label={Locale.label("groups.groupDetailsEdit.meetingLocationAria")} {...fp("group.meetingLocation", Locale.label("groups.groupDetailsEdit.meetingLocation"))} {...register("meetingLocation")} />
+            </Grid>
+          )}
         </Grid>
+        {teamMode && fieldsExtra}
         {!teamMode && (
           <>
             <Grid container spacing={3}>
@@ -355,7 +404,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
               </Grid>
 
               <Grid size={{ xs: 12, md: 6 }}>
-                <TextField fullWidth type="text" label={Locale.label("groups.groupDetailsEdit.slug")} placeholder={Locale.label("groups.groupDetails.slugPlaceholder")} data-testid="group-slug-input" aria-label={Locale.label("groups.groupDetailsEdit.groupSlugAria")} {...register("slug")} />
+                {!hid("group.slug") && <TextField fullWidth type="text" placeholder={Locale.label("groups.groupDetails.slugPlaceholder")} data-testid="group-slug-input" aria-label={Locale.label("groups.groupDetailsEdit.groupSlugAria")} {...fp("group.slug", Locale.label("groups.groupDetailsEdit.slug"))} {...register("slug")} />}
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <GroupLabelsEdit group={{ ...props.group, labelArray }} onUpdate={(val) => setLabelArray(val)} />
@@ -423,6 +472,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                 </FormControl>
               </Grid>
             </Grid>
+            {fieldsExtra}
             <Typography variant="h3" component="h3" sx={{ pt: 2, mt: 3, borderTop: 1, borderColor: "divider" }}>
               {Locale.label("groups.groupDetailsEdit.ageGrade")}
             </Typography>
@@ -469,7 +519,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
             </Typography>
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 6 }}>
-                <TextField fullWidth type="number" label={Locale.label("groups.groupDetailsEdit.capacity")} slotProps={{ htmlInput: { min: 0 } }} data-testid="capacity-input" {...register("capacity")} />
+                {!hid("group.capacity") && <TextField fullWidth type="number" slotProps={{ htmlInput: { min: 0 } }} data-testid="capacity-input" {...fp("group.capacity", Locale.label("groups.groupDetailsEdit.capacity"))} {...register("capacity")} />}
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <TextField fullWidth type="number" label={Locale.label("groups.groupDetailsEdit.guestCapacity")} slotProps={{ htmlInput: { min: 0 } }} data-testid="guest-capacity-input" {...register("guestCapacity")} />
@@ -495,6 +545,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
           </>
         )}
         {getAttendance()}
+        <CustomSlot screenId="group.edit" slot="custom.sections" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={3} sx={{ mt: 2 }}>{c}</Grid>} />
       </FormCard>
     </>
   );

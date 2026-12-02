@@ -55,3 +55,29 @@ export const addCustomFieldColumns = (
     return result;
   });
 };
+
+// Adds a church's people.directory manifest columns (computed or native binds) to the export rows. `extras[i]`
+// holds rows[i]'s values keyed by the column's export key. Plain custom-field columns are left out: the custom
+// field columns above already export them.
+export const addManifestColumns = (
+  rows: Record<string, unknown>[],
+  extras: Record<string, string>[],
+  headers: { label: string; key: string }[],
+  collisionHeader: (name: string) => string
+): Record<string, unknown>[] => {
+  if (headers.length === 0) return rows;
+  const used = new Set(RESERVED_HEADERS.map(headerKey));
+  rows.forEach((row) => Object.keys(row).forEach((key) => used.add(headerKey(key))));
+  const named = headers.map((h) => {
+    let header = csvText(h.label || h.key);
+    if (used.has(headerKey(header))) header = csvText(collisionHeader(h.label || h.key));
+    for (let n = 2; used.has(headerKey(header)); n++) header = csvText(collisionHeader(h.label || h.key) + " " + n);
+    used.add(headerKey(header));
+    return { key: h.key, header };
+  });
+  return rows.map((row, i) => {
+    const result = { ...row };
+    named.forEach((c) => { result[c.header] = csvText(extras[i]?.[c.key] || ""); });
+    return result;
+  });
+};

@@ -1,13 +1,14 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
-import { Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
+import { Box, Button, Chip, CircularProgress, Stack, Typography } from "@mui/material";
 import { CardWithHeader, EmptyState } from "../../components/ui";
-import { Link as LinkIcon, LinkOff as LinkOffIcon, Refresh as RefreshIcon, Add as AddIcon } from "@mui/icons-material";
-import { ApiHelper, Locale, DateHelper } from "@churchapps/apphelper";
+import { Link as LinkIcon, LinkOff as LinkOffIcon, Refresh as RefreshIcon, Add as AddIcon, Extension as ExtensionIcon } from "@mui/icons-material";
+import { ApiHelper, Locale, DateHelper, Permissions, UserHelper } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
-import { getProvider, getAvailableProviders, type IProvider, type DeviceAuthorizationResponse } from "@churchapps/content-providers";
+import { getProvider, onProvidersChanged, type IProvider, type DeviceAuthorizationResponse } from "@churchapps/content-providers";
 import { type ContentProviderAuthInterface } from "../../helpers";
 import { ContentProviderAuthHelper } from "../../helpers/ContentProviderAuthHelper";
-import { SERVING_PROVIDER_IDS } from "../servingProviders";
+import { CustomProvidersHelper } from "../../helpers/CustomProvidersHelper";
+import { SERVING_PROVIDER_IDS, getServingProviders } from "../servingProviders";
 import { ProviderSelectorModal } from "./ProviderSelectorModal";
 import { AuthFlowDialog, type AuthStatus } from "./AuthFlowDialog";
 
@@ -43,9 +44,14 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
 
   useEffect(() => () => { cancelActivePolls(); }, [cancelActivePolls]);
 
+  const [providerVersion, setProviderVersion] = useState(0);
+  useEffect(() => onProvidersChanged(() => setProviderVersion((v) => v + 1)), []);
+
+  const canManageCustomProviders = UserHelper.checkAccess(Permissions.membershipApi.settings.edit);
+
   const availableProviders = useMemo(
-    () => getAvailableProviders(SERVING_PROVIDER_IDS),
-    []
+    () => getServingProviders(SERVING_PROVIDER_IDS),
+    [providerVersion]
   );
 
   const authProviders = useMemo(
@@ -309,6 +315,35 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
     }
   }, [ministryId, loadLinkedProviders, onAuthChange, cancelActivePolls]);
 
+  const handleFormLoginSubmit = useCallback(async (username: string, password: string) => {
+    if (!authProviderId) return;
+    const provider = getProvider(authProviderId);
+    if (!provider?.performLogin) return;
+
+    setAuthStatus("loading");
+    setAuthError(null);
+    try {
+      const auth = await provider.performLogin(username, password);
+      if (!auth) {
+        setAuthError(Locale.label("plans.contentProviderAuth.authFailed"));
+        setAuthStatus("form_login");
+        return;
+      }
+      await ContentProviderAuthHelper.storeAuth(ministryId, provider.id, auth);
+      setAuthStatus("success");
+      await loadLinkedProviders();
+      if (onAuthChange) onAuthChange();
+      setTimeout(() => {
+        setAuthProviderId(null);
+        setAuthStatus("idle");
+      }, 2000);
+    } catch (error) {
+      console.error("Error signing in to provider:", error);
+      setAuthError(Locale.label("plans.contentProviderAuth.authFailed"));
+      setAuthStatus("form_login");
+    }
+  }, [authProviderId, ministryId, loadLinkedProviders, onAuthChange]);
+
   const handleLink = useCallback(async (providerId: string) => {
     const providerInfo = availableProviders.find(p => p.id === providerId);
     if (!providerInfo) return;
@@ -341,6 +376,10 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
 
     if (provider.authTypes.includes("device_flow")) {
       startDeviceFlow(providerId);
+    } else if (provider.authTypes.includes("form_login")) {
+      setAuthProviderId(providerId);
+      setAuthError(null);
+      setAuthStatus("form_login");
     } else if (provider.authTypes.includes("oauth_pkce")) {
       startPKCEFlow(providerId);
     } else {
@@ -388,7 +427,7 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
     <CardWithHeader
       title={Locale.label("plans.contentProviderAuth.title") || "Content Provider Accounts"}
       actions={(
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowProviderSelector(true)}>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowProviderSelector(true)} data-testid="link-new-provider-button">
           {Locale.label("plans.contentProviderAuth.linkNew") || "Link New Provider"}
         </Button>
       )}>
@@ -403,6 +442,8 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
           {linkedProviders.map((linkedAuth) => {
             const providerInfo = availableProviders.find(p => p.id === linkedAuth.providerId);
             if (!providerInfo) return null;
+            const logoUrl = providerInfo.logos?.dark || providerInfo.logos?.light;
+            const isCustom = CustomProvidersHelper.isCustomProvider(providerInfo.id);
 
             return (
               <Stack key={linkedAuth.id} direction="row" alignItems="center" spacing={2} sx={{ py: 2, borderTop: 1, borderColor: "divider", "&:first-of-type": { borderTop: 0, pt: 0 } }}>
@@ -419,18 +460,25 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
                     flexShrink: 0
                   }}
                 >
-                  <Box
-                    component="img"
-                    src={providerInfo.logos?.dark || providerInfo.logos?.light}
-                    alt={providerInfo.name}
-                    sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
-                  />
+                  {logoUrl ? (
+                    <Box
+                      component="img"
+                      src={logoUrl}
+                      alt={providerInfo.name}
+                      sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
+                    />
+                  ) : (
+                    <ExtensionIcon sx={{ fontSize: 32, color: "common.white" }} />
+                  )}
                 </Box>
 
                 <Box sx={{ flexGrow: 1 }}>
-                  <Typography fontWeight={600}>
-                    {providerInfo.name}
-                  </Typography>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <Typography fontWeight={600}>
+                      {providerInfo.name}
+                    </Typography>
+                    {isCustom && <Chip size="small" label={Locale.label("settings.customProviders.badge") || "Custom"} variant="outlined" />}
+                  </Stack>
                   <Typography variant="body2" color="text.secondary">
                     {Locale.label("plans.contentProviderAuth.linked") || "Account linked"}
                   </Typography>
@@ -464,6 +512,7 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
         onClose={() => setShowProviderSelector(false)}
         providers={unlinkableProviders}
         onSelectProvider={handleLink}
+        showCustomProvidersLink={canManageCustomProviders}
       />
 
       <AuthFlowDialog
@@ -474,6 +523,7 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
         deviceFlowData={deviceFlowData}
         authError={authError}
         onTryAgain={() => handleLink(authProviderId!)}
+        onFormLoginSubmit={handleFormLoginSubmit}
       />
     </CardWithHeader>
   );

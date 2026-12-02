@@ -3,10 +3,12 @@ import { createPortal } from "react-dom";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Icon } from "@mui/material";
-import { CreatePerson } from "../CreatePerson";
 import { QuickSetupModal, type WizardType } from "../../dashboard/components/QuickSetupModal";
 import { useQuickActions } from "./useQuickActions";
 import "./CommandPalette.css";
+
+// The palette is always mounted (it's in the header); Add Person and its customization inputs load on first use.
+const CreatePerson = React.lazy(() => import("../CreatePerson").then((m) => ({ default: m.CreatePerson })));
 
 interface PaletteItem { n: string; a?: string[]; t: "nav" | "do" | "person" | "group" | "plan" | "fund" | "jump"; u: string; i?: string; k?: PaletteItem[]; p?: string }
 export interface PaletteMenuItem { url: string; icon?: string; label: string; children?: PaletteMenuItem[] }
@@ -253,7 +255,9 @@ export const CommandPalette: React.FC<{ menu: PaletteMenuItem[]; label: string; 
       {field}
       {palette}
       {addPerson && (
-        <CreatePerson showInModal onClose={() => setAddPerson(false)} onCreate={(person) => { setAddPerson(false); navigate(person?.id ? "/people/" + person.id : "/people"); }} />
+        <React.Suspense fallback={null}>
+          <CreatePerson showInModal onClose={() => setAddPerson(false)} onCreate={(person) => { setAddPerson(false); navigate(person?.id ? "/people/" + person.id : "/people"); }} />
+        </React.Suspense>
       )}
       {wizard && <QuickSetupModal wizardType={wizard} open onClose={() => setWizard(null)} onComplete={(url) => { setWizard(null); navigate(url); }} />}
     </>

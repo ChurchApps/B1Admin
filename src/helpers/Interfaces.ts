@@ -114,6 +114,7 @@ export interface SongDetailInterface {
   shortDescription?: string;
   arrangementKeySignature?: string;
   arrangementName?: string;
+  arrangementSeconds?: number;
 }
 
 export interface SongDetailLinkInterface {

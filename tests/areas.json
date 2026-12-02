@@ -58,7 +58,7 @@
     },
     "calendars": {
       "src": ["src/calendars/**"],
-      "specs": ["calendar-availability-export.spec.ts", "calendar-conflicts.spec.ts", "calendar-duplicate-event.spec.ts", "group-calendar.spec.ts", "event-*.spec.ts", "rooms-resources.spec.ts", "website-embed-codes.spec.ts"]
+      "specs": ["calendar-availability-deleted-occurrence.spec.ts", "calendar-availability-export.spec.ts", "calendar-conflicts.spec.ts", "calendar-duplicate-event.spec.ts", "group-calendar.spec.ts", "event-*.spec.ts", "rooms-resources.spec.ts", "website-embed-codes.spec.ts"]
     },
     "registrations": {
       "src": ["src/registrations/**"],
@@ -91,6 +91,10 @@
     "basePath": {
       "src": ["src/helpers/basePath.ts", "src/helpers/basePath.test.ts", "src/serving/plans/components/PlanHeader.tsx", "src/groups/components/GroupMembers.tsx", "src/groups/components/SessionAttendance.tsx", "src/groups/components/SendEmailDialog.tsx", "src/groups/components/SendTextDialog.tsx", "src/people/PeoplePage.tsx", "src/donations/BatchGivingStatementsPage.tsx", "src/components/reporting/ReportOutput.tsx"],
       "specs": ["base-path-links.spec.ts"]
+    },
+    "customizations": {
+      "src": ["src/settings/components/CustomizationsSection.tsx", "src/settings/components/customizations/**", "src/donations/components/GivingCustomFields.tsx"],
+      "specs": ["customizations.spec.ts"]
     },
     "affectedSelector": {
       "src": ["tests/setup/affected.mjs"],

@@ -1,12 +1,12 @@
-import React, { useState, useCallback } from "react";
-import { Alert, Avatar, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Link, Stack, Typography } from "@mui/material";
+import React, { useState, useCallback, useEffect } from "react";
+import { Alert, Avatar, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Link, Stack, TextField, Typography } from "@mui/material";
 import { ContentCopy as ContentCopyIcon, Check as CheckIcon } from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
 import { Locale } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { type ProviderInfo, type DeviceAuthorizationResponse } from "@churchapps/content-providers";
 
-export type AuthStatus = "idle" | "loading" | "device_flow" | "pkce_waiting" | "success" | "error";
+export type AuthStatus = "idle" | "loading" | "device_flow" | "pkce_waiting" | "form_login" | "success" | "error";
 
 interface Props {
   open: boolean;
@@ -16,6 +16,7 @@ interface Props {
   deviceFlowData: DeviceAuthorizationResponse | null;
   authError: string | null;
   onTryAgain: () => void;
+  onFormLoginSubmit?: (username: string, password: string) => void;
 }
 
 export const AuthFlowDialog: React.FC<Props> = ({
@@ -25,11 +26,21 @@ export const AuthFlowDialog: React.FC<Props> = ({
   authStatus,
   deviceFlowData,
   authError,
-  onTryAgain
+  onTryAgain,
+  onFormLoginSubmit
 }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const [copied, setCopied] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+
+  useEffect(() => {
+    if (!open) {
+      setUsername("");
+      setPassword("");
+    }
+  }, [open]);
 
   const handleCopyCode = useCallback(() => {
     if (deviceFlowData?.user_code) {
@@ -121,6 +132,34 @@ export const AuthFlowDialog: React.FC<Props> = ({
           </Stack>
         )}
 
+        {authStatus === "form_login" && (
+          <Stack spacing={2} sx={{ py: 2 }}>
+            {authError && <Alert severity="error">{authError}</Alert>}
+            <TextField
+              fullWidth
+              size="small"
+              label={Locale.label("login.email") || "Email"}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+            />
+            <TextField
+              fullWidth
+              size="small"
+              type="password"
+              label={Locale.label("login.password") || "Password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && username.trim() && password && onFormLoginSubmit) {
+                  onFormLoginSubmit(username.trim(), password);
+                }
+              }}
+            />
+          </Stack>
+        )}
+
         {authStatus === "success" && (
           <Stack spacing={2} sx={{ py: 2, textAlign: "center" }}>
             <CheckIcon sx={{ fontSize: 64, color: "success.main", mx: "auto" }} />
@@ -139,6 +178,15 @@ export const AuthFlowDialog: React.FC<Props> = ({
         )}
       </DialogContent>
       <DialogActions>
+        {authStatus === "form_login" && (
+          <Button
+            variant="contained"
+            disabled={!username.trim() || !password}
+            onClick={() => onFormLoginSubmit?.(username.trim(), password)}
+          >
+            {Locale.label("plans.contentProviderAuth.link") || "Link"}
+          </Button>
+        )}
         {authStatus === "error" && (
           <Button onClick={onTryAgain} color="primary">
             {Locale.label("common.tryAgain") || "Try Again"}

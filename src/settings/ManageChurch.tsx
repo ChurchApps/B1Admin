@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { type CampusInterface, type ChurchInterface, type DomainInterface, type GenericSettingInterface, type TextingProviderInterface } from "@churchapps/helpers";
-import { type PaymentGatewaysInterface, type PersonFieldInterface } from "../helpers/Interfaces";
+import { type PaymentGatewaysInterface } from "../helpers/Interfaces";
 import { type StorageProviderInterface } from "./components/StorageSettingsEdit";
 import { UserHelper, Permissions, Locale, ApiHelper, Loading, DateHelper } from "@churchapps/apphelper";
 import { useLocation, Link as RouterLink } from "react-router-dom";
 import { PermissionDenied } from "../components";
 import { Box, Link as MuiLink, Typography } from "@mui/material";
 import { VerbRow } from "../components/ui";
-import { Business as BusinessIcon, Tune as TuneIcon, VolunteerActivism as VolunteerActivismIcon, Sms as SmsIcon, Language as LanguageIcon, Code as CodeIcon, School as SchoolIcon, HowToReg as HowToRegIcon, ListAlt as ListAltIcon, Cloud as CloudIcon, Public as PublicIcon, ImportExport as ImportExportIcon, EventAvailable as EventAvailableIcon, VisibilityOff as VisibilityOffIcon } from "@mui/icons-material";
+import { Business as BusinessIcon, Tune as TuneIcon, VolunteerActivism as VolunteerActivismIcon, Sms as SmsIcon, Language as LanguageIcon, Code as CodeIcon, School as SchoolIcon, HowToReg as HowToRegIcon, Cloud as CloudIcon, Public as PublicIcon, ImportExport as ImportExportIcon, EventAvailable as EventAvailableIcon, VisibilityOff as VisibilityOffIcon, Extension as ExtensionIcon, DashboardCustomize as DashboardCustomizeIcon } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
 import { SettingsLayout, SettingsRow, eyebrowSx } from "./components/SettingsPage";
 import { type ConfigSection } from "./components/SettingsConfigList";
@@ -15,7 +15,8 @@ import { SectionNav } from "./components/SectionNav";
 import { ChurchInfoSection } from "./components/ChurchInfoSection";
 import { SettingsToggleSection } from "./components/SettingsToggleSection";
 import { CampusesSection } from "./components/CampusesSection";
-import { CustomFieldsSection } from "./components/CustomFieldsSection";
+import { CustomProvidersSection } from "./components/CustomProvidersSection";
+import { CustomizationsSection } from "./components/CustomizationsSection";
 import { DeveloperSection } from "./components/DeveloperSection";
 import { SupportContactSettingsEdit } from "./components/SupportContactSettingsEdit";
 import { GivingSettingsEdit } from "./components/GivingSettingsEdit";
@@ -28,16 +29,19 @@ import { VolunteerSignupSettingsEdit } from "./components/VolunteerSignupSetting
 import { GivingPrivacySettingsEdit } from "./components/GivingPrivacySettingsEdit";
 import { RegionSettingsEdit, regionName, regionSample } from "./components/RegionSettingsEdit";
 import { WorshipDayHelper, weekdayName } from "../helpers/WorshipDayHelper";
+import { CUSTOM_CONTENT_PROVIDERS_SETTING_KEY, parseCustomProvidersSetting } from "../helpers/CustomProvidersHelper";
+import { useCustomizations, type CustomizationPackRow } from "../customizations";
 
 const SECTION_KEYS = [
-  "church-info", "general", "region", "giving", "texting", "storage", "domains", "grade-promotion", "check-ins", "volunteer-signup", "giving-privacy", "campuses", "custom-fields", "developer"
+  "church-info", "general", "region", "giving", "texting", "storage", "content-providers", "domains", "grade-promotion", "check-ins", "volunteer-signup", "giving-privacy", "campuses", "customizations", "developer"
 ];
 
 export const ManageChurch = () => {
   const location = useLocation();
   const rawHash = location.hash?.replace("#", "");
   // #webhooks (from the old /settings/webhooks route) opens the Developer section on its Webhooks tab.
-  const hash = rawHash === "webhooks" ? "developer" : rawHash;
+  // #custom-fields (the retired Custom Fields section) lands on Customizations, which now owns custom fields and titles.
+  const hash = rawHash === "webhooks" ? "developer" : rawHash === "custom-fields" ? "customizations" : rawHash;
 
   const jwt = ApiHelper.getConfig("MembershipApi").jwt;
   const churchId = UserHelper.currentUserChurch.church.id || "";
@@ -57,7 +61,9 @@ export const ManageChurch = () => {
   const storage = useQuery<StorageProviderInterface[]>({ queryKey: ["/storage/providers", "ContentApi"], placeholderData: [], enabled: hasAccess });
   const domains = useQuery<DomainInterface[]>({ queryKey: ["/domains", "MembershipApi"], placeholderData: [], enabled: hasAccess });
   const campuses = useQuery<CampusInterface[]>({ queryKey: ["/campuses", "MembershipApi"], placeholderData: [], enabled: hasAccess });
-  const personFields = useQuery<PersonFieldInterface[]>({ queryKey: ["/personfields", "MembershipApi"], placeholderData: [], enabled: hasAccess });
+  // Same key as CustomizationsSection's list; retry: false so an API without customizations just shows "none".
+  const customizationPacks = useQuery<CustomizationPackRow[]>({ queryKey: ["/customizations", "MembershipApi"], enabled: hasAccess, retry: false });
+  const { safeMode } = useCustomizations();
 
   useEffect(() => {
     if (!hash || church.isLoading) return;
@@ -93,7 +99,6 @@ export const ManageChurch = () => {
   const textingProvider = (texting.data || [])[0]?.provider;
   const domainList = domains.data || [];
   const campusCount = (campuses.data || []).length;
-  const personFieldCount = (personFields.data || []).length;
   const gradePromotionDate = (settingsQ.data || []).find((s) => s.keyName === "gradePromotionDate")?.value;
   const ratioEnforcement = (settingsQ.data || []).find((s) => s.keyName === "ratioEnforcement")?.value === "block" ? "block" : "warn";
   const checkinsSubtitle = Locale.label("settings.checkinSettingsEdit." + ratioEnforcement);
@@ -115,11 +120,6 @@ export const ManageChurch = () => {
     : campusCount === 1
       ? Locale.label("settings.landing.campusesOne")
       : Locale.label("settings.landing.campusesCount").replace("{count}", String(campusCount));
-  const customFieldsSubtitle = personFieldCount === 0
-    ? Locale.label("settings.landing.customFieldsSubtitle")
-    : personFieldCount === 1
-      ? Locale.label("settings.landing.customFieldsOne")
-      : Locale.label("settings.landing.customFieldsCount").replace("{count}", String(personFieldCount));
   const givingSubtitle = gateway
     ? Locale.label("settings.landing.givingProvider").replace("{provider}", gateway.provider || "").replace("{currency}", (gateway.currency || "").toUpperCase())
     : Locale.label("settings.landing.notConfigured");
@@ -135,6 +135,23 @@ export const ManageChurch = () => {
   const storageProviderName = (storage.data || []).find((p) => p.enabled)?.provider;
   const storageNames: Record<string, string> = { ministrystuff: "MinistryStuff", googledrive: "Google Drive", dropbox: "Dropbox", onedrive: "OneDrive", s3: "S3" };
   const storageSubtitle = (storageProviderName && storageNames[storageProviderName]) || Locale.label("settings.storageSettingsEdit.churchAppsFree");
+  const customProvidersRaw = (settingsQ.data || []).find((s) => s.keyName === CUSTOM_CONTENT_PROVIDERS_SETTING_KEY)?.value;
+  const customProviderCount = parseCustomProvidersSetting(customProvidersRaw).length;
+  const customProvidersSubtitle = customProviderCount === 0
+    ? (Locale.label("settings.landing.customProvidersNone") || "No custom providers")
+    : customProviderCount === 1
+      ? (Locale.label("settings.landing.customProvidersOne") || "1 custom provider")
+      : (Locale.label("settings.landing.customProvidersCount") || "{count} custom providers").replace("{count}", String(customProviderCount));
+  const packList = Array.isArray(customizationPacks.data) ? customizationPacks.data : [];
+  const enabledPackCount = packList.filter((p) => p.enabled).length;
+  const customizationsSubtitle = safeMode
+    ? Locale.label("settings.landing.customizationsSafeMode", "Safe Mode on (packs paused)")
+    : packList.length === 0
+      ? Locale.label("settings.landing.customizationsNone", "No customization packs")
+      : (packList.length === 1
+        ? Locale.label("settings.landing.customizationsOne", "1 customization pack · {enabled} enabled")
+        : Locale.label("settings.landing.customizationsCount", "{count} customization packs · {enabled} enabled")
+      ).replace("{count}", String(packList.length)).replace("{enabled}", String(enabledPackCount));
 
   const sections: ConfigSection[] = [
     { key: "church-info", title: Locale.label("settings.churchSettingsEdit.churchInfo"), subtitle: church.data.name || Locale.label("settings.churchSettingsEdit.churchInfoSubtitle"), icon: <BusinessIcon />, color: "primary", status: "ok" },
@@ -143,13 +160,14 @@ export const ManageChurch = () => {
     ...(hasGiving ? [{ key: "giving", title: Locale.label("settings.givingSettingsEdit.giving"), subtitle: givingSubtitle, icon: <VolunteerActivismIcon />, color: "success", status: gateway ? "ok" : "todo" } as ConfigSection] : []),
     { key: "texting", title: Locale.label("settings.churchSettingsEdit.textingTitle"), subtitle: textingSubtitle, icon: <SmsIcon />, color: "warning", status: textingProvider ? "ok" : "todo" },
     { key: "storage", title: Locale.label("settings.storageSettingsEdit.title"), subtitle: storageSubtitle, icon: <CloudIcon />, color: "info" },
+    { key: "content-providers", title: Locale.label("settings.customProviders.title") || "Content Providers", subtitle: customProvidersSubtitle, icon: <ExtensionIcon />, color: "secondary" },
     { key: "domains", title: Locale.label("settings.domainSettingsEdit.domains"), subtitle: domainsSubtitle, icon: <LanguageIcon />, color: "info", status: domainList.length ? "ok" : "todo" },
     { key: "grade-promotion", title: Locale.label("settings.gradePromotionSettingsEdit.title"), subtitle: gradePromotionSubtitle, icon: <SchoolIcon />, color: "secondary" },
     { key: "check-ins", title: Locale.label("settings.checkinSettingsEdit.title"), subtitle: checkinsSubtitle, icon: <HowToRegIcon />, color: "info" },
     { key: "volunteer-signup", title: Locale.label("settings.volunteerSignupSettingsEdit.title"), subtitle: volunteerSignupSubtitle, icon: <EventAvailableIcon />, color: "success" },
     { key: "giving-privacy", title: Locale.label("settings.givingPrivacySettingsEdit.title"), subtitle: givingPrivacySubtitle, icon: <VisibilityOffIcon />, color: "success" },
     { key: "campuses", title: Locale.label("settings.campuses.campuses"), subtitle: campusesSubtitle, icon: <BusinessIcon />, color: "primary" },
-    { key: "custom-fields", title: Locale.label("settings.customFields.customFields"), subtitle: customFieldsSubtitle, icon: <ListAltIcon />, color: "info" },
+    { key: "customizations", title: Locale.label("settings.customizations.title", "Customizations"), subtitle: customizationsSubtitle, icon: <DashboardCustomizeIcon />, color: "secondary" },
     { key: "developer", title: Locale.label("settings.developer.title"), subtitle: Locale.label("settings.landing.developerSubtitle"), icon: <CodeIcon />, color: "secondary" }
   ];
 
@@ -238,6 +256,8 @@ export const ManageChurch = () => {
             onSaved={handleSaved}
           />
         );
+      case "content-providers":
+        return <CustomProvidersSection churchId={churchId} rawSetting={customProvidersRaw} onUpdated={handleSaved} />;
       case "domains":
         return (
           <SettingsToggleSection
@@ -300,8 +320,9 @@ export const ManageChurch = () => {
         );
       case "campuses":
         return <CampusesSection />;
-      case "custom-fields":
-        return <CustomFieldsSection />;
+      case "customizations":
+        // Settings is never manifest-customizable (no CustomSlots here), so a broken pack can always be fixed from this page.
+        return <CustomizationsSection />;
       case "developer":
         return <DeveloperSection initialTab={rawHash === "webhooks" ? "webhooks" : undefined} />;
       default:

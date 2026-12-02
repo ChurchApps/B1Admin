@@ -70,6 +70,21 @@ async function addPersonToStep(ctx: APIRequestContext, auth: Auth, workflowId: s
   return ((JSON.parse(card.data || "{}").history || []) as CardHistory[]).map((h) => h.message);
 }
 
+// Person fields list nowhere on their own; a church's customization pack places them. This disposable pack shows the
+// test's fields in the person record's identity details as "<name>: <value>", the way a migrated church's
+// legacy-person-fields pack does. Its blocks bind fields it doesn't declare (created above through /personfields).
+const DISPLAY_PACK = "zz-e2e-wf-fields";
+
+async function publishDisplayPack(ctx: APIRequestContext, auth: Auth, blocks: { field: Field; type: string; extra?: Record<string, unknown> }[]) {
+  const rows: { id: string; keyName: string }[] = await (await ctx.get(`${API_BASE}/membership/customfields?entityType=person`, auth)).json();
+  const keyOf = (field: Field) => rows.find((r) => r.id === field.id)?.keyName;
+  const details = blocks.map((b) => ({ type: b.type, label: `${b.field.name}:`, bind: `custom.${keyOf(b.field)}`, ...b.extra }));
+  expect(details.every((d) => d.bind !== "custom.undefined")).toBeTruthy();
+  const manifest = { engine: 1, id: DISPLAY_PACK, name: "Zz E2E Workflow Fields", version: "1.0.0", screens: { "person.overview": { slots: { "identity.details": details } } } };
+  const res = await ctx.post(`${API_BASE}/membership/customizations/publish`, { ...auth, data: { manifest } });
+  expect(res.status(), await res.text()).toBe(200);
+}
+
 const loadPersonValues = async (ctx: APIRequestContext, auth: Auth): Promise<{ fieldId: string; value: string }[]> =>
   (await ctx.get(`${API_BASE}/membership/personfieldvalues/person/${PERSON.id}`, auth)).json();
 
@@ -156,7 +171,14 @@ test.describe("Workflow Set Field action with custom fields", () => {
       expect(stored(whole)).toEqual(["12"]);
       expect(stored(text)).toEqual(["Large"]);
 
-      // The person page shows them exactly as it shows values typed into the edit form.
+      // The person page shows them, through a pack placing them, exactly as it shows values typed into the edit form.
+      await publishDisplayPack(ctx, auth, [
+        { field: yesNo, type: "boolean", extra: { trueLabel: "Yes", falseLabel: "No" } },
+        { field: choice, type: "text" },
+        { field: date, type: "date" },
+        { field: whole, type: "number" },
+        { field: text, type: "text" }
+      ]);
       await page.goto("/people/" + PERSON.id);
       await expect(page.getByText(`${yesNo.name}: Yes`, { exact: true })).toBeVisible({ timeout: 20000 });
       await expect(page.getByText(`${choice.name}: Evening`, { exact: true })).toBeVisible();
@@ -165,6 +187,7 @@ test.describe("Workflow Set Field action with custom fields", () => {
       await expect(page.getByText(`${text.name}: Large`, { exact: true })).toBeVisible();
     } finally {
       await ctx.delete(`${API_BASE}/doing/workflows/${wf.id}`, auth);
+      await ctx.delete(`${API_BASE}/membership/customizations/${DISPLAY_PACK}`, auth);
       await deleteFields(ctx, auth, [yesNo, choice, date, whole, text]);
       await ctx.dispose();
     }

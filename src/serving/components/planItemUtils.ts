@@ -2,13 +2,14 @@ import { type InstructionItem, type Instructions, type IProvider } from "@church
 import { ApiHelper, type PersonInterface } from "@churchapps/apphelper";
 import { type AssignmentInterface, type PositionInterface } from "@churchapps/helpers";
 import { type PlanItemInterface, type FeedVenueInterface, type FeedSectionInterface, type FeedActionInterface } from "../../helpers";
+import { fetchServingProviderInstructions } from "../servingProviders";
 
-/** Gets instructions from a provider based on its capabilities, proxying through the API when auth is required. */
+/** Gets instructions from a provider based on its capabilities, proxying through the API for built-in auth providers. */
 export async function getProviderInstructions(provider: IProvider, path: string, ministryId?: string, providerId?: string): Promise<Instructions | null> {
   const capabilities = provider.capabilities;
   if (!capabilities.instructions || !provider.getInstructions) return null;
   if (provider.requiresAuth && ministryId && providerId) {
-    return ApiHelper.post("/providerProxy/getInstructions", { ministryId, providerId, path }, "DoingApi");
+    return fetchServingProviderInstructions(providerId, path, ministryId);
   }
   return provider.getInstructions(path);
 }

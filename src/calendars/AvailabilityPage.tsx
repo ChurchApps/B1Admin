@@ -117,7 +117,9 @@ export const AvailabilityPage = () => {
       if (b.eventRecurrenceRule) {
         const dates: Date[] = EventHelper.getRange({ start, end, recurrenceRule: b.eventRecurrenceRule }, rangeStart, rangeEnd);
         const diff = end.getTime() - start.getTime();
-        dates.forEach((d) => pushPadded(d, new Date(d.getTime() + diff)));
+        // Days deleted from the series no longer hold the room or resource.
+        const deleted = new Set((b.eventExceptionDates || []).map((d) => EventHelper.calendarDateKey(d)));
+        dates.filter((d) => !deleted.has(EventHelper.calendarDateKey(d))).forEach((d) => pushPadded(d, new Date(d.getTime() + diff)));
       } else {
         pushPadded(start, end);
       }

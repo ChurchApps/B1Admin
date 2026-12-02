@@ -1,13 +1,15 @@
 import React, { memo, useCallback, useMemo } from "react";
-import { Box, Link as MuiLink, Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
+import { Box, Link as MuiLink, Stack, Table, TableBody, TableCell, TableHead, TableRow, TableSortLabel, Tooltip, Typography } from "@mui/material";
 import { PillTabs, ResultsBar, StatusBadge, tableScrollSx } from "../../../components/ui";
 import { type GroupMemberInterface, type TaskInterface } from "@churchapps/helpers";
 import { ApiHelper, ArrayHelper, DateHelper, Locale, UserHelper, Loading } from "@churchapps/apphelper";
 import { Link } from "react-router-dom";
-import { NewTask } from "./";
+import { NewTask, TaskPartyLink } from "./";
 import UserContext from "../../../UserContext";
 import { useQuery } from "@tanstack/react-query";
 import { newestFirst } from "../taskOrder";
+import { useSortableData } from "../../../hooks/useSortableData";
+import { CustomCell, TableColumnsButton, useTableCustomization } from "../../../customizations";
 
 interface Props {
   status: string;
@@ -18,6 +20,7 @@ interface Props {
 }
 
 const wideCellSx = { display: { xs: "none", md: "table-cell" } };
+const taskId = (t: TaskInterface) => t.id;
 
 export const TaskList = memo((props: Props) => {
   const [tab, setTab] = React.useState("assigned");
@@ -60,10 +63,65 @@ export const TaskList = memo((props: Props) => {
   const assignedToMe = useMemo(() => (tasks.data?.length ? [...ArrayHelper.getAll(tasks.data, "assignedToId", context?.person?.id)].sort(newestFirst) : []), [tasks.data, context?.person?.id]);
   const createdByMe = useMemo(() => (tasks.data?.length ? [...ArrayHelper.getAll(tasks.data, "createdById", context?.person?.id)].sort(newestFirst) : []), [tasks.data, context?.person?.id]);
 
+  const active = tab === "groups" ? assignedToMyGroups : tab === "created" ? createdByMe : assignedToMe;
+
+  // Church column customization ("tasks.list"); with none, the columns below are exactly the built-ins in this order.
+  const tc = useTableCustomization({
+    tableId: "tasks.list",
+    builtInColumns: [
+      { id: "title", label: Locale.label("tasks.taskList.task", "Task"), bind: "task.title" },
+      { id: "associatedWith", label: Locale.label("tasks.taskList.associatedWith"), bind: "task.associatedWithLabel" },
+      { id: "assignedTo", label: Locale.label("tasks.taskList.assignedTo"), bind: "task.assignedToLabel" },
+      { id: "opened", label: Locale.label("tasks.taskPage.opened"), bind: "task.dateCreated" },
+      { id: "status", label: Locale.label("tasks.taskList.statusColumn", "Status"), bind: "task.status" }
+    ],
+    rows: active,
+    getRowId: taskId
+  });
+  // Only custom columns sort; built-in order stays newest first.
+  const { sorted, sortBy, sortDirection, handleSort } = useSortableData<TaskInterface>(active, tc.defaultSort?.column || "", tc.defaultSort?.direction || "asc", tc.comparators);
+
   if (tasks.isLoading || groupMembers.isLoading) return <Loading />;
 
-  const active = tab === "groups" ? assignedToMyGroups : tab === "created" ? createdByMe : assignedToMe;
   const countLabel = (text: string, count: number) => `${text} ${count}`;
+
+  const headerCells: Record<string, React.ReactNode> = {
+    title: <TableCell>{Locale.label("tasks.taskList.task", "Task")}</TableCell>,
+    associatedWith: <TableCell sx={wideCellSx}>{Locale.label("tasks.taskList.associatedWith")}</TableCell>,
+    assignedTo: <TableCell sx={wideCellSx}>{Locale.label("tasks.taskList.assignedTo")}</TableCell>,
+    opened: <TableCell sx={wideCellSx}>{Locale.label("tasks.taskPage.opened")}</TableCell>,
+    status: <TableCell align="right">{Locale.label("tasks.taskList.statusColumn", "Status")}</TableCell>
+  };
+  const nativeCellSx: Record<string, object | undefined> = { associatedWith: wideCellSx, assignedTo: wideCellSx, opened: wideCellSx };
+
+  const builtInCell = (id: string, task: TaskInterface): React.ReactNode => {
+    switch (id) {
+      case "title":
+        return (
+          <TableCell sx={{ py: 1.5 }}>
+            <MuiLink component={Link} to={`/serving/tasks/${task.id}`} underline="hover" sx={{ fontWeight: 600, wordBreak: "break-word" }}>{task.title}</MuiLink>
+            <Typography variant="body2" color="text.secondary">#{task.taskNumber}</Typography>
+          </TableCell>
+        );
+      case "associatedWith":
+        return <TableCell sx={{ ...wideCellSx, color: "text.secondary" }}><TaskPartyLink type={task.associatedWithType} id={task.associatedWithId} label={task.associatedWithLabel} fallback={Locale.label("tasks.taskList.notSpecified")} testId="task-list-associated" /></TableCell>;
+      case "assignedTo":
+        return <TableCell sx={{ ...wideCellSx, color: "text.secondary" }}><TaskPartyLink type={task.assignedToType} id={task.assignedToId} label={task.assignedToLabel} fallback={Locale.label("tasks.taskList.unassigned")} testId="task-list-assigned" /></TableCell>;
+      case "opened":
+        return (
+          <TableCell sx={{ ...wideCellSx, color: "text.secondary", whiteSpace: "nowrap" }}>
+            <Tooltip title={DateHelper.prettyDateTime(DateHelper.toDate(task.dateCreated))}>
+              <span>{DateHelper.getDisplayDuration(DateHelper.toDate(task.dateCreated))} {Locale.label("tasks.taskPage.ago")}</span>
+            </Tooltip>
+            <Typography variant="body2" color="text.secondary">{Locale.label("tasks.taskPage.by")} {task.createdByLabel}</Typography>
+          </TableCell>
+        );
+      case "status":
+        return <TableCell align="right"><StatusBadge tone={task.status === "Open" ? "warning" : "success"}>{task.status}</StatusBadge></TableCell>;
+      default:
+        return <TableCell />;
+    }
+  };
 
   const table = active.length === 0
     ? <Typography color="text.secondary">{Locale.label("tasks.taskList.noTasks")}</Typography>
@@ -72,29 +130,29 @@ export const TaskList = memo((props: Props) => {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>{Locale.label("tasks.taskList.task", "Task")}</TableCell>
-              <TableCell sx={wideCellSx}>{Locale.label("tasks.taskList.associatedWith")}</TableCell>
-              <TableCell sx={wideCellSx}>{Locale.label("tasks.taskList.assignedTo")}</TableCell>
-              <TableCell sx={wideCellSx}>{Locale.label("tasks.taskPage.opened")}</TableCell>
-              <TableCell align="right">{Locale.label("tasks.taskList.statusColumn", "Status")}</TableCell>
+              {tc.columns.map((c) => {
+                const native = headerCells[c.id];
+                if (c.builtIn && native && !tc.relabeledIds.has(c.id)) return <React.Fragment key={c.id}>{native}</React.Fragment>;
+                const cellSx = c.builtIn ? nativeCellSx[c.id] : undefined;
+                if (c.builtIn) return <TableCell key={c.id} sx={cellSx} align={c.align ?? (c.id === "status" ? "right" : undefined)}>{c.label}</TableCell>;
+                return (
+                  <TableCell key={c.id} align={c.align} sx={{ minWidth: c.width }} sortDirection={sortBy === c.id ? sortDirection : false}>
+                    {c.sortable !== false
+                      ? <TableSortLabel active={sortBy === c.id} direction={sortBy === c.id ? sortDirection : "asc"} onClick={() => handleSort(c.id)}>{c.label}</TableSortLabel>
+                      : c.label}
+                  </TableCell>
+                );
+              })}
+              {tc.rowActions.length > 0 && <TableCell align="right" />}
             </TableRow>
           </TableHead>
           <TableBody>
-            {active.map((task) => (
+            {sorted.map((task) => (
               <TableRow key={task.id} hover>
-                <TableCell sx={{ py: 1.5 }}>
-                  <MuiLink component={Link} to={`/serving/tasks/${task.id}`} underline="hover" sx={{ fontWeight: 600, wordBreak: "break-word" }}>{task.title}</MuiLink>
-                  <Typography variant="body2" color="text.secondary">#{task.taskNumber}</Typography>
-                </TableCell>
-                <TableCell sx={{ ...wideCellSx, color: "text.secondary" }}>{task.associatedWithLabel || Locale.label("tasks.taskList.notSpecified")}</TableCell>
-                <TableCell sx={{ ...wideCellSx, color: "text.secondary" }}>{task.assignedToLabel || Locale.label("tasks.taskList.unassigned")}</TableCell>
-                <TableCell sx={{ ...wideCellSx, color: "text.secondary", whiteSpace: "nowrap" }}>
-                  <Tooltip title={DateHelper.prettyDateTime(DateHelper.toDate(task.dateCreated))}>
-                    <span>{DateHelper.getDisplayDuration(DateHelper.toDate(task.dateCreated))} {Locale.label("tasks.taskPage.ago")}</span>
-                  </Tooltip>
-                  <Typography variant="body2" color="text.secondary">{Locale.label("tasks.taskPage.by")} {task.createdByLabel}</Typography>
-                </TableCell>
-                <TableCell align="right"><StatusBadge tone={task.status === "Open" ? "warning" : "success"}>{task.status}</StatusBadge></TableCell>
+                {tc.columns.map((c) => (c.builtIn
+                  ? <React.Fragment key={c.id}>{builtInCell(c.id, task)}</React.Fragment>
+                  : <CustomCell key={c.id} tc={tc} row={task} col={c} />))}
+                {tc.rowActions.length > 0 && <TableCell align="right">{tc.renderRowActions(task)}</TableCell>}
               </TableRow>
             ))}
           </TableBody>
@@ -102,21 +160,30 @@ export const TaskList = memo((props: Props) => {
       </Box>
     );
 
+  const statusPills = (
+    <PillTabs
+      aria-label={Locale.label("tasks.taskList.status", "Task status")}
+      value={props.status === "Open" ? "Open" : "Closed"}
+      onChange={(v) => props.onStatusChange(v)}
+      options={[
+        { value: "Open", label: Locale.label("tasks.taskPage.open"), "data-testid": "show-open-tasks-button" },
+        { value: "Closed", label: Locale.label("tasks.taskPage.closed"), "data-testid": "show-closed-tasks-button" }
+      ]}
+    />
+  );
+
   return (
     <Box data-testid="task-list">
       <Stack spacing={2}>
         <ResultsBar
-          end={(
-            <PillTabs
-              aria-label={Locale.label("tasks.taskList.status", "Task status")}
-              value={props.status === "Open" ? "Open" : "Closed"}
-              onChange={(v) => props.onStatusChange(v)}
-              options={[
-                { value: "Open", label: Locale.label("tasks.taskPage.open"), "data-testid": "show-open-tasks-button" },
-                { value: "Closed", label: Locale.label("tasks.taskPage.closed"), "data-testid": "show-closed-tasks-button" }
-              ]}
-            />
-          )}>
+          end={tc.active
+            ? (
+              <Stack direction="row" spacing={1} alignItems="center">
+                {statusPills}
+                <TableColumnsButton tableId="tasks.list" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} />
+              </Stack>
+            )
+            : statusPills}>
           <PillTabs
             aria-label={Locale.label("tasks.taskList.tasks")}
             value={tab}

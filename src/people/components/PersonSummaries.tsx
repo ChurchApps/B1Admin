@@ -1,9 +1,9 @@
 import React, { useMemo } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Box, Link, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
+import { Box, Divider, Link, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { CheckCircle as CheckCircleIcon, RadioButtonUnchecked as EmptyCircleIcon } from "@mui/icons-material";
-import { type AttendanceRecordInterface, type DonationInterface, type GroupInterface, type GroupMemberInterface, type MessageInterface, type PersonInterface } from "@churchapps/helpers";
+import { type AttendanceRecordInterface, type DonationInterface, type GroupInterface, type GroupMemberInterface, type MessageInterface, type PersonInterface, type TaskInterface } from "@churchapps/helpers";
 import { ArrayHelper, ConversationStore, CurrencyHelper, DateHelper, Loading, Locale, UniqueIdHelper, filterVisibleMessages } from "@churchapps/apphelper";
 import { RecordHeading, StatusBadge, TextAction, VerbRow, numericCellSx, tableScrollSx } from "../../components/ui";
 import { type PersonFormOption } from "./PersonForms";
@@ -43,17 +43,19 @@ const plainTableSx = { "& .MuiTableCell-root": { pl: 0, pr: 2 }, "& .MuiTableCel
 
 interface AttendanceProps {
   personId: string;
+  /** The church's label for the section (customizations); defaults to the localized one. */
+  title?: string;
   onViewAll: () => void;
   onPrint: () => void;
 }
 
-export const PersonAttendanceSummary: React.FC<AttendanceProps> = ({ personId, onViewAll, onPrint }) => {
+export const PersonAttendanceSummary: React.FC<AttendanceProps> = ({ personId, onViewAll, onPrint, title: titleProp }) => {
   const records = useQuery<AttendanceRecordInterface[]>({
     queryKey: ["/attendancerecords?personId=" + personId, "AttendanceApi"],
     enabled: !UniqueIdHelper.isMissing(personId)
   });
   const groups = useQuery<GroupInterface[]>({ queryKey: ["/groups", "MembershipApi"], placeholderData: [] });
-  const title = Locale.label("people.personNavigation.attendance");
+  const title = titleProp ?? Locale.label("people.personNavigation.attendance");
 
   const summary = useMemo(() => {
     const today = new Date();
@@ -167,9 +169,10 @@ interface GivingProps {
   onViewAll: () => void;
   onLogGift?: () => void;
   hidden?: boolean;
+  title?: string;
 }
 
-export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, householdMembers, onViewAll, onLogGift, hidden }) => {
+export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, householdMembers, onViewAll, onLogGift, hidden, title: titleProp }) => {
   const [currency, setCurrency] = React.useState("usd");
   // The church's hideGivingOnPerson setting keeps amounts off the record (and unfetched) until someone asks for them.
   const [revealed, setRevealed] = React.useState(false);
@@ -185,7 +188,7 @@ export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, household
   const isLoading = results.some((r) => r.isLoading);
   const isError = results.some((r) => r.isError);
   const year = new Date().getFullYear();
-  const title = Locale.label("people.personNavigation.donations");
+  const title = titleProp ?? Locale.label("people.personNavigation.donations");
   const household = donors.length > 1;
 
   const { yearRows, total, lastGift } = (() => {
@@ -275,13 +278,13 @@ export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, household
   return <Section id="person-giving-heading" title={title} testId="person-giving-section">{body()}</Section>;
 };
 
-export const PersonGroupsSummary: React.FC<{ personId: string }> = ({ personId }) => {
+export const PersonGroupsSummary: React.FC<{ personId: string; title?: string }> = ({ personId, title: titleProp }) => {
   // joinDate is returned by the Api but not on the published GroupMemberInterface yet.
   const groupMembers = useQuery<(GroupMemberInterface & { joinDate?: Date | string })[]>({
     queryKey: ["/groupmembers?personId=" + personId, "MembershipApi"],
     enabled: !UniqueIdHelper.isMissing(personId)
   });
-  const title = Locale.label("people.personNavigation.groups");
+  const title = titleProp ?? Locale.label("people.personNavigation.groups");
 
   const body = () => {
     if (groupMembers.isLoading) return <Loading size="sm" />;
@@ -318,9 +321,10 @@ export const PersonGroupsSummary: React.FC<{ personId: string }> = ({ personId }
 interface NotesProps {
   conversationId: string;
   onViewAll: () => void;
+  title?: string;
 }
 
-export const PersonNotesSummary: React.FC<NotesProps> = ({ conversationId, onViewAll }) => {
+export const PersonNotesSummary: React.FC<NotesProps> = ({ conversationId, onViewAll, title }) => {
   const [messages, setMessages] = React.useState<MessageInterface[] | null>(null);
 
   React.useEffect(() => {
@@ -374,19 +378,20 @@ export const PersonNotesSummary: React.FC<NotesProps> = ({ conversationId, onVie
     );
   };
 
-  return <Section id="person-notes-heading" title={Locale.label("people.personNavigation.notes")} testId="person-notes-section">{body()}</Section>;
+  return <Section id="person-notes-heading" title={title ?? Locale.label("people.personNavigation.notes")} testId="person-notes-section">{body()}</Section>;
 };
 
 interface FormsProps {
   person: PersonInterface;
   forms: PersonFormOption[];
   onOpen: (formId?: string) => void;
+  title?: string;
 }
 
-export const PersonFormsSummary: React.FC<FormsProps> = ({ person, forms, onOpen }) => {
+export const PersonFormsSummary: React.FC<FormsProps> = ({ person, forms, onOpen, title }) => {
   const submitted = useMemo(() => new Set((person.formSubmissions || []).map((fs) => fs.formId)), [person.formSubmissions]);
   return (
-    <Section id="person-forms-heading" title={Locale.label("people.personNavigation.forms")} testId="person-forms-section">
+    <Section id="person-forms-heading" title={title ?? Locale.label("people.personNavigation.forms")} testId="person-forms-section">
       <Stack spacing={1.5}>
         <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
           {forms.map((form) => {
@@ -432,15 +437,16 @@ interface RequestsProps {
   canViewRequests: boolean;
   canViewRegistrations: boolean;
   onViewAll?: () => void;
+  title?: string;
 }
 
 // #1476: the staff side of the member's "Requests & registrations" on the Me screen.
 // Without onViewAll it is the full list ("All requests").
-export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canViewRequests, canViewRegistrations, onViewAll }) => {
+export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canViewRequests, canViewRegistrations, onViewAll, title: titleProp }) => {
   const hasId = !UniqueIdHelper.isMissing(personId);
   const requests = useQuery<RequestEvent[]>({ queryKey: ["/events/requests/person/" + personId, "ContentApi"], enabled: hasId && canViewRequests });
   const registrations = useQuery<PersonRegistration[]>({ queryKey: ["/registrations/person/" + personId, "ContentApi"], enabled: hasId && canViewRegistrations });
-  const title = Locale.label("people.personNavigation.requests", "Requests & registrations");
+  const title = titleProp ?? Locale.label("people.personNavigation.requests", "Requests & registrations");
 
   const rows = useMemo(() => {
     const list: RequestRow[] = [];
@@ -527,6 +533,62 @@ export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canVi
   return <Section id="person-requests-heading" title={title} testId="person-requests-section">{body()}</Section>;
 };
 
+interface TasksProps { personId: string; onViewAll?: () => void; title?: string }
+
+// Tasks about this person (open and closed, workflow cards included); the Api returns them newest first.
+export const PersonTasksSummary: React.FC<TasksProps> = ({ personId, onViewAll, title: titleProp }) => {
+  const tasks = useQuery<TaskInterface[]>({ queryKey: ["/tasks/person/" + personId, "DoingApi"], enabled: !UniqueIdHelper.isMissing(personId) });
+  const title = titleProp ?? Locale.label("people.personNavigation.tasks", "Tasks");
+  const rows = tasks.data || [];
+  const allVerb = onViewAll ? <ViewAll label={Locale.label("people.personRecord.allTasks", "All tasks")} onClick={onViewAll} testId="person-tasks-all" /> : null;
+
+  const body = () => {
+    if (tasks.isLoading) return <Loading size="sm" />;
+    if (tasks.isError) return <LoadError what={title.toLowerCase()} onRetry={() => tasks.refetch()} />;
+    if (rows.length === 0) return <Muted>{Locale.label("people.personRecord.noTasks", "No tasks yet.")}</Muted>;
+    const shown = onViewAll ? rows.slice(0, 3) : rows;
+    return (
+      <Stack spacing={1.5}>
+        <Box sx={tableScrollSx} role="region" aria-label={title} tabIndex={0}>
+          <Table size="small" sx={plainTableSx} data-testid="person-tasks-table">
+            <TableHead>
+              <TableRow>
+                <TableCell>{Locale.label("donation.page.date")}</TableCell>
+                <TableCell>{Locale.label("people.personRecord.task", "Task")}</TableCell>
+                <TableCell align="right">{Locale.label("people.personRecord.status", "Status")}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {shown.map((t) => {
+                const day = toDay(t.dateCreated);
+                const detail = [t.assignedToLabel, t.workflowId ? Locale.label("people.personRecord.workflow", "Workflow") : ""].filter(Boolean).join(" · ");
+                return (
+                  <TableRow key={t.id} data-testid="person-task-row">
+                    <TableCell>{day ? pretty(day) : "—"}</TableCell>
+                    <TableCell>
+                      <Link component={RouterLink} to={"/serving/tasks/" + t.id} variant="body2">{t.title || "—"}</Link>
+                      {detail && <Typography variant="body2" color="text.secondary">{detail}</Typography>}
+                    </TableCell>
+                    <TableCell align="right"><StatusBadge tone={t.status === "Open" ? "warning" : "success"}>{t.status}</StatusBadge></TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </Box>
+        {allVerb && (
+          <VerbRow>
+            {rows.length > shown.length && <span>{Locale.label("people.personRecord.showingLatest", "showing latest {count}").replace("{count}", String(shown.length))}</span>}
+            {allVerb}
+          </VerbRow>
+        )}
+      </Stack>
+    );
+  };
+
+  return <Section id="person-tasks-heading" title={title} testId="person-tasks-section">{body()}</Section>;
+};
+
 interface DeliveryFailure { attemptTime?: string; deliveryMethod?: string; deliveryAddress?: string; errorMessage?: string }
 
 const channelLabel = (method?: string) => {
@@ -541,39 +603,77 @@ const channelLabel = (method?: string) => {
 };
 
 // Shown only to People editors and only when something failed; the Api returns no message content.
-export const PersonDeliveryProblemsSummary: React.FC<{ personId: string }> = ({ personId }) => {
+export const PersonDeliveryProblemsSummary: React.FC<{ personId: string; title?: string }> = ({ personId, title: titleProp }) => {
   const failures = useQuery<DeliveryFailure[]>({
     queryKey: [`/deliverylogs/person/${personId}/failures`, "MessagingApi"],
     enabled: !UniqueIdHelper.isMissing(personId)
   });
+  const theme = useTheme();
+  const narrow = useMediaQuery(theme.breakpoints.down("md"));
+  const [showAll, setShowAll] = React.useState(false);
+  React.useEffect(() => { setShowAll(false); }, [personId]);
   const list = failures.data || [];
   if (list.length === 0) return null;
-  const title = Locale.label("people.deliveryProblems.title", "Delivery problems");
+  // The Api returns newest first, so the head of the list is the most recent failures.
+  const shown = showAll ? list : list.slice(0, 3);
+  const moreRow = list.length > shown.length && (
+    <VerbRow>
+      <span>{Locale.label("people.personRecord.showingLatest", "showing latest {count}").replace("{count}", String(shown.length))}</span>
+      <ViewAll label={Locale.label("people.deliveryProblems.all", "All problems")} onClick={() => setShowAll(true)} testId="person-delivery-problems-all" />
+    </VerbRow>
+  );
+  const title = titleProp ?? Locale.label("people.deliveryProblems.title", "Delivery problems");
+  const when = (f: DeliveryFailure) => (f.attemptTime ? DateHelper.prettyDateTime(new Date(f.attemptTime)) : "");
+  // A push address is a device token, which means nothing to staff.
+  const address = (f: DeliveryFailure) => (f.deliveryMethod === "push" ? "" : f.deliveryAddress);
+
+  // On a phone a four-column table leaves the error a few characters wide, so stack each failure instead.
+  if (narrow) {
+    return (
+      <Section id="person-delivery-problems-heading" title={title} testId="person-delivery-problems-section">
+        <Stack spacing={1.5}>
+          <Stack divider={<Divider flexItem />} spacing={1}>
+            {shown.map((f, i) => (
+              <Box key={i} data-testid="person-delivery-problem">
+                <Typography variant="body2" color="text.secondary">{[when(f), channelLabel(f.deliveryMethod)].filter(Boolean).join(" · ")}</Typography>
+                {address(f) && <Typography variant="body2" sx={{ overflowWrap: "break-word" }}>{address(f)}</Typography>}
+                <Typography variant="body2" sx={{ overflowWrap: "break-word" }}>{f.errorMessage}</Typography>
+              </Box>
+            ))}
+          </Stack>
+          {moreRow}
+        </Stack>
+      </Section>
+    );
+  }
+
   return (
     <Section id="person-delivery-problems-heading" title={title} testId="person-delivery-problems-section">
-      <Box sx={tableScrollSx}>
-        <Table size="small" sx={plainTableSx}>
-          <TableHead>
-            <TableRow>
-              <TableCell>{Locale.label("people.deliveryProblems.date", "Date")}</TableCell>
-              <TableCell>{Locale.label("people.deliveryProblems.channel", "Channel")}</TableCell>
-              <TableCell>{Locale.label("people.deliveryProblems.address", "Address")}</TableCell>
-              <TableCell>{Locale.label("people.deliveryProblems.error", "Error")}</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {list.map((f, i) => (
-              <TableRow key={i} data-testid="person-delivery-problem">
-                <TableCell sx={{ whiteSpace: "nowrap" }}>{f.attemptTime ? DateHelper.prettyDateTime(new Date(f.attemptTime)) : ""}</TableCell>
-                <TableCell>{channelLabel(f.deliveryMethod)}</TableCell>
-                {/* A push address is a device token, which means nothing to staff. */}
-                <TableCell sx={{ overflowWrap: "anywhere" }}>{f.deliveryMethod === "push" ? "" : f.deliveryAddress}</TableCell>
-                <TableCell sx={{ overflowWrap: "anywhere" }}>{f.errorMessage}</TableCell>
+      <Stack spacing={1.5}>
+        <Box sx={tableScrollSx}>
+          <Table size="small" sx={plainTableSx}>
+            <TableHead>
+              <TableRow>
+                <TableCell>{Locale.label("people.deliveryProblems.date", "Date")}</TableCell>
+                <TableCell>{Locale.label("people.deliveryProblems.channel", "Channel")}</TableCell>
+                <TableCell>{Locale.label("people.deliveryProblems.address", "Address")}</TableCell>
+                <TableCell>{Locale.label("people.deliveryProblems.error", "Error")}</TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Box>
+            </TableHead>
+            <TableBody>
+              {shown.map((f, i) => (
+                <TableRow key={i} data-testid="person-delivery-problem">
+                  <TableCell sx={{ whiteSpace: "nowrap" }}>{when(f)}</TableCell>
+                  <TableCell>{channelLabel(f.deliveryMethod)}</TableCell>
+                  <TableCell sx={{ overflowWrap: "break-word" }}>{address(f)}</TableCell>
+                  <TableCell sx={{ overflowWrap: "break-word" }}>{f.errorMessage}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Box>
+        {moreRow}
+      </Stack>
     </Section>
   );
 };

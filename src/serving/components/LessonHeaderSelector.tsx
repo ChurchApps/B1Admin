@@ -13,14 +13,14 @@ import {
   Link
 } from "@mui/material";
 import { ArrowBack as ArrowBackIcon } from "@mui/icons-material";
-import { ApiHelper, Locale } from "@churchapps/apphelper";
+import { Locale } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { getProvider, type Instructions, type InstructionItem, type ContentFolder, type ContentFile } from "@churchapps/content-providers";
-import { getProviderInstructions } from "./ActionSelectorHelpers";
 import { InstructionTree } from "./InstructionTree";
 import { BrowseGrid } from "./BrowseGrid";
 import { ProviderChipSelector } from "./ProviderChipSelector";
 import { useProviderBrowser } from "../hooks/useProviderBrowser";
+import { fetchServingProviderInstructions } from "../servingProviders";
 import { type PlanItemInterface } from "../../helpers";
 
 interface LessonHeaderSelectorProps {
@@ -95,16 +95,7 @@ export const LessonHeaderSelector: React.FC<LessonHeaderSelectorProps> = ({
 
     browser.setLoading(true);
     try {
-      let result: Instructions | null = null;
-      if (ministryId && provider.requiresAuth) {
-        result = await ApiHelper.post(
-          "/providerProxy/getInstructions",
-          { ministryId, providerId: provId, path },
-          "DoingApi"
-        );
-      } else {
-        result = await getProviderInstructions(provider, path, null);
-      }
+      const result = await fetchServingProviderInstructions(provId, path, provider.requiresAuth ? ministryId : undefined);
       setInstructions(result || null);
     } catch (error) {
       console.error("Error loading instructions:", error);

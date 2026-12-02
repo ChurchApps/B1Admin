@@ -1,13 +1,25 @@
-import { test, expect, chromium, type Browser, type Page } from "@playwright/test";
+import { test, expect, chromium, request as pwRequest, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import { login } from "./helpers/auth";
 import { STORAGE_STATE_PATH } from "./global-setup";
 import { navigateToPeople } from "./helpers/navigation";
-import { confirmDelete } from "./helpers/fixtures";
+import { apiLogin, deletePack, publishPack } from "./helpers/customizations";
 
 // Issue #1015: select people in the People list, then Actions > Set Custom Field
-// to set a Yes/No custom field on all of them at once.
+// to set a Yes/No custom field on all of them at once. The field comes from a disposable customization pack that
+// also places it on the person record (identity.details) so the bulk-set value can be checked there.
 const SUFFIX = Date.now().toString();
+const PACK_ID = "zz-e2e-bulk-newsletter";
+const FIELD_KEY = "zz_newsletter";
 const FIELD_NAME = `Zz Newsletter ${SUFFIX}`;
+const PACK = {
+  engine: 1,
+  id: PACK_ID,
+  name: "Zz E2E Bulk Newsletter",
+  description: "Playwright fixture pack (tests/bulk-custom-field.spec.ts). Safe to delete.",
+  version: "1.0.0",
+  objects: { person: { fields: [{ key: FIELD_KEY, label: FIELD_NAME, type: "boolean" }] } },
+  screens: { "person.overview": { slots: { "identity.details": [{ type: "boolean", label: `${FIELD_NAME}:`, bind: `custom.${FIELD_KEY}`, trueLabel: "Yes", falseLabel: "No" }] } } }
+};
 const LAST_NAME = `BulkCustom${SUFFIX}`;
 const PEOPLE = [
   { first: "Priscilla", last: LAST_NAME, email: `bulk-custom-a-${SUFFIX}@example.com` },
@@ -17,8 +29,13 @@ const PEOPLE = [
 test.describe.serial("Bulk custom field (#1015)", () => {
   let browser: Browser;
   let page: Page;
+  let api: APIRequestContext;
+  let jwt: string;
 
   test.beforeAll(async () => {
+    api = await pwRequest.newContext();
+    jwt = await apiLogin(api);
+    await deletePack(api, jwt, PACK_ID);
     browser = await chromium.launch();
     const ctx = await browser.newContext({ storageState: STORAGE_STATE_PATH });
     page = await ctx.newPage();
@@ -26,27 +43,14 @@ test.describe.serial("Bulk custom field (#1015)", () => {
   });
 
   test.afterAll(async () => {
-    await page.goto("/settings/custom-fields").catch(() => { });
-    // Also sweeps fields left behind by earlier retried runs.
-    const rows = page.locator('[data-testid^="custom-field-row-"]').filter({ hasText: /Zz (Playwright )?Newsletter/ });
-    while (await rows.first().isVisible({ timeout: 3000 }).catch(() => false)) {
-      await rows.first().click();
-      await page.locator("#customFieldBox").getByRole("button", { name: "Delete" }).click().catch(() => { });
-      await confirmDelete(page).catch(() => { });
-      await page.locator("#customFieldBox").waitFor({ state: "hidden", timeout: 10000 }).catch(() => { });
-    }
-    await browser.close();
+    if (api && jwt) await deletePack(api, jwt, PACK_ID);
+    await api?.dispose();
+    await browser?.close();
   });
 
   test("setup: a Yes/No custom field and two people", async () => {
     test.slow();
-    await page.goto("/settings/custom-fields");
-    await page.locator('[data-testid="add-custom-field-button"], [data-testid="add-custom-field-button-empty"]').first().click();
-    await page.locator('[data-testid="custom-field-name-input"] input').fill(FIELD_NAME);
-    await page.locator('[data-testid="custom-field-type-select"]').click();
-    await page.getByRole("option", { name: "Yes/No" }).click();
-    await page.locator("#customFieldBox").getByRole("button", { name: "Save" }).click();
-    await expect(page.locator('[data-testid^="custom-field-row-"]').filter({ hasText: FIELD_NAME }).first()).toBeVisible({ timeout: 10000 });
+    await publishPack(api, jwt, PACK);
 
     for (const person of PEOPLE) {
       await navigateToPeople(page);

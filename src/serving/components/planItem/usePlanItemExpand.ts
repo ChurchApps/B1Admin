@@ -3,6 +3,7 @@ import { ApiHelper } from "@churchapps/apphelper";
 import { navigateToPath, type Instructions, type InstructionItem } from "@churchapps/content-providers";
 import { type PlanItemInterface } from "../../../helpers";
 import { findThumbnailRecursive, findByRelatedId, getExpandedSectionPath, findRowForChild } from "../planItemUtils";
+import { fetchServingProviderInstructions } from "../../servingProviders";
 
 /** Changes made in the section dialog, keyed by the child's index in the provider section. */
 export interface SectionEdits {
@@ -82,11 +83,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
     const { providerId, providerPath, providerContentPath, sort } = planItem;
     if (!providerId || !providerPath || !providerContentPath || !ministryId) return null;
 
-    const instructions: Instructions = await ApiHelper.post(
-      "/providerProxy/getInstructions",
-      { ministryId, providerId, path: providerPath },
-      "DoingApi"
-    );
+    const instructions: Instructions | null = await fetchServingProviderInstructions(providerId, providerPath, ministryId);
 
     if (!instructions?.items) return null;
 
@@ -112,11 +109,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
   const expandViaPlan = useCallback(async () => {
     if (!associatedProviderId || !associatedContentPath || !ministryId || !planItem.relatedId) return null;
 
-    const instructions: Instructions = await ApiHelper.post(
-      "/providerProxy/getInstructions",
-      { ministryId, providerId: associatedProviderId, path: associatedContentPath },
-      "DoingApi"
-    );
+    const instructions: Instructions | null = await fetchServingProviderInstructions(associatedProviderId, associatedContentPath, ministryId);
 
     if (!instructions?.items) return null;
 
@@ -164,11 +157,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
     if (!first || !sectionPath || !ministryId) return;
 
     try {
-      const instructions: Instructions = await ApiHelper.post(
-        "/providerProxy/getInstructions",
-        { ministryId, providerId: first.providerId, path: first.providerPath },
-        "DoingApi"
-      );
+      const instructions: Instructions | null = await fetchServingProviderInstructions(first.providerId!, first.providerPath!, ministryId);
       const section = instructions?.items ? navigateToPath(instructions, sectionPath) : null;
       if (!section) throw new Error("Section no longer exists in the provider content");
 
@@ -212,11 +201,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
     if (!providerId || !providerPath || !providerContentPath || !ministryId) return;
 
     try {
-      const instructions: Instructions = await ApiHelper.post(
-        "/providerProxy/getInstructions",
-        { ministryId, providerId, path: providerPath },
-        "DoingApi"
-      );
+      const instructions: Instructions | null = await fetchServingProviderInstructions(providerId, providerPath, ministryId);
       if (!instructions?.items) return;
 
       const found = planItem.relatedId ? findByRelatedId(instructions.items, planItem.relatedId) : null;
@@ -242,7 +227,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
     if (!providerId || !providerPath || !ministryId) return;
 
     try {
-      const instructions: Instructions = await ApiHelper.post("/providerProxy/getInstructions", { ministryId, providerId, path: providerPath }, "DoingApi");
+      const instructions: Instructions | null = await fetchServingProviderInstructions(providerId, providerPath, ministryId);
       if (!instructions?.items) return;
 
       const found = !first && planItem.relatedId ? findByRelatedId(instructions.items, planItem.relatedId) : null;

@@ -1122,6 +1122,81 @@ test.describe.serial("Change who a request is for", () => {
   });
 });
 
+// #1729: deleting a room takes its requests with it, and room and resource requests have Edit and Delete in Approvals.
+test.describe.serial("Deleted rooms leave no blank requests in History", () => {
+  const API = process.env.API_BASE || "http://localhost:8084";
+  const stamp = Date.now();
+  const groupName = `Zacchaeus Cleanup Approvers ${stamp}`;
+  const keptRoom = `Zacchaeus Cleanup Kept Room ${stamp}`;
+  const goneRoom = `Zacchaeus Cleanup Gone Room ${stamp}`;
+  const eventTitle = `Zacchaeus Cleanup Event ${stamp}`;
+  let ctx: APIRequestContext;
+  let jwt: string;
+  let groupId: string;
+  let keptRoomId: string;
+  let goneRoomId: string;
+  let eventId: string;
+  let keptBookingId: string;
+  let page: Page;
+
+  const auth = () => ({ headers: { Authorization: "Bearer " + jwt } });
+  const historyRows = () => page.locator('[data-testid="history-bookings-table"] tbody tr').filter({ hasText: eventTitle });
+
+  test.beforeAll(async ({ browser, playwright }) => {
+    ctx = await playwright.request.newContext();
+    const body = await (await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    jwt = ((body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches[0]).jwt;
+    groupId = (await (await ctx.post(`${API}/membership/groups`, { ...auth(), data: [{ name: groupName, categoryName: "Approvals Test", tags: "standard" }] })).json())[0].id;
+    const rooms = await (await ctx.post(`${API}/content/rooms`, { ...auth(), data: [{ name: keptRoom, approvalGroupId: groupId }, { name: goneRoom, approvalGroupId: groupId }] })).json() as { id: string; name: string }[];
+    keptRoomId = rooms.find((r) => r.name === keptRoom)!.id;
+    goneRoomId = rooms.find((r) => r.name === goneRoom)!.id;
+    const start = new Date(eventStart);
+    start.setDate(start.getDate() + 14);
+    const end = new Date(eventEnd);
+    end.setDate(end.getDate() + 14);
+    eventId = (await (await ctx.post(`${API}/content/events`, { ...auth(), data: [{ groupId, title: eventTitle, start: start.toISOString(), end: end.toISOString(), allDay: false, visibility: "public" }] })).json())[0].id;
+    const bookings = await (await ctx.post(`${API}/content/eventBookings`, { ...auth(), data: [{ eventId, roomId: keptRoomId }, { eventId, roomId: goneRoomId }] })).json() as { id: string; roomId: string }[];
+    for (const b of bookings) await ctx.post(`${API}/content/eventBookings/${b.id}/approve`, { ...auth(), data: {} });
+    keptBookingId = bookings.find((b) => b.roomId === keptRoomId)!.id;
+    const context = await browser.newContext({ storageState: STORAGE_STATE_PATH });
+    page = await context.newPage();
+    await login(page);
+  });
+
+  test.afterAll(async () => {
+    try {
+      await ctx.delete(`${API}/content/events/${eventId}`, auth());
+      await ctx.delete(`${API}/content/rooms/${keptRoomId}`, auth());
+      await ctx.delete(`${API}/content/rooms/${goneRoomId}`, auth());
+      await ctx.delete(`${API}/membership/groups/${groupId}`, auth());
+    } catch { /* best effort */ }
+    await ctx?.dispose();
+    await page?.context().close();
+  });
+
+  test("deleting a room removes its requests from History", async () => {
+    await navigateToRoomsResources(page);
+    await expect(page.locator(`[data-testid="edit-room-${goneRoomId}"]`)).toBeVisible({ timeout: 15000 });
+    await deleteViaEdit(page, page.locator(`[data-testid="edit-room-${goneRoomId}"]`), "delete-room-button");
+    await expect(page.locator('[data-testid="rooms-table"] tbody tr').filter({ hasText: goneRoom })).toHaveCount(0, { timeout: 15000 });
+    await navigateToApprovals(page);
+    await page.locator('[data-testid="approvals-history-pill"]').click();
+    await expect(historyRows().filter({ hasText: keptRoom })).toBeVisible({ timeout: 15000 });
+    await expect(historyRows()).toHaveCount(1);
+  });
+
+  test("a room request in History can be edited and deleted", async () => {
+    const row = historyRows().filter({ hasText: keptRoom });
+    await row.locator(`[data-testid="edit-booking-${keptBookingId}"]`).click();
+    await expect(page.locator('[data-testid="new-event-title-input"] input')).toHaveValue(eventTitle, { timeout: 15000 });
+    await page.locator('[data-testid="new-event-cancel-button"]').click();
+    await expect(page.locator('[data-testid="new-event-title-input"]')).toHaveCount(0);
+    await row.locator(`[data-testid="delete-booking-${keptBookingId}"]`).click();
+    await confirmDelete(page);
+    await expect(historyRows()).toHaveCount(0, { timeout: 15000 });
+  });
+});
+
 // ChurchAppsSupport#1676: staff and the requester talk about a request without deciding it.
 test.describe.serial("Event request discussion", () => {
   const API = process.env.API_BASE || "http://localhost:8084";

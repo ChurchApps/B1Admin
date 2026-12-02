@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SortDirection } from "../components/ui";
 
 type Comparators<T> = Record<string, (a: T, b: T) => number>;
@@ -18,11 +18,21 @@ const defaultCompare = (a: unknown, b: unknown): number => {
 };
 
 // Encapsulates the sortBy/sortDirection/useMemo pattern pages hand-roll around SortableTableHead.
+// The initial sort may arrive late (a church's defaultSort loads with /customizations/active): until the user clicks
+// a header, the table follows initialSortBy / initialDirection as they change; after that the user's choice sticks.
 export const useSortableData = <T, >(data: T[], initialSortBy = "", initialDirection: SortDirection = "asc", comparators?: Comparators<T>): UseSortableDataResult<T> => {
   const [sortBy, setSortBy] = useState(initialSortBy);
   const [sortDirection, setSortDirection] = useState<SortDirection>(initialDirection);
+  const userSorted = useRef(false);
+
+  useEffect(() => {
+    if (userSorted.current) return;
+    setSortBy(initialSortBy);
+    setSortDirection(initialDirection);
+  }, [initialSortBy, initialDirection]);
 
   const handleSort = (key: string) => {
+    userSorted.current = true;
     setSortDirection(sortBy === key && sortDirection === "asc" ? "desc" : "asc");
     setSortBy(key);
   };

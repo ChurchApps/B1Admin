@@ -1,8 +1,8 @@
 import React from "react";
 import { type QuestionInterface } from "../../helpers";
 import { Locale } from "@churchapps/apphelper";
-import { Table, TableBody, TableRow, TableCell, TableHead, FormLabel, TextField } from "@mui/material";
-import { Delete as DeleteIcon, Add as AddIcon } from "@mui/icons-material";
+import { Table, TableBody, TableRow, TableCell, TableHead, FormLabel, TextField, Button } from "@mui/material";
+import { Delete as DeleteIcon, Add as AddIcon, ArrowUpward as ArrowUpwardIcon, ArrowDownward as ArrowDownwardIcon } from "@mui/icons-material";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 
 interface Props {
@@ -40,6 +40,25 @@ export const ChoicesEdit: React.FC<Props> = (props) => {
     setChoiceValue("");
   };
 
+  const handleMove = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const button = e.currentTarget as HTMLElement;
+    const idx = parseInt(button.getAttribute("data-index") || "");
+    const target = button.getAttribute("data-direction") === "up" ? idx - 1 : idx + 1;
+    const choices = [...(props.question.choices || [])];
+    if (isNaN(idx) || target < 0 || target >= choices.length) return;
+    const [moved] = choices.splice(idx, 1);
+    choices.splice(target, 0, moved);
+    props.updatedFunction({ ...props.question, choices });
+  };
+
+  const handleSort = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const choices = [...(props.question.choices || [])];
+    choices.sort((a, b) => (a.text || "").localeCompare(b.text || "", undefined, { numeric: true, sensitivity: "base" }));
+    props.updatedFunction({ ...props.question, choices });
+  };
+
   const getRows = () => {
     const result = [];
     if (props.question.choices) {
@@ -49,7 +68,11 @@ export const ChoicesEdit: React.FC<Props> = (props) => {
           <TableRow key={i}>
             <TableCell>{c.value}</TableCell>
             <TableCell>{c.text}</TableCell>
-            <TableCell className="rowActions">
+            <TableCell className="rowActions" sx={{ whiteSpace: "nowrap" }}>
+              {i === 0
+                ? <span style={{ display: "inline-block", width: 20 }} />
+                : <AppIconButton label={Locale.label("forms.form.moveUpAria")} icon={<ArrowUpwardIcon />} onClick={handleMove} data-index={i} data-direction="up" data-testid="choice-move-up" sx={{ p: 0.5, mr: 0.5 }} />}
+              {i < props.question.choices.length - 1 && <AppIconButton label={Locale.label("forms.form.moveDownAria")} icon={<ArrowDownwardIcon />} onClick={handleMove} data-index={i} data-direction="down" data-testid="choice-move-down" sx={{ p: 0.5, mr: 0.5 }} />}
               <AppIconButton intent="remove" label={Locale.label("common.remove")} icon={<DeleteIcon />} onClick={handleRemove} data-index={i} />
             </TableCell>
           </TableRow>
@@ -67,7 +90,11 @@ export const ChoicesEdit: React.FC<Props> = (props) => {
           <TableRow sx={{ textAlign: "left" }}>
             <th>{Locale.label("forms.choicesEdit.value")}</th>
             <th>{Locale.label("forms.choicesEdit.txt")}</th>
-            <th>{Locale.label("forms.choicesEdit.act")}</th>
+            <th>
+              {(props.question.choices?.length || 0) > 1
+                ? <Button size="small" variant="text" onClick={handleSort} data-testid="choice-sort-az">{Locale.label("forms.choicesEdit.sortAz")}</Button>
+                : Locale.label("forms.choicesEdit.act")}
+            </th>
           </TableRow>
         </TableHead>
         <TableBody>

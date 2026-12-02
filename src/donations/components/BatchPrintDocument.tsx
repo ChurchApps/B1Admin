@@ -79,7 +79,10 @@ export const BatchPrintDocument: React.FC<Props> = ({ churchName, logoUrl, batch
                   </TableCell>
                   <TableCell>{[d.method, d.methodDetails].filter(Boolean).join(" - ")}</TableCell>
                   <TableCell>{d.notes || ""}</TableCell>
-                  <TableCell>{d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}</TableCell>
+                  <TableCell>
+                    {d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}
+                    {d.entryTime && <Typography variant="caption" sx={{ display: "block" }} data-testid="donation-entered-at">{Locale.label("donations.donations.enteredAt").replace("{time}", DateHelper.prettyDateTime(new Date(d.entryTime)))}</Typography>}
+                  </TableCell>
                   <TableCell align="right" sx={{ textDecoration: isRefunded ? "line-through" : undefined }}>
                     {CurrencyHelper.formatCurrencyWithLocale(d.amount || 0, d.currency || currency)}
                     {isRefunded && " (" + Locale.label("donations.donations.refunded") + ")"}

@@ -1,5 +1,5 @@
 import React, { useContext, useCallback } from "react";
-import { Box, Stack, Typography, Button, TextField, IconButton } from "@mui/material";
+import { Box, Grid, Stack, Typography, Button, TextField, IconButton } from "@mui/material";
 import { ApiHelper, Notes, DateHelper, type ConversationInterface, Locale, Loading } from "@churchapps/apphelper";
 import { type TaskInterface, type UserContextInterface } from "@churchapps/helpers";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
@@ -12,10 +12,12 @@ import { AccountDeletionRequest } from "./components/AccountDeletionRequest";
 import { GroupJoinRequestTask } from "./components/GroupJoinRequestTask";
 import { TaskReminderEdit } from "./components/TaskReminderEdit";
 import { TaskContact } from "./components/TaskContact";
+import { TaskPartyLink } from "./components/TaskPartyLink";
 import { canEditCards } from "./workflows/permissions";
 import { useConfirmDelete } from "../../hooks";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Assignment as AssignmentIcon, Edit as EditIcon } from "@mui/icons-material";
+import { CustomSlot, useCustomizations, useEditScreenFields, type SlotContext } from "../../customizations";
 
 export const TaskPage = () => {
   const params = useParams();
@@ -125,6 +127,29 @@ export const TaskPage = () => {
     return t.conversationId;
   }, [task.data, updateTaskMutation]);
 
+  // task.edit: the church's extra task inputs. Tasks edit in place, so they get their own Save here.
+  const { notify } = useCustomizations();
+  const extra = useEditScreenFields({ screenId: "task.edit", entityId: task.data?.id, record: task.data });
+  const [extraSaving, setExtraSaving] = React.useState(false);
+  const handleExtraSave = async () => {
+    if (!task.data || extra.validate().length) return;
+    setExtraSaving(true);
+    try {
+      const updated = extra.applyNative(task.data);
+      if (JSON.stringify(updated) !== JSON.stringify(task.data)) await ApiHelper.post("/tasks", [updated], "DoingApi");
+      await extra.save(task.data.id);
+      await task.refetch();
+      notify(Locale.label("common.saved", "Saved"));
+    } catch {
+      notify(Locale.label("common.saveError", "Couldn't save"), "error");
+    }
+    setExtraSaving(false);
+  };
+
+  // Church customization slots ("task.overview"); each renders nothing when unused.
+  const refetchTask = task.refetch;
+  const slotContext = React.useMemo<SlotContext>(() => ({ entityType: "task", entityId: task.data?.id, record: task.data, onSaved: () => { refetchTask(); } }), [task.data, refetchTask]);
+
   if (task.isLoading) return <Loading />;
   if (!task.data?.id) {
     return (
@@ -177,6 +202,7 @@ export const TaskPage = () => {
           {Locale.label("tasks.taskPage.created")} {DateHelper.prettyDateTime(DateHelper.toDate(task.data.dateCreated))} {Locale.label("tasks.taskPage.by")} {task.data.createdByLabel}
         </Typography>
         {task.data.dateClosed && <Typography sx={quiet} data-testid="task-closed-on">{Locale.label("tasks.taskPage.closedOn")} {DateHelper.prettyDateTime(DateHelper.toDate(task.data.dateClosed))}</Typography>}
+        <CustomSlot screenId="task.overview" slot="header.badges" layout="row" context={slotContext} />
       </Stack>
       <RecordActions
         sx={{ mt: 2 }}
@@ -185,6 +211,7 @@ export const TaskPage = () => {
             {open ? Locale.label("tasks.taskPage.closeTask", "Close task") : Locale.label("tasks.taskPage.reopenTask", "Reopen task")}
           </Button>
           <Button variant="outlined" onClick={() => setModalField("assignedTo")} aria-label={Locale.label("tasks.taskPage.editAssigned")} data-testid="task-assign">{Locale.label("tasks.taskPage.assign")}</Button>
+          <CustomSlot screenId="task.overview" slot="header.actions" layout="row" context={slotContext} />
         </>}>
         <TextAction small onClick={() => setModalField("associatedWith")} aria-label={Locale.label("tasks.taskPage.editAssoc")} data-testid="task-associate">{Locale.label("tasks.taskPage.associate")}</TextAction>
         <TextAction small to="/serving/tasks" component={RouterLink}>{Locale.label("tasks.myWork.title")}</TextAction>
@@ -193,11 +220,11 @@ export const TaskPage = () => {
       <Box component="dl" sx={{ mt: 3, mb: 0, display: "grid", gridTemplateColumns: "auto 1fr", columnGap: 2, rowGap: 1, typography: "body2", "& dt": { color: "text.secondary", m: 0 }, "& dd": { m: 0, overflowWrap: "anywhere" } }}>
         <dt>{Locale.label("tasks.taskPage.associated")}</dt>
         <dd>
-          <span data-testid="task-associated-label">{task.data.associatedWithLabel || Locale.label("tasks.taskPage.notSpec")}</span>
+          <TaskPartyLink type={task.data.associatedWithType} id={task.data.associatedWithId} label={task.data.associatedWithLabel} fallback={Locale.label("tasks.taskPage.notSpec")} testId="task-associated-label" />
           <TaskContact taskId={task.data.id || ""} associatedWithType={task.data.associatedWithType} associatedWithId={task.data.associatedWithId} personName={task.data.associatedWithLabel} />
         </dd>
         <dt>{Locale.label("tasks.taskPage.assigned")}</dt>
-        <dd data-testid="task-assigned-label">{task.data.assignedToLabel || Locale.label("tasks.taskPage.unassigned")}</dd>
+        <dd><TaskPartyLink type={task.data.assignedToType} id={task.data.assignedToId} label={task.data.assignedToLabel} fallback={Locale.label("tasks.taskPage.unassigned")} testId="task-assigned-label" /></dd>
         <dt>{Locale.label("tasks.taskPage.due")}</dt>
         <dd>
           {task.data.assignmentId
@@ -205,6 +232,7 @@ export const TaskPage = () => {
             : <TextField type="date" size="small" variant="standard" defaultValue={DateHelper.formatHtml5Date(task.data.dueDate)} key={String(task.data.dueDate || "")} onBlur={(e) => { if (e.target.value !== DateHelper.formatHtml5Date(task.data.dueDate)) handleDueDateChange(e.target.value); }} inputProps={{ "aria-label": Locale.label("tasks.taskPage.due") }} data-testid="task-due-input" />}
         </dd>
       </Box>
+      <CustomSlot screenId="task.overview" slot="details.extra" layout="rows" context={slotContext} sx={{ mt: 1, typography: "body2" }} />
       {history.length > 0 && (
         <Box sx={{ mt: 3 }} data-testid="task-history">
           <Typography sx={eyebrowSx}>{Locale.label("tasks.taskPage.history")}</Typography>
@@ -215,6 +243,15 @@ export const TaskPage = () => {
                 {h.date && <Box component="span" sx={{ color: "text.secondary", ml: 1 }}>{DateHelper.prettyDateTime(new Date(h.date))}</Box>}
               </Typography>
             ))}
+          </Stack>
+        </Box>
+      )}
+      {extra.hasInputs && canEdit && (
+        <Box sx={{ mt: 3 }} data-testid="task-edit-custom-fields">
+          <CustomSlot screenId="task.edit" slot="fields.extra" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={2}>{c}</Grid>} />
+          <Stack direction="row" spacing={1} justifyContent="flex-end" sx={{ mt: 2 }}>
+            <Button size="small" onClick={extra.reset} disabled={extraSaving}>{Locale.label("common.cancel")}</Button>
+            <Button size="small" variant="contained" onClick={handleExtraSave} disabled={extraSaving} data-testid="task-edit-custom-fields-save">{Locale.label("common.save")}</Button>
           </Stack>
         </Box>
       )}
@@ -231,6 +268,7 @@ export const TaskPage = () => {
         {task.data.taskType === "accountDeletion" && <AccountDeletionRequest task={task.data} />}
         {task.data.taskType === "groupJoinRequest" && <GroupJoinRequestTask task={task.data} />}
         <Notes context={context as UserContextInterface} conversationId={task.data.conversationId || ""} createConversation={handleCreateConversation as () => Promise<string>} />
+        <CustomSlot screenId="task.overview" slot="overview.bottom" context={slotContext} />
       </RecordLayout>
       {ConfirmDialogElement}
       {modalField !== "" && <ContentPicker onClose={handleModalClose} onSelect={handleContentPicked} allowNone={modalField === "associatedWith"} />}
