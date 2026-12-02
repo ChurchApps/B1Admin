@@ -1138,8 +1138,8 @@ plainTest.describe("Print colors in dark mode", () => {
   });
 });
 
-// ChurchAppsSupport#1279: Edit Donations closes a counted batch; the seeded Donation Counter
-// (counter@b1.church, Donald Clark: Enter Donations + View Donations) can only work while it is open.
+// ChurchAppsSupport#1279, #1703: Edit Donations closes a counted batch; the seeded Donation Counter
+// (counter@b1.church, Donald Clark: Enter Donations only) opens and works in open batches and never sees closed ones.
 const LOCK_BATCH_NAME = "Zebedee Counting Batch";
 const COUNTER_EMAIL = "counter@b1.church";
 
@@ -1210,25 +1210,32 @@ test.describe.serial("Batch close and reopen", () => {
     await expect(page.getByTestId("donation-row-" + donationId).getByRole("button", { name: "Edit" })).toBeVisible();
 
     await page.goto("/donations/batches");
+    await page.getByTestId("batch-status-pill-closed").click({ timeout: 15000 });
     const row = page.locator("tr").filter({ has: page.getByRole("link", { name: LOCK_BATCH_NAME }) });
     await expect(row.getByTestId("batch-row-status")).toHaveText("Closed", { timeout: 15000 });
   });
 
-  test("Enter Donations cannot add to or change a closed batch", async ({ browser }) => {
+  test("Enter Donations does not see or change a closed batch", async ({ browser }) => {
     const page = await counterPage(browser);
+    await page.goto("/donations/batches");
+    await expect(page.getByTestId("add-batch-button")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText(LOCK_BATCH_NAME)).toHaveCount(0);
+    await expect(page.getByTestId("batch-status-pills")).toHaveCount(0);
+    await expect(page.getByTestId("print-batches-button")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Export/ })).toHaveCount(0);
+
     await page.goto(`/donations/batches/${batchId}`);
-    await expect(page.locator("#page-header-title")).toHaveText(LOCK_BATCH_NAME, { timeout: 15000 });
-    await expect(page.getByTestId("batch-closed-notice")).toBeVisible();
-    await expect(page.getByTestId("donation-row-" + donationId)).toBeVisible({ timeout: 15000 });
-    await expect(page.getByTestId("donation-row-" + donationId).getByRole("button", { name: "Edit" })).toHaveCount(0);
+    await expect(page.getByTestId("permission-denied")).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId("donation-row-" + donationId)).toHaveCount(0);
     await expect(page.getByTestId("batch-add-donation-button")).toHaveCount(0);
-    await expect(page.getByTestId("edit-batch-button")).toHaveCount(0);
     await expect(page.getByTestId("reopen-batch-button")).toHaveCount(0);
 
     const ctx = await request.newContext();
     const auth = await apiAuthAs(ctx, COUNTER_EMAIL);
     const res = await ctx.post(`${API_BASE}/giving/donations`, { ...auth, data: [{ id: donationId, batchId, donationDate: "2025-11-09", amount: 5, method: "Check" }] });
     expect(res.status()).toBe(403);
+    expect((await ctx.get(`${API_BASE}/giving/donations?batchId=${batchId}`, auth)).status()).toBe(401);
+    expect((await ctx.get(`${API_BASE}/giving/donationbatches/${batchId}`, auth)).status()).toBe(404);
     await ctx.dispose();
     await page.context().close();
   });
@@ -1242,13 +1249,19 @@ test.describe.serial("Batch close and reopen", () => {
     await expect(page.getByTestId("close-batch-button")).toBeVisible();
   });
 
-  test("Enter Donations adds and fixes donations in an open batch but cannot close it", async ({ browser }) => {
+  test("Enter Donations opens an open batch, adds and fixes donations, but cannot close it", async ({ browser }) => {
     const page = await counterPage(browser);
-    await page.goto(`/donations/batches/${batchId}`);
+    await page.goto("/donations/batches");
+    await page.getByRole("link", { name: LOCK_BATCH_NAME }).click({ timeout: 15000 });
     await expect(page.locator("#page-header-title")).toHaveText(LOCK_BATCH_NAME, { timeout: 15000 });
     await expect(page.getByTestId("batch-add-donation-button")).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("donation-row-" + donationId).getByRole("button", { name: "Edit" })).toBeVisible();
     await expect(page.getByTestId("close-batch-button")).toHaveCount(0);
+
+    // The edit form loads the gift and its fund split.
+    await page.getByTestId("donation-row-" + donationId).getByRole("button", { name: "Edit" }).click();
+    await expect(page.locator('input[name="amount"]').first()).toHaveValue("50", { timeout: 15000 });
+    await page.getByRole("button", { name: "Cancel" }).click();
 
     await page.locator("button").getByText("Anonymous").click();
     await page.locator('[data-testid="bulk-donation-amount"] input').fill("12.00");

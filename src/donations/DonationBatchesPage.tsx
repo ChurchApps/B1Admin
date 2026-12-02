@@ -1,6 +1,6 @@
 import React from "react";
 import { BatchEdit, DonationEvents } from "./components";
-import { DateHelper, UserHelper, Loading, CurrencyHelper, Locale } from "@churchapps/apphelper";
+import { DateHelper, Loading, CurrencyHelper, Locale } from "@churchapps/apphelper";
 import { Link } from "react-router-dom";
 import { Permissions } from "@churchapps/apphelper";
 import { type DonationBatchInterface } from "@churchapps/helpers";
@@ -11,7 +11,7 @@ import { PageHeader, PageContainer, Surface, EmptyState, ExportButton, HeaderPri
 import { useSortableData } from "../hooks";
 import { PermissionDenied } from "../components/PermissionDenied";
 import { Lede } from "./components/GivingParts";
-import { type BatchWithStatus, canChangeBatch, canEditDonations, canEnterDonations, canSeeBatches, enterDonationsPermission, isBatchClosed } from "./batchAccess";
+import { type BatchWithStatus, canChangeBatch, canEditDonations, canEnterDonations, canOpenBatch, canSeeBatches, canSeeClosedBatches, canViewDonations, enterDonationsPermission, isBatchClosed } from "./batchAccess";
 import { usesStripeGateway } from "./stripeGateway";
 import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization, exportHeadersWithCustom } from "../customizations";
 
@@ -99,7 +99,8 @@ export const DonationBatchesPage = () => {
   const canEdit = canEditDonations();
   const usesStripe = usesStripeGateway(gateways.data);
   const canAdd = canEnterDonations();
-  const canViewBatch = UserHelper.checkAccess(Permissions.givingApi.donations.view);
+  // Enter Donations on its own gets only open batches from the Api, so the status pills, Print and Export are left off.
+  const showClosed = canSeeClosedBatches();
 
   const editBatch = editBatchId === "notset" ? undefined : editBatchId === "" ? {} : (sortedBatches.find((b) => b.id === editBatchId) || { id: editBatchId });
 
@@ -121,7 +122,7 @@ export const DonationBatchesPage = () => {
       const builtInCells: Record<string, React.ReactNode> = {
         name: (
           <TableCell key="name">
-            {canViewBatch
+            {canOpenBatch(b)
               ? <MuiLink component={Link} to={"/donations/batches/" + b.id} underline="hover" sx={{ fontWeight: 600 }}>{b.name}</MuiLink>
               : <Box component="span" sx={{ fontWeight: 600 }}>{b.name}</Box>}
           </TableCell>
@@ -170,8 +171,8 @@ export const DonationBatchesPage = () => {
             {Locale.label("donations.donationBatchesPage.failedEvents", "Failed events ({count})").replace("{count}", unresolvedEvents.toString())}
           </HeaderTextButton>
         )}
-        {(batches.data?.length || 0) > 0 && <HeaderTextButton startIcon={<PrintIcon />} component={Link} to={printLink} data-testid="print-batches-button">{Locale.label("common.print")}</HeaderTextButton>}
-        {yearBatches.length > 0 && (tc.active
+        {canViewDonations() && (batches.data?.length || 0) > 0 && <HeaderTextButton startIcon={<PrintIcon />} component={Link} to={printLink} data-testid="print-batches-button">{Locale.label("common.print")}</HeaderTextButton>}
+        {showClosed && yearBatches.length > 0 && (tc.active
           ? <ExportButton data={tc.getExportData(yearBatches)} customHeaders={exportHeadersWithCustom(yearBatches, tc.getExportHeaders())} filename="donationbatches.csv" text={Locale.label("donations.donationBatchesPage.export")} />
           : <ExportButton data={yearBatches} filename="donationbatches.csv" text={Locale.label("donations.donationBatchesPage.export")} />)}
         {canAdd && <HeaderPrimaryButton startIcon={<AddIcon />} onClick={() => openBatch("")} data-testid="add-batch-button">{Locale.label("donations.donationBatchesPage.addBatch")}</HeaderPrimaryButton>}
@@ -182,7 +183,7 @@ export const DonationBatchesPage = () => {
           <Stack spacing={3}>
             <Stack direction={{ xs: "column", md: "row" }} spacing={{ xs: 1.5, md: 3 }} useFlexGap sx={{ alignItems: { md: "center" } }}>
               <YearPills years={years} value={year} onChange={setYear} allLabel={Locale.label("donations.donationBatchesPage.allYears", "All")} />
-              <PillTabs
+              {showClosed && <PillTabs
                 options={[
                   { value: "all", label: Locale.label("donations.donationBatchesPage.allYears", "All"), "data-testid": "batch-status-pill-all" },
                   { value: "open", label: Locale.label("donations.donationBatchPage.open", "Open"), "data-testid": "batch-status-pill-open" },
@@ -193,7 +194,7 @@ export const DonationBatchesPage = () => {
                 aria-label={Locale.label("donations.donationBatchesPage.status", "Status")}
                 data-testid="batch-status-pills"
                 sx={{ ml: { md: "auto" }, flexShrink: 0 }}
-              />
+              />}
             </Stack>
             {!batches.isLoading && (
               <ResultsBar end={tc.active ? <TableColumnsButton tableId="donations.batches" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} lockedIds={["name"]} /> : undefined}>
