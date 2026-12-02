@@ -6347,6 +6347,8 @@
   },
   "songs": {
     "addSong": "Add Song",
+    "category": "Category",
+    "categoryPlaceholder": "e.g. Sunday, Christmas, Youth",
     "arrangement": {
       "chordProHint": "ChordPro format: [G] inline chords, [Verse 1] section headers.",
       "copySuffix": "copy",
@@ -6498,9 +6500,11 @@
     },
     "songsPage": {
       "addSongAria": "Add song",
+      "allCategories": "All",
       "deleteSelected": "Delete Selected",
       "deleteSelectedConfirm": "Delete the selected songs? This cannot be undone.",
       "deselectAll": "Deselect all",
+      "moreCategories": "More categories",
       "resultCount": "{count} songs",
       "resultCountOne": "{count} song",
       "searchSongs": "Search Songs",

@@ -8,6 +8,7 @@ import { QueueMusic as ArrangementIcon } from "@mui/icons-material";
 import { Arrangement } from "./components/Arrangement";
 import { EmptyState, PageContainer, PillTabs, RecordHeading, RecordLayout, TextAction, eyebrowSx, RecordActions } from "../../components/ui";
 import { SongDetailsEdit } from "./components/SongDetailsEdit";
+import { SongCategoryEdit } from "./components/SongCategoryEdit";
 import { SongDetailLinks } from "./components/SongDetailLinks";
 import { SongDetailLinksEdit } from "./components/SongDetailLinksEdit";
 import { useConfirmDelete } from "../../hooks";
@@ -116,6 +117,7 @@ export const SongPage = memo(() => {
 
   const facts = sd
     ? [
+      { label: Locale.label("songs.category", "Category"), value: song.data?.categoryName },
       { label: Locale.label("songs.details.album"), value: sd.album },
       { label: Locale.label("songs.details.key"), value: sd.keySignature },
       { label: Locale.label("songs.details.length"), value: sd.seconds ? formatSeconds(sd.seconds) : "" },
@@ -182,6 +184,7 @@ export const SongPage = memo(() => {
     if (editing) {
       return (
         <>
+          {song.data?.id && <SongCategoryEdit song={song.data} onSave={refetch} />}
           <SongDetailsEdit
             songDetail={sd!}
             onCancel={() => setEditSongDetails(false)}

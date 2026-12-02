@@ -1,18 +1,20 @@
-import React, { memo, useMemo, useCallback } from "react";
+import React, { memo, useMemo, useCallback, useRef } from "react";
 import { ApiHelper, Loading, Locale, UserHelper, Permissions } from "@churchapps/apphelper";
 import { Link as RouterLink, Navigate } from "react-router-dom";
-import { Button, Box, Stack, Avatar, Link, Table, TableBody, TableCell, TableHead, TableRow, Checkbox, TablePagination, Typography } from "@mui/material";
-import { MusicNote as MusicIcon, LibraryMusic as LibraryIcon, Add as AddIcon, Search as SearchIcon, QueryStats as UsageIcon } from "@mui/icons-material";
+import { Button, Box, Stack, Avatar, Link, Table, TableBody, TableCell, TableHead, TableRow, Checkbox, TablePagination, Typography, Menu, MenuItem } from "@mui/material";
+import { MusicNote as MusicIcon, LibraryMusic as LibraryIcon, Add as AddIcon, Search as SearchIcon, QueryStats as UsageIcon, ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
 import { SongSearchDialog } from "./SongSearchDialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { SongLibraryExport, SongUsageExportDialog } from "./components/SongExports";
-import { BulkBar, HeaderPrimaryButton, HeaderSecondaryButton, PageContainer, PageHeader, ResultsBar, SearchField, Surface, TextAction, tableScrollSx } from "../../components/ui";
+import { BulkBar, FilterChip, HeaderPrimaryButton, HeaderSecondaryButton, PageContainer, PageHeader, ResultsBar, SearchField, Surface, TextAction, tableScrollSx } from "../../components/ui";
 import { type ArrangementInterface, type ArrangementKeyInterface, type SongDetailInterface, type SongInterface } from "../../helpers";
 import { useQuery } from "@tanstack/react-query";
 import { useConfirmDelete } from "../../hooks";
 
 // /songDetails rows join in the parent song, so each one carries its songId.
-type SongListRow = SongDetailInterface & { id: string; songId: string };
+type SongListRow = SongDetailInterface & { id: string; songId: string; categoryName?: string };
+
+const SHOWN_CATEGORIES = 5;
 
 export const SongsPage = memo(() => {
   const [showSearch, setShowSearch] = React.useState(false);
@@ -20,6 +22,9 @@ export const SongsPage = memo(() => {
   const canEdit = UserHelper.checkAccess(Permissions.contentApi.content.edit);
   const [redirect, setRedirect] = React.useState("");
   const [searchFilter, setSearchFilter] = React.useState("");
+  const [category, setCategory] = React.useState("");
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const moreRef = useRef<HTMLSpanElement>(null);
   const [failedImages, setFailedImages] = React.useState<Set<string>>(new Set());
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
@@ -28,9 +33,21 @@ export const SongsPage = memo(() => {
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
   const songs = useQuery<{ songDetails: SongListRow[], count: number }>({
-    queryKey: [`/songDetails?limit=${rowsPerPage}&offset=${page * rowsPerPage}&search=${encodeURIComponent(searchFilter)}`, "ContentApi"],
+    queryKey: [`/songDetails?limit=${rowsPerPage}&offset=${page * rowsPerPage}&search=${encodeURIComponent(searchFilter)}${category ? "&category=" + encodeURIComponent(category) : ""}`, "ContentApi"],
     placeholderData: { songDetails: [], count: 0 }
   });
+
+  // Most used first; the first few show as chips and the rest sit under "More categories".
+  const categories = useQuery<string[]>({ queryKey: ["/songs/categories", "ContentApi"], placeholderData: [] });
+  const categoryNames = categories.data || [];
+  const shownCategories = categoryNames.slice(0, SHOWN_CATEGORIES);
+  const overflowCategories = categoryNames.slice(SHOWN_CATEGORIES).sort((a, b) => a.localeCompare(b));
+
+  const selectCategory = useCallback((name: string) => {
+    setCategory(name);
+    setPage(0);
+    setSelected(new Set());
+  }, []);
 
   const handlePageChange = useCallback((_: unknown, newPage: number) => {
     setPage(newPage);
@@ -102,7 +119,8 @@ export const SongsPage = memo(() => {
     await Promise.all([...selected].map((id) => ApiHelper.delete("/songs/" + id, "ContentApi")));
     setSelected(new Set());
     songs.refetch();
-  }, [selected, songs, confirm]);
+    categories.refetch();
+  }, [selected, songs, categories, confirm]);
 
   const handleImageError = useCallback((e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     const imgSrc = e.currentTarget.src;
@@ -149,7 +167,7 @@ export const SongsPage = memo(() => {
     if (songs.isLoading) return <Loading size="sm" />;
 
     if ((songs.data?.songDetails?.length ?? 0) === 0) {
-      if (searchFilter.trim()) {
+      if (searchFilter.trim() || category) {
         return <EmptyState variant="plain" icon={<SearchIcon />} title={Locale.label("songs.library.noResults") || "No songs match your search criteria."} />;
       }
       return (
@@ -214,9 +232,9 @@ export const SongsPage = memo(() => {
                           <Link component={RouterLink} to={`/serving/songs/${songDetail.songId}`} underline="hover" sx={{ fontWeight: 600 }}>
                             {songDetail.title}
                           </Link>
-                          {(songDetail.artist || songDetail.seconds) && (
+                          {(songDetail.artist || songDetail.seconds || songDetail.categoryName) && (
                             <Typography variant="body2" color="text.secondary">
-                              {[songDetail.artist, songDetail.seconds ? formatSeconds(songDetail.seconds) : ""].filter(Boolean).join(" · ")}
+                              {[songDetail.artist, songDetail.seconds ? formatSeconds(songDetail.seconds) : "", songDetail.categoryName].filter(Boolean).join(" · ")}
                             </Typography>
                           )}
                         </Box>
@@ -242,6 +260,8 @@ export const SongsPage = memo(() => {
   }, [
     songs.isLoading,
     songs.data,
+    searchFilter,
+    category,
     filteredSongs,
     formatSeconds,
     handleImageError,
@@ -291,13 +311,36 @@ export const SongsPage = memo(() => {
                 setPage(0);
               }}
             />
+            {categoryNames.length > 0 && (
+              <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center" role="group" aria-label={Locale.label("songs.category", "Category")} data-testid="songs-category-filter">
+                <FilterChip selected={!category} onClick={() => selectCategory("")} data-testid="songs-category-all">{Locale.label("songs.songsPage.allCategories", "All")}</FilterChip>
+                {shownCategories.map((c) => (
+                  <FilterChip key={c} selected={category === c} onClick={() => selectCategory(c)} data-testid={`songs-category-${c}`}>{c}</FilterChip>
+                ))}
+                {overflowCategories.length > 0 && (
+                  <>
+                    <Box component="span" ref={moreRef} sx={{ display: "inline-flex" }}>
+                      <FilterChip selected={overflowCategories.includes(category)} onClick={() => setMoreOpen(true)} data-testid="songs-more-categories">
+                        {overflowCategories.includes(category) ? category : Locale.label("songs.songsPage.moreCategories", "More categories")}
+                        <ExpandMoreIcon fontSize="small" sx={{ ml: 0.5 }} />
+                      </FilterChip>
+                    </Box>
+                    <Menu anchorEl={moreRef.current} open={moreOpen} onClose={() => setMoreOpen(false)}>
+                      {overflowCategories.map((c) => (
+                        <MenuItem key={c} selected={category === c} onClick={() => { selectCategory(c); setMoreOpen(false); }} data-testid={`songs-category-${c}`}>{c}</MenuItem>
+                      ))}
+                    </Menu>
+                  </>
+                )}
+              </Stack>
+            )}
             {!songs.isLoading && (songs.data?.count ?? 0) > 0 && (
               <ResultsBar>
                 <Typography variant="body2" color="text.secondary">
                   {(songs.data?.count === 1 ? Locale.label("songs.songsPage.resultCountOne", "{count} song") : Locale.label("songs.songsPage.resultCount", "{count} songs")).replace("{count}", (songs.data?.count ?? 0).toString())}
                 </Typography>
-                {searchFilter.trim() && (
-                  <Button size="small" onClick={() => { setSearchFilter(""); setPage(0); }}>{Locale.label("common.clear", "Clear")}</Button>
+                {(searchFilter.trim() || category) && (
+                  <Button size="small" onClick={() => { setSearchFilter(""); setCategory(""); setPage(0); }}>{Locale.label("common.clear", "Clear")}</Button>
                 )}
               </ResultsBar>
             )}
