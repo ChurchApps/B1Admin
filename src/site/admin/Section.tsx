@@ -98,22 +98,6 @@ export const Section: React.FC<Props> = props => {
         wrapper.setAttribute("data-element-id", element.id);
       }
     });
-
-    if (!isEditing) return;
-
-    const iframes = Array.from(
-      sectionContentRef.current.querySelectorAll(".elementWrapper.rawHTML iframe")
-    ) as HTMLIFrameElement[];
-
-    iframes.forEach(iframe => {
-      iframe.style.pointerEvents = "none";
-    });
-
-    return () => {
-      iframes.forEach(iframe => {
-        iframe.style.pointerEvents = "";
-      });
-    };
   }, [isEditing, rawHtmlKey]);
 
   // Stamp type labels onto wrappers so the hover CSS chip (content: attr(data-el-label)) can render them.
@@ -181,8 +165,19 @@ export const Section: React.FC<Props> = props => {
     return null;
   };
 
+  // Some renderers (Embedded Page) put the el-{id} on a child that fills the wrapper. With editor frames
+  // ignoring the pointer, the click lands on the wrapper instead, so resolve it to that wrapper's own el- node.
+  const resolveClickTarget = (target: HTMLElement): HTMLElement => {
+    const wrapper = target.closest(".elementWrapper") as HTMLElement | null;
+    if (!wrapper) return target;
+    const elAncestor = target.closest('[id^="el-"]');
+    if (elAncestor && wrapper.contains(elAncestor)) return target;
+    const own = Array.from(wrapper.querySelectorAll('[id^="el-"]')).find(n => n.closest(".elementWrapper") === wrapper) as HTMLElement | undefined;
+    return own || target;
+  };
+
   const handleSectionClick = (event: React.MouseEvent) => {
-    const target = event.target as HTMLElement;
+    const target = resolveClickTarget(event.target as HTMLElement);
     const rawHtmlWrapper = target.closest(".elementWrapper.rawHTML") as HTMLElement;
     if (rawHtmlWrapper) {
       const rawHtmlElement = findRawHtmlElementByWrapper(rawHtmlWrapper);
@@ -242,7 +237,7 @@ export const Section: React.FC<Props> = props => {
   const handleSectionDoubleClick = (event: React.MouseEvent) => {
     if (!props.onElementDoubleClick) return;
 
-    const target = event.target as HTMLElement;
+    const target = resolveClickTarget(event.target as HTMLElement);
     const rawHtmlWrapper = target.closest(".elementWrapper.rawHTML") as HTMLElement;
     if (rawHtmlWrapper) {
       const rawHtmlElement = findRawHtmlElementByWrapper(rawHtmlWrapper);
