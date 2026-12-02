@@ -1,5 +1,7 @@
 export const EDITOR_HOVER_CSS = `
 .section.sectionWrapper .elementWrapper { position: relative; }
+/* Embedded frames (Embedded Page, Video, Map, Raw HTML...) would swallow the click that selects their element. */
+.section.sectionWrapper .elementWrapper iframe { pointer-events: none; }
 .section.sectionWrapper .elementWrapper:hover:not(:has(.elementWrapper:hover)) {
   outline: 1px dashed color-mix(in srgb, var(--focus) 45%, transparent);
   outline-offset: 2px;
