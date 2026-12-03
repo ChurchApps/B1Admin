@@ -376,9 +376,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/apphelper@npm:^1.15.5":
-  version: 1.15.5
-  resolution: "@churchapps/apphelper@npm:1.15.5"
+"@churchapps/apphelper@npm:^1.15.6":
+  version: 1.15.6
+  resolution: "@churchapps/apphelper@npm:1.15.6"
   dependencies:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
@@ -440,7 +440,7 @@ __metadata:
       optional: true
     react-google-recaptcha:
       optional: true
-  checksum: 10c0/c87188383f0f6f9acadeb5c61c35266a24d607378e7a7d46e1041ade93f9d51a27a497a018e53137fc6f4257ac8e10e1c2a1925c40ba219f2325aef032fe03b5
+  checksum: 10c0/207ba080222b705c5f4a3f9d0522710950d6833582d620f67c35592142ba5952604f7f0db99f8f57a0713c26fdd958f24af076d7dac15b899efc9c43f3ca32cd
   languageName: node
   linkType: hard
 
@@ -2699,7 +2699,7 @@ __metadata:
   resolution: "b1admin@workspace:."
   dependencies:
     "@babel/core": "npm:^8.0.1"
-    "@churchapps/apphelper": "npm:^1.15.5"
+    "@churchapps/apphelper": "npm:^1.15.6"
     "@churchapps/content-providers": "npm:^0.18.1"
     "@churchapps/customizations": "npm:^0.1.0"
     "@churchapps/helpers": "npm:^2.18.0"
