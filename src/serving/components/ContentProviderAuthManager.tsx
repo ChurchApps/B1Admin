@@ -128,7 +128,7 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
       setDeviceFlowData(deviceResponse);
       setAuthStatus("device_flow");
 
-      pollDeviceFlowToken(provider, deviceResponse.device_code, deviceResponse.interval || 5);
+      pollDeviceFlowToken(provider, deviceResponse.device_code, deviceResponse.interval || 5, deviceResponse.expires_in || 600);
     } catch (error) {
       console.error("Error starting device flow:", error);
       setAuthError(Locale.label("plans.contentProviderAuth.startAuthFailed"));
@@ -139,9 +139,11 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
   const pollDeviceFlowToken = useCallback(async (
     provider: IProvider,
     deviceCode: string,
-    initialInterval: number
+    initialInterval: number,
+    expiresIn: number
   ) => {
     cancelActivePolls();
+    const expiresAt = Date.now() + expiresIn * 1000;
     const generation = pollGenerationRef.current;
     // RFC 8628: once slow_down is returned, increased interval must persist for subsequent polls.
     let currentInterval = initialInterval;
@@ -172,7 +174,13 @@ export const ContentProviderAuthManager: React.FC<Props> = ({ ministryId, onAuth
         }
 
         if (result && "error" in result) {
-          if (result.error === "authorization_pending" || result.error === "slow_down") {
+          // network_error is retried: some servers (Keycloak) omit CORS headers on pending responses, so the browser can't read them.
+          if (result.error === "authorization_pending" || result.error === "slow_down" || result.error === "network_error") {
+            if (Date.now() >= expiresAt) {
+              setAuthError(Locale.label("plans.contentProviderAuth.authExpired"));
+              setAuthStatus("error");
+              return;
+            }
             if (result.error === "slow_down") currentInterval += 5;
             activePollTimeoutRef.current = setTimeout(poll, currentInterval * 1000);
             return;
