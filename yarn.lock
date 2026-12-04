@@ -444,10 +444,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/content-providers@npm:^0.18.1":
-  version: 0.18.1
-  resolution: "@churchapps/content-providers@npm:0.18.1"
-  checksum: 10c0/511587bbfff2308d80e1f6ec12aba48d78c57b61fa08665834171eaad751d57c3b53d37ccf3a071c95cd3cb167088e26fa261e9319af3c1192c7339393273d0d
+"@churchapps/content-providers@npm:^0.18.3":
+  version: 0.18.3
+  resolution: "@churchapps/content-providers@npm:0.18.3"
+  checksum: 10c0/a718f178c13e5b3517f72cf37b816560d2116ab546ccf461c5c56e2641f92c105ea231c9c59a301ef47d3f7af9189bb2f05ee0c76fc10fbc3f5a8eed013ae5aa
   languageName: node
   linkType: hard
 
@@ -2700,7 +2700,7 @@ __metadata:
   dependencies:
     "@babel/core": "npm:^8.0.1"
     "@churchapps/apphelper": "npm:^1.15.6"
-    "@churchapps/content-providers": "npm:^0.18.1"
+    "@churchapps/content-providers": "npm:^0.18.3"
     "@churchapps/customizations": "npm:^0.1.0"
     "@churchapps/helpers": "npm:^2.18.0"
     "@eslint/js": "npm:^10.0.1"
