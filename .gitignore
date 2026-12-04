@@ -1,6 +1,7 @@
 *.bat
 /build
 /public/apphelper
+/public/providers
 /test-results.json
 .serena
 .claude

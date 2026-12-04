@@ -118,7 +118,10 @@ export class CustomProvidersStore {
     officialSyncStarted = true;
     hydrateCachedProviders().catch(() => {});
     const envUrl = (import.meta as { env?: Record<string, string> }).env?.VITE_PROVIDER_INDEX_URL;
-    const indexUrl = indexUrlOverride || envUrl || DEFAULT_MANIFEST_INDEX_URL;
+    // Default to the same-origin copy of the package's manifests (copied to public/providers/v1 on install):
+    // admin.freeplay.church sends no CORS headers, so the cross-origin DEFAULT_MANIFEST_INDEX_URL can't be read here.
+    const sameOrigin = typeof window !== "undefined" ? `${window.location.origin}/providers/v1/index.json` : DEFAULT_MANIFEST_INDEX_URL;
+    const indexUrl = indexUrlOverride || envUrl || sameOrigin;
     syncProviders({ indexUrl, timeoutMs: 8000 }).catch(() => {});
   }
 
