@@ -118,7 +118,7 @@ export const PlanItemRow: React.FC<Props> = ({
             component="img"
             src={planItem.thumbnailUrl}
             alt=""
-            sx={{ width: 80, height: 45, objectFit: "cover", borderRadius: 2 }}
+            sx={{ width: 80, height: 45, objectFit: "contain", borderRadius: 2 }}
             onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
               e.currentTarget.style.display = "none";
               if (e.currentTarget.nextElementSibling) {
@@ -138,7 +138,7 @@ export const PlanItemRow: React.FC<Props> = ({
               onLoadedMetadata={(e: React.SyntheticEvent<HTMLVideoElement>) => {
                 try { e.currentTarget.currentTime = 0.1; } catch { /* ignore */ }
               }}
-              sx={{ width: 80, height: 45, objectFit: "cover", borderRadius: 2, pointerEvents: "none", backgroundColor: "grey.900" }}
+              sx={{ width: 80, height: 45, objectFit: "contain", borderRadius: 2, pointerEvents: "none", backgroundColor: "grey.900" }}
             />
           ) : showAudioIcon ? (
             <Box
@@ -153,7 +153,7 @@ export const PlanItemRow: React.FC<Props> = ({
               src={providerMedia.url}
               alt=""
               loading="lazy"
-              sx={{ width: 80, height: 45, objectFit: "cover", borderRadius: 2 }}
+              sx={{ width: 80, height: 45, objectFit: "contain", borderRadius: 2 }}
               onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
                 e.currentTarget.style.display = "none";
                 if (e.currentTarget.nextElementSibling) {
