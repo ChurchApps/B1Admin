@@ -40,7 +40,7 @@ export const ContentItemRow: React.FC<Props> = ({ item, onClick }) => {
             component="img"
             src={item.thumbnailUrl}
             alt=""
-            sx={{ width: 80, height: 45, objectFit: "cover", borderRadius: 1 }}
+            sx={{ width: 80, height: 45, objectFit: "contain", borderRadius: 1 }}
             onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
               e.currentTarget.style.display = "none";
               if (e.currentTarget.nextElementSibling) {

@@ -34,7 +34,7 @@ export const BrowseGrid: React.FC<BrowseGridProps> = ({ folders, files = [], sel
         <Card key={`folder-${folder.id}`} sx={{ border: isSelected ? 2 : 1, borderColor: isSelected ? "primary.main" : "divider", bgcolor: isSelected ? "action.selected" : "background.paper" }}>
           <CardActionArea onClick={() => onFolderClick(folder)}>
             {folder.thumbnail ? (
-              <CardMedia component="img" height="80" image={folder.thumbnail} alt={folder.title} sx={{ objectFit: "cover", width: "100%" }} />
+              <CardMedia component="img" height="80" image={folder.thumbnail} alt={folder.title} sx={{ objectFit: "contain", width: "100%" }} />
             ) : (
               <Box sx={{ height: 80, display: "flex", alignItems: "center", justifyContent: "center", bgcolor: isLeaf ? "var(--b1-selected)" : "var(--b1-hover)" }}>
                 {isLeaf ? <PlayArrowIcon sx={{ fontSize: 40, color: "var(--b1-on-selected)" }} /> : <FolderIcon sx={{ fontSize: 40, color: "text.secondary" }} />}
@@ -59,7 +59,7 @@ export const BrowseGrid: React.FC<BrowseGridProps> = ({ folders, files = [], sel
         >
           <CardActionArea onClick={() => onFileClick?.(file, selectedProviderId, [0, fileIndex])} aria-pressed={isFileSelected ? fileSelected : undefined}>
             {file.thumbnail ? (
-              <CardMedia component="img" height="80" image={file.thumbnail} alt={file.title} sx={{ objectFit: "cover", width: "100%" }} />
+              <CardMedia component="img" height="80" image={file.thumbnail} alt={file.title} sx={{ objectFit: "contain", width: "100%" }} />
             ) : (
               <Box sx={{ height: 80, display: "flex", alignItems: "center", justifyContent: "center", bgcolor: "var(--b1-selected)" }}>
                 <AddIcon sx={{ fontSize: 40, color: "var(--b1-on-selected)" }} />

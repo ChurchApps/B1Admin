@@ -76,7 +76,7 @@ const InstructionItemRow: React.FC<{
               component="img"
               src={thumbnail}
               alt=""
-              sx={{ width: 40, height: 30, objectFit: "cover", borderRadius: 0.5, mr: 1.5 }}
+              sx={{ width: 40, height: 30, objectFit: "contain", borderRadius: 0.5, mr: 1.5 }}
             />
           )}
           <Box sx={{ flex: 1 }}>
@@ -185,7 +185,7 @@ const InstructionItemRow: React.FC<{
           component="img"
           src={thumbnail}
           alt=""
-          sx={{ width: 40, height: 30, objectFit: "cover", borderRadius: 0.5, mr: 1.5 }}
+          sx={{ width: 40, height: 30, objectFit: "contain", borderRadius: 0.5, mr: 1.5 }}
         />
       ) : (
         <PlayArrowIcon sx={{ mr: 1, fontSize: 18, color: "primary.main" }} />
