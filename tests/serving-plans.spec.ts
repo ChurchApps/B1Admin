@@ -1474,13 +1474,13 @@ test.describe("Service Order customized flat lessons and Add From Lesson files",
   const FLAT_INSTRUCTIONS = {
     name: "Angels Big Announcement",
     items: [
-      { id: "GOACT1", itemType: "action", relatedId: "GOACT1", label: "House Title Slide", actionType: "play", children: [{ id: "GOFILE1", itemType: "file", label: "House Title Slide", downloadUrl: "https://example.com/title.jpg" }] },
+      { id: "GOACT1", itemType: "action", relatedId: "GOACT1", label: "House Title Slide", actionType: "play", children: [{ id: "GOFILE1", itemType: "file", label: "House Title Slide", downloadUrl: "https://example.com/title.jpg", thumbnail: "https://example.com/title.jpg" }] },
       { id: "GOACT2", itemType: "action", relatedId: "GOACT2", label: "Tophers Big Idea", actionType: "play", children: [{ id: "GOFILE2", itemType: "file", label: "Tophers Big Idea", downloadUrl: "https://example.com/idea.mp4" }] }
     ]
   };
   const BROWSE_ITEMS = [
-    { type: "folder", id: "DBXSUB1", title: "Archive", path: "/worship/archive", isLeaf: false },
-    { type: "file", id: "DBXFILE1", title: "This Weeks Song.mp4", mediaType: "video", url: "https://example.com/song.mp4", downloadUrl: "https://example.com/song.mp4" }
+    { type: "folder", id: "DBXSUB1", title: "Archive", path: "/worship/archive", isLeaf: false, thumbnail: "https://example.com/archive.jpg" },
+    { type: "file", id: "DBXFILE1", title: "This Weeks Song.mp4", mediaType: "video", url: "https://example.com/song.mp4", downloadUrl: "https://example.com/song.mp4", thumbnail: "https://example.com/song.jpg" }
   ];
   let ctx: APIRequestContext;
   let jwt: string;
@@ -1538,12 +1538,20 @@ test.describe("Service Order customized flat lessons and Add From Lesson files",
     await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 20000 });
     await page.getByRole("button", { name: "More ways to add" }).click();
     await page.getByRole("menuitem", { name: /Add from Lesson/i }).click();
+    // Provider thumbnails are letterboxed (contain), never cropped (cover).
+    await expect(page.getByRole("button", { name: "Browse Other Providers" })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("House Title Slide").first().locator("xpath=ancestor::*[.//img][1]").locator("img").first()).toHaveCSS("object-fit", "contain", { timeout: 15000 });
     await page.getByRole("button", { name: "Browse Other Providers" }).click();
 
     const fileCard = page.getByTestId("browse-file-card").filter({ hasText: "This Weeks Song.mp4" });
     await expect(fileCard).toBeVisible({ timeout: 15000 });
+    await expect(fileCard.locator("img")).toHaveCSS("object-fit", "contain");
+    const folderCard = page.locator(".MuiCard-root").filter({ hasText: "Archive" }).filter({ has: page.locator("img") });
+    await expect(folderCard.locator("img")).toHaveCSS("object-fit", "contain");
     await fileCard.click();
-    await expect(page.locator(".planItem").filter({ hasText: "This Weeks Song.mp4" })).toHaveCount(1, { timeout: 15000 });
+    const addedRow = page.locator(".planItem").filter({ hasText: "This Weeks Song.mp4" });
+    await expect(addedRow).toHaveCount(1, { timeout: 15000 });
+    await expect(addedRow.locator("img, video").first()).toHaveCSS("object-fit", "contain");
   });
 });
 
