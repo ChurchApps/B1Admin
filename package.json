@@ -125,7 +125,7 @@
     "not op_mini all"
   ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=24.0.0"
   },
   "resolutions": {
     "uncontrollable@npm:^7.2.1": "patch:uncontrollable@npm%3A7.2.1#~/.yarn/patches/uncontrollable-npm-7.2.1-85b30af5c9.patch"
