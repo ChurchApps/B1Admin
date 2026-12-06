@@ -110,3 +110,16 @@ const csvValue = (value: unknown) => {
 
 export const toCsv = <T extends object>(headers: { label: string; key: keyof T & string }[], rows: T[]) =>
   [headers.map((h) => csvValue(h.label)).join(","), ...rows.map((r) => headers.map((h) => csvValue(r[h.key])).join(","))].join("\r\n");
+
+export interface SongLibrary { songDetails: ExportSongDetail[]; arrangements: ExportArrangement[]; keys: ExportArrangementKey[]; links: ExportLink[] }
+
+/** The church's whole song library in four requests; the exports join it in the browser. Arrangements come without lyrics (summary=1): a large library's full list passes the Api's 6MB response limit. */
+export const loadSongLibrary = async (get: (path: string) => Promise<unknown>): Promise<SongLibrary> => {
+  const [songDetails, arrangements, keys, links] = await Promise.all([
+    get("/songDetails") as Promise<ExportSongDetail[]>,
+    get("/arrangements?summary=1") as Promise<ExportArrangement[]>,
+    get("/arrangementKeys") as Promise<ExportArrangementKey[]>,
+    get("/songDetailLinks/church/CCLI") as Promise<ExportLink[]>
+  ]);
+  return { songDetails: songDetails || [], arrangements: arrangements || [], keys: keys || [], links: links || [] };
+};
