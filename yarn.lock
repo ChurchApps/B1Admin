@@ -460,9 +460,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/helpers@npm:^2.18.0":
-  version: 2.18.0
-  resolution: "@churchapps/helpers@npm:2.18.0"
+"@churchapps/helpers@npm:^2.18.1":
+  version: 2.18.1
+  resolution: "@churchapps/helpers@npm:2.18.1"
   dependencies:
     dayjs: "npm:^1.11.20"
   peerDependencies:
@@ -470,7 +470,7 @@ __metadata:
   peerDependenciesMeta:
     rrule:
       optional: true
-  checksum: 10c0/5e05d15bd6f11e5da2b99e3bf9b6936dab5c64cda3a985f7ec534d086ae12310ff4fd1ccb9e95a96acb90ac45bdfb7ca7f305fcbdfcc86ed662bafcad0304e5a
+  checksum: 10c0/6a8bded2e8515de111d070a12b87e73ee4d13ae7a7a6a7c34ddd3fda4bc09607f7a5c1136acce4831763b356b8a958a30a746dded6a1a3d13d668335f21243a3
   languageName: node
   linkType: hard
 
@@ -2702,7 +2702,7 @@ __metadata:
     "@churchapps/apphelper": "npm:^1.15.6"
     "@churchapps/content-providers": "npm:^0.18.3"
     "@churchapps/customizations": "npm:^0.1.0"
-    "@churchapps/helpers": "npm:^2.18.0"
+    "@churchapps/helpers": "npm:^2.18.1"
     "@eslint/js": "npm:^10.0.1"
     "@mui/icons-material": "npm:^7.3.11"
     "@mui/material": "npm:^7.3.11"
