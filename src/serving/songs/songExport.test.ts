@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildSongLibraryRows, buildSongUsageRows, ccliSongUrl, defaultUsageRange, toCsv } from "./songExport.ts";
+import { buildSongLibraryRows, buildSongUsageRows, ccliSongUrl, defaultUsageRange, loadSongLibrary, toCsv } from "./songExport.ts";
 
 const songDetails = [
   { id: "sd1", songId: "s1", title: "Amazing Grace", artist: "John Newton" },
@@ -70,4 +70,17 @@ describe("defaultUsageRange", () => {
 
 describe("ccliSongUrl", () => {
   it("is empty without a number", () => assert.equal(ccliSongUrl(""), ""));
+});
+
+describe("loadSongLibrary", () => {
+  // Prod 2026-12-04: the full arrangement list (with lyrics) for a large library passed Lambda's 6MB response cap,
+  // so the export failed. The export only needs ids and names, so it asks for the lyrics-free summary.
+  it("requests arrangements without lyrics and defaults missing lists to empty", async () => {
+    const paths: string[] = [];
+    const lib = await loadSongLibrary(async (path: string) => { paths.push(path); return path.startsWith("/arrangements") ? arrangements : undefined; });
+    assert.ok(paths.includes("/arrangements?summary=1"), paths.join(", "));
+    assert.ok(!paths.includes("/arrangements"));
+    assert.deepEqual(lib.arrangements, arrangements);
+    assert.deepEqual(lib.songDetails, []);
+  });
 });

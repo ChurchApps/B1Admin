@@ -4,20 +4,11 @@ import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { AppDatePicker } from "../../../components";
 import { ExportButton } from "../../../components/ui";
 import {
-  buildSongLibraryRows, buildSongUsageRows, defaultUsageRange, toCsv,
-  type ExportArrangement, type ExportArrangementKey, type ExportLink, type ExportSongDetail, type SongLibraryRow, type SongPlanItem, type SongUsageRow
+  buildSongLibraryRows, buildSongUsageRows, defaultUsageRange, loadSongLibrary, toCsv,
+  type SongLibraryRow, type SongPlanItem, type SongUsageRow
 } from "../songExport";
 
-// The church's whole song library in four requests; the exports join it in the browser.
-const loadLibrary = async () => {
-  const [songDetails, arrangements, keys, links] = await Promise.all([
-    ApiHelper.get("/songDetails", "ContentApi") as Promise<ExportSongDetail[]>,
-    ApiHelper.get("/arrangements", "ContentApi") as Promise<ExportArrangement[]>,
-    ApiHelper.get("/arrangementKeys", "ContentApi") as Promise<ExportArrangementKey[]>,
-    ApiHelper.get("/songDetailLinks/church/CCLI", "ContentApi") as Promise<ExportLink[]>
-  ]);
-  return { songDetails: songDetails || [], arrangements: arrangements || [], keys: keys || [], links: links || [] };
-};
+const loadLibrary = () => loadSongLibrary((path) => ApiHelper.get(path, "ContentApi"));
 
 const downloadCsv = (csv: string, filename: string) => {
   const url = window.URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
