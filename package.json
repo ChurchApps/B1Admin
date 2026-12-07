@@ -12,15 +12,12 @@
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",
     "@mui/x-date-pickers": "^8",
-    "@react-google-maps/api": "^2.20.0",
     "@react-hook/window-size": "^3.1.1",
     "@sentry/react": "^10.52.0",
     "@tanstack/react-query": "^5.100.9",
-    "axios": "^1.16.0",
     "cropperjs": "^1.6.2",
     "dayjs": "^1.11.20",
     "dompurify": "^3.4.12",
-    "i18next-browser-languagedetector": "^8.2.1",
     "jszip": "^3.10.1",
     "mui-tel-input": "^9.0.1",
     "qrcode.react": "^4.2.0",
@@ -28,7 +25,6 @@
     "react-big-calendar": "^1.19.4",
     "react-colorful": "^5.7.0",
     "react-cookie": "^8.1.2",
-    "react-cropper": "^2.3.3",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
     "react-dom": "^19.2.6",
@@ -51,24 +47,17 @@
     "@sentry/vite-plugin": "^5.3.0",
     "@stripe/react-stripe-js": "^6.6.0",
     "@stripe/stripe-js": "^9.8.0",
-    "@types/babel__core": "^7.20.5",
     "@types/react": "^19.2.14",
     "@types/react-big-calendar": "^1.16.3",
-    "@types/react-csv": "^1.1.10",
     "@types/react-dom": "^19.2.3",
-    "@typescript-eslint/eslint-plugin": "^8.59.2",
-    "@typescript-eslint/parser": "^8.59.2",
     "@vitejs/plugin-react": "^6.0.1",
     "babel-plugin-react-compiler": "^1.0.0",
-    "copyfiles": "^2.4.1",
     "esbuild": "^0.28.0",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "eslint-plugin-unused-imports": "^4.4.1",
     "globals": "^17.6.0",
-    "lint-staged": "^16.4.0",
-    "playwright": "^1.59.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.11"
@@ -100,12 +89,7 @@
     "exec-deploy-prod": "aws s3 sync dist/ s3://chums-app --exclude \"sw.js\" && aws s3 cp dist/sw.js s3://chums-app/sw.js --cache-control no-cache",
     "postdeploy-prod": "aws cloudfront create-invalidation --distribution-id E2OZ4STEUZXHZZ --paths \"/*\"",
     "deploy-prod": "yarn predeploy-prod && yarn exec-deploy-prod && yarn postdeploy-prod",
-    "postinstall": "copyfiles -a -f \"node_modules/@churchapps/apphelper/dist/public/locales/**\" public/apphelper/locales && copyfiles -a -f \"node_modules/@churchapps/apphelper/dist/public/css/**\" public/apphelper/css && node -e \"require('fs').cpSync('node_modules/@churchapps/content-providers/dist/manifests','public/providers/v1',{recursive:true})\""
-  },
-  "lint-staged": {
-    "src/**/*.{ts,tsx,js}": [
-      "yarn lint:fix"
-    ]
+    "postinstall": "node -e \"const fs=require('fs'),path=require('path');for(const d of ['locales','css']){const src='node_modules/@churchapps/apphelper/dist/public/'+d,dest='public/apphelper/'+d;fs.mkdirSync(dest,{recursive:true});for(const f of fs.readdirSync(src,{recursive:true}))if(fs.statSync(path.join(src,f)).isFile())fs.copyFileSync(path.join(src,f),path.join(dest,path.basename(f)))}fs.cpSync('node_modules/@churchapps/content-providers/dist/manifests','public/providers/v1',{recursive:true})\""
   },
   "dependenciesMeta": {
     "@sentry/cli": {
