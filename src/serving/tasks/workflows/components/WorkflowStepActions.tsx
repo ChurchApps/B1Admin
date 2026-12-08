@@ -1,4 +1,4 @@
-import { Box, Button, Chip, IconButton, ListSubheader, MenuItem, Select, Stack, TextField, Typography, Paper } from "@mui/material";
+import { Box, Button, Checkbox, Chip, FormControlLabel, IconButton, ListSubheader, MenuItem, Select, Stack, TextField, Typography, Paper } from "@mui/material";
 import React from "react";
 import { flushSync } from "react-dom";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
@@ -56,6 +56,8 @@ interface WorkflowActionConfig {
   fieldLabel?: string;
   value?: string;
   url?: string;
+  // sendEmail / sendText: send to the household Head when the person has no email and no mobile phone.
+  fallbackToHead?: boolean;
 }
 
 export const WorkflowStepActions = (props: Props) => {
@@ -157,6 +159,13 @@ export const WorkflowStepActions = (props: Props) => {
 
   // The input for a Set Field value. A custom field gets the input for its type, storing the same strings
   // the person edit form stores: the choice value, True/False, yyyy-mm-dd, or the number as typed.
+  const renderFallbackToHead = (c: WorkflowActionConfig, index: number) => (
+    <FormControlLabel
+      control={<Checkbox size="small" checked={!!c.fallbackToHead} data-testid={"action-fallback-head-" + index} onChange={(e) => setConfig(index, { fallbackToHead: e.target.checked })} />}
+      label={Locale.label("tasks.workflowActions.fallbackToHead")}
+    />
+  );
+
   const renderFieldValue = (c: WorkflowActionConfig, index: number, customField?: PersonFieldInterface) => {
     const label = Locale.label("tasks.workflowActions.value");
     const testId = "action-value-" + index;
@@ -217,6 +226,7 @@ export const WorkflowStepActions = (props: Props) => {
               {emailTemplates.map((t) => <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>)}
             </Select>
             <TextField size="small" label={Locale.label("tasks.workflowActions.subjectOverride")} value={c.subject || ""} onChange={(e) => setConfig(index, { subject: e.target.value })} />
+            {renderFallbackToHead(c, index)}
             {emailStatus?.approved === false && <Typography variant="body2" color="warning.main" data-testid={"action-email-not-approved-" + index}>{Locale.label("tasks.workflowActions.emailNotApproved")}</Typography>}
             {emailStatus?.paused && <Typography variant="body2" color="warning.main" data-testid={"action-email-paused-" + index}>{Locale.label("tasks.workflowActions.emailPaused")}</Typography>}
           </Stack>
@@ -238,6 +248,7 @@ export const WorkflowStepActions = (props: Props) => {
               ))}
             </Stack>
             <Typography variant="caption" color="text.secondary" data-testid={"action-text-gift-hint-" + index}>{Locale.label("tasks.workflowActions.giftMergeHint")}</Typography>
+            {renderFallbackToHead(c, index)}
             {textingProviders?.length === 0 && <Typography variant="body2" color="warning.main" data-testid={"action-text-no-provider-" + index}>{Locale.label("tasks.workflowActions.noTextingProvider")}</Typography>}
           </Stack>
         );
