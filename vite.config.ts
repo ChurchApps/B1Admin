@@ -104,7 +104,9 @@ export default defineConfig(({ mode }) => {
     preview: {
       port: Number(env.PORT) ?? 3101,
       strictPort: true,
-      open: true
+      open: true,
+      // `yarn serve` (Railway's start command) is vite preview behind the platform's own domain.
+      allowedHosts: true
     },
     define: {
       // Expose both REACT_APP_* and NEXT_PUBLIC_* so CommonEnvironmentHelper works cross-framework.

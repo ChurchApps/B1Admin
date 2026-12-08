@@ -36,7 +36,6 @@
     "react-router-dom": "^7.15.0",
     "react-select": "^5.8.1",
     "react-to-print": "^3.3.0",
-    "serve": "^14.2.4",
     "webfontloader": "^1.6.28"
   },
   "devDependencies": {
@@ -67,8 +66,8 @@
     "start": "vite",
     "build": "vite build",
     "build:test": "PW_TEST_BUILD=1 vite build",
-    "serve": "serve -s dist -l ${PORT:-3101}",
-    "serve:test": "serve dist -l ${PORT:-3101} -n -L -c ../tests/setup/serve.json",
+    "serve": "vite preview --host --port ${PORT:-3101} --strictPort --no-open",
+    "serve:test": "vite preview --port ${PORT:-3101} --strictPort --no-open",
     "preview": "vite preview",
     "pretest": "node tests/setup/pretest.mjs",
     "test": "playwright test",

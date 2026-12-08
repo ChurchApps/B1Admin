@@ -11,8 +11,8 @@ const messagingSocket = process.env.REACT_APP_MESSAGING_API_SOCKET || "ws://loca
 // Tests run against a production build served statically: a fresh page load is ~40 requests instead of the
 // ~240 unbundled modules the Vite dev server sends, and every test starts with one (login + section nav).
 // Measured 2026-11-13: the full suite went from 66 min to about 21. It is the production bundle; the two
-// test-only differences (MUI icon data-testids kept, tests/fixtures pages built in) live in vite.config.ts, and
-// tests/setup/serve.json keeps cleanUrls off so the fixture pages are reachable.
+// test-only differences (MUI icon data-testids kept, tests/fixtures pages built in) live in vite.config.ts. It is
+// served by `vite preview` (package.json serve:test), which falls back to index.html for app routes.
 // Set PW_DEV_SERVER=1 to debug against `npm start`; only then is a server already on the port reused, so a
 // Vite dev server left running by the demo stack fails the run loudly instead of silently slowing it down.
 const useDevServer = !!process.env.PW_DEV_SERVER;
