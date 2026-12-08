@@ -6807,6 +6807,7 @@
       "deletedField": "Deleted custom field",
       "emailNotApproved": "Your church's email hasn't been approved yet, so these emails won't send. Request a review from a group's Email button.",
       "emailPaused": "Your church's email is paused because recent messages bounced or were reported as spam, so these emails won't send. Please contact support.",
+      "fallbackToHead": "If the person has no email or mobile phone, send to the head of household",
       "fieldDeleted": "This custom field no longer exists, so nothing will be set. Pick another field.",
       "giftMergeHint": "Amount, Gift Date, Fund and Receipt fill in only when the workflow was started by a Donation trigger.",
       "mergeAmount": "Amount",

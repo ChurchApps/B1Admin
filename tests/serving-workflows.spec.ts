@@ -831,6 +831,58 @@ test.describe.serial("Serving Management - Workflows", () => {
     await cleanup.dispose();
   });
 
+  // ChurchAppsSupport#1758: a birthday greeting can reach a family member with no email or phone through the head of household.
+  test("Send Email and Send Text actions can fall back to the head of household", async () => {
+    const ctx = await request.newContext();
+    const auth = await apiAuth(ctx);
+    const { wf, auto } = await buildActionWorkflow(ctx, auth, []);
+    await ctx.dispose();
+
+    await openBoardById(page, wf.id);
+    await page.locator(`[data-testid="edit-step-${auto.id}"]`).click();
+    await page.locator('[data-testid="add-action-button"]').click();
+    await page.locator('[data-testid="action-type-0"]').click();
+    await page.getByRole("option", { name: "Send Email" }).click();
+    const emailFallback = page.locator('[data-testid="action-fallback-head-0"] input');
+    await expect(page.getByLabel("If the person has no email or mobile phone, send to the head of household")).not.toBeChecked();
+    await emailFallback.check();
+    await page.locator('[data-testid="add-action-button"]').click();
+    await page.locator('[data-testid="action-type-1"]').click();
+    await page.getByRole("option", { name: "Send Text" }).click();
+    await page.locator('[data-testid="action-text-message-1"] textarea').first().fill("Happy birthday, {{firstName}}!");
+    await expect(page.locator('[data-testid="action-fallback-head-1"] input')).not.toBeChecked();
+    const saved = page.waitForResponse((r) => r.url().includes("/workflowStepActions") && r.request().method() === "POST");
+    await page.locator('[data-testid="step-save-button"]').click();
+    expect((await saved).status()).toBe(200);
+
+    await openBoardById(page, wf.id);
+    await page.locator(`[data-testid="edit-step-${auto.id}"]`).click();
+    await expect(page.locator('[data-testid="action-type-0"]')).toContainText("Send Email", { timeout: 10000 });
+    await expect(page.locator('[data-testid="action-fallback-head-0"] input')).toBeChecked();
+    await expect(page.locator('[data-testid="action-fallback-head-1"] input')).not.toBeChecked();
+
+    const cleanup = await request.newContext();
+    const auth2 = await apiAuth(cleanup);
+    await cleanup.delete(`${API_BASE}/doing/workflows/${wf.id}`, auth2);
+    await cleanup.dispose();
+  });
+
+  test("a text for a child with no email or phone goes to the head of household when the action opts in (API)", async () => {
+    const ctx = await request.newContext();
+    const auth = await apiAuth(ctx);
+    // Michael Smith (PER00000005) has no email or mobile phone; John Smith is head of the household.
+    const { wf, auto } = await buildActionWorkflow(ctx, auth, [{ actionType: "sendText", config: { message: "Happy birthday, {{firstName}}!", fallbackToHead: true } }]);
+
+    const added = await ctx.post(`${API_BASE}/doing/tasks/addToWorkflow`, { ...auth, data: { workflowId: wf.id, stepId: auto.id, associatedWith: { type: "person", id: "PER00000005", label: "Michael Smith" } } });
+    expect(added.status()).toBe(200);
+    const history: string[] = (JSON.parse((await added.json()).data || "{}").history || []).map((h: { message: string }) => h.message);
+    expect(history).not.toContain("Text skipped: no mobile phone");
+    expect(history.some((m) => m === "Text sent to head of household (John Smith)" || m.startsWith("Action sendText failed:"))).toBeTruthy();
+
+    await ctx.delete(`${API_BASE}/doing/workflows/${wf.id}`, auth);
+    await ctx.dispose();
+  });
+
   // ChurchAppsSupport#1440: the Send Text action can start from a saved text template, like Mass Texting.
   test("a Send Text action can start from a text template and stay editable", async () => {
     const ctx = await request.newContext();
