@@ -12,7 +12,7 @@ import { useSortableData } from "../hooks";
 import { PermissionDenied } from "../components/PermissionDenied";
 import { Lede } from "./components/GivingParts";
 import { type BatchWithStatus, canChangeBatch, canEditDonations, canEnterDonations, canOpenBatch, canSeeBatches, canSeeClosedBatches, canViewDonations, enterDonationsPermission, isBatchClosed } from "./batchAccess";
-import { usesStripeGateway } from "./stripeGateway";
+import { canImportMissingGifts } from "./stripeGateway";
 import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization, exportHeadersWithCustom } from "../customizations";
 
 type BatchRow = BatchWithStatus & { isConverted?: boolean };
@@ -97,7 +97,7 @@ export const DonationBatchesPage = () => {
   const printLink = "/donations/batches/print-all" + (printStart && printEnd ? "?start=" + printStart + "&end=" + printEnd : "");
 
   const canEdit = canEditDonations();
-  const usesStripe = usesStripeGateway(gateways.data);
+  const canImport = canImportMissingGifts(gateways.data);
   const canAdd = canEnterDonations();
   // Enter Donations on its own gets only open batches from the Api, so the status pills, Print and Export are left off.
   const showClosed = canSeeClosedBatches();
@@ -165,7 +165,7 @@ export const DonationBatchesPage = () => {
   return (
     <>
       <PageHeader title={Locale.label("donations.donations.batches")} subtitle={Locale.label("donations.donationBatchesPage.subtitle")}>
-        {canEdit && usesStripe && <HeaderTextButton component={Link} to="/donations/stripe-import">{Locale.label("donations.donationBatchesPage.stripeImportLink")}</HeaderTextButton>}
+        {canEdit && canImport && <HeaderTextButton component={Link} to="/donations/stripe-import">{Locale.label("donations.donationBatchesPage.importMissingGiftsLink")}</HeaderTextButton>}
         {(eventLogs.data?.length || 0) > 0 && (
           <HeaderTextButton startIcon={<FailedIcon />} onClick={() => setEventsOpen(!eventsOpen)} data-testid="failed-events-verb">
             {Locale.label("donations.donationBatchesPage.failedEvents", "Failed events ({count})").replace("{count}", unresolvedEvents.toString())}

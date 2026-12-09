@@ -3,7 +3,7 @@ import { loggedInTest as test, expect } from "./helpers/test-fixtures";
 import { navigateTo } from "./helpers/navigation";
 
 // Demo seed donations are in 2025; year picker defaults to current year.
-test.describe("Donation Statements and Stripe Import", () => {
+test.describe("Donation Statements and Import Missing Gifts", () => {
   test.describe("Giving Statements page", () => {
     test.beforeEach(async ({ page }) => {
       await navigateTo(page, "statements");
@@ -86,17 +86,18 @@ test.describe("Donation Statements and Stripe Import", () => {
     });
   });
 
-  test.describe("Stripe Import", () => {
-    test("Import missing Stripe transactions link on Batches navigates to Stripe Import", async ({ page }) => {
+  test.describe("Import Missing Gifts", () => {
+    test("Import missing gifts link on Batches navigates to Import Missing Gifts", async ({ page }) => {
       await navigateTo(page, "batches");
 
-      const stripeLink = page.locator("a").filter({ hasText: /Import missing Stripe transactions/i }).first();
-      await expect(stripeLink).toBeVisible({ timeout: 10000 });
-      await stripeLink.click();
+      const importLink = page.locator("a").filter({ hasText: /^Import missing gifts$/i }).first();
+      await expect(importLink).toBeVisible({ timeout: 10000 });
+      await importLink.click();
       await expect(page).toHaveURL(/\/donations\/stripe-import/);
+      await expect(page.locator("#page-header-title")).toHaveText("Import Missing Gifts", { timeout: 10000 });
     });
 
-    test("Stripe Import page renders date range and action controls", async ({ page }) => {
+    test("Import Missing Gifts page renders date range and action controls", async ({ page }) => {
       await page.goto("/donations/stripe-import");
       await expect(page).toHaveURL(/\/donations\/stripe-import/);
 
@@ -109,7 +110,7 @@ test.describe("Donation Statements and Stripe Import", () => {
 
       // Import Missing is gated on a successful preview returning new events; without
       // running a real preview against Stripe, it should remain disabled.
-      const importBtn = page.locator("button").filter({ hasText: /Import Missing/i }).first();
+      const importBtn = page.locator("button").filter({ hasText: /^Import Missing$/ }).first();
       await expect(importBtn).toBeVisible();
       await expect(importBtn).toBeDisabled();
     });
@@ -137,7 +138,7 @@ test.describe("Donation Statements and Stripe Import", () => {
       await expect(page.getByRole("row").filter({ hasText: "evt_old_1" })).toContainText("Already Imported");
       expect(bodies[0].dryRun).toBe(true);
 
-      const importBtn = page.locator("button").filter({ hasText: /Import Missing/i }).first();
+      const importBtn = page.locator("button").filter({ hasText: /^Import Missing$/ }).first();
       await expect(importBtn).toBeEnabled();
       await page.getByLabel("Start Date").fill("2026-02-01");
       await expect(page.getByText("Preview Results")).toHaveCount(0);
