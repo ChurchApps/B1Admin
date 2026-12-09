@@ -341,17 +341,17 @@ test.describe("Donations summary and fund detail (read-only)", () => {
 
 // Edge-case extensions: gaps from .notes/B1Admin-test-coverage-gaps.md §3 (donations).
 test.describe("Donations — navigation and listing extras", () => {
-  test("Donations primary page exposes Funds, Batches, Statements, Stripe Import secondary nav", async ({ page }) => {
+  test("Donations primary page exposes Funds, Batches, Statements, Import Missing Gifts secondary nav", async ({ page }) => {
     await expect((await siblingNav(page)).getByText("Funds").first()).toBeVisible({ timeout: 15000 });
     await expect((await siblingNav(page)).getByText("Batches").first()).toBeVisible();
     await expect((await siblingNav(page)).getByText("Giving Statements").first()).toBeVisible();
-    await expect((await siblingNav(page)).getByText("Stripe Import").first()).toBeVisible();
+    await expect((await siblingNav(page)).getByText("Import Missing Gifts").first()).toBeVisible();
   });
 
-  test("Stripe Import secondary nav item navigates to /donations/stripe-import", async ({ page }) => {
-    await (await siblingNav(page)).getByText("Stripe Import").first().click();
+  test("Import Missing Gifts secondary nav item opens the import page", async ({ page }) => {
+    await (await siblingNav(page)).getByText("Import Missing Gifts").first().click();
     await page.waitForURL(/\/donations\/stripe-import/, { timeout: 10000 });
-    await expect(page).toHaveURL(/\/donations\/stripe-import/);
+    await expect(page.locator("#page-header-title")).toHaveText("Import Missing Gifts", { timeout: 10000 });
   });
 
   test("Funds list page shows the seed General Fund", async ({ page }) => {
@@ -390,15 +390,15 @@ test.describe("Donations — navigation and listing extras", () => {
     await expect(urlField).toHaveCount(0);
   });
 
-  test("Batches list page exposes Add Batch and Stripe import affordances", async ({ page }) => {
+  test("Batches list page exposes Add Batch and Import missing gifts affordances", async ({ page }) => {
     const batchesBtn = (await siblingNav(page)).getByText("Batches").first();
     await batchesBtn.click();
     await page.waitForURL(/\/donations\/batches/, { timeout: 10000 });
     // Either an "Add" button or "+" icon button on the batches page.
     const addBtn = page.locator("button").getByText(/Add/).first();
     await expect(addBtn).toBeVisible({ timeout: 10000 });
-    // Stripe import link is shown on Batches page (see donation-statements.spec for the navigation).
-    await expect(page.locator("a").filter({ hasText: /Import missing Stripe transactions/i }).first())
+    // The import link is shown on Batches page (see donation-statements.spec for the navigation).
+    await expect(page.locator("a").filter({ hasText: /^Import missing gifts$/i }).first())
       .toBeVisible({ timeout: 10000 });
   });
 
@@ -1273,9 +1273,9 @@ test.describe.serial("Batch close and reopen", () => {
   });
 });
 
-// Stripe-only tools follow the church's gateway: Grace (CHU00000001) uses Stripe, so the tools above stay;
-// here /gateways answers with a Paystack gateway, as for a church that does not give through Stripe.
-test.describe("Donations — Stripe tools hidden for non-Stripe gateways", () => {
+// Import Missing Gifts follows the church's gateway: Grace (CHU00000001) uses Stripe, so the tools above stay;
+// here /gateways answers with a Paystack gateway, which cannot list its past transactions.
+test.describe("Donations — Import Missing Gifts hidden for gateways that cannot import", () => {
   test.beforeEach(async ({ page }) => {
     await page.route(/\/giving\/gateways$/, async (route) => {
       if (route.request().method() !== "GET") return route.continue();
@@ -1285,16 +1285,40 @@ test.describe("Donations — Stripe tools hidden for non-Stripe gateways", () =>
     await expect(page.locator("button").getByText(/Add/).first()).toBeVisible({ timeout: 15000 });
   });
 
-  test("Batches page hides the Import missing Stripe transactions button", async ({ page }) => {
+  test("Batches page hides the Import missing gifts button", async ({ page }) => {
     await expect(page.getByTestId("print-batches-button")).toBeVisible({ timeout: 10000 });
-    await expect(page.locator("a").filter({ hasText: /Import missing Stripe transactions/i })).toHaveCount(0);
+    await expect(page.locator("a").filter({ hasText: /Import missing/i })).toHaveCount(0);
   });
 
-  test("Donations secondary nav hides Stripe Import but keeps the other items", async ({ page }) => {
+  test("Donations secondary nav hides Import Missing Gifts but keeps the other items", async ({ page }) => {
     const nav = await siblingNav(page);
     await expect(nav.getByText("Batches").first()).toBeVisible({ timeout: 10000 });
     await expect(nav.getByText("Giving Statements").first()).toBeVisible();
-    await expect(nav.getByText("Stripe Import")).toHaveCount(0);
+    await expect(nav.getByText("Import Missing Gifts")).toHaveCount(0);
+  });
+});
+
+// ChurchAppsSupport#1764: a Kingdom Funding church can pull in gifts the gateway took but B1 never recorded.
+// /gateways answers with a Kingdom Funding gateway in the page only; the demo gateway is not changed.
+test.describe("Donations — Import Missing Gifts for Kingdom Funding", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route(/\/giving\/gateways$/, async (route) => {
+      if (route.request().method() !== "GET") return route.continue();
+      await route.fulfill({ json: [{ id: "GAT00000003", provider: "kingdomfunding", publicKey: "tok_test", currency: "USD" }] });
+    });
+    await page.goto("/donations/batches");
+    await expect(page.locator("button").getByText(/Add/).first()).toBeVisible({ timeout: 15000 });
+  });
+
+  test("Batches page links to Import missing gifts", async ({ page }) => {
+    await expect(page.locator("a").filter({ hasText: /^Import missing gifts$/i })).toBeVisible({ timeout: 10000 });
+  });
+
+  test("secondary nav opens the Import Missing Gifts page", async ({ page }) => {
+    await (await siblingNav(page)).getByText("Import Missing Gifts").first().click();
+    await page.waitForURL(/\/donations\/stripe-import/, { timeout: 10000 });
+    await expect(page.locator("#page-header-title")).toHaveText("Import Missing Gifts", { timeout: 10000 });
+    await expect(page.getByText(/Stripe/)).toHaveCount(0);
   });
 });
 

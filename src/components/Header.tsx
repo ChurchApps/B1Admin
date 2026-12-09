@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import { SecondaryMenuHelper } from "../helpers/SecondaryMenuHelper";
 import { canRecordAttendance, hasPlansEditAccess } from "../helpers";
 import { canSeeBatches } from "../donations/batchAccess";
-import { usesStripeGateway } from "../donations/stripeGateway";
+import { canImportMissingGifts } from "../donations/stripeGateway";
 import { useQuery } from "@tanstack/react-query";
 import type { GroupInterface, MemberPermissionInterface } from "@churchapps/helpers";
 import { SiteHeader } from "@churchapps/apphelper";
@@ -24,7 +24,7 @@ export const Header: React.FC = () => {
   const [isMinistryMember, setIsMinistryMember] = React.useState<boolean>(false);
   const canEditDonations = UserHelper.checkAccess(Permissions.givingApi.donations.edit);
   const gateways = useQuery<{ provider?: string }[]>({ queryKey: ["/gateways", "GivingApi"], placeholderData: [], enabled: canEditDonations });
-  const usesStripe = usesStripeGateway(gateways.data);
+  const canImport = canImportMissingGifts(gateways.data);
 
   useEffect(() => {
     if (UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) {
@@ -93,9 +93,9 @@ export const Header: React.FC = () => {
     return result;
   };
 
-  const secondaryMenu = SecondaryMenuHelper.getSecondaryMenu(location.pathname, { formPermission, search: location.search, isMinistryMember, usesStripe });
+  const secondaryMenu = SecondaryMenuHelper.getSecondaryMenu(location.pathname, { formPermission, search: location.search, isMinistryMember, canImport });
 
-  const paletteMenu = useMemo(() => primaryMenu.map((m) => ({ ...m, children: SecondaryMenuHelper.getSecondaryMenu(m.url, { formPermission, search: "", isMinistryMember, usesStripe }).menuItems })), [primaryMenu, formPermission, isMinistryMember, usesStripe]);
+  const paletteMenu = useMemo(() => primaryMenu.map((m) => ({ ...m, children: SecondaryMenuHelper.getSecondaryMenu(m.url, { formPermission, search: "", isMinistryMember, canImport }).menuItems })), [primaryMenu, formPermission, isMinistryMember, canImport]);
 
   const handleNavigate = (url: string) => {
     navigate(url);
