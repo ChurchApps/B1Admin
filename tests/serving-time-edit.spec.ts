@@ -20,7 +20,7 @@ test.describe.serial("Service time edit keeps the stored time", () => {
     const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
     expect(loginRes.ok()).toBeTruthy();
     const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001");
+    const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
     expect(uc?.jwt).toBeTruthy();
     auth = { headers: { Authorization: "Bearer " + uc.jwt } };
 
@@ -65,5 +65,55 @@ test.describe.serial("Service time edit keeps the stored time", () => {
     const times = await timesRes.json();
     expect(new Date(times[0].startTime).getTime()).toBe(start.getTime());
     expect(new Date(times[0].endTime).getTime()).toBe(end.getTime());
+  });
+});
+
+// The plan date comes back as midnight in the Api's time zone (UTC in production); "Add time" used to read it as a
+// browser-local time, which is the evening before for anyone west of the Api, so the new time was pre-filled on the
+// day before the plan. Pacific is west of both production (UTC) and a local Api running in Central time.
+test.describe.serial("Add time starts on the plan's own date", () => {
+  test.describe.configure({ retries: 0 });
+
+  const API = process.env.API_BASE || "http://localhost:8084";
+  let ctx: APIRequestContext;
+  let auth: { headers: { Authorization: string } };
+  let planId: string;
+  let page: Page;
+
+  test.beforeAll(async ({ browser }) => {
+    ctx = await pwRequest.newContext();
+    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
+    expect(loginRes.ok()).toBeTruthy();
+    const body = await loginRes.json();
+    const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
+    expect(uc?.jwt).toBeTruthy();
+    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+
+    const planRes = await ctx.post(`${API}/doing/plans`, {
+      ...auth,
+      data: [{ name: "Add Time Date Plan", serviceDate: "2030-06-02", ministryId: "GRP0000000a", planTypeId: "PLT00000001", serviceOrder: true }]
+    });
+    expect(planRes.ok()).toBeTruthy();
+    planId = (await planRes.json())[0].id;
+
+    const context = await browser.newContext({ storageState: STORAGE_STATE_PATH, timezoneId: "America/Los_Angeles" });
+    page = await context.newPage();
+    await login(page);
+  });
+
+  test.afterAll(async () => {
+    await page?.context().close();
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
+    await ctx.dispose();
+  });
+
+  test("new time is pre-filled on the plan date in a US time zone", async () => {
+    await page.goto(`/serving/plans/${planId}`);
+    const addTime = page.getByTestId("add-time-button");
+    await expect(addTime).toBeVisible({ timeout: 15000 });
+    await addTime.click();
+
+    await expect(page.locator("input#startTime")).toHaveValue(/06\/02\/2030 09:00/, { timeout: 10000 });
+    await expect(page.locator("input#endTime")).toHaveValue(/06\/02\/2030 10:30/);
   });
 });

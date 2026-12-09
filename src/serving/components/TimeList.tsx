@@ -29,10 +29,13 @@ export const TimeList = (props: Props) => {
   const plan: PlanInterface = props.plan || ({} as PlanInterface);
 
   const handleAdd = () => {
-    const startTime = new Date(plan.serviceDate || new Date());
+    // serviceDate is a calendar date sent as midnight UTC; read it as a local date (like PlanEdit does) so the new time
+    // is not pre-filled on the day before the plan for users west of Greenwich.
+    const planDay = DateHelper.formatHtml5Date(plan.serviceDate || new Date());
+    const startTime = DateHelper.toDate(planDay);
     startTime.setHours(9);
     startTime.setMinutes(0);
-    const endTime = new Date(plan.serviceDate || new Date());
+    const endTime = DateHelper.toDate(planDay);
     endTime.setHours(10);
     endTime.setMinutes(30);
 
