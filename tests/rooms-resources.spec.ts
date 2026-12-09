@@ -1026,6 +1026,93 @@ test.describe.serial("Reject a request with a reason", () => {
   });
 });
 
+// #1748: staff see the rejection reason on the requester's person record, the way the member sees it in the app.
+test.describe.serial("Rejection reasons on the person record", () => {
+  const API = process.env.API_BASE || "http://localhost:8084";
+  const stamp = Date.now();
+  const groupName = `Zacchaeus Record Reason Approvers ${stamp}`;
+  const roomName = `Zacchaeus Record Reason Room ${stamp}`;
+  const reasonTitle = `Zacchaeus Record Reason Request ${stamp}`;
+  const roomTitle = `Zacchaeus Record Room Request ${stamp}`;
+  const blankTitle = `Zacchaeus Record No Reason Request ${stamp}`;
+  const eventReason = `The fellowship hall is being painted ${stamp}.`;
+  const roomReason = `That room is promised to the youth that night ${stamp}.`;
+  let ctx: APIRequestContext;
+  let jwt: string;
+  let personId: string;
+  let groupId: string;
+  let roomId: string;
+  let reasonEventId: string;
+  let roomEventId: string;
+  let blankEventId: string;
+  let page: Page;
+
+  const auth = () => ({ headers: { Authorization: "Bearer " + jwt } });
+
+  test.beforeAll(async ({ browser, playwright }) => {
+    ctx = await playwright.request.newContext();
+    const body = await (await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    const ucs: { church?: { id?: string }; jwt: string; person: { id: string } }[] = body.userChurches || [];
+    const uc = ucs.find((c) => c.church?.id === "CHU00000001") || ucs[0];
+    jwt = uc.jwt;
+    personId = uc.person.id;
+    groupId = (await (await ctx.post(`${API}/membership/groups`, { ...auth(), data: [{ name: groupName, categoryName: "Approvals Test", tags: "standard" }] })).json())[0].id;
+    roomId = (await (await ctx.post(`${API}/content/rooms`, { ...auth(), data: [{ name: roomName, approvalGroupId: groupId }] })).json())[0].id;
+    const start = new Date();
+    start.setDate(start.getDate() + 13);
+    start.setHours(18, 0, 0, 0);
+    const end = new Date(start);
+    end.setHours(19);
+    const request = async (title: string, roomIds?: string[]) => (await (await ctx.post(`${API}/content/events/request`, { ...auth(), data: { title, start: start.toISOString(), end: end.toISOString(), allDay: false, roomIds } })).json()).event.id;
+    reasonEventId = await request(reasonTitle);
+    roomEventId = await request(roomTitle, [roomId]);
+    blankEventId = await request(blankTitle);
+    const context = await browser.newContext({ storageState: STORAGE_STATE_PATH });
+    page = await context.newPage();
+    await login(page);
+  });
+
+  test.afterAll(async () => {
+    try {
+      for (const id of [reasonEventId, roomEventId, blankEventId]) await ctx.delete(`${API}/content/events/${id}`, auth());
+      await ctx.delete(`${API}/content/rooms/${roomId}`, auth());
+      await ctx.delete(`${API}/membership/groups/${groupId}`, auth());
+    } catch { /* best effort */ }
+    await ctx?.dispose();
+    await page?.context().close();
+  });
+
+  const reject = async (testId: string, table: string, title: string, reason?: string) => {
+    const row = page.locator(`[data-testid="${table}"] tbody tr`).filter({ hasText: title });
+    await expect(row).toBeVisible({ timeout: 15000 });
+    await row.locator(`[data-testid="${testId}"]`).click();
+    if (reason) await page.locator('[data-testid="reject-request-reason"] textarea').first().fill(reason);
+    await page.locator('[data-testid="reject-request-confirm"]').click();
+    await expect(page.locator(`[data-testid="${table}"] tbody tr`).filter({ hasText: title })).toHaveCount(0, { timeout: 15000 });
+  };
+
+  test("staff reject requests from Approvals, with and without a reason", async () => {
+    await navigateToApprovals(page);
+    await reject(`reject-event-${reasonEventId}`, "pending-events-table", reasonTitle, eventReason);
+    const bookingRow = page.locator('[data-testid="pending-bookings-table"] tbody tr').filter({ hasText: roomTitle });
+    await expect(bookingRow).toBeVisible({ timeout: 15000 });
+    const bookingTestId = await bookingRow.locator('[data-testid^="reject-booking-"]').first().getAttribute("data-testid");
+    await reject(bookingTestId!, "pending-bookings-table", roomTitle, roomReason);
+    await reject(`reject-event-${blankEventId}`, "pending-events-table", blankTitle);
+  });
+
+  test("the requester's record shows why each request was rejected", async () => {
+    // The full list, so older seeded requests never push these out of the summary's latest five.
+    await page.goto(`/people/${personId}?view=requests`);
+    const table = page.getByTestId("person-requests-table");
+    await expect(table.locator("tbody tr").filter({ hasText: reasonTitle })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId(`person-request-reason-${reasonEventId}`)).toHaveText(`Rejected: ${eventReason}`, { timeout: 15000 });
+    await expect(page.getByTestId(`person-request-reason-${roomEventId}`)).toHaveText(`${roomName} rejected: ${roomReason}`);
+    await expect(table.locator("tbody tr").filter({ hasText: blankTitle })).toContainText("Rejected");
+    await expect(page.getByTestId(`person-request-reason-${blankEventId}`)).toHaveCount(0);
+  });
+});
+
 // Booking blocks used white text on a pale green in dark mode, which was hard to read.
 test.describe("Availability booking colors", () => {
   const luminance = (rgb: string) => {
