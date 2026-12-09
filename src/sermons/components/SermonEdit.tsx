@@ -16,6 +16,7 @@ import { FormCard } from "../../components/ui";
 import { useConfirmDelete } from "../../hooks";
 import { AppDatePicker } from "../../components";
 import { CustomFileUpload } from "../../site/components/CustomFileUpload";
+import { getYouTubeKey } from "../helpers/youTubeKey";
 
 const AUDIO_ACCEPT = "audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a";
 
@@ -104,18 +105,6 @@ export const SermonEdit: React.FC<Props> = (props) => {
     return result;
   };
 
-  const getYouTubeKey = (input: string) => {
-    let result = input.split("&")[0];
-    result = result
-      .replace("https://www.youtube.com/watch?v=", "")
-      .replace("https://youtube.com/watch?v=", "")
-      .replace("https://youtu.be/", "")
-      .replace("https://www.youtube.com/embed/", "")
-      .replace("https://studio.youtube.com/video/", "")
-      .replace("/edit", "");
-    return result;
-  };
-
   const buildVideoUrl = (videoType: string, videoData: string): string => {
     switch (videoType) {
       case "youtube_channel": return "https://www.youtube.com/embed/live_stream?channel=" + videoData;
@@ -179,8 +168,8 @@ export const SermonEdit: React.FC<Props> = (props) => {
       setValue("title", d.title);
       setValue("description", d.description);
       setValue("publishDate", d.publishDate ? DateHelper.formatHtml5Date(DateHelper.toDate(d.publishDate)) : "");
-      setThumbnail(d.thumbnail);
-      setDuration(d.duration);
+      if (d.thumbnail) setThumbnail(d.thumbnail);
+      if (d.duration) setDuration(d.duration);
     }).catch(() => setErrors([Locale.label("sermons.sermonEdit.fetchError")]));
   };
 

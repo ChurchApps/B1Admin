@@ -35,6 +35,7 @@ import { DateHelper } from "@churchapps/apphelper";
 import { UniqueIdHelper } from "@churchapps/apphelper";
 import { Loading } from "@churchapps/apphelper";
 import type { SermonInterface, StreamingServiceInterface } from "@churchapps/helpers";
+import { getYouTubeKey } from "../helpers/youTubeKey";
 
 interface Props { currentService: StreamingServiceInterface, updatedFunction?: () => void }
 
@@ -96,18 +97,6 @@ export const ServiceEdit: React.FC<Props> = (props) => {
   const getFacebookKey = (input: string) => {
     let result = input.split("&")[0];
     result = result.replace("https://facebook.com/video.php?v=", "");
-    return result;
-  };
-
-  const getYouTubeKey = (input: string) => {
-    let result = input.split("&")[0];
-    result = result
-      .replace("https://www.youtube.com/watch?v=", "")
-      .replace("https://youtube.com/watch?v=", "")
-      .replace("https://youtu.be/", "")
-      .replace("https://www.youtube.com/embed/", "")
-      .replace("https://studio.youtube.com/video/", "")
-      .replace("/edit", "");
     return result;
   };
 
