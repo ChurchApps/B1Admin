@@ -4,9 +4,10 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { Box, Divider, Link, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography, useMediaQuery, useTheme } from "@mui/material";
 import { CheckCircle as CheckCircleIcon, RadioButtonUnchecked as EmptyCircleIcon } from "@mui/icons-material";
 import { type AttendanceRecordInterface, type DonationInterface, type GroupInterface, type GroupMemberInterface, type MessageInterface, type PersonInterface, type TaskInterface } from "@churchapps/helpers";
-import { ArrayHelper, ConversationStore, CurrencyHelper, DateHelper, Loading, Locale, UniqueIdHelper, filterVisibleMessages } from "@churchapps/apphelper";
+import { ArrayHelper, ConversationStore, CurrencyHelper, DateHelper, Loading, Locale, UniqueIdHelper, UserHelper, filterVisibleMessages } from "@churchapps/apphelper";
 import { RecordHeading, StatusBadge, TextAction, VerbRow, numericCellSx, tableScrollSx } from "../../components/ui";
 import { type PersonFormOption } from "./PersonForms";
+import { type DecisionNotification, reasonFor } from "../requestRejection";
 
 const WEEKS = 13;
 
@@ -413,11 +414,11 @@ export const PersonFormsSummary: React.FC<FormsProps> = ({ person, forms, onOpen
   );
 };
 
-interface RequestBooking { status?: string; requestedDate?: string; roomName?: string; resourceName?: string }
+interface RequestBooking { id?: string; status?: string; requestedDate?: string; roomName?: string; resourceName?: string }
 interface RequestEvent { id?: string; title?: string; description?: string; start?: string; approvalStatus?: string; bookings?: RequestBooking[] }
 interface PersonRegistration { id?: string; status?: string; registeredDate?: string; event?: { title?: string; start?: string }; members?: unknown[] }
 type RequestTone = "success" | "warning" | "danger" | "neutral";
-interface RequestRow { key: string; day: Date | null; title: string; requestId?: string; description?: string; detail: string; status: string; tone: RequestTone }
+interface RequestRow { key: string; day: Date | null; title: string; requestId?: string; description?: string; detail: string; reasons?: string[]; status: string; tone: RequestTone }
 
 const requestStatus = (status?: string): [string, RequestTone] => {
   if (status === "approved") return [Locale.label("calendars.approvals.approved"), "success"];
@@ -446,13 +447,33 @@ export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canVi
   const hasId = !UniqueIdHelper.isMissing(personId);
   const requests = useQuery<RequestEvent[]>({ queryKey: ["/events/requests/person/" + personId, "ContentApi"], enabled: hasId && canViewRequests });
   const registrations = useQuery<PersonRegistration[]>({ queryKey: ["/registrations/person/" + personId, "ContentApi"], enabled: hasId && canViewRegistrations });
+  // #1748: rejection reasons live only in the requester's decision notifications, which the Api shows
+  // to Messaging Admins. Without that permission, or if the load fails, the list shows as before.
+  const canViewReasons = useMemo(() => UserHelper.checkAccess({ api: "MessagingApi", contentType: "Messaging", action: "Admin" }), []);
+  const churchId = UserHelper.currentUserChurch?.church?.id || "";
+  const notifications = useQuery<DecisionNotification[]>({
+    queryKey: ["/notifications/" + churchId + "/person/" + personId, "MessagingApi"],
+    enabled: hasId && canViewRequests && canViewReasons && !!churchId,
+    retry: false
+  });
   const title = titleProp ?? Locale.label("people.personNavigation.requests", "Requests & registrations");
 
   const rows = useMemo(() => {
     const list: RequestRow[] = [];
+    const notes = Array.isArray(notifications.data) ? notifications.data : [];
+    const rejected = Locale.label("calendars.approvals.rejected");
     (canViewRequests ? requests.data || [] : []).forEach((e, i) => {
       const places = (e.bookings || []).map((b) => b.roomName || b.resourceName).filter(Boolean).join(", ");
       const [status, tone] = requestStatus(e.approvalStatus);
+      const reasons: string[] = [];
+      const eventReason = e.approvalStatus === "rejected" ? reasonFor(notes, "event", e.id) : undefined;
+      if (eventReason) reasons.push(`${rejected}: ${eventReason}`);
+      (e.bookings || []).forEach((b) => {
+        const bookingReason = b.status === "rejected" ? reasonFor(notes, "eventBooking", b.id) : undefined;
+        if (!bookingReason) return;
+        const name = b.roomName || b.resourceName;
+        reasons.push(name ? `${name} ${rejected.toLowerCase()}: ${bookingReason}` : `${rejected}: ${bookingReason}`);
+      });
       list.push({
         key: "req-" + (e.id || i),
         day: toDay(e.bookings?.[0]?.requestedDate || e.start),
@@ -460,6 +481,7 @@ export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canVi
         requestId: e.id,
         description: e.description?.trim() || undefined,
         detail: Locale.label("people.personRecord.eventRequest", "Event request") + (places ? " · " + places : ""),
+        reasons,
         status,
         tone
       });
@@ -479,7 +501,7 @@ export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canVi
       });
     });
     return list.sort((a, b) => (b.day?.getTime() || 0) - (a.day?.getTime() || 0));
-  }, [canViewRequests, canViewRegistrations, requests.data, registrations.data]);
+  }, [canViewRequests, canViewRegistrations, requests.data, registrations.data, notifications.data]);
 
   const isLoading = (canViewRequests && requests.isLoading) || (canViewRegistrations && registrations.isLoading);
   const isError = (canViewRequests && requests.isError) || (canViewRegistrations && registrations.isError);
@@ -513,6 +535,9 @@ export const PersonRequestsSummary: React.FC<RequestsProps> = ({ personId, canVi
                     <Typography variant="body2">{row.title}</Typography>
                     {row.description && <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: "pre-line" }} data-testid={`person-request-description-${row.requestId}`}>{row.description}</Typography>}
                     <Typography variant="body2" color="text.secondary">{row.detail}</Typography>
+                    {row.reasons?.map((reason, idx) => (
+                      <Typography key={idx} variant="body2" color="error" sx={{ whiteSpace: "pre-line" }} data-testid={`person-request-reason-${row.requestId}`}>{reason}</Typography>
+                    ))}
                   </TableCell>
                   <TableCell align="right"><StatusBadge tone={row.tone}>{row.status}</StatusBadge></TableCell>
                 </TableRow>
