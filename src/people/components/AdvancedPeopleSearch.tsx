@@ -318,7 +318,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
       activity: [],
       customFields: [
         ...customFieldQuestions
-          .filter((q) => q.fieldType !== "Heading" && q.fieldType !== "Payment")
+          .filter((q) => q.fieldType !== "Heading" && q.fieldType !== "Payment" && q.fieldType !== "File Upload")
           .map((q) => {
             let type: "text" | "select" | "number" | "date" = "text";
             let operators: string[] = ["contains", "equals", "startsWith", "endsWith"];

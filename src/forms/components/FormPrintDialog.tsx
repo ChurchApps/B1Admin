@@ -19,7 +19,7 @@ interface Props {
 type PrintableFormInterface = FormInterface & { description?: string };
 
 // Fields that only make sense online are left off the paper copy.
-const SKIPPED_FIELD_TYPES = ["Payment"];
+const SKIPPED_FIELD_TYPES = ["Payment", "File Upload"];
 
 const lineSx = { borderBottom: "1px solid", borderColor: "grey.800", height: 28 };
 const boxSx = { border: "1px solid", borderColor: "grey.800", borderRadius: 1, height: 96 };
