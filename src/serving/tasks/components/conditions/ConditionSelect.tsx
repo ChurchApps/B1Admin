@@ -3,7 +3,7 @@ import React from "react";
 import { ConditionHelper } from "../../../../helpers";
 import { Locale } from "@churchapps/apphelper";
 import { type ConditionInterface } from "@churchapps/helpers";
-import { getMembershipStatusOptions } from "../../../../people/helpers/MembershipStatusOptions";
+import { useMembershipStatusOptions } from "../../../../people/helpers/MembershipStatusOptions";
 import { applyConditionChange } from "./conditionHelpers";
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
 }
 
 export const ConditionSelect = (props: Props) => {
+  const membershipStatusOptions = useMembershipStatusOptions({ includeHidden: true });
   const init = () => {
     const c = { ...props.condition };
     if (!c.value) {
@@ -59,7 +60,7 @@ export const ConditionSelect = (props: Props) => {
     <FormControl fullWidth variant="outlined">
       <InputLabel>{Locale.label("person.membershipStatus")}</InputLabel>
       <Select label={Locale.label("person.membershipStatus")} value={props.condition.value || "Visitor"} name="value" onChange={handleChange}>
-        {getMembershipStatusOptions().map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
+        {membershipStatusOptions.map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
       </Select>
     </FormControl>
   );

@@ -10,7 +10,7 @@ import { BulkWorkflowDialog } from "./BulkWorkflowDialog";
 import { BulkCustomFieldDialog } from "./BulkCustomFieldDialog";
 import { SendEmailDialog } from "../../../groups/components/SendEmailDialog";
 import { SendTextDialog } from "../../../groups/components/SendTextDialog";
-import { getMembershipStatusOptions } from "../../helpers/MembershipStatusOptions";
+import { useMembershipStatusOptions } from "../../helpers/MembershipStatusOptions";
 
 interface FieldConfig {
   field: "membershipStatus" | "maritalStatus" | "gender" | "optedOut" | "campusId";
@@ -28,6 +28,7 @@ interface Props {
 
 export const PeopleBulkActions: React.FC<Props> = (props) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const membershipStatusOptions = useMembershipStatusOptions();
   const [fieldConfig, setFieldConfig] = React.useState<FieldConfig | null>(null);
   const [groupMode, setGroupMode] = React.useState<"add" | "remove" | null>(null);
   const [showWorkflow, setShowWorkflow] = React.useState(false);
@@ -48,7 +49,7 @@ export const PeopleBulkActions: React.FC<Props> = (props) => {
       field: "membershipStatus",
       titleKey: "people.bulk.membershipStatusTitle",
       fieldLabel: Locale.label("person.membershipStatus"),
-      options: getMembershipStatusOptions()
+      options: membershipStatusOptions
     },
     {
       field: "maritalStatus",
