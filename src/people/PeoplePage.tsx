@@ -3,14 +3,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Permissions, UserHelper, type HouseholdInterface, type PersonInterface, type SearchCondition } from "@churchapps/helpers";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { PeopleSearchResults, PeopleColumns } from "./components";
-import { Box, Typography, Stack, Button, TextField, Dialog, DialogTitle, DialogContent, DialogActions, Snackbar, Alert, CircularProgress, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Select, Skeleton } from "@mui/material";
+import { Box, Typography, Stack, Button, TextField, Dialog, DialogTitle, DialogContent, DialogActions, Snackbar, Alert, CircularProgress, Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Select, Skeleton, Switch, Link } from "@mui/material";
 import { B1AdminPersonHelper, EnvironmentHelper } from "../helpers";
 import { type PersonFieldInterface, type PersonFieldValueInterface } from "../helpers/Interfaces";
 import { formatFieldValue } from "../helpers/PersonFieldHelper";
 import { withBase } from "../helpers/basePath";
 import { PeopleSearch } from "./components/PeopleSearch";
 import { SavedLists, type ListConditions, type ListInterface } from "./components/SavedLists";
-import { buildRulesFromCriteria } from "./components/listRules";
+import { buildRulesFromCriteria, type ListRuleGroup } from "./components/listRules";
+import { criteriaNameStatus, isActivePerson } from "./components/activePeople";
 import { type ActiveFilter } from "./components/AdvancedPeopleSearch";
 import { Add as AddIcon, HomeOutlined as HouseholdsIcon, PersonSearch as PersonSearchIcon, TableRowsOutlined as TableIcon } from "@mui/icons-material";
 import { EmptyState, ExportButton, FilterChip, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, Surface, ViewToggle } from "../components/ui";
@@ -75,7 +76,8 @@ const loadFieldValues = async (fields: PersonFieldInterface[]) => {
 const NO_PEOPLE: PersonInterface[] = [];
 
 export const PeoplePage = memo(() => {
-  const [searchResults, setSearchResults] = React.useState<PersonInterface[] | null>(null);
+  // What the Api returned; searchResults below is what the page shows.
+  const [rawResults, setSearchResults] = React.useState<PersonInterface[] | null>(null);
   const [selectedColumns, setSelectedColumns] = React.useState<string[]>(["photo", "displayName"]);
   const [isSearchPerformed, setIsSearchPerformed] = React.useState(false);
   const [selectedListFilters, setSelectedListFilters] = React.useState<Record<string, ActiveFilter> | undefined>(undefined);
@@ -88,6 +90,20 @@ export const PeoplePage = memo(() => {
   });
   // Query behind current results; null when not from a search.
   const [saveableCriteria, setSaveableCriteria] = React.useState<ListConditions | null>(null);
+  // Rules of a saved list the server evaluates (no saveableCriteria then).
+  const [listRules, setListRules] = React.useState<ListRuleGroup | null>(null);
+  // Inactive and Deceased people are left out unless this is on; remembered per browser.
+  const [includeInactive, setIncludeInactive] = React.useState<boolean>(() => {
+    try { return localStorage.getItem("people.includeInactive") === "true"; } catch { return false; }
+  });
+  const changeIncludeInactive = useCallback((next: boolean) => {
+    setIncludeInactive(next);
+    try { localStorage.setItem("people.includeInactive", next ? "true" : "false"); } catch { /* storage unavailable */ }
+  }, []);
+  // A search that names a membership status already chose its statuses.
+  const filterInactive = !includeInactive && !criteriaNameStatus(saveableCriteria, listRules);
+  const searchResults = React.useMemo(() => (rawResults && filterInactive ? rawResults.filter(isActivePerson) : rawResults), [rawResults, filterInactive]);
+  const hiddenCount = (rawResults?.length || 0) - (searchResults?.length || 0);
   const emptySaveListDialog = { open: false, name: "", category: "", scope: "org", match: "all" as "all" | "any", householdInclusion: "none", autoRefresh: false, notifyOnChange: false, saving: false };
   const [saveListDialog, setSaveListDialog] = React.useState(emptySaveListDialog);
   const queryClient = useQueryClient();
@@ -114,7 +130,7 @@ export const PeoplePage = memo(() => {
   const currentPersonId = UserHelper.currentUserChurch?.person?.id || "";
 
   const peopleQuery = useQuery<PersonInterface[]>({
-    queryKey: [loadAll ? "/people/list" : `/people/list?pageSize=${INITIAL_PAGE_SIZE}`, "MembershipApi"],
+    queryKey: [loadAll ? `/people/list${includeInactive ? "" : "?activeOnly=1"}` : `/people/list?pageSize=${INITIAL_PAGE_SIZE}${includeInactive ? "" : "&activeOnly=1"}`, "MembershipApi"],
     placeholderData: []
   });
 
@@ -234,6 +250,7 @@ export const PeoplePage = memo(() => {
     setSelectedListId(undefined);
     setSelectedListFilters(undefined);
     setSaveableCriteria(null);
+    setListRules(null);
     resetSearchResults();
   }, [resetSearchResults]);
 
@@ -255,8 +272,7 @@ export const PeoplePage = memo(() => {
   }, [clearAll]);
 
   const handleDuplicatesMerged = useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: ["/people/list", "MembershipApi"] });
-    queryClient.invalidateQueries({ queryKey: [`/people/list?pageSize=${INITIAL_PAGE_SIZE}`, "MembershipApi"] });
+    queryClient.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith("/people/list") });
   }, [queryClient]);
 
   const handleShowAll = useCallback(() => {
@@ -284,7 +300,7 @@ export const PeoplePage = memo(() => {
     // current result set, then click the real download link.
     // The table may re-sort the list into a new array, so compare people rather than the array reference.
     if (!exportPending || exportNeedsFields || directoryTable.valuesLoading) return;
-    if (!isSearchPerformed && (maybeMore || peopleQuery.isFetching || !samePeople(searchResults, allPeople))) return;
+    if (!isSearchPerformed && (maybeMore || peopleQuery.isFetching || !samePeople(searchResults, filterInactive ? allPeople.filter(isActivePerson) : allPeople))) return;
     let tries = 0;
     const timer = setInterval(() => {
       const link = exportRef.current?.querySelector("a");
@@ -298,7 +314,7 @@ export const PeoplePage = memo(() => {
     }, 100);
     return () => clearInterval(timer);
   }, [
-    exportPending, exportNeedsFields, directoryTable.valuesLoading, isSearchPerformed, maybeMore, peopleQuery.isFetching, searchResults, allPeople
+    exportPending, exportNeedsFields, directoryTable.valuesLoading, isSearchPerformed, maybeMore, peopleQuery.isFetching, searchResults, allPeople, filterInactive
   ]);
 
   const handleSelectList = useCallback((list: ListInterface) => {
@@ -316,6 +332,7 @@ export const PeoplePage = memo(() => {
     setSearchKey((k) => k + 1);
     // Server-eval for match-any and household-inclusion; client-eval for plain all-match.
     const needsServerEval = !!list.id && !!list.rules && (list.rules.match !== "all" || (!!list.householdInclusion && list.householdInclusion !== "none"));
+    setListRules(needsServerEval ? list.rules ?? null : null);
     if (needsServerEval) {
       setSaveableCriteria(null);
       setSelectedListFilters(undefined);
@@ -623,6 +640,7 @@ export const PeoplePage = memo(() => {
             <PeopleSearch
               key={searchKey}
               updateSearchResults={(people) => {
+                setListRules(null);
                 setSearchResults(people);
                 setIsSearchPerformed(true);
                 setShowDuplicates(false);
@@ -658,16 +676,32 @@ export const PeoplePage = memo(() => {
                     </Typography>
                   </Stack>
                 )}
-                <ViewToggle
-                  label={Locale.label("people.directory.viewAs")}
-                  value={view}
-                  onChange={changeView}
-                  options={[
-                    { value: "households", label: Locale.label("people.directory.households"), icon: <HouseholdsIcon />, "data-testid": "people-view-households" },
-                    { value: "table", label: Locale.label("people.directory.table"), icon: <TableIcon />, "data-testid": "people-view-table" }
-                  ]}
-                />
+                <Stack direction="row" spacing={2} alignItems="center" useFlexGap flexWrap="wrap">
+                  <FormControlLabel
+                    sx={{ mr: 0 }}
+                    control={<Switch size="small" checked={includeInactive} onChange={(e) => changeIncludeInactive(e.target.checked)} />}
+                    label={<Typography variant="body2">{Locale.label("people.directory.includeInactive")}</Typography>}
+                    data-testid="people-include-inactive"
+                  />
+                  <ViewToggle
+                    label={Locale.label("people.directory.viewAs")}
+                    value={view}
+                    onChange={changeView}
+                    options={[
+                      { value: "households", label: Locale.label("people.directory.households"), icon: <HouseholdsIcon />, "data-testid": "people-view-households" },
+                      { value: "table", label: Locale.label("people.directory.table"), icon: <TableIcon />, "data-testid": "people-view-table" }
+                    ]}
+                  />
+                </Stack>
               </Stack>
+
+              {isSearchPerformed && !isLoading && hiddenCount > 0 && (
+                <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} data-testid="people-hidden-inactive">
+                  {hiddenCount === 1 ? Locale.label("people.directory.hiddenInactiveOne") : Locale.label("people.directory.hiddenInactive").replace("{count}", hiddenCount.toString())}
+                  {" "}
+                  <Link component="button" variant="body2" onClick={() => changeIncludeInactive(true)}>{Locale.label("people.directory.showHidden")}</Link>
+                </Typography>
+              )}
 
               {getResults()}
 
