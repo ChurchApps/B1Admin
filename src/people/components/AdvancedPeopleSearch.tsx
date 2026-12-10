@@ -40,7 +40,7 @@ import {
   EventAvailable as AttendanceIcon,
   Assignment as CustomFieldIcon
 } from "@mui/icons-material";
-import { getMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
+import { useMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
 import { GRADE_OPTIONS } from "../../helpers/GradeOptions";
 import { getGroupCategories, getGroupIdsForCategory, isAnyFundOperator, isNotDonatedOperator } from "./listRules";
 import { type PersonFieldInterface } from "../../helpers/Interfaces";
@@ -189,6 +189,8 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
   const [funds, setFunds] = useState<FundInterface[]>([]);
   // Membership campuses mastered in membership module; attendance copy is deprecated.
   const membershipCampuses = useCampuses();
+  // Filtering keeps hidden statuses: people may still have them.
+  const membershipStatusOptions = useMembershipStatusOptions({ includeHidden: true });
   const [services, setServices] = useState<ServiceInterface[]>([]);
   const [serviceTimes, setServiceTimes] = useState<ServiceTimeInterface[]>([]);
   const [customFieldQuestions, setCustomFieldQuestions] = useState<QuestionInterface[]>([]);
@@ -304,7 +306,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
           operators: ["in", "notIn"],
           operatorLabels: { in: Locale.label("people.editCondition.isAnyOf"), notIn: Locale.label("people.editCondition.isNoneOf") },
           multiple: true,
-          options: getMembershipStatusOptions()
+          options: membershipStatusOptions
         },
         {
           key: "campusId",
@@ -408,7 +410,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
     }
 
     return categories;
-  }, [groups, membershipCampuses, customFieldQuestions, personFields]);
+  }, [groups, membershipCampuses, customFieldQuestions, personFields, membershipStatusOptions]);
 
   const loadCategoryData = useCallback(async (category: string) => {
     if (loadedCategories.includes(category)) return;

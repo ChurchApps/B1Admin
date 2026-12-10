@@ -6,7 +6,8 @@ import { type FormInterface, type FormSubmissionInterface, type PersonInterface,
 import { PersonHelper, Loading, ApiHelper, ArrayHelper, DateHelper, Locale, PersonAvatar } from "@churchapps/apphelper";
 import { Table, TableBody, TableRow, TableCell, Typography, Stack, Box, Checkbox } from "@mui/material";
 import { AppIconButton } from "../../components/ui/AppIconButton";
-import { EmptyState, Pill, SortableTableHead, StatusChip, Surface, type SortableColumn } from "../../components/ui";
+import { EmptyState, Pill, SortableTableHead, Surface, type SortableColumn } from "../../components/ui";
+import { MembershipStatusChip } from "./MembershipStatusChip";
 import { useCampuses } from "../../hooks/useCampuses";
 import { useConfirmDelete } from "../../hooks";
 import { formatFieldValue } from "../../helpers/PersonFieldHelper";
@@ -164,7 +165,7 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
               </Link>
               {(p.membershipStatus || p.householdRole === "Child") && (
                 <Stack direction="row" spacing={0.5} alignItems="center" sx={{ mt: 0.5 }}>
-                  {p.membershipStatus && <StatusChip status={p.membershipStatus} />}
+                  {p.membershipStatus && <MembershipStatusChip status={p.membershipStatus} />}
                   {p.householdRole === "Child" && <Pill data-testid="person-child-tag">{Locale.label("people.householdEdit.child")}</Pill>}
                 </Stack>
               )}
@@ -215,7 +216,7 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
         case "grade": result = <>{p.grade}</>; break;
         case "school": result = <>{p.school}</>; break;
         case "membershipStatus":
-          result = <StatusChip status={p.membershipStatus || "Unknown"} />;
+          result = <MembershipStatusChip status={p.membershipStatus || "Unknown"} />;
           break;
         case "donorNumber": result = <>{p.donorNumber}</>; break;
         case "maritalStatus": result = <>{p.maritalStatus}</>; break;

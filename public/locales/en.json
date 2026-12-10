@@ -4847,6 +4847,28 @@
       "subtitle": "Configure church settings and preferences",
       "title": "Manage Church"
     },
+    "membershipStatuses": {
+      "add": "Add Status",
+      "behavesLike": "Behaves like",
+      "behavesLikeHelp": "A status you add behaves like the built-in status you pick: it decides directory listing, member-only pages and who can see contact details.",
+      "builtIn": "Built-in statuses",
+      "builtInName": "That name is already a built-in status.",
+      "cannotDelete": "{count} people have this status. Rename it or change their status first.",
+      "cannotHide": "Guest and Visitor are given to new people automatically, so they cannot be hidden.",
+      "description": "Add your own membership statuses and hide built-in ones you don't use. Built-in statuses cannot be renamed or removed.",
+      "duplicate": "That status is already in the list.",
+      "hiddenHelp": "Turned off statuses are left out when choosing a person's status. People who already have one keep it, and search still offers it.",
+      "name": "Name",
+      "nameRequired": "Enter a name for the status.",
+      "newStatus": "New status",
+      "none": "No statuses of your own yet.",
+      "peopleCount": "In use: {count}",
+      "save": "Save",
+      "saved": "Membership statuses saved.",
+      "title": "Membership Statuses",
+      "tooMany": "You can add up to 30 statuses.",
+      "yourStatuses": "Your statuses"
+    },
     "messagingMinimumAge": {
       "age13": "13 and older",
       "age16": "16 and older",
