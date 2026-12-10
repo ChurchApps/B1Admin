@@ -15,6 +15,7 @@ import { CardWithHeader, ExportButton, hoverRowSx } from "../../components/ui";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { SubmissionPersonDialog } from "../../components/SubmissionPersonDialog";
 import { PrintStyles } from "../../components";
+import { FormFileLink } from "../../components/FormFileLink";
 import UserContext from "../../UserContext";
 import { SwapHoriz as SwapHorizIcon } from "@mui/icons-material";
 import { useReactToPrint } from "react-to-print";
@@ -203,7 +204,11 @@ export const FormSubmissions: React.FC<Props> = memo((props) => {
       const answer = formSubmission.answers?.find((answer: AnswerInterface) => answer.questionId === question.id);
       rows.push(
         <TableCell key={question.id}>
-          <Typography variant="body2">{displayValue(question, answer) || "-"}</Typography>
+          <Typography variant="body2" component="div">
+            {question.fieldType === "File Upload" && answer?.value
+              ? <FormFileLink submissionId={formSubmission.id} questionId={question.id} fileName={answer.value} />
+              : displayValue(question, answer) || "-"}
+          </Typography>
         </TableCell>
       );
     });

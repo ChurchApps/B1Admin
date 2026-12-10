@@ -22,7 +22,8 @@ interface Props {
 type QuestionFormValues = Omit<ConditionalQuestion, "choices" | "showIf"> & { choices?: QuestionInterface["choices"] | null; showIf: { questionId: string; value: string } };
 
 const noCondition = { questionId: "", value: "" };
-const nonTriggerTypes = ["Heading", "Payment"];
+const nonTriggerTypes = ["Heading", "Payment", "File Upload"];
+const FILE_UPLOAD = "File Upload";
 
 // Choices a condition can match; other answer types can only be checked for "answered".
 export const getConditionChoices = (q?: QuestionInterface) => {
@@ -47,12 +48,20 @@ export function FormQuestionEdit(props: Props) {
   const fieldType = watch("fieldType");
   const showIfQuestionId = watch("showIf.questionId");
   const watchedQuestion = watch() as QuestionInterface;
+  // File Upload questions need the church's own Google Drive, Dropbox or OneDrive; the type is offered only once one is connected.
+  const [formUploads, setFormUploads] = React.useState<{ available: boolean; provider: string | null }>({ available: false, provider: null });
+  const [loadedType, setLoadedType] = React.useState("");
+  React.useEffect(() => {
+    ApiHelper.get("/storage/formUploads", "ContentApi").then((data) => { if (isMounted() && data) setFormUploads(data); }).catch(() => { });
+  }, []);
+  const offerFileUpload = formUploads.available || loadedType === FILE_UPLOAD;
 
   function loadData() {
     if (!isMounted()) return;
     if (props.questionId) {
-      ApiHelper.get("/questions/" + props.questionId + "?formId=" + props.formId, "MembershipApi").then((data: ConditionalQuestion) => reset({ ...data, showIf: { questionId: data.showIf?.questionId || "", value: data.showIf?.value || "" } }));
+      ApiHelper.get("/questions/" + props.questionId + "?formId=" + props.formId, "MembershipApi").then((data: ConditionalQuestion) => { setLoadedType(data.fieldType || ""); reset({ ...data, showIf: { questionId: data.showIf?.questionId || "", value: data.showIf?.value || "" } }); });
     } else {
+      setLoadedType("");
       reset({ formId: props.formId, fieldType: "Textbox", title: "", placeholder: "", required: false, description: "", choices: null, showIf: noCondition });
     }
   }
@@ -66,9 +75,18 @@ export function FormQuestionEdit(props: Props) {
         return <PaymentEdit question={watchedQuestion} updatedFunction={(q) => reset(q)} />;
       case "Heading":
         return null;
+      case FILE_UPLOAD:
+        return <FormHelperText sx={{ mx: 0 }} data-testid="file-upload-helper">{getFileUploadHelper()}</FormHelperText>;
       default:
         return <TextField fullWidth label={Locale.label("forms.formQuestionEdit.plcOp")} id="placeholder" type="text" placeholder={Locale.label("placeholders.form.questionPlaceholder")} {...register("placeholder")} />;
     }
+  };
+
+  const getFileUploadHelper = () => {
+    if (!formUploads.available) return Locale.label("forms.formQuestionEdit.fileUploadUnavailable");
+    if (formUploads.provider === "googledrive") return Locale.label("forms.formQuestionEdit.fileUploadHelperDrive");
+    const providerName = formUploads.provider === "dropbox" ? "Dropbox" : "OneDrive";
+    return Locale.label("forms.formQuestionEdit.fileUploadHelper").replace("{provider}", providerName);
   };
 
   // One level only: a question others depend on can't be conditional, and a conditional question can't be a trigger.
@@ -153,6 +171,7 @@ export function FormQuestionEdit(props: Props) {
                 <MenuItem value="Multiple Choice">{Locale.label("forms.formQuestionEdit.multiChoice")}</MenuItem>
                 <MenuItem value="Checkbox">{Locale.label("forms.formQuestionEdit.checkBox")}</MenuItem>
                 <MenuItem value="Payment">{Locale.label("forms.formQuestionEdit.payment")}</MenuItem>
+                {offerFileUpload && <MenuItem value={FILE_UPLOAD}>{Locale.label("forms.formQuestionEdit.fileUpload")}</MenuItem>}
               </Select>
             )} />
           </FormControl>

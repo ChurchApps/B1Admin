@@ -117,7 +117,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
     detailedSubmissions.forEach((submission) => {
       const answersByQuestionId = new Map((submission.answers || []).map((answer) => [answer.questionId, answer]));
       (submission.questions || []).forEach((question) => {
-        if (question.fieldType === "Heading" || question.fieldType === "Payment") return;
+        if (question.fieldType === "Heading" || question.fieldType === "Payment" || question.fieldType === "File Upload") return;
         const answer = answersByQuestionId.get(question.id);
         rows.push({
           formId: submission.formId || "",

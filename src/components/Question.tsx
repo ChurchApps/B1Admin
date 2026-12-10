@@ -2,6 +2,7 @@ import React, { memo } from "react";
 import { Box, Typography, Chip, Divider } from "@mui/material";
 import { type QuestionInterface, type AnswerInterface } from "@churchapps/helpers";
 import { DateHelper, Locale } from "@churchapps/apphelper";
+import { FormFileLink } from "./FormFileLink";
 
 interface Props {
   question: QuestionInterface;
@@ -92,7 +93,11 @@ export const Question: React.FC<Props> = memo((props) => {
         {q.title}
       </Typography>
 
-      {q.fieldType === "Yes/No" && !isEmpty ? (
+      {q.fieldType === "File Upload" && !isEmpty ? (
+        <Typography variant="body2" component="div">
+          <FormFileLink submissionId={a?.formSubmissionId} questionId={q.id} fileName={shownValue} />
+        </Typography>
+      ) : q.fieldType === "Yes/No" && !isEmpty ? (
         <Chip
           label={shownValue}
           color={chipColor}
