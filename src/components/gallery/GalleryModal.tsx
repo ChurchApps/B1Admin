@@ -2,8 +2,8 @@
 
 import { ApiHelper, ErrorMessages, FileHelper, ImageEditor, Locale, TabPanel } from "@churchapps/apphelper";
 import { CommonEnvironmentHelper } from "@churchapps/helpers";
-import { Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, MenuItem, Select, Tab, Tabs } from "@mui/material";
-import { DeleteOutline as DeleteOutlineIcon } from "@mui/icons-material";
+import { Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, Grid, InputLabel, LinearProgress, List, ListItem, ListItemText, MenuItem, Select, Tab, Tabs, Typography } from "@mui/material";
+import { CloudUpload as CloudUploadIcon, DeleteOutline as DeleteOutlineIcon } from "@mui/icons-material";
 import React, { useState } from "react";
 import { AppIconButton } from "../ui/AppIconButton";
 import { StockPhotos } from "./StockPhotos";
@@ -19,6 +19,8 @@ interface Props {
   contentRoot?: string
 }
 
+interface BatchItem { name: string, status: "waiting" | "uploading" | "done" | "failed" }
+
 export const GalleryModal: React.FC<Props> = (props: Props) => {
   const [images, setImages] = useState<string[]>([]);
   const [tabIndex, setTabIndex] = React.useState(0);
@@ -26,6 +28,8 @@ export const GalleryModal: React.FC<Props> = (props: Props) => {
   const [editorPhotoUrl, setEditorPhotoUrl] = React.useState("");
   const [uploadError, setUploadError] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState<boolean>(false);
+  const [batch, setBatch] = useState<BatchItem[]>([]);
+  const multiInputRef = React.useRef<HTMLInputElement>(null);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
   const contentRoot = props.contentRoot || CommonEnvironmentHelper.ContentRoot;
@@ -34,6 +38,21 @@ export const GalleryModal: React.FC<Props> = (props: Props) => {
   const handleTabChange = (_el: React.SyntheticEvent, newValue: number) => { setTabIndex(newValue); };
 
   const loadData = () => { ApiHelper.get("/gallery/" + aspectRatio.toString(), "ContentApi").then((data: { images: string[] }) => setImages(data.images)); };
+
+  // Uploads one image (a data URL) into the gallery folder for the current shape.
+  const uploadDataUrl = async (dataUrl: string, fileName: string) => {
+    const blob = FileHelper.dataURLtoBlob(dataUrl);
+    const file = new File([blob], fileName, { type: blob.type });
+    const params = { folder: aspectRatio.toString(), fileName, contentType: blob.type, size: blob.size };
+
+    const presigned = await ApiHelper.post("/gallery/requestUpload", params, "ContentApi");
+    if (presigned?.key !== undefined) await FileHelper.postPresignedFile(presigned, file, () => { });
+    else {
+      // Self-hosted installs store files on disk and have no presigned slot; send the image to the API.
+      const uploaded = await ApiHelper.post("/gallery/upload", { folder: params.folder, fileName, contentType: blob.type, fileContents: dataUrl }, "ContentApi");
+      if (uploaded?.key === undefined) throw new Error("Upload failed - no key received");
+    }
+  };
 
   const handleImageUpdated = async (dataUrl?: string) => {
 
@@ -48,17 +67,7 @@ export const GalleryModal: React.FC<Props> = (props: Props) => {
       const blob = FileHelper.dataURLtoBlob(dataUrl);
       const extension = blob.type.split("/")[1] || "jpg";
       const fileName = Math.floor(Date.now() / 1000).toString() + "." + extension;
-      const file = new File([blob], fileName, { type: blob.type });
-
-      const params = { folder: aspectRatio.toString(), fileName, contentType: blob.type, size: blob.size };
-
-      const presigned = await ApiHelper.post("/gallery/requestUpload", params, "ContentApi");
-      if (presigned?.key !== undefined) await FileHelper.postPresignedFile(presigned, file, () => { });
-      else {
-        // Self-hosted installs store files on disk and have no presigned slot; send the image to the API.
-        const uploaded = await ApiHelper.post("/gallery/upload", { folder: params.folder, fileName, contentType: blob.type, fileContents: dataUrl }, "ContentApi");
-        if (uploaded?.key === undefined) throw new Error("Upload failed - no key received");
-      }
+      await uploadDataUrl(dataUrl, fileName);
 
       setTabIndex(0);
       loadData();
@@ -68,6 +77,105 @@ export const GalleryModal: React.FC<Props> = (props: Props) => {
     } finally {
       setIsUploading(false);
     }
+  };
+
+  // Scales a chosen photo to at most 1280px wide, centre-cropped to the current shape (Free Form keeps the photo's own shape).
+  const fitToShape = (file: File): Promise<string> => new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+        if (aspectRatio > 0) {
+          if (sw / sh > aspectRatio) { const w = Math.round(sh * aspectRatio); sx = Math.round((sw - w) / 2); sw = w; } else { const h = Math.round(sw / aspectRatio); sy = Math.round((sh - h) / 2); sh = h; }
+        }
+        const width = Math.max(1, Math.min(1280, sw));
+        const height = Math.max(1, Math.round(width * sh / sw));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("No canvas context");
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+        resolve(file.type === "image/png" ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.9));
+      } catch (e) { reject(e); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read image")); };
+    img.src = url;
+  });
+
+  const runBatch = async (files: File[]) => {
+    setUploadError([]);
+    const items: BatchItem[] = files.map((f) => ({ name: f.name, status: "waiting" }));
+    const update = (i: number, status: BatchItem["status"]) => { items[i] = { ...items[i], status }; setBatch([...items]); };
+    setBatch([...items]);
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    for (let i = 0; i < files.length; i++) {
+      update(i, "uploading");
+      try {
+        const dataUrl = await fitToShape(files[i]);
+        const ext = dataUrl.startsWith("data:image/png") ? "png" : "jpeg";
+        await uploadDataUrl(dataUrl, timestamp + "-" + (i + 1) + "." + ext);
+        update(i, "done");
+      } catch (error) {
+        console.error("Error uploading " + files[i].name, error);
+        update(i, "failed");
+      }
+    }
+    loadData();
+    if (items.every((item) => item.status === "done")) {
+      setBatch([]);
+      setTabIndex(0);
+    } else setUploadError([Locale.label("gallery.someFailed")]);
+  };
+
+  const handleFilesChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (files.length === 1) {
+      const reader = new FileReader();
+      reader.onload = () => { setEditorPhotoUrl(reader.result as string); };
+      reader.readAsDataURL(files[0]);
+    } else if (files.length > 1) runBatch(files);
+  };
+
+  const getStatusLabel = (status: BatchItem["status"]) => {
+    if (status === "uploading") return Locale.label("gallery.statusUploading");
+    if (status === "done") return Locale.label("gallery.statusUploaded");
+    if (status === "failed") return Locale.label("gallery.statusFailed");
+    return Locale.label("gallery.statusWaiting");
+  };
+
+  const getBatch = () => {
+    const finished = batch.filter((b) => b.status === "done" || b.status === "failed").length;
+    const running = batch.some((b) => b.status === "waiting" || b.status === "uploading");
+    return (<Box data-testid="gallery-batch" sx={{ py: 2 }}>
+      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600 }}>
+        {Locale.label("gallery.uploadingCount").replace("{n}", Math.min(finished + (running ? 1 : 0), batch.length).toString()).replace("{total}", batch.length.toString())}
+      </Typography>
+      {running && <LinearProgress variant="determinate" value={(finished / batch.length) * 100} sx={{ mb: 1 }} />}
+      <List dense disablePadding>
+        {batch.map((b, i) => (
+          <ListItem key={i} disableGutters secondaryAction={<Typography variant="caption" color={b.status === "failed" ? "error" : b.status === "done" ? "success.main" : "text.secondary"}>{getStatusLabel(b.status)}</Typography>}>
+            <ListItemText primary={b.name} slotProps={{ primary: { noWrap: true, variant: "body2" } }} sx={{ pr: 10 }} />
+          </ListItem>
+        ))}
+      </List>
+      {!running && <Button variant="outlined" size="small" onClick={() => { setBatch([]); setUploadError([]); }} data-testid="gallery-batch-done">{Locale.label("gallery.batchDone")}</Button>}
+    </Box>);
+  };
+
+  const getUploadTab = () => {
+    if (batch.length > 0) return getBatch();
+    if (isUploading) return <Box sx={{ display: "flex", justifyContent: "center", p: 5 }}><CircularProgress /></Box>;
+    return (<>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap", my: 1 }}>
+        <input type="file" accept="image/*" multiple ref={multiInputRef} onChange={handleFilesChosen} style={{ display: "none" }} data-testid="gallery-multi-upload-input" />
+        <Button variant="outlined" size="small" startIcon={<CloudUploadIcon />} onClick={() => multiInputRef.current?.click()} data-testid="gallery-multi-upload-button">{Locale.label("gallery.uploadSeveral")}</Button>
+        <Typography variant="caption" color="text.secondary" sx={{ flex: 1, minWidth: 200 }}>{Locale.label("gallery.uploadSeveralHint")}</Typography>
+      </Box>
+      <ImageEditor onUpdate={handleImageUpdated} photoUrl={editorPhotoUrl} aspectRatio={aspectRatio} outputWidth={1280} outputHeight={768} hideDelete={true} />
+    </>);
   };
 
   const handleDelete = async (folder: string, image: string) => {
@@ -163,7 +271,7 @@ export const GalleryModal: React.FC<Props> = (props: Props) => {
         </TabPanel>
         <TabPanel value={tabIndex} index={1}>
           <div>{Locale.label("gallery.aspectRatio")}: {getDisplayAspect()}</div>
-          {isUploading ? <Box sx={{ display: "flex", justifyContent: "center", p: 5 }}><CircularProgress /></Box> : <ImageEditor onUpdate={handleImageUpdated} photoUrl={editorPhotoUrl} aspectRatio={aspectRatio} outputWidth={1280} outputHeight={768} hideDelete={true} />}
+          {getUploadTab()}
         </TabPanel>
         <TabPanel value={tabIndex} index={2}>
           <StockPhotos aspectRatio={aspectRatio} onSelect={props.onSelect} onStockSelect={handleStockSelect} />
