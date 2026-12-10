@@ -13,7 +13,8 @@ import { Household } from "./Household";
 import { PickupPeople } from "./PickupPeople";
 import { formattedPhoneNumber } from "./PersonEdit";
 import { downloadPersonData } from "./personDataExport";
-import { Pill, RecordActions, StatusChip, TextAction, srOnlySx } from "../../components/ui";
+import { Pill, RecordActions, TextAction, srOnlySx } from "../../components/ui";
+import { MembershipStatusChip } from "./MembershipStatusChip";
 import { CustomSlot, blocksNeedCustom, useCustomizations, useEntityCustomFields, useSectionLayout, type SlotContext } from "../../customizations";
 
 interface Props {
@@ -165,7 +166,7 @@ export const PersonIdentity: React.FC<Props> = (props) => {
 
       {(person.membershipStatus || userEmail || person.nametagNotes || person.optedOut || smsOptedOut || noPrivateMessages || hasSlot("identity.badges")) && (
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
-          {person.membershipStatus && <StatusChip status={person.membershipStatus} />}
+          {person.membershipStatus && <MembershipStatusChip status={person.membershipStatus} />}
           {person.nametagNotes && (
             <Pill tone="warning" data-testid="person-caution">
               <WarningIcon aria-hidden sx={{ fontSize: 16 }} />

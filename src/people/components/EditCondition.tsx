@@ -15,7 +15,7 @@ import {
   Locale
 } from "@churchapps/apphelper";
 import { type FundInterface } from "@churchapps/helpers";
-import { getMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
+import { useMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
 import { AppDatePicker } from "../../components";
 
 interface Props {
@@ -36,6 +36,7 @@ export function EditCondition(props: Props) {
   const [loadedOptions, setLoadedOptions] = React.useState<LoadedOption[]>([]);
   const [loadedOptionsField, setLoadedOptionsField] = React.useState("");
   const [loadingOptions, setLoadingOptions] = React.useState(false);
+  const membershipStatusOptions = useMembershipStatusOptions({ includeHidden: true });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | SelectChangeEvent) => {
     const c = { ...condition };
@@ -134,7 +135,7 @@ export function EditCondition(props: Props) {
         result = getValueSelect(options);
         break;
       case "membershipStatus":
-        options = getMembershipStatusOptions().map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>);
+        options = membershipStatusOptions.map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>);
         setDefaultValue("Visitor");
         result = getValueSelect(options);
         break;

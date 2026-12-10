@@ -5,6 +5,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Link, Typography } from "@mui/material";
 import { RecordHeading, StatusBadge, TextAction } from "../../components/ui";
 import { sortHouseholdMembers as sortMembers } from "../buildHouseholds";
+import { resolveBaseStatus, useMembershipStatusConfig } from "../helpers/MembershipStatusOptions";
 
 
 export const useHousehold = (person: PersonInterface | null) => {
@@ -49,13 +50,16 @@ interface Props {
 }
 
 export const Household: React.FC<Props> = ({ person, household, members, editing, onEdit }) => {
+  const statusConfig = useMembershipStatusConfig();
   const canEdit = UserHelper.checkAccess(Permissions.membershipApi.people.edit);
   const listLabel = (household?.name || "") + Locale.label("people.household.house");
 
   const tiles = (members || []).map((m) => {
     const isSelf = m.id === person.id;
     const name = m.name?.display || "";
-    const flaggedStatus = m.membershipStatus === "Inactive" ? Locale.label("person.inactive") : m.membershipStatus === "Deceased" ? Locale.label("person.deceased") : "";
+    // A church status that behaves like Inactive is flagged with its own name.
+    const baseStatus = resolveBaseStatus(m.membershipStatus, statusConfig);
+    const flaggedStatus = m.membershipStatus === "Inactive" ? Locale.label("person.inactive") : m.membershipStatus === "Deceased" ? Locale.label("person.deceased") : baseStatus === "Inactive" ? m.membershipStatus : "";
     const face = (
       <>
         <PersonAvatar person={m} sx={{ width: 56, height: 56, fontSize: 18, fontWeight: 700, borderRadius: "var(--b1-radius-avatar)", bgcolor: m.householdRole === "Child" ? "var(--b1-accent)" : "var(--b1-avatar)", color: m.householdRole === "Child" ? "var(--b1-on-accent)" : "var(--b1-on-avatar)", outline: isSelf ? "2px solid" : "none", outlineColor: "primary.main", outlineOffset: 2 }} />

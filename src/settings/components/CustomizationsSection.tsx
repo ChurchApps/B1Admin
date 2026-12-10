@@ -31,6 +31,7 @@ import { useCustomizations, type CustomizationPackRow } from "../../customizatio
 import { CustomizationEditorDialog } from "./customizations/CustomizationEditorDialog";
 import { CustomizationHistoryDialog } from "./customizations/CustomizationHistoryDialog";
 import { TitlesSettingsCard } from "./TitlesSettingsCard";
+import { MembershipStatusesSettingsCard } from "./MembershipStatusesSettingsCard";
 import {
   PACKS_QUERY_KEY,
   CUSTOMIZATIONS_DOCS_URL,
@@ -253,6 +254,8 @@ export const CustomizationsSection: React.FC = () => {
 
       {/* Name prefixes / titles moved here with the retired Custom Fields section (/settings/custom-fields lands on this section). */}
       <TitlesSettingsCard />
+
+      <MembershipStatusesSettingsCard />
 
       <CardWithHeader
         title={Locale.label("settings.customizations.safeMode", "Safe Mode")}
