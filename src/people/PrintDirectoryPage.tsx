@@ -7,6 +7,7 @@ import { Locale, PersonHelper, DateHelper, SmallButton } from "@churchapps/apphe
 import UserContext from "../UserContext";
 import { PrintChurchHeader, usePrintLogo } from "../components/PrintChurchHeader";
 import { buildHouseholds, firstName, memberLabel } from "./buildHouseholds";
+import { resolveBaseStatus, useMembershipStatusConfig } from "./helpers/MembershipStatusOptions";
 
 const EXCLUDED_STATUSES = new Set(["Inactive", "Visitor", "Deceased"]);
 
@@ -63,6 +64,7 @@ const memberAnniversaries = (members: PersonInterface[]) => {
 };
 
 export const PrintDirectoryPage = () => {
+  const statusConfig = useMembershipStatusConfig();
   const navigate = useNavigate();
   const context = useContext(UserContext);
   const printLogo = usePrintLogo(context?.userChurch?.church?.id);
@@ -103,9 +105,9 @@ export const PrintDirectoryPage = () => {
     // A search print keeps whoever the user searched for, regardless of membership status.
     const eligible = searchIds
       ? people.data.filter((p) => !p.optedOut && !!p.id && searchIds.has(p.id))
-      : people.data.filter((p) => !p.optedOut && !EXCLUDED_STATUSES.has(p.membershipStatus || ""));
+      : people.data.filter((p) => !p.optedOut && !EXCLUDED_STATUSES.has(resolveBaseStatus(p.membershipStatus, statusConfig)));
     return buildHouseholds(eligible, householdNameById);
-  }, [people.data, householdNameById, searchIds]);
+  }, [people.data, householdNameById, searchIds, statusConfig]);
 
   const isLoading = people.isLoading || householdRecords.isLoading;
 

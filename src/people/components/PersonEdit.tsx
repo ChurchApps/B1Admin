@@ -11,7 +11,7 @@ import { useConfirmDelete } from "../../hooks";
 import { Navigate } from "react-router-dom";
 import UserContext from "../../UserContext";
 import { Autocomplete, Button, FormControl, Grid, InputLabel, MenuItem, Select, TextField, Box, FormControlLabel, Checkbox } from "@mui/material";
-import { getMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
+import { useMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
 import { CampusSelect } from "../../components/CampusSelect";
 import { GRADE_OPTIONS } from "../../helpers/GradeOptions";
 import { AppDatePicker } from "../../components";
@@ -78,6 +78,8 @@ export const PersonEdit = memo((props: Props) => {
   const localPhones = publicSettings.data?.phoneFormat === "local";
   const phoneSettingsLoading = !!churchId && publicSettings.isLoading;
   const titleOptions = React.useMemo(() => parseTitleOptions(publicSettings.data?.titleOptions), [publicSettings.data]);
+  // Keeps the person's current status offered even when the church hides it, so saving never changes it.
+  const membershipStatusOptions = useMembershipStatusOptions({ current: props.person?.membershipStatus });
 
   const { control, register, handleSubmit, reset, resetField, getValues } = useForm<PersonFormValues>({ defaultValues: buildFormDefaults(props.person, localPhones) });
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
@@ -388,7 +390,7 @@ export const PersonEdit = memo((props: Props) => {
                 <InputLabel id="membershipStatus-label">{lbl("person.membershipStatus", Locale.label("person.membershipStatus"))}</InputLabel>
                 <Controller name="membershipStatus" control={control} rules={req("person.membershipStatus")} render={({ field }) => (
                   <Select {...field} value={field.value ?? ""} id="membershipStatus" labelId="membershipStatus-label" label={lbl("person.membershipStatus", Locale.label("person.membershipStatus"))} data-testid="membership-status-select" aria-label="Membership status">
-                    {getMembershipStatusOptions().map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
+                    {membershipStatusOptions.map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
                   </Select>
                 )} />
               </FormControl>

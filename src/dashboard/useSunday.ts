@@ -3,6 +3,7 @@ import type { ApiListType, AssignmentInterface, GroupInterface, PersonInterface,
 import { useQuery } from "@tanstack/react-query";
 import { type PlanInterface, type PlanItemInterface, hasPlansEditAccess } from "../helpers";
 import { WorshipDayHelper } from "../helpers/WorshipDayHelper";
+import { MEMBERSHIP_STATUSES_KEY, parseMembershipStatuses, resolveBaseStatus } from "../people/helpers/MembershipStatusOptions";
 import type { HeadcountInterface } from "../attendance/components/HeadcountEntry";
 
 export interface OrderItem {
@@ -251,12 +252,16 @@ const loadSunday = async (): Promise<SundayData> => {
 
   const guests: GuestChip[] = [];
   if (canPeople && personIds.length) {
+    // A church status that behaves like Guest or Visitor counts as a first-time guest too.
+    const churchId = UserHelper.currentUserChurch?.church?.id || "";
+    const publicSettings = churchId ? await safeGet<Record<string, string>>("/settings/public/" + churchId, "MembershipApi", {}) : {};
+    const statusConfig = parseMembershipStatuses(publicSettings?.[MEMBERSHIP_STATUSES_KEY]);
     const byHousehold = new Map<string, PersonInterface[]>();
     [...personIds].sort((a, b) => (rank.get(a) ?? Infinity) - (rank.get(b) ?? Infinity)).forEach((id) => {
       const person = ArrayHelper.getOne(people, "id", id) as PersonInterface | null;
       if (!person) return;
       const visit = visitList.find((v) => v.personId === id);
-      const status = (person.membershipStatus || "").toLowerCase();
+      const status = resolveBaseStatus(person.membershipStatus, statusConfig).toLowerCase();
       const first = status === "visitor" || status === "guest" || visit?.checkinType === "guest";
       if (!first) return;
       const hid = person.householdId || id;
