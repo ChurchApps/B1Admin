@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose File",
+    "chooseFiles": "Choose Files",
     "quotaExceeded": "Storage quota exceeded. Delete unused files or upgrade your storage plan.",
     "uploadFailed": "Upload failed. Please try again."
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Aspect Ratio",
+    "batchDone": "Done",
     "confirmDelete": "Confirm Delete",
     "freeForm": "Free Form",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Some photos could not be uploaded.",
+    "statusFailed": "Failed",
+    "statusUploaded": "Uploaded",
+    "statusUploading": "Uploading",
+    "statusWaiting": "Waiting",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Image processing completed, but upload failed. The API may not be available in this environment."
+    "uploadError": "Image processing completed, but upload failed. The API may not be available in this environment.",
+    "uploadSeveral": "Upload Several Photos",
+    "uploadSeveralHint": "Choose several photos to upload them all at once. Each is fitted to the shape above.",
+    "uploadingCount": "Uploading {n} of {total} photos"
   },
   "groups": {
     "export": {

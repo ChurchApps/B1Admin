@@ -29,6 +29,14 @@ export function FilesManager() {
   const handleFileSaved = () => {
     setPendingFileSave(false);
     filesQuery.refetch();
+    storageStatus.refetch();
+  };
+
+  // Files saved before a failure in a multi-file upload still belong in the table.
+  const handleFileError = () => {
+    setPendingFileSave(false);
+    filesQuery.refetch();
+    storageStatus.refetch();
   };
 
   const canUpload = unlimited || usedSpace < quotaLimit;
@@ -162,7 +170,7 @@ export function FilesManager() {
                 </Typography>
               )}
               {canUpload && (
-                <CustomFileUpload contentType="website" contentId="" pendingSave={pendingFileSave} saveCallback={handleFileSaved} errorCallback={() => setPendingFileSave(false)} onFileSelected={() => setPendingFileSave(true)} />
+                <CustomFileUpload contentType="website" contentId="" pendingSave={pendingFileSave} saveCallback={handleFileSaved} errorCallback={handleFileError} onFileSelected={() => setPendingFileSave(true)} multiple />
               )}
             </Surface>
           </Grid>

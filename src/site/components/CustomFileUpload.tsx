@@ -17,6 +17,8 @@ interface Props {
   accept?: string;
   errorCallback?: () => void;
   onFileSelected?: () => void;
+  // Lets the chooser pick several files; each uploads in turn. Off by default.
+  multiple?: boolean;
 }
 
 // The file record posted to /files; fileContents carries the FileReader data URL when there is no presigned upload.
@@ -24,7 +26,9 @@ type PendingFile = Omit<FileInterface, "fileContents"> & { fileContents?: string
 
 export function CustomFileUpload(props: Props) {
   const [file] = useState<FileInterface>({});
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [currentIndex, setCurrentIndex] = useState<number>(-1);
+  const [doneCount, setDoneCount] = useState<number>(0);
   const [uploadProgress, setUploadProgress] = useState<number>(-1);
   const [uploadError, setUploadError] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -32,14 +36,18 @@ export function CustomFileUpload(props: Props) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
     if (e.target.files && e.target.files.length > 0) {
-      setUploadedFile(e.target.files[0]);
+      setUploadedFiles(props.multiple ? Array.from(e.target.files) : [e.target.files[0]]);
+      setDoneCount(0);
+      setCurrentIndex(-1);
       setUploadError("");
       props.onFileSelected?.();
     }
   };
 
   const handleClear = () => {
-    setUploadedFile(null);
+    setUploadedFiles([]);
+    setCurrentIndex(-1);
+    setDoneCount(0);
     setUploadProgress(-1);
     setUploadError("");
     if (fileInputRef.current) {
@@ -47,9 +55,8 @@ export function CustomFileUpload(props: Props) {
     }
   };
 
-  const convertBase64 = (): Promise<string | ArrayBuffer | null> =>
+  const convertBase64 = (uploadedFile: File): Promise<string | ArrayBuffer | null> =>
     new Promise((resolve, reject) => {
-      if (!uploadedFile) return resolve(null);
       const fileReader = new FileReader();
       fileReader.readAsDataURL(uploadedFile);
       fileReader.onload = () => {
@@ -60,49 +67,60 @@ export function CustomFileUpload(props: Props) {
       };
     });
 
-  const handleSave = async () => {
-    if (!uploadedFile) return;
+  const getErrorMessage = (error: unknown) => {
+    const message = String((error as Error)?.message || error);
+    if (message.includes("storage_quota_exceeded")) return Locale.label("fileUpload.quotaExceeded", "Storage quota exceeded. Delete unused files or upgrade your storage plan.");
+    if (message.includes("storage_provider_error")) return message.substring(message.indexOf("storage_provider_error"));
+    if (message.includes("unsupported_audio_format")) return Locale.label("songs.audio.unsupportedFileType", "Unsupported file type. Please upload an MP3, M4A, or AAC audio file, or a PDF chart.");
+    if (message.includes("invalid_pdf")) return Locale.label("songs.audio.invalidPdf", "This file is not a valid PDF.");
+    if (message.includes("pdf_too_large")) return Locale.label("songs.audio.pdfTooLarge", "PDF is too large. Maximum size is 4 MB.");
+    if (message.includes("file_too_large")) return Locale.label("songs.audio.tooLarge", "File is too large. Maximum size is 25 MB.");
+    return Locale.label("fileUpload.uploadFailed", "Upload failed. Please try again.");
+  };
+
+  const saveOne = async (uploadedFile: File): Promise<FileInterface> => {
     const f: PendingFile = { ...file };
     f.size = uploadedFile.size;
     f.fileType = uploadedFile.type;
     f.fileName = uploadedFile.name;
     f.contentType = props.contentType;
     f.contentId = props.contentId;
+    const preUploaded = await preUpload(uploadedFile);
+    if (!preUploaded) f.fileContents = await convertBase64(uploadedFile);
+    else if (preUploaded.externalId) f.externalId = preUploaded.externalId;
+    const data: FileInterface[] = await ApiHelper.post("/files", [f], "ContentApi");
+    return data[0];
+  };
 
-    try {
-      const preUploaded = await preUpload();
-      if (!preUploaded) {
-        const base64 = await convertBase64();
-        f.fileContents = base64;
-      } else if (preUploaded.externalId) f.externalId = preUploaded.externalId;
-      const data: FileInterface[] = await ApiHelper.post("/files", [f], "ContentApi");
-      handleClear();
-      props.saveCallback(data[0]);
-    } catch (error) {
-      setUploadProgress(-1);
-      const message = String((error as Error)?.message || error);
-      if (message.includes("storage_quota_exceeded")) {
-        setUploadError(Locale.label("fileUpload.quotaExceeded", "Storage quota exceeded. Delete unused files or upgrade your storage plan."));
-      } else if (message.includes("storage_provider_error")) {
-        setUploadError(message.substring(message.indexOf("storage_provider_error")));
-      } else if (message.includes("unsupported_audio_format")) {
-        setUploadError(Locale.label("songs.audio.unsupportedFileType", "Unsupported file type. Please upload an MP3, M4A, or AAC audio file, or a PDF chart."));
-      } else if (message.includes("invalid_pdf")) {
-        setUploadError(Locale.label("songs.audio.invalidPdf", "This file is not a valid PDF."));
-      } else if (message.includes("pdf_too_large")) {
-        setUploadError(Locale.label("songs.audio.pdfTooLarge", "PDF is too large. Maximum size is 4 MB."));
-      } else if (message.includes("file_too_large")) {
-        setUploadError(Locale.label("songs.audio.tooLarge", "File is too large. Maximum size is 25 MB."));
-      } else {
-        setUploadError(Locale.label("fileUpload.uploadFailed", "Upload failed. Please try again."));
+  const handleSave = async () => {
+    if (uploadedFiles.length === 0) return;
+    let lastSaved: FileInterface = file;
+    for (let i = 0; i < uploadedFiles.length; i++) {
+      const uploadedFile = uploadedFiles[i];
+      setCurrentIndex(i);
+      setUploadProgress(0);
+      try {
+        lastSaved = await saveOne(uploadedFile);
+        setDoneCount(i + 1);
+      } catch (error) {
+        // Stop on the first failure (a quota error fails every later file too); keep the files not yet uploaded.
+        setUploadProgress(-1);
+        setCurrentIndex(-1);
+        setDoneCount(0);
+        setUploadedFiles(uploadedFiles.slice(i));
+        const message = getErrorMessage(error);
+        setUploadError(props.multiple ? uploadedFile.name + ": " + message : message);
+        props.errorCallback?.();
+        return;
       }
-      props.errorCallback?.();
     }
+    handleClear();
+    props.saveCallback(lastSaved);
   };
 
   const checkSave = () => {
     if (props.pendingSave) {
-      if (uploadedFile && uploadedFile.size > 0) {
+      if (uploadedFiles.length > 0 && uploadedFiles.some((f) => f.size > 0)) {
         handleSave();
       } else {
         props.saveCallback(file);
@@ -110,8 +128,7 @@ export function CustomFileUpload(props: Props) {
     }
   };
 
-  const preUpload = async (): Promise<{ externalId?: string } | false> => {
-    if (!uploadedFile) return false;
+  const preUpload = async (uploadedFile: File): Promise<{ externalId?: string } | false> => {
     const params = {
       fileName: uploadedFile.name,
       contentType: props.contentType,
@@ -129,7 +146,7 @@ export function CustomFileUpload(props: Props) {
 
 
 
-  if (uploadedFile) {
+  if (uploadedFiles.length > 0) {
     const isUploading = uploadProgress > -1 && props.pendingSave;
     return (
       <Box
@@ -145,49 +162,49 @@ export function CustomFileUpload(props: Props) {
         }}
       >
         <Stack spacing={1.5} sx={{ width: "100%" }}>
-          <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ overflow: "hidden" }}>
-            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ overflow: "hidden" }}>
-              <CheckCircleIcon sx={{ color: "success.main" }} />
-              <FileIcon sx={{ color: "success.main" }} />
-              <Typography
-                variant="body2"
-                sx={{
-                  fontWeight: 500,
-                  textOverflow: "ellipsis",
-                  overflow: "hidden",
-                  whiteSpace: "nowrap"
-                }}
-              >
-                {uploadedFile.name}
-              </Typography>
+          {uploadedFiles.map((uploadedFile, i) => (
+            <Stack key={i} spacing={1} sx={{ width: "100%" }} data-testid="file-upload-selected">
+              <Stack direction="row" spacing={1.5} alignItems="center" justifyContent="space-between" sx={{ overflow: "hidden" }}>
+                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ overflow: "hidden", opacity: isUploading && i > currentIndex ? 0.6 : 1 }}>
+                  <CheckCircleIcon sx={{ color: "success.main" }} />
+                  <FileIcon sx={{ color: "success.main" }} />
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontWeight: 500,
+                      textOverflow: "ellipsis",
+                      overflow: "hidden",
+                      whiteSpace: "nowrap"
+                    }}
+                  >
+                    {uploadedFile.name}
+                  </Typography>
+                </Stack>
+                {!isUploading && i === 0 && (
+                  <IconButton size="small" onClick={handleClear} sx={{ color: "success.main" }}>
+                    <CancelIcon />
+                  </IconButton>
+                )}
+              </Stack>
+              {isUploading && i === currentIndex && i >= doneCount && (
+                <Box sx={{ width: "100%" }}>
+                  <LinearProgress variant="determinate" value={uploadProgress} sx={{ height: 4, borderRadius: 2, backgroundColor: "background.paper", "& .MuiLinearProgress-bar": { backgroundColor: "success.main" } }} />
+                  <Typography variant="caption" sx={{ color: "success.main", display: "block", mt: 0.5, textAlign: "right", fontWeight: 600 }}>
+                    {uploadProgress}%
+                  </Typography>
+                </Box>
+              )}
             </Stack>
-            {!isUploading && (
-              <IconButton size="small" onClick={handleClear} sx={{ color: "success.main" }}>
-                <CancelIcon />
-              </IconButton>
-            )}
-          </Stack>
-          {isUploading && (
-            <Box sx={{ width: "100%" }}>
-              <LinearProgress variant="determinate" value={uploadProgress} sx={{ height: 4, borderRadius: 2, backgroundColor: "background.paper", "& .MuiLinearProgress-bar": { backgroundColor: "success.main" } }} />
-              <Typography variant="caption" sx={{ color: "success.main", display: "block", mt: 0.5, textAlign: "right", fontWeight: 600 }}>
-                {uploadProgress}%
-              </Typography>
-            </Box>
-          )}
+          ))}
           {uploadError && (
             <Typography variant="body2" color="error" data-testid="file-upload-error">
               {uploadError}
             </Typography>
           )}
-
-
         </Stack>
       </Box>
     );
   }
-
-
 
   return (
     <Box
@@ -207,6 +224,7 @@ export function CustomFileUpload(props: Props) {
         accept={props.accept}
         ref={fileInputRef}
         onChange={handleChange}
+        multiple={props.multiple}
         style={{ display: "none" }}
         data-testid="file-upload-input"
       />
@@ -217,7 +235,7 @@ export function CustomFileUpload(props: Props) {
         onClick={() => fileInputRef.current?.click()}
         data-testid="choose-file-btn"
       >
-        {Locale.label("fileUpload.chooseFile", "Choose File")}
+        {props.multiple ? Locale.label("fileUpload.chooseFiles", "Choose Files") : Locale.label("fileUpload.chooseFile", "Choose File")}
       </Button>
     </Box>
   );
