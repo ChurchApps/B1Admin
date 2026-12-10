@@ -50,7 +50,7 @@
     },
     "sermons": {
       "src": ["src/sermons/**"],
-      "specs": ["sermons.spec.ts"]
+      "specs": ["sermons.spec.ts", "sermons-youtube-links.spec.ts"]
     },
     "website": {
       "src": ["src/site/**", "src/components/gallery/**", "src/components/iconPicker/**", "src/components/EmbedCodeDialog.tsx", "src/helpers/embedCode.ts", "src/helpers/embedDomains.ts"],
