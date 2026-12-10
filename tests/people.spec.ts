@@ -1651,6 +1651,8 @@ test.describe("People table status and household role", () => {
   });
 
   test("all seven membership statuses have their own colour, and the profile matches the list", async ({ page }) => {
+    // Inactive and Deceased only show with the toggle on (ChurchAppsSupport#1742).
+    await page.addInitScript(() => localStorage.setItem("people.includeInactive", "true"));
     await page.route(/\/membership\/people\/list/, async (route) => {
       const response = await route.fetch();
       const people = await response.json();
