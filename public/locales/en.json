@@ -2019,7 +2019,10 @@
       "tileLayoutList": "List",
       "tileLayoutScroll": "Scrolling row",
       "tileLayoutTitle": "Home screen tiles",
-      "title": "Portal settings"
+      "title": "Portal settings",
+      "votdChurchName": "Add church name to shared Verse of the Day images",
+      "votdChurchNameHelp": "When someone shares or downloads the picture from the app or your website, your church's name is added along the bottom.",
+      "votdTitle": "Verse of the Day"
     },
     "checkInPage": {
       "addToGroup": "Add new guests to group",

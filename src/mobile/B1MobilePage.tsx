@@ -37,6 +37,8 @@ export const B1MobilePage: React.FC = () => {
   const [homeFormsSetting, setHomeFormsSetting] = React.useState<GenericSettingInterface | null>(null);
   const [homeNews, setHomeNews] = React.useState(false);
   const [homeNewsSetting, setHomeNewsSetting] = React.useState<GenericSettingInterface | null>(null);
+  const [votdChurchName, setVotdChurchName] = React.useState(false);
+  const [votdChurchNameSetting, setVotdChurchNameSetting] = React.useState<GenericSettingInterface | null>(null);
   const [newsCategory, setNewsCategory] = React.useState("");
   const [newsCategorySetting, setNewsCategorySetting] = React.useState<GenericSettingInterface | null>(null);
   const [postCategories, setPostCategories] = React.useState<string[]>([]);
@@ -96,6 +98,8 @@ export const B1MobilePage: React.FC = () => {
     if (formsHome) { setHomeFormsSetting(formsHome); setHomeForms(formsHome.value === "true"); }
     const newsHome = allSettings.find(s => s.keyName === "mobileHomeNews");
     if (newsHome) { setHomeNewsSetting(newsHome); setHomeNews(newsHome.value === "true"); }
+    const votdName = allSettings.find(s => s.keyName === "mobileVotdChurchName");
+    if (votdName) { setVotdChurchNameSetting(votdName); setVotdChurchName(votdName.value === "true"); }
     const newsCat = allSettings.find(s => s.keyName === "mobileHomeNewsCategory");
     if (newsCat) { setNewsCategorySetting(newsCat); setNewsCategory(newsCat.value || ""); }
     setLoaded(true);
@@ -129,9 +133,10 @@ export const B1MobilePage: React.FC = () => {
       const formsHome = toSave(homeFormsSetting, "mobileHomeForms", homeForms ? "true" : "false");
       const newsHome = toSave(homeNewsSetting, "mobileHomeNews", homeNews ? "true" : "false");
       const newsCat = toSave(newsCategorySetting, "mobileHomeNewsCategory", newsCategory);
+      const votdName = toSave(votdChurchNameSetting, "mobileVotdChurchName", votdChurchName ? "true" : "false");
 
       await ApiHelper.post("/settings", [
-        approval, visibility, addrSett, phoneSett, emailSett, msgAge, hideSignIn, promptText, requestText, tiles, attendanceHome, formsHome, newsHome, newsCat
+        approval, visibility, addrSett, phoneSett, emailSett, msgAge, hideSignIn, promptText, requestText, tiles, attendanceHome, formsHome, newsHome, newsCat, votdName
       ], "MembershipApi");
       // The app caches these settings, so refresh it for the home-screen prompt to update right away.
       clearSiteCache();
@@ -370,6 +375,14 @@ export const B1MobilePage: React.FC = () => {
             </Grid>
           </Grid>
         )}
+        <Typography variant="h3" sx={{ mt: 2, mb: 1 }}>{Locale.label("mobile.b1MobilePage.votdTitle")}</Typography>
+        <Stack sx={{ mb: 1 }}>
+          <FormControlLabel
+            control={<Switch checked={votdChurchName} onChange={(e) => setVotdChurchName(e.target.checked)} data-testid="mobile-votd-church-name-switch" />}
+            label={Locale.label("mobile.b1MobilePage.votdChurchName")}
+          />
+          <Typography variant="body2" color="text.secondary" sx={{ ml: 6 }}>{Locale.label("mobile.b1MobilePage.votdChurchNameHelp")}</Typography>
+        </Stack>
       </FormCard>
       <Snackbar open={showSaved} autoHideDuration={3000} onClose={() => setShowSaved(false)} message={Locale.label("common.saved")} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} />
     </MobileChrome>

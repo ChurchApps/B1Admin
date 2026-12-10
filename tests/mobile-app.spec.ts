@@ -689,7 +689,7 @@ test.describe("B1 Mobile page saves", () => {
 
     test.afterAll(async () => {
       // Put the prompt and tiles back to the defaults so B1App dashboard specs see them.
-      const defaults: Record<string, string> = { mobileHideSignInPrompt: "false", mobileSignInPromptText: "", mobileRequestEventText: "", mobileTileLayout: "grid", mobileHomeAttendance: "false", mobileHomeForms: "false", mobileHomeNews: "false", mobileHomeNewsCategory: "" };
+      const defaults: Record<string, string> = { mobileHideSignInPrompt: "false", mobileSignInPromptText: "", mobileRequestEventText: "", mobileTileLayout: "grid", mobileHomeAttendance: "false", mobileHomeForms: "false", mobileHomeNews: "false", mobileHomeNewsCategory: "", mobileVotdChurchName: "false" };
       const all = (await (await ctx.get(`${API}/membership/settings`, auth)).json()) as any[];
       const rows = all.filter(s => s.keyName in defaults).map(s => ({ ...s, value: defaults[s.keyName] }));
       if (rows.length) await ctx.post(`${API}/membership/settings`, { ...auth, data: rows });
@@ -844,6 +844,25 @@ test.describe("B1 Mobile page saves", () => {
       } finally {
         if (posts?.[0]?.id) await ctx.delete(`${API}/content/posts/${posts[0].id}`, auth);
       }
+    });
+
+    // ChurchAppsSupport#1782: a church can put its name on Verse of the Day pictures members share from the app or website.
+    test("church name on shared Verse of the Day images starts off and saves as a public setting", async ({ page }) => {
+      await page.goto("/mobile/b1-mobile");
+      await expect(page.getByRole("heading", { name: "Verse of the Day" })).toBeVisible({ timeout: 15000 });
+      const votd = page.getByLabel("Add church name to shared Verse of the Day images");
+      await expect(votd).not.toBeChecked();
+      await expect(page.getByText("your church's name is added along the bottom")).toBeVisible();
+      await votd.check();
+      await saveSettings(page);
+
+      expect((await publicSettings()).mobileVotdChurchName).toBe("true");
+      await page.reload();
+      await expect(page.getByLabel("Add church name to shared Verse of the Day images")).toBeChecked({ timeout: 15000 });
+
+      await page.getByLabel("Add church name to shared Verse of the Day images").uncheck();
+      await saveSettings(page);
+      expect((await publicSettings()).mobileVotdChurchName).toBe("false");
     });
   });
 });
