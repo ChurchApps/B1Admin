@@ -94,7 +94,7 @@ export function ElementEdit(props: Props) {
   const [groupLabelOptions, setGroupLabelOptions] = useState<string[]>([]);
   const [groupCategoryOptions, setGroupCategoryOptions] = useState<string[]>([]);
   const [selectPhotoField, setSelectPhotoField] = React.useState<string | null>(null);
-  const [showIconPicker, setShowIconPicker] = useState(false);
+  const [iconPickerField, setIconPickerField] = useState<string | null>(null);
   const [playlists, setPlaylists] = useState<PlaylistInterface[]>([]);
   const [funds, setFunds] = useState<FundInterface[]>([]);
   const [staffGroups, setStaffGroups] = useState<GroupInterface[]>([]);
@@ -493,17 +493,30 @@ export function ElementEdit(props: Props) {
     </>
   );
 
+  const getButtonIconField = (field: string) => (
+    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      {parsedData[field] && <Icon>{parsedData[field]}</Icon>}
+      <Button variant="outlined" size="small" onClick={() => setIconPickerField(field)} data-testid={`${field}-choose`}>{Locale.label("site.buttonLinkEdit.chooseIcon")}</Button>
+      {parsedData[field] && <Button size="small" onClick={() => handleHtmlChange(field, "")} data-testid={`${field}-clear`}>{Locale.label("site.buttonLinkEdit.noIcon")}</Button>}
+    </Box>
+  );
+
+  const getButtonVariantSelect = (name: string, fallback: string) => (
+    <FormControl fullWidth>
+      <InputLabel>{Locale.label("site.elements.variant")}</InputLabel>
+      <Select fullWidth size="small" label={Locale.label("site.elements.variant")} name={name} value={parsedData[name] || fallback} onChange={handleChange}>
+        <MenuItem value="contained">{Locale.label("site.elements.contained")}</MenuItem>
+        <MenuItem value="outlined">{Locale.label("site.elements.outlined")}</MenuItem>
+        <MenuItem value="text">{Locale.label("site.buttonLinkEdit.textOnly")}</MenuItem>
+      </Select>
+    </FormControl>
+  );
+
   const getButtonLink = () => (
     <>
       <TextField fullWidth size="small" label={Locale.label("site.elements.text")} name="buttonLinkText" value={parsedData.buttonLinkText || ""} onChange={handleChange} placeholder={Locale.label("placeholders.element.buttonText")} />
       <TextField fullWidth size="small" label={Locale.label("site.elements.url")} name="buttonLinkUrl" value={parsedData.buttonLinkUrl || ""} onChange={handleChange} placeholder={Locale.label("placeholders.page.linkUrl")} />
-      <FormControl fullWidth>
-        <InputLabel>{Locale.label("site.elements.variant")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.elements.variant")} name="buttonLinkVariant" value={parsedData.buttonLinkVariant || "contained"} onChange={handleChange}>
-          <MenuItem value="contained">{Locale.label("site.elements.contained")}</MenuItem>
-          <MenuItem value="outlined">{Locale.label("site.elements.outlined")}</MenuItem>
-        </Select>
-      </FormControl>
+      {getButtonVariantSelect("buttonLinkVariant", "contained")}
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.elements.color")}</InputLabel>
         <Select fullWidth size="small" label={Locale.label("site.elements.color")} name="buttonLinkColor" value={parsedData.buttonLinkColor || "primary"} onChange={handleChange}>
@@ -515,10 +528,40 @@ export function ElementEdit(props: Props) {
           <MenuItem value="success">{Locale.label("site.elements.success")}</MenuItem>
         </Select>
       </FormControl>
+      <FormControl fullWidth>
+        <InputLabel>{Locale.label("site.buttonLinkEdit.shape")}</InputLabel>
+        <Select fullWidth size="small" label={Locale.label("site.buttonLinkEdit.shape")} name="buttonLinkShape" value={parsedData.buttonLinkShape || ""} onChange={handleChange} data-testid="button-link-shape-select">
+          <MenuItem value="">{Locale.label("site.buttonLinkEdit.shapeDefault")}</MenuItem>
+          <MenuItem value="square">{Locale.label("site.buttonLinkEdit.shapeSquare")}</MenuItem>
+          <MenuItem value="rounded">{Locale.label("site.buttonLinkEdit.shapeRounded")}</MenuItem>
+          <MenuItem value="pill">{Locale.label("site.buttonLinkEdit.shapePill")}</MenuItem>
+        </Select>
+      </FormControl>
+      <FormControl fullWidth>
+        <InputLabel>{Locale.label("site.buttonLinkEdit.alignment")}</InputLabel>
+        <Select fullWidth size="small" label={Locale.label("site.buttonLinkEdit.alignment")} name="buttonLinkAlign" value={parsedData.buttonLinkAlign || ""} onChange={handleChange} data-testid="button-link-align-select">
+          <MenuItem value="">{Locale.label("site.buttonLinkEdit.alignDefault")}</MenuItem>
+          <MenuItem value="left">{Locale.label("site.buttonLinkEdit.alignLeft")}</MenuItem>
+          <MenuItem value="center">{Locale.label("site.buttonLinkEdit.alignCenter")}</MenuItem>
+          <MenuItem value="right">{Locale.label("site.buttonLinkEdit.alignRight")}</MenuItem>
+        </Select>
+      </FormControl>
+      {getButtonIconField("buttonLinkIcon")}
       <FormGroup sx={{ marginLeft: 1, marginY: 2 }}>
         <FormControlLabel control={<Checkbox onChange={handleCheck} checked={parsedData.external === "true" ? true : false} />} name="external" label={Locale.label("site.elements.openInNewTab")} />
         <FormControlLabel control={<Checkbox onChange={handleCheck} checked={parsedData.fullWidth === "true" ? true : false} />} name="fullWidth" label={Locale.label("site.elements.fullWidth")} />
       </FormGroup>
+      <Typography variant="subtitle2">{Locale.label("site.buttonLinkEdit.secondButton")}</Typography>
+      <Typography variant="body2" color="text.secondary">{Locale.label("site.buttonLinkEdit.secondButtonHint")}</Typography>
+      <TextField fullWidth size="small" label={Locale.label("site.elements.text")} name="button2Text" value={parsedData.button2Text || ""} onChange={handleChange} data-testid="button-link-2-text-input" />
+      <TextField fullWidth size="small" label={Locale.label("site.elements.url")} name="button2Url" value={parsedData.button2Url || ""} onChange={handleChange} placeholder={Locale.label("placeholders.page.linkUrl")} data-testid="button-link-2-url-input" />
+      {(parsedData.button2Text || parsedData.button2Url) && (
+        <>
+          {getButtonVariantSelect("button2Variant", "outlined")}
+          {getButtonIconField("button2Icon")}
+          <FormControlLabel control={<Checkbox onChange={handleCheck} checked={parsedData.button2External === "true"} />} name="button2External" label={Locale.label("site.elements.openInNewTab")} />
+        </>
+      )}
     </>
   );
 
@@ -759,7 +802,7 @@ export function ElementEdit(props: Props) {
       <>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Icon sx={{ fontSize: 40, color: parsedData.iconColor || defaultIconColor }}>{parsedData.icon || "volunteer_activism"}</Icon>
-          <Button variant="outlined" size="small" onClick={() => setShowIconPicker(true)} data-testid="icon-feature-choose-icon">{Locale.label("site.iconFeatureEdit.chooseIcon")}</Button>
+          <Button variant="outlined" size="small" onClick={() => setIconPickerField("icon")} data-testid="icon-feature-choose-icon">{Locale.label("site.iconFeatureEdit.chooseIcon")}</Button>
         </div>
         <TextField fullWidth size="small" label={Locale.label("site.iconFeatureEdit.title")} name="title" value={parsedData.title || ""} onChange={handleChange} onKeyDown={handleKeyDown} data-testid="icon-feature-title-input" />
         {getRichTextEditor("description")}
@@ -1158,6 +1201,14 @@ export function ElementEdit(props: Props) {
             </Accordion>
           </>
         )}
+        <Accordion disableGutters data-testid="element-group-advanced" sx={{ boxShadow: "none", border: 1, borderColor: "divider" }}>
+          <AccordionSummary expandIcon={<Icon>expand_more</Icon>} sx={groupSummarySx}>
+            <Typography sx={groupTitleSx}>{Locale.label("site.elementEdit.groupAdvanced")}</Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <TextField fullWidth size="small" label={Locale.label("site.elementEdit.cssClass")} name="cssClass" value={parsedData.cssClass || ""} onChange={handleChange} onKeyDown={handleKeyDown} helperText={Locale.label("site.elementEdit.cssClassHint")} data-testid="element-css-class-input" />
+          </AccordionDetails>
+        </Accordion>
       </>
     );
   };
@@ -1212,7 +1263,7 @@ export function ElementEdit(props: Props) {
         <div id="dialogFormContent">{element?.elementType === "block" ? getBlockFields() : getStandardFields()}</div>
       </FormCard>
       {selectPhotoField && <GalleryModal onClose={() => setSelectPhotoField(null)} onSelect={handlePhotoSelected} aspectRatio={0} />}
-      {showIconPicker && <IconPicker currentIcon={parsedData.icon || "volunteer_activism"} onUpdate={(icon) => handleHtmlChange("icon", icon)} onClose={() => setShowIconPicker(false)} />}
+      {iconPickerField && <IconPicker currentIcon={parsedData[iconPickerField] || (iconPickerField === "icon" ? "volunteer_activism" : "")} onUpdate={(icon) => handleHtmlChange(iconPickerField, icon)} onClose={() => setIconPickerField(null)} />}
     </>
   );
 

@@ -1,4 +1,4 @@
-import { FormControl, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
+import { Checkbox, FormControl, FormControlLabel, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
 import type { SelectChangeEvent } from "@mui/material";
 import React from "react";
 import { RowMobileSizes } from "./RowMobileSizes";
@@ -12,7 +12,10 @@ type Props = {
   setErrors: (errors: string[]) => void
 };
 
+const FIFTHS = "3,2,2,2,3";
+
 export function RowEdit(props: Props) {
+  const equal = props.parsedData.equalColumns === "true";
   const cols: number[] = [];
   props.parsedData.columns?.split(",").forEach((c: string) => cols.push(parseInt(c)));
   const [showMobileSizes, setShowMobileSizes] = React.useState(false);
@@ -21,7 +24,13 @@ export function RowEdit(props: Props) {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent<string>) => {
     e.preventDefault();
     const data = { ...props.parsedData };
-    if (e.target.name === "columns") data.columns = (e.target.value === "custom") ? "6,3,3" : e.target.value;
+    if (e.target.name === "columns") {
+      // Five equal columns can't be expressed in 12 units; store a valid 12-unit split and render them equal.
+      if (e.target.value === "fifths") { data.columns = FIFTHS; data.equalColumns = "true"; } else {
+        data.columns = (e.target.value === "custom") ? "6,3,3" : e.target.value;
+        delete data.equalColumns;
+      }
+    }
     props.onRealtimeChange(data);
     props.setErrors([]);
   };
@@ -33,7 +42,7 @@ export function RowEdit(props: Props) {
     const result: React.ReactElement[] = [];
     let idx = 0;
     cols.forEach(c => {
-      result.push(<TableCell key={idx} style={{ backgroundColor: colors[idx], width: Math.round(c / 12 * 100).toString() + "%" }} colSpan={c}>{c}</TableCell>);
+      result.push(<TableCell key={idx} style={{ backgroundColor: colors[idx], width: Math.round(equal ? 100 / cols.length : c / 12 * 100).toString() + "%" }} colSpan={equal ? 1 : c}>{c}</TableCell>);
       idx++;
     });
     return (<Table size="small">
@@ -143,7 +152,14 @@ export function RowEdit(props: Props) {
   };
 
   let commonValue = props.parsedData?.columns || "custom";
-  if (["6,6", "4,4,4", "3,3,3,3"].indexOf(commonValue) === -1) commonValue = "custom";
+  if (commonValue === FIFTHS && equal) commonValue = "fifths";
+  else if (["6,6", "4,4,4", "3,3,3,3"].indexOf(commonValue) === -1 || equal) commonValue = "custom";
+
+  const handleEqualChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const data = { ...props.parsedData };
+    if (e.target.checked) data.equalColumns = "true"; else delete data.equalColumns;
+    props.onRealtimeChange(data);
+  };
   return (
     <>
       <FormControl fullWidth>
@@ -152,10 +168,12 @@ export function RowEdit(props: Props) {
           <MenuItem value="6,6">{Locale.label("site.row.halves")}</MenuItem>
           <MenuItem value="4,4,4">{Locale.label("site.row.thirds")}</MenuItem>
           <MenuItem value="3,3,3,3">{Locale.label("site.row.quarters")}</MenuItem>
+          <MenuItem value="fifths">{Locale.label("site.row.fifths")}</MenuItem>
           <MenuItem value="custom">{Locale.label("common.custom")}</MenuItem>
         </Select>
       </FormControl>
       {(commonValue === "custom") && getCustomSizes()}
+      {(commonValue === "custom") && <FormControlLabel control={<Checkbox checked={equal} onChange={handleEqualChange} data-testid="row-equal-columns-toggle" />} label={Locale.label("site.row.equalColumns")} />}
       <div><b>{Locale.label("site.row.preview")}</b> - <small>{Locale.label("site.row.previewHelper")}</small></div>
       {getPreviewTable()}
       {getMobileSize()}
