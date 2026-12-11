@@ -3,6 +3,7 @@ import { getProvider, navigateToPath, type Instructions } from "@churchapps/cont
 import { ApiHelper } from "@churchapps/apphelper";
 import { ContentProviderAuthHelper } from "../../helpers/ContentProviderAuthHelper";
 import { findByRelatedId } from "../components/planItemUtils";
+import { DIRECT_LINK_PROVIDER_IDS, resolvePlayableFile } from "../servingProviders";
 
 export interface ProviderContentChild {
   id?: string;
@@ -62,6 +63,13 @@ function detectMediaType(url: string): "video" | "image" | "audio" | "iframe" {
   return "image";
 }
 
+function mediaTypeFromMime(mime?: string): "video" | "image" | "audio" | undefined {
+  if (mime?.startsWith("video/")) return "video";
+  if (mime?.startsWith("audio/")) return "audio";
+  if (mime?.startsWith("image/")) return "image";
+  return undefined;
+}
+
 export function useProviderContent(params: UseProviderContentParams): UseProviderContentResult {
   const { providerId, providerPath, providerContentPath, relatedId, ministryId, fallbackUrl } = params;
   const [content, setContent] = useState<ProviderContent | null>(null);
@@ -72,6 +80,32 @@ export function useProviderContent(params: UseProviderContentParams): UseProvide
   const hasFallback = useMemo(() => !!fallbackUrl, [fallbackUrl]);
 
   useEffect(() => {
+    // Drive and OneDrive links need the church's sign-in, which an <img>/<video> cannot send; ask the Api for a playable link.
+    if (fallbackUrl && providerId && relatedId && DIRECT_LINK_PROVIDER_IDS.includes(providerId)) {
+      let cancelled = false;
+      let objectUrl: string | null = null;
+      setContent(null);
+      setError(null);
+      setLoading(true);
+      const fileId = relatedId.replace(/-action$/, "");
+      resolvePlayableFile(providerId, fileId, ministryId)
+        .catch((): null => null)
+        .then((file) => {
+          if (file?.url.startsWith("blob:")) {
+            if (cancelled) { URL.revokeObjectURL(file.url); return; }
+            objectUrl = file.url;
+          }
+          if (cancelled) return;
+          // Unresolved (not connected, no edit rights): keep the stored link; a picture that still fails shows "unable to load".
+          setContent({ url: file?.url || fallbackUrl, mediaType: mediaTypeFromMime(file?.mediaType) || detectMediaType(fallbackUrl) });
+          setLoading(false);
+        });
+      return () => {
+        cancelled = true;
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      };
+    }
+
     // If we have a fallback URL, use it directly
     if (fallbackUrl) {
       setContent({
