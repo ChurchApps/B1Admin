@@ -5586,7 +5586,10 @@
       "enableLightbox": "Enable Lightbox",
       "groupAnimation": "Animation",
       "groupContent": "Content",
-      "groupStyle": "Style"
+      "groupStyle": "Style",
+      "groupAdvanced": "Advanced",
+      "cssClass": "CSS class",
+      "cssClassHint": "Space-separated class names you can style in Custom CSS."
     },
     "elementSelection": {
       "moveDown": "Move down",
@@ -6036,7 +6039,9 @@
       "thirds": "Thirds",
       "totalInvalid": "Total: {total}/12",
       "totalValid": "Total: 12/12",
-      "width": "Width"
+      "width": "Width",
+      "fifths": "Fifths",
+      "equalColumns": "Make all columns the same width"
     },
     "rowMobileOrder": {
       "customizeOrder": "Customize Mobile Order",
@@ -6093,7 +6098,12 @@
       "duplicate": "Duplicate",
       "duplicateSection": "Duplicate Section",
       "id": "ID",
-      "saveError": "Could not save this section. Please try again."
+      "saveError": "Could not save this section. Please try again.",
+      "cssClass": "CSS class",
+      "dividerStyle": "Style",
+      "dividerStyleFill": "Filled shape",
+      "dividerStyleLines": "Lines",
+      "dividerAccentColor": "Accent line color"
     },
     "sectionTemplates": {
       "aboutSplit": "About Us",
@@ -6401,6 +6411,23 @@
       "scaleDesc": "Multiplier for each heading level (default: 1.25)",
       "smallText": "Small Text - {size}: Supporting text and captions",
       "typographyScale": "Typography Scale"
+    },
+    "buttonLinkEdit": {
+      "chooseIcon": "Choose icon",
+      "noIcon": "No icon",
+      "textOnly": "Text only",
+      "shape": "Shape",
+      "shapeDefault": "Theme default",
+      "shapeSquare": "Square",
+      "shapeRounded": "Rounded",
+      "shapePill": "Pill",
+      "alignment": "Alignment",
+      "alignDefault": "Default",
+      "alignLeft": "Left",
+      "alignCenter": "Center",
+      "alignRight": "Right",
+      "secondButton": "Second button (optional)",
+      "secondButtonHint": "Shown beside the first button, with the same color and shape."
     }
   },
   "songs": {

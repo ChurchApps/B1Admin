@@ -8,6 +8,8 @@ export type RowAnswers = {
   columns?: string;
   mobileSizes?: string;
   mobileOrder?: string;
+  // "true" splits the row into equal widths whatever the 12-unit sizes are (e.g. five columns).
+  equalColumns?: string;
 };
 
 // Item carried by react-dnd drags in the website editor (see DraggableIcon and the palette sources).

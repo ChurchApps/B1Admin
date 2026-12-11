@@ -114,6 +114,19 @@ export function SectionEdit(props: Props) {
               <InputLabel>{Locale.label("site.sectionEdit.dividerColor")}</InputLabel>
               <ColorPicker color={config.color || "#ffffff"} updatedCallback={(c) => setDividerField(edge, "color", c)} globalStyles={props.globalStyles} />
             </div>
+            <FormControl fullWidth size="small" sx={{ marginTop: 1 }}>
+              <InputLabel>{Locale.label("site.sectionEdit.dividerStyle")}</InputLabel>
+              <Select fullWidth size="small" label={Locale.label("site.sectionEdit.dividerStyle")} value={config.style || "fill"} onChange={(e) => setDividerField(edge, "style", e.target.value)} data-testid={`${edge}-style-select`}>
+                <MenuItem value="fill">{Locale.label("site.sectionEdit.dividerStyleFill")}</MenuItem>
+                <MenuItem value="lines">{Locale.label("site.sectionEdit.dividerStyleLines")}</MenuItem>
+              </Select>
+            </FormControl>
+            {config.style === "lines" && (
+              <div style={{ marginTop: 8 }}>
+                <InputLabel>{Locale.label("site.sectionEdit.dividerAccentColor")}</InputLabel>
+                <ColorPicker color={config.color2 || config.color || "#ffffff"} updatedCallback={(c) => setDividerField(edge, "color2", c)} globalStyles={props.globalStyles} />
+              </div>
+            )}
             <TextField fullWidth size="small" type="number" sx={{ marginTop: 1 }} label={Locale.label("site.sectionEdit.dividerHeight")} value={config.height ?? 60} onChange={(e) => setDividerField(edge, "height", e.target.value)} data-testid={`${edge}-height-input`} />
             <FormControlLabel control={<Checkbox checked={config.flip === true || config.flip === "true"} onChange={(e) => setDividerField(edge, "flip", e.target.checked)} data-testid={`${edge}-flip-toggle`} />} label={Locale.label("site.sectionEdit.dividerFlip")} />
           </>
@@ -172,6 +185,7 @@ export function SectionEdit(props: Props) {
   const getStandardFields = () => (<>
     <ErrorMessages errors={errors} />
     <TextField fullWidth size="small" label={Locale.label("site.sectionEdit.id")} name="sectionId" value={parsedData.sectionId || ""} onChange={handleChange} />
+    <TextField fullWidth size="small" label={Locale.label("site.sectionEdit.cssClass")} name="cssClass" value={parsedData.cssClass || ""} onChange={handleChange} helperText={Locale.label("site.elementEdit.cssClassHint")} data-testid="section-css-class-input" />
     <PickColors
       background={section?.background || ""}
       backgroundOpacity={parsedData?.backgroundOpacity}

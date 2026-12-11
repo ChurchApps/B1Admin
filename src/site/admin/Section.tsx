@@ -42,6 +42,9 @@ interface Props {
   isSectionEditing?: boolean;
 }
 
+// Custom CSS class names entered by the site admin; keep only valid identifiers.
+const customClasses = (value: unknown) => (typeof value === "string" ? value : "").split(/\s+/).filter(c => /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/.test(c)).join(" ");
+
 export const Section: React.FC<Props> = props => {
   const [isDragging, setIsDragging] = useState(false);
   const sectionContentRef = useRef<HTMLDivElement | null>(null);
@@ -349,6 +352,8 @@ export const Section: React.FC<Props> = props => {
 
   const getVideoClassName = () => {
     let result = "sectionVideo";
+    const custom = customClasses(props.section.answers?.cssClass);
+    if (custom) result += " " + custom;
     if (props.section.textColor === "light") result += " sectionDark";
     if (props.first) result += " sectionFirst";
     if (props.onEdit) result += " sectionWrapper";
@@ -367,6 +372,8 @@ export const Section: React.FC<Props> = props => {
 
   const getClassName = () => {
     let result = "section";
+    const custom = customClasses(props.section.answers?.cssClass);
+    if (custom) result += " " + custom;
     if ((props.section.background || "").indexOf("/") > -1) result += " sectionBG";
     if (props.section.textColor === "light") result += " sectionDark";
     if (props.first) result += " sectionFirst";
