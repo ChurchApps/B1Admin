@@ -233,7 +233,10 @@ loggedInTest.describe("Check-in: QR sign-up fields", () => {
 
     const reg = await ctx.post(`${API}/membership/people/guest-register`, { data: { churchId: CHURCH_ID, members: [{ firstName: "Zelda", lastName }], comments: "Met you at the church picnic" } });
     expect(reg.ok()).toBeTruthy();
-    const head = (await reg.json()).people[0];
+    expect(await reg.json()).toEqual({ ok: true });
+    const found = (await (await ctx.get(`${API}/membership/people/search?term=${encodeURIComponent(lastName)}`, { headers })).json()) as { id?: string; name?: { first?: string } }[];
+    const head = found.find((p) => p.name?.first === "Zelda");
+    expect(head?.id).toBeTruthy();
     try {
       const roster = (await (await ctx.get(`${API}/membership/groupmembers?groupId=GRP00000005`, { headers })).json()) as any[];
       expect(roster.some((gm) => gm.personId === head.id)).toBeTruthy();
@@ -268,7 +271,10 @@ loggedInTest.describe("Check-in: QR sign-up fields", () => {
     const register = async (firstName: string) => {
       const reg = await ctx.post(`${API}/membership/people/guest-register`, { data: { churchId: CHURCH_ID, members: [{ firstName, lastName }] } });
       expect(reg.ok()).toBeTruthy();
-      const id = (await reg.json()).people[0].id;
+      expect(await reg.json()).toEqual({ ok: true });
+      const found = (await (await ctx.get(`${API}/membership/people/search?term=${encodeURIComponent(lastName)}`, { headers })).json()) as { id?: string; name?: { first?: string } }[];
+      const id = found.find((p) => p.name?.first === firstName)?.id || "";
+      expect(id).toBeTruthy();
       personIds.push(id);
       return id;
     };
