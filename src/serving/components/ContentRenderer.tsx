@@ -40,6 +40,15 @@ function isImageUrl(url: string): boolean {
   return imageExtensions.some(ext => lowerUrl.includes(ext));
 }
 
+// A picture that fails to load shows the "unable to load" text instead of the browser's broken-image icon.
+const PreviewImage: React.FC<{ url: string; alt: string }> = ({ url, alt }) => {
+  const [failedUrl, setFailedUrl] = React.useState<string | null>(null);
+  if (failedUrl === url) {
+    return <Typography color="text.secondary" sx={{ p: 2, textAlign: "center" }}>{Locale.label("plans.contentRenderer.unableToLoad")}</Typography>;
+  }
+  return <img src={url} alt={alt} onError={() => setFailedUrl(url)} style={{ maxWidth: "100%", maxHeight: "70vh", objectFit: "contain" }} />;
+};
+
 export const ContentRenderer: React.FC<ContentRendererProps> = ({
   url,
   mediaType,
@@ -73,7 +82,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
     );
   }
 
-  if (url && !/^https?:\/\//i.test(url)) url = undefined;
+  if (url && !/^(https?:\/\/|blob:)/i.test(url)) url = undefined;
 
   // No URL - show text content or "not available" message
   if (!url) {
@@ -179,11 +188,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
     default:
       return (
         <Box sx={{ width: "100%", display: "flex", justifyContent: "center", p: 2 }}>
-          <img
-            src={url}
-            alt={title || Locale.label("plans.contentRenderer.fallbackPreview")}
-            style={{ maxWidth: "100%", maxHeight: "70vh", objectFit: "contain" }}
-          />
+          <PreviewImage url={url} alt={title || Locale.label("plans.contentRenderer.fallbackPreview")} />
         </Box>
       );
   }

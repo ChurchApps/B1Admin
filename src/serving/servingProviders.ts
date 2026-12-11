@@ -79,3 +79,20 @@ export async function fetchServingProviderInstructions(providerId: string, path:
     : null;
   return await provider.getInstructions(path, auth);
 }
+
+/** Providers whose stored file links need a sign-in an <img>/<video> cannot send; the Api resolves a playable link instead. */
+export const DIRECT_LINK_PROVIDER_IDS = ["googledrive", "onedrive"];
+
+/**
+ * A url the browser can load for a Drive or OneDrive file: OneDrive's pre-signed link as is, or the Drive file
+ * fetched with its Authorization header into an object url (the caller revokes blob: urls). Null when it cannot be resolved.
+ */
+export async function resolvePlayableFile(providerId: string, fileId: string, ministryId?: string): Promise<{ url: string; mediaType?: string } | null> {
+  const link: { url?: string; headers?: Record<string, string> } = await ApiHelper.post("/providerProxy/getPlayableUrl", { ministryId, providerId, fileId }, "DoingApi");
+  if (!link?.url) return null;
+  if (!link.headers) return { url: link.url };
+  const res = await fetch(link.url, { headers: link.headers });
+  if (!res.ok) return null;
+  const blob = await res.blob();
+  return { url: URL.createObjectURL(blob), mediaType: blob.type };
+}
