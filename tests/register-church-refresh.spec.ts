@@ -48,3 +48,35 @@ for (const delayed of [false, true]) {
     expect(logins).toEqual(delayed ? 3 : 2);
   });
 }
+
+for (const ownProfile of [true, false]) {
+  test(ownProfile ? "login maps my previous church profile to the selected church" : "login keeps a link to someone else's profile", async ({ page }) => {
+    const previousId = "OLD00000001";
+    const requestedId = ownProfile ? previousId : "PER00000042";
+    let currentId: string;
+    await page.route("**/membership/users/login", async route => {
+      const response = await route.fetch();
+      const body = await response.json();
+      const fixture = body.userChurches.find((uc: { church: { id: string } }) => uc.church.id === "CHU00000001");
+      currentId = fixture.person.id;
+      const previous = { church: { id: "OLD00000002", name: "Previous Church" }, person: { id: previousId } };
+      await route.fulfill({ response, json: { ...body, userChurches: [previous, { ...fixture, church: { ...fixture.church, name: "Selected Church" } }] } });
+    });
+    const reads: string[] = [];
+    await page.route("**/membership/people/*", async route => {
+      const id = new URL(route.request().url()).pathname.split("/").pop()!;
+      reads.push(id);
+      if (id === previousId || id === "PER00000042") return route.fulfill({ json: { id, name: { display: "Example Person" } } });
+      return route.continue();
+    });
+    await page.goto("/people/" + requestedId);
+    await page.locator('input[type="email"]').fill("demo@b1.church");
+    await page.locator('input[type="password"]').fill("password");
+    await page.locator('input[type="password"]').press("Enter");
+    const dialog = page.getByRole("dialog");
+    await dialog.getByText("Previous Church", { exact: true }).waitFor();
+    await dialog.getByText("Selected Church", { exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("/people/" + (ownProfile ? currentId! : requestedId) + "$"));
+    expect(reads).not.toContain(previousId);
+  });
+}
