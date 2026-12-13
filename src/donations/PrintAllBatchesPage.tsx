@@ -2,7 +2,7 @@ import { ApiHelper, ArrayHelper, CurrencyHelper, DateHelper, Locale, Permissions
 import { type DonationBatchInterface, type DonationInterface, type FundDonationInterface, type FundInterface, type PersonInterface } from "@churchapps/helpers";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import UserContext from "../UserContext";
 import { Box, CircularProgress, TextField, Typography } from "@mui/material";
 import { BatchPrintDocument, setEnteredByName } from "./components/BatchPrintDocument";
@@ -16,6 +16,26 @@ const defaultStart = () => {
   return DateHelper.formatHtml5Date(d);
 };
 
+// One request per batch adds up: a year of batches is a hundred-plus calls, and production saw them land all at once,
+// again on every window focus. So: at most a few calls in flight, each batch cached on its own (a new range only
+// fetches the batches it adds), and no refetch on focus, which also fires when the print dialog closes.
+const BATCH_FETCH_CONCURRENCY = 4;
+const PRINT_STALE_MS = 5 * 60 * 1000;
+const printQueryOptions = { staleTime: PRINT_STALE_MS, refetchOnWindowFocus: false } as const;
+
+async function mapWithLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 // Prints every batch dated within [start, end] (inclusive), one batch per page.
 export const PrintAllBatchesPage = () => {
   const denied = useRequirePermission(Permissions.givingApi.donations.view);
@@ -25,14 +45,16 @@ export const PrintAllBatchesPage = () => {
   const context = useContext(UserContext);
   const [currency, setCurrency] = useState<string>("usd");
   const printLogo = usePrintLogo(context?.userChurch?.church?.id);
+  const queryClient = useQueryClient();
 
-  const batches = useQuery<DonationBatchInterface[]>({ queryKey: ["/donationbatches", "GivingApi"], placeholderData: [] });
-  const funds = useQuery<FundInterface[]>({ queryKey: ["/funds", "GivingApi"], placeholderData: [] });
-  const fundDonations = useQuery<FundDonationInterface[]>({ queryKey: ["/fundDonations", "GivingApi"], placeholderData: [] });
+  const batches = useQuery<DonationBatchInterface[]>({ queryKey: ["/donationbatches", "GivingApi"], placeholderData: [], ...printQueryOptions });
+  const funds = useQuery<FundInterface[]>({ queryKey: ["/funds", "GivingApi"], placeholderData: [], ...printQueryOptions });
+  const fundDonations = useQuery<FundDonationInterface[]>({ queryKey: ["/fundDonations", "GivingApi"], placeholderData: [], ...printQueryOptions });
   const rates = useQuery<Record<string, number>>({
     queryKey: ["batchPrintRates"],
     queryFn: async () => (await ApiHelper.get("/donations/exchange-rates", "GivingApi").catch((): null => null))?.rates || {},
-    placeholderData: {}
+    placeholderData: {},
+    ...printQueryOptions
   });
 
   const batchesInRange = useMemo(() => (batches.data || [])
@@ -47,7 +69,10 @@ export const PrintAllBatchesPage = () => {
   const donationsByBatch = useQuery<Record<string, DonationInterface[]>>({
     queryKey: ["batchPrintDonations", batchIds],
     queryFn: async () => {
-      const results: DonationInterface[][] = await Promise.all(batchIds.map((id) => ApiHelper.get("/donations?batchId=" + id, "GivingApi")));
+      // Same key as the batch page, so a batch opened there (or in an earlier range) is not fetched again.
+      const cached = await mapWithLimit(batchIds, BATCH_FETCH_CONCURRENCY, (id) => queryClient.fetchQuery<DonationInterface[]>({ queryKey: ["/donations?batchId=" + id, "GivingApi"], staleTime: PRINT_STALE_MS }));
+      // Copies: names are attached below and must not leak into the shared cache entries.
+      const results: DonationInterface[][] = cached.map((rows) => (rows || []).map((d) => ({ ...d })));
       const all = results.flat();
       const people: PersonInterface[] = await loadPeopleNames([...ArrayHelper.getIds(all, "personId"), ...ArrayHelper.getIds(all, "enteredBy")]);
       all.forEach((d) => {
@@ -58,7 +83,8 @@ export const PrintAllBatchesPage = () => {
       batchIds.forEach((id, i) => { result[id] = results[i] || []; });
       return result;
     },
-    enabled: !batches.isPlaceholderData
+    enabled: !batches.isPlaceholderData,
+    ...printQueryOptions
   });
 
   const isLoading = batches.isPlaceholderData || funds.isPlaceholderData || fundDonations.isPlaceholderData || rates.isPlaceholderData || !donationsByBatch.data;
