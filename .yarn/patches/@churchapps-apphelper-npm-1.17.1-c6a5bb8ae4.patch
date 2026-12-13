@@ -1,0 +1,106 @@
+diff --git a/dist/login/LoginPage.js b/dist/login/LoginPage.js
+index 63671e1155c1f14480a68fcd9b2934227c2986f6..fe78f47fe55114bebe93d9be9959ccc7d92d99f4 100644
+--- a/dist/login/LoginPage.js
++++ b/dist/login/LoginPage.js
+@@ -122,7 +122,7 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+             }
+         }
+     };
+-    const handleLoginSuccess = async (resp) => {
++    const handleLoginSuccess = async (resp, requestedChurchId) => {
+         userJwtBackup = resp.user.jwt || "";
+         setUserJwt(userJwtBackup);
+         ApiHelper.setDefaultPermissions(resp.user.jwt || "");
+@@ -135,7 +135,14 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+         UserHelper.user = resp.user;
+         const search = new URLSearchParams(location?.search);
+         const churchIdInParams = search.get("churchId");
+-        if (props.keyName)
++        // A refresh after joining a church still sees the pre-selection cookie snapshot.
++        if (requestedChurchId) {
++            if (!ArrayHelper.getOne(resp.userChurches, "church.id", requestedChurchId))
++                throw new Error(Locale.label("login.validate.selectingChurch"));
++            selectedChurchId = requestedChurchId;
++            await selectChurchById();
++        }
++        else if (props.keyName)
+             selectChurchByKeyName();
+         else if (churchIdInParams)
+             selectChurch(churchIdInParams);
+@@ -231,7 +238,7 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+                 const userChurch = await ApiHelper.post("/churches/select", { churchId: churchId }, "MembershipApi");
+                 UserHelper.setupApiHelper(userChurch);
+                 await ApiHelper.get("/people/claim/" + churchId, "MembershipApi");
+-                login({ jwt: userJwt || userJwtBackup });
++                await login({ jwt: userJwt || userJwtBackup }, "/users/login", churchId);
+                 return;
+             }
+             await UserHelper.selectChurch(props.context, churchId, undefined);
+@@ -241,6 +248,7 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+             console.log("Error in selecting church: ", err);
+             setErrors([Locale.label("login.validate.selectingChurch")]);
+             loginFormRef?.current?.setSubmitting?.(false);
++            return false;
+         }
+     }
+     const handleLoginErrors = async (errors, loginEmail) => {
+@@ -277,7 +285,7 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+             setErrors([Locale.label("login.validate.invalid")]);
+         }
+     };
+-    const login = async (data, path = "/users/login") => {
++    const login = async (data, path = "/users/login", requestedChurchId) => {
+         setErrors([]);
+         setIsSubmitting(true);
+         try {
+@@ -290,11 +298,15 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+                 return;
+             }
+             setMfaToken("");
+-            handleLoginSuccess(resp);
++            await handleLoginSuccess(resp, requestedChurchId);
+         }
+         catch (e) {
+             setPendingAutoLogin(false);
+             setWelcomeBackName("");
++            if (requestedChurchId) {
++                setIsSubmitting(false);
++                throw e;
++            }
+             if (data.mfaToken)
+                 setErrors([e?.message === "Too many requests" ? e.message : Locale.label("login.mfaInvalid")]);
+             else if (data.code)
+diff --git a/dist/login/components/SelectChurchRegister.js b/dist/login/components/SelectChurchRegister.js
+index bbdb8dc7cdd7714d36eb48f316de4cd58b9ed42d..d0fa471b172ecc0a4ea006342bc96e3cb3fc8f3e 100644
+--- a/dist/login/components/SelectChurchRegister.js
++++ b/dist/login/components/SelectChurchRegister.js
+@@ -60,23 +60,26 @@ export const SelectChurchRegister = (props) => {
+         setErrors(errors);
+         return errors.length === 0;
+     };
++    const savedChurchId = React.useRef();
+     const handleSave = () => {
+         if (validate()) {
+             setIsSubmitting(true);
+             const c = { ...church };
+             if (!c.subDomain)
+                 c.subDomain = suggestSubDomain(c.name || "");
+-            ApiHelper.post("/churches/add", church, "MembershipApi")
++            (savedChurchId.current ? Promise.resolve({ id: savedChurchId.current }) : ApiHelper.post("/churches/add", church, "MembershipApi"))
+                 .then(async (resp) => {
+                 if (resp.errors !== undefined) {
+                     setErrors(resp.errors);
+                     setIsSubmitting(false);
+                 }
+                 else {
+-                    if (props.registeredChurchCallback)
++                    if (!savedChurchId.current && props.registeredChurchCallback)
+                         props.registeredChurchCallback(resp);
+                     // Stay disabled until navigation; re-enabling mid-selectChurch invites duplicate submissions (issue #957)
+-                    await props.selectChurch(resp.id);
++                    savedChurchId.current = resp.id;
++                    if ((await props.selectChurch(resp.id)) === false)
++                        setIsSubmitting(false);
+                 }
+             })
+                 .catch((e) => {
