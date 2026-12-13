@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "yarn@4.15.0",
   "dependencies": {
-    "@churchapps/apphelper": "^1.17.1",
+    "@churchapps/apphelper": "patch:@churchapps/apphelper@npm%3A1.17.1#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch",
     "@churchapps/content-providers": "^0.18.4",
     "@churchapps/customizations": "^0.1.0",
     "@churchapps/helpers": "^2.18.2",
