@@ -2,7 +2,7 @@ import * as React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useCookies } from "react-cookie";
 import { Locale } from "@churchapps/apphelper";
-import { type UserInterface, type LoginUserChurchInterface } from "@churchapps/helpers";
+import { type UserInterface, type LoginUserChurchInterface, type PersonInterface } from "@churchapps/helpers";
 import UserContext from "./UserContext";
 import { LoginPage } from "@churchapps/apphelper/login";
 import { Alert } from "@mui/material";
@@ -37,7 +37,15 @@ export const Login: React.FC = () => {
   const fromUrl = fromLocation ? (fromLocation.pathname + (fromLocation.search || "") + (fromLocation.hash || "")) : null;
   const returnUrl = search.get("returnUrl") || fromUrl || "/";
 
-  const handleRedirect = (url: string) => {
+  const handleRedirect = (url: string, _user?: UserInterface, _person?: PersonInterface, selected?: LoginUserChurchInterface, churches?: LoginUserChurchInterface[]) => {
+    // Logout and protected routes remember the previous page. A user's own profile
+    // has a different person ID in each church. Leave other people's links alone.
+    const profile = /^\/people\/([^/?#]+)\/?(?:[?#].*)?$/.exec(url);
+    if (profile && selected && selected.person?.id !== profile[1]
+      && churches?.some(uc => uc.church.id !== selected.church.id && uc.person?.id === profile[1])) {
+      navigate(selected.person?.id ? "/people/" + selected.person.id : "/", { replace: true });
+      return;
+    }
     navigate(url);
   };
 
