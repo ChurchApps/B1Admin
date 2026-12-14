@@ -110,8 +110,8 @@ export const TaskList = memo((props: Props) => {
       case "opened":
         return (
           <TableCell sx={{ ...wideCellSx, color: "text.secondary", whiteSpace: "nowrap" }}>
-            <Tooltip title={DateHelper.prettyDateTime(DateHelper.toDate(task.dateCreated))}>
-              <span>{DateHelper.getDisplayDuration(DateHelper.toDate(task.dateCreated))} {Locale.label("tasks.taskPage.ago")}</span>
+            <Tooltip title={DateHelper.prettyDateTime(DateHelper.toDateTime(task.dateCreated))}>
+              <span>{DateHelper.getDisplayDuration(DateHelper.toDateTime(task.dateCreated))} {Locale.label("tasks.taskPage.ago")}</span>
             </Tooltip>
             <Typography variant="body2" color="text.secondary">{Locale.label("tasks.taskPage.by")} {task.createdByLabel}</Typography>
           </TableCell>

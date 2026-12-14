@@ -199,9 +199,9 @@ export const TaskPage = () => {
       <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
         <StatusBadge tone={open ? "warning" : "success"} data-testid="task-status">{task.data.status}</StatusBadge>
         <Typography sx={quiet}>
-          {Locale.label("tasks.taskPage.created")} {DateHelper.prettyDateTime(DateHelper.toDate(task.data.dateCreated))} {Locale.label("tasks.taskPage.by")} {task.data.createdByLabel}
+          {Locale.label("tasks.taskPage.created")} {DateHelper.prettyDateTime(DateHelper.toDateTime(task.data.dateCreated))} {Locale.label("tasks.taskPage.by")} {task.data.createdByLabel}
         </Typography>
-        {task.data.dateClosed && <Typography sx={quiet} data-testid="task-closed-on">{Locale.label("tasks.taskPage.closedOn")} {DateHelper.prettyDateTime(DateHelper.toDate(task.data.dateClosed))}</Typography>}
+        {task.data.dateClosed && <Typography sx={quiet} data-testid="task-closed-on">{Locale.label("tasks.taskPage.closedOn")} {DateHelper.prettyDateTime(DateHelper.toDateTime(task.data.dateClosed))}</Typography>}
         <CustomSlot screenId="task.overview" slot="header.badges" layout="row" context={slotContext} />
       </Stack>
       <RecordActions
