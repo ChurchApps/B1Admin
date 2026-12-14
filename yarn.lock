@@ -376,9 +376,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/apphelper@npm:1.17.1":
-  version: 1.17.1
-  resolution: "@churchapps/apphelper@npm:1.17.1"
+"@churchapps/apphelper@npm:1.17.2":
+  version: 1.17.2
+  resolution: "@churchapps/apphelper@npm:1.17.2"
   dependencies:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
@@ -432,13 +432,13 @@ __metadata:
       optional: true
     react-google-recaptcha:
       optional: true
-  checksum: 10c0/d8cb7dbe289a08ef0234ac6db6411347247dc60a283e809ed50da567323ed25f9c7e62813b7fb68317577c46eae438bfd7fcea9c10b70ee5cc8c25c9231c5bfa
+  checksum: 10c0/80caa1a7816b599e06f4f0a1b46f519f03043c75a8c3b34d77048f0448d0b7d73ae1d36f299ea581c7b8ba02b1e111d537cf3990b7a3959d84485dd029ebcb22
   languageName: node
   linkType: hard
 
-"@churchapps/apphelper@patch:@churchapps/apphelper@npm%3A1.17.1#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch":
-  version: 1.17.1
-  resolution: "@churchapps/apphelper@patch:@churchapps/apphelper@npm%3A1.17.1#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch::version=1.17.1&hash=5e3ac3"
+"@churchapps/apphelper@patch:@churchapps/apphelper@npm%3A1.17.2#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch":
+  version: 1.17.2
+  resolution: "@churchapps/apphelper@patch:@churchapps/apphelper@npm%3A1.17.2#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch::version=1.17.2&hash=5e3ac3"
   dependencies:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
@@ -492,7 +492,7 @@ __metadata:
       optional: true
     react-google-recaptcha:
       optional: true
-  checksum: 10c0/77633871bece5aba85eeb519ed4007974da164d5b3c97b191cf0a7f61ba27bcac385332636fe2fce168e6c0366def731868bae9f85bc645af2bd47cac68634be
+  checksum: 10c0/a6c0a28c02ab51f5b606ded6d8b204d4d0df9f361ae75f10c49ba8141f56f8c6175fa178a715d3b64581a6b8f3e0f9e9f3654ed581b0473437566a5ab4284bdf
   languageName: node
   linkType: hard
 
@@ -2556,7 +2556,7 @@ __metadata:
   resolution: "b1admin@workspace:."
   dependencies:
     "@babel/core": "npm:^8.0.1"
-    "@churchapps/apphelper": "patch:@churchapps/apphelper@npm%3A1.17.1#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch"
+    "@churchapps/apphelper": "patch:@churchapps/apphelper@npm%3A1.17.2#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch"
     "@churchapps/content-providers": "npm:^0.18.4"
     "@churchapps/customizations": "npm:^0.1.0"
     "@churchapps/helpers": "npm:^2.18.2"
