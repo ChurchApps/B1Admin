@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Scegli file",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Proporzioni",
+    "batchDone": "Fatto",
     "confirmDelete": "Conferma eliminazione",
     "freeForm": "Forma libera",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Alcune foto non sono state caricate.",
+    "statusFailed": "Non riuscito",
+    "statusUploaded": "Caricata",
+    "statusUploading": "Caricamento",
+    "statusWaiting": "In attesa",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Elaborazione dell'immagine completata, ma il caricamento non è riuscito. L'API potrebbe non essere disponibile in questo ambiente."
+    "uploadError": "Elaborazione dell'immagine completata, ma il caricamento non è riuscito. L'API potrebbe non essere disponibile in questo ambiente.",
+    "uploadSeveral": "Carica più foto",
+    "uploadSeveralHint": "Scegli più foto per caricarle tutte insieme. Ognuna viene adattata alla forma sopra.",
+    "uploadingCount": "Caricamento di {n} di {total} foto"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Elenco",
       "tileLayoutScroll": "Riga scorrevole",
       "tileLayoutTitle": "Riquadri della schermata iniziale",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Aggiungi il nome della chiesa alle immagini condivise del Versetto del giorno",
+      "votdChurchNameHelp": "Quando qualcuno condivide o scarica l'immagine dall'app o dal tuo sito web, il nome della tua chiesa viene aggiunto in basso.",
+      "votdTitle": "Versetto del Giorno"
     },
     "checkInPage": {
       "addToGroup": "Aggiungi i nuovi ospiti al gruppo",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Centro",
+      "alignDefault": "Predefinito",
+      "alignLeft": "Sinistra",
+      "alignRight": "Destra",
+      "alignment": "Allineamento",
+      "chooseIcon": "Scegli icona",
+      "noIcon": "Nessuna icona",
+      "secondButton": "Secondo pulsante (facoltativo)",
+      "secondButtonHint": "Mostrato accanto al primo pulsante, con lo stesso colore e la stessa forma.",
+      "shape": "Forma",
+      "shapeDefault": "Predefinito del tema",
+      "shapePill": "Pillola",
+      "shapeRounded": "Arrotondato",
+      "shapeSquare": "Quadrato",
+      "textOnly": "Solo testo"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Calendario Curato",
       "display": "Visualizzazione",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Spazio vuoto"
     },
     "elementEdit": {
+      "cssClass": "Classe CSS",
+      "cssClassHint": "Nomi di classe separati da spazi che puoi definire nel CSS personalizzato.",
       "enableLightbox": "Abilita Lightbox",
+      "groupAdvanced": "Avanzate",
       "groupAnimation": "Animazione",
       "groupContent": "Contenuto",
       "groupStyle": "Stile"
@@ -5999,6 +6032,8 @@
       "columnsError": "La somma delle colonne deve essere pari a 12",
       "columnsHelper": "I numeri rappresentano dodicesimi di pagina.",
       "commonOptions": "Opzioni comuni",
+      "equalColumns": "Rendi tutte le colonne della stessa larghezza",
+      "fifths": "Quinti",
       "halves": "Metà",
       "hideMobileOrder": "Nascondi ordine mobile",
       "hideMobileSizes": "Nascondi dimensioni mobili",
@@ -6063,12 +6098,17 @@
       "convertTo": "Converti in",
       "convertToBlock": "Converti in blocco",
       "convertToBlockPrompt": "Sei sicuro di voler copiare questa sezione e tutto il suo contenuto in un blocco?",
+      "cssClass": "Classe CSS",
+      "dividerAccentColor": "Colore della linea di accento",
       "dividerBottom": "Divisore inferiore",
       "dividerColor": "Colore",
       "dividerFlip": "Capovolgi orizzontalmente",
       "dividerHeight": "Altezza",
       "dividerNone": "Nessuno",
       "dividerShape": "Forma",
+      "dividerStyle": "Stile",
+      "dividerStyleFill": "Forma piena",
+      "dividerStyleLines": "Linee",
       "dividerTop": "Divisore superiore",
       "divider_curve": "Curva",
       "divider_peaks": "Picchi",

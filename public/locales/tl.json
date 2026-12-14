@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Pumili ng mga File",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Aspect Ratio",
+    "batchDone": "Tapos na",
     "confirmDelete": "Kumpirmahin ang Pagtanggal",
     "freeForm": "Libreng Form",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Hindi na-upload ang ilang larawan.",
+    "statusFailed": "Nabigo",
+    "statusUploaded": "Na-upload",
+    "statusUploading": "Nag-a-upload",
+    "statusWaiting": "Naghihintay",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Nakumpleto ang pagproseso ng larawan, ngunit nabigo ang pag-upload. Maaaring hindi available ang API sa environment na ito."
+    "uploadError": "Nakumpleto ang pagproseso ng larawan, ngunit nabigo ang pag-upload. Maaaring hindi available ang API sa environment na ito.",
+    "uploadSeveral": "Mag-upload ng Ilang Larawan",
+    "uploadSeveralHint": "Pumili ng ilang larawan para i-upload ang lahat nang sabay-sabay. Iniaangkop ang bawat isa sa hugis sa itaas.",
+    "uploadingCount": "Ina-upload ang {n} sa {total} na larawan"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Listahan",
       "tileLayoutScroll": "Nag-i-scroll na hilera",
       "tileLayoutTitle": "Mga tile sa home screen",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Idagdag ang pangalan ng simbahan sa mga ibinahaging larawan ng Talata ng Araw",
+      "votdChurchNameHelp": "Kapag may nagbahagi o nag-download ng larawan mula sa app o sa inyong website, idinadagdag ang pangalan ng inyong simbahan sa ibaba.",
+      "votdTitle": "Talata ng Araw"
     },
     "checkInPage": {
       "addToGroup": "Idagdag ang mga bagong bisita sa grupo",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Gitna",
+      "alignDefault": "Default",
+      "alignLeft": "Kaliwa",
+      "alignRight": "Kanan",
+      "alignment": "Pagkakahanay",
+      "chooseIcon": "Pumili ng icon",
+      "noIcon": "Walang icon",
+      "secondButton": "Ikalawang button (opsyonal)",
+      "secondButtonHint": "Ipinapakita sa tabi ng unang button, na may parehong kulay at hugis.",
+      "shape": "Hugis",
+      "shapeDefault": "Default ng tema",
+      "shapePill": "Pill",
+      "shapeRounded": "Bilugan",
+      "shapeSquare": "Parisukat",
+      "textOnly": "Teksto lamang"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Curated Calendar",
       "display": "Display",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Puwang"
     },
     "elementEdit": {
+      "cssClass": "CSS class",
+      "cssClassHint": "Mga pangalan ng class na pinaghihiwalay ng espasyo na maaari mong i-style sa Custom CSS.",
       "enableLightbox": "Paganahin ang Lightbox",
+      "groupAdvanced": "Advanced",
       "groupAnimation": "Animation",
       "groupContent": "Nilalaman",
       "groupStyle": "Istilo"
@@ -5999,6 +6032,8 @@
       "columnsError": "Ang mga haligi ay dapat magdagdag ng hanggang sa 12",
       "columnsHelper": "Ang mga numero ay kumakatawan sa labindalawang bahagi ng pahina.",
       "commonOptions": "Karaniwang mga pagpipilian",
+      "equalColumns": "Gawing pare-pareho ang lapad ng lahat ng column",
+      "fifths": "Ikalimang bahagi",
       "halves": "Halves",
       "hideMobileOrder": "Itago ang mobile order",
       "hideMobileSizes": "Itago ang mga laki ng mobile",
@@ -6063,12 +6098,17 @@
       "convertTo": "I-convert sa",
       "convertToBlock": "I-convert sa Block",
       "convertToBlockPrompt": "Sigurado ka bang gusto mong kopyahin ang section na ito at lahat ng nilalaman nito sa isang block?",
+      "cssClass": "CSS class",
+      "dividerAccentColor": "Kulay ng accent na linya",
       "dividerBottom": "Divider sa Ibaba",
       "dividerColor": "Kulay",
       "dividerFlip": "I-flip nang Pahalang",
       "dividerHeight": "Taas",
       "dividerNone": "Wala",
       "dividerShape": "Hugis",
+      "dividerStyle": "Istilo",
+      "dividerStyleFill": "Punong hugis",
+      "dividerStyleLines": "Mga linya",
       "dividerTop": "Divider sa Itaas",
       "divider_curve": "Kurba",
       "divider_peaks": "Mga Tuktok",

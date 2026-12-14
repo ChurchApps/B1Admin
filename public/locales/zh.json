@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "选择文件",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "宽高比",
+    "batchDone": "完成",
     "confirmDelete": "确认删除",
     "freeForm": "自由形式",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "部分照片无法上传。",
+    "statusFailed": "失败",
+    "statusUploaded": "已上传",
+    "statusUploading": "上传中",
+    "statusWaiting": "等待中",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "图片处理已完成，但上传失败。此环境中可能无法使用该 API。"
+    "uploadError": "图片处理已完成，但上传失败。此环境中可能无法使用该 API。",
+    "uploadSeveral": "上传多张照片",
+    "uploadSeveralHint": "选择多张照片一次性全部上传。每张照片都会适配上方的形状。",
+    "uploadingCount": "正在上传第 {n} 张，共 {total} 张照片"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "列表",
       "tileLayoutScroll": "滚动行",
       "tileLayoutTitle": "主屏幕磁贴",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "在分享的每日经文图片上添加教会名称",
+      "votdChurchNameHelp": "当有人从应用或您的网站分享或下载图片时，您的教会名称会添加在底部。",
+      "votdTitle": "每日金句"
     },
     "checkInPage": {
       "addToGroup": "将新访客添加到小组",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "居中",
+      "alignDefault": "默认",
+      "alignLeft": "左对齐",
+      "alignRight": "右对齐",
+      "alignment": "对齐方式",
+      "chooseIcon": "选择图标",
+      "noIcon": "无图标",
+      "secondButton": "第二个按钮（可选）",
+      "secondButtonHint": "显示在第一个按钮旁边，颜色和形状相同。",
+      "shape": "形状",
+      "shapeDefault": "主题默认",
+      "shapePill": "胶囊形",
+      "shapeRounded": "圆角",
+      "shapeSquare": "方形",
+      "textOnly": "仅文本"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "精选日历",
       "display": "显示方式",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "空白"
     },
     "elementEdit": {
+      "cssClass": "CSS 类",
+      "cssClassHint": "以空格分隔的类名，可在自定义 CSS 中设置样式。",
       "enableLightbox": "启用灯箱",
+      "groupAdvanced": "高级",
       "groupAnimation": "动画",
       "groupContent": "内容",
       "groupStyle": "样式"
@@ -5999,6 +6032,8 @@
       "columnsError": "列的总和必须达到 12",
       "columnsHelper": "数字表示页面的十二分之一。",
       "commonOptions": "常用选项",
+      "equalColumns": "使所有列宽度相同",
+      "fifths": "五等分",
       "halves": "一半",
       "hideMobileOrder": "隐藏手机订单",
       "hideMobileSizes": "隐藏手机尺寸",
@@ -6063,12 +6098,17 @@
       "convertTo": "转换为",
       "convertToBlock": "转换为块",
       "convertToBlockPrompt": "您确定要将此部分及其所有内容复制到一个区块中吗？",
+      "cssClass": "CSS 类",
+      "dividerAccentColor": "强调线颜色",
       "dividerBottom": "底部分隔线",
       "dividerColor": "颜色",
       "dividerFlip": "水平翻转",
       "dividerHeight": "高度",
       "dividerNone": "无",
       "dividerShape": "形状",
+      "dividerStyle": "样式",
+      "dividerStyleFill": "填充形状",
+      "dividerStyleLines": "线条",
       "dividerTop": "顶部分隔线",
       "divider_curve": "曲线",
       "divider_peaks": "尖峰",

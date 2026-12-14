@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Pilih File",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Rasio Aspek",
+    "batchDone": "Selesai",
     "confirmDelete": "Konfirmasi Hapus",
     "freeForm": "Bebas",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Beberapa foto tidak dapat diunggah.",
+    "statusFailed": "Gagal",
+    "statusUploaded": "Terunggah",
+    "statusUploading": "Mengunggah",
+    "statusWaiting": "Menunggu",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Pemrosesan gambar selesai, tetapi unggahan gagal. API mungkin tidak tersedia di lingkungan ini."
+    "uploadError": "Pemrosesan gambar selesai, tetapi unggahan gagal. API mungkin tidak tersedia di lingkungan ini.",
+    "uploadSeveral": "Unggah Beberapa Foto",
+    "uploadSeveralHint": "Pilih beberapa foto untuk mengunggah semuanya sekaligus. Masing-masing disesuaikan dengan bentuk di atas.",
+    "uploadingCount": "Mengunggah {n} dari {total} foto"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Daftar",
       "tileLayoutScroll": "Baris bergulir",
       "tileLayoutTitle": "Ubin layar beranda",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Tambahkan nama gereja ke gambar Ayat Hari Ini yang dibagikan",
+      "votdChurchNameHelp": "Saat seseorang membagikan atau mengunduh gambar dari aplikasi atau situs web Anda, nama gereja Anda ditambahkan di bagian bawah.",
+      "votdTitle": "Ayat Hari Ini"
     },
     "checkInPage": {
       "addToGroup": "Tambahkan tamu baru ke grup",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Tengah",
+      "alignDefault": "Bawaan",
+      "alignLeft": "Kiri",
+      "alignRight": "Kanan",
+      "alignment": "Perataan",
+      "chooseIcon": "Pilih ikon",
+      "noIcon": "Tanpa ikon",
+      "secondButton": "Tombol kedua (opsional)",
+      "secondButtonHint": "Ditampilkan di samping tombol pertama, dengan warna dan bentuk yang sama.",
+      "shape": "Bentuk",
+      "shapeDefault": "Bawaan tema",
+      "shapePill": "Pil",
+      "shapeRounded": "Membulat",
+      "shapeSquare": "Persegi",
+      "textOnly": "Teks saja"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kalender Terkurasi",
       "display": "Tampilan",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Ruang Kosong"
     },
     "elementEdit": {
+      "cssClass": "Kelas CSS",
+      "cssClassHint": "Nama kelas yang dipisahkan spasi yang dapat Anda beri gaya di CSS Kustom.",
       "enableLightbox": "Aktifkan Lightbox",
+      "groupAdvanced": "Lanjutan",
       "groupAnimation": "Animasi",
       "groupContent": "Konten",
       "groupStyle": "Gaya"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Buat semua kolom sama lebar",
+      "fifths": "Perlima",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Konversi ke Blok",
       "convertToBlockPrompt": "Apakah Anda yakin ingin menyalin bagian ini dan semua kontennya ke sebuah blok?",
+      "cssClass": "Kelas CSS",
+      "dividerAccentColor": "Warna garis aksen",
       "dividerBottom": "Pembatas Bawah",
       "dividerColor": "Warna",
       "dividerFlip": "Balik Horizontal",
       "dividerHeight": "Tinggi",
       "dividerNone": "Tidak Ada",
       "dividerShape": "Bentuk",
+      "dividerStyle": "Gaya",
+      "dividerStyleFill": "Bentuk terisi",
+      "dividerStyleLines": "Garis",
       "dividerTop": "Pembatas Atas",
       "divider_curve": "Lengkung",
       "divider_peaks": "Puncak",

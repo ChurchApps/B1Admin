@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Вибрати файли",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Співвідношення сторін",
+    "batchDone": "Готово",
     "confirmDelete": "Підтвердити видалення",
     "freeForm": "Довільна форма",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Деякі фотографії не вдалося завантажити.",
+    "statusFailed": "Помилка",
+    "statusUploaded": "Завантажено",
+    "statusUploading": "Завантаження",
+    "statusWaiting": "Очікування",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Обробку зображення завершено, але завантаження не вдалося. Можливо, у цьому середовищі API недоступний."
+    "uploadError": "Обробку зображення завершено, але завантаження не вдалося. Можливо, у цьому середовищі API недоступний.",
+    "uploadSeveral": "Завантажити кілька фото",
+    "uploadSeveralHint": "Виберіть кілька фотографій, щоб завантажити їх усі одразу. Кожну буде припасовано до форми вище.",
+    "uploadingCount": "Завантаження {n} з {total} фото"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Список",
       "tileLayoutScroll": "Прокручуваний ряд",
       "tileLayoutTitle": "Плитки головного екрана",
-      "title": "B1 Мобільний"
+      "title": "B1 Мобільний",
+      "votdChurchName": "Додавати назву церкви до зображень «Вірш дня», якими діляться",
+      "votdChurchNameHelp": "Коли хтось ділиться зображенням або завантажує його із застосунку чи вашого сайту, унизу додається назва вашої церкви.",
+      "votdTitle": "Вірш дня"
     },
     "checkInPage": {
       "addToGroup": "Додавати нових гостей до групи",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "По центру",
+      "alignDefault": "Типово",
+      "alignLeft": "Ліворуч",
+      "alignRight": "Праворуч",
+      "alignment": "Вирівнювання",
+      "chooseIcon": "Вибрати значок",
+      "noIcon": "Без значка",
+      "secondButton": "Друга кнопка (необов'язково)",
+      "secondButtonHint": "Відображається поруч із першою кнопкою, того ж кольору й форми.",
+      "shape": "Форма",
+      "shapeDefault": "Типово для теми",
+      "shapePill": "Пігулка",
+      "shapeRounded": "Заокруглена",
+      "shapeSquare": "Квадратна",
+      "textOnly": "Лише текст"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Курований календар",
       "display": "Відображення",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Порожній простір"
     },
     "elementEdit": {
+      "cssClass": "CSS-клас",
+      "cssClassHint": "Назви класів через пробіл, які можна стилізувати у власному CSS.",
       "enableLightbox": "Увімкнути Lightbox",
+      "groupAdvanced": "Додатково",
       "groupAnimation": "Анімація",
       "groupContent": "Вміст",
       "groupStyle": "Стиль"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Зробити всі стовпці однакової ширини",
+      "fifths": "П'яті частини",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Перетворити на блок",
       "convertToBlockPrompt": "Ви впевнені, що хочете скопіювати цю секцію та весь її вміст у блок?",
+      "cssClass": "CSS-клас",
+      "dividerAccentColor": "Колір акцентної лінії",
       "dividerBottom": "Нижній розділювач",
       "dividerColor": "Колір",
       "dividerFlip": "Віддзеркалити горизонтально",
       "dividerHeight": "Висота",
       "dividerNone": "Немає",
       "dividerShape": "Форма",
+      "dividerStyle": "Стиль",
+      "dividerStyleFill": "Заповнена фігура",
+      "dividerStyleLines": "Лінії",
       "dividerTop": "Верхній розділювач",
       "divider_curve": "Вигин",
       "divider_peaks": "Піки",

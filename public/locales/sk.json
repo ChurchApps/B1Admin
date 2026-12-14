@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Vybrať súbory",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Pomer strán",
+    "batchDone": "Hotovo",
     "confirmDelete": "Potvrdiť odstránenie",
     "freeForm": "Voľný formát",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Niektoré fotky sa nepodarilo nahrať.",
+    "statusFailed": "Zlyhalo",
+    "statusUploaded": "Nahrané",
+    "statusUploading": "Nahrávanie",
+    "statusWaiting": "Čaká",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Spracovanie obrázka bolo dokončené, ale nahrávanie zlyhalo. API nemusí byť v tomto prostredí dostupné."
+    "uploadError": "Spracovanie obrázka bolo dokončené, ale nahrávanie zlyhalo. API nemusí byť v tomto prostredí dostupné.",
+    "uploadSeveral": "Nahrať viac fotiek",
+    "uploadSeveralHint": "Vyberte viac fotiek a nahrajte ich všetky naraz. Každá sa prispôsobí tvaru vyššie.",
+    "uploadingCount": "Nahráva sa {n} z {total} fotiek"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Zoznam",
       "tileLayoutScroll": "Posúvací rad",
       "tileLayoutTitle": "Dlaždice domovskej obrazovky",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Pridať názov cirkvi do zdieľaných obrázkov Verša dňa",
+      "votdChurchNameHelp": "Keď niekto zdieľa alebo stiahne obrázok z aplikácie alebo vašej webovej stránky, názov vašej cirkvi sa pridá dole.",
+      "votdTitle": "Verš dňa"
     },
     "checkInPage": {
       "addToGroup": "Pridať nových hostí do skupiny",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Na stred",
+      "alignDefault": "Predvolené",
+      "alignLeft": "Vľavo",
+      "alignRight": "Vpravo",
+      "alignment": "Zarovnanie",
+      "chooseIcon": "Vybrať ikonu",
+      "noIcon": "Bez ikony",
+      "secondButton": "Druhé tlačidlo (voliteľné)",
+      "secondButtonHint": "Zobrazí sa vedľa prvého tlačidla v rovnakej farbe a tvare.",
+      "shape": "Tvar",
+      "shapeDefault": "Predvolené témy",
+      "shapePill": "Pilulka",
+      "shapeRounded": "Zaoblený",
+      "shapeSquare": "Hranatý",
+      "textOnly": "Iba text"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kurátorský kalendár",
       "display": "Zobrazenie",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Prázdne miesto"
     },
     "elementEdit": {
+      "cssClass": "Trieda CSS",
+      "cssClassHint": "Názvy tried oddelené medzerami, ktoré môžete štýlovať vo vlastnom CSS.",
       "enableLightbox": "Povoliť Lightbox",
+      "groupAdvanced": "Rozšírené",
       "groupAnimation": "Animácia",
       "groupContent": "Obsah",
       "groupStyle": "Štýl"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Nastaviť všetkým stĺpcom rovnakú šírku",
+      "fifths": "Pätiny",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Previesť na blok",
       "convertToBlockPrompt": "Ste si istí, že chcete skopírovať túto sekciu a všetok jej obsah do bloku?",
+      "cssClass": "Trieda CSS",
+      "dividerAccentColor": "Farba zvýrazňujúcej čiary",
       "dividerBottom": "Dolný oddeľovač",
       "dividerColor": "Farba",
       "dividerFlip": "Preklopiť vodorovne",
       "dividerHeight": "Výška",
       "dividerNone": "Žiadny",
       "dividerShape": "Tvar",
+      "dividerStyle": "Štýl",
+      "dividerStyleFill": "Vyplnený tvar",
+      "dividerStyleLines": "Čiary",
       "dividerTop": "Horný oddeľovač",
       "divider_curve": "Krivka",
       "divider_peaks": "Vrcholy",

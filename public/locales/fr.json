@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Choisir des fichiers",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Ratio d'aspect",
+    "batchDone": "Terminé",
     "confirmDelete": "Confirmer la suppression",
     "freeForm": "Forme libre",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Certaines photos n'ont pas pu être téléversées.",
+    "statusFailed": "Échec",
+    "statusUploaded": "Téléversée",
+    "statusUploading": "Téléversement",
+    "statusWaiting": "En attente",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Le traitement de l'image est terminé, mais le téléversement a échoué. L'API pourrait ne pas être disponible dans cet environnement."
+    "uploadError": "Le traitement de l'image est terminé, mais le téléversement a échoué. L'API pourrait ne pas être disponible dans cet environnement.",
+    "uploadSeveral": "Téléverser plusieurs photos",
+    "uploadSeveralHint": "Choisissez plusieurs photos pour les téléverser toutes en même temps. Chacune est ajustée à la forme ci-dessus.",
+    "uploadingCount": "Téléversement de {n} sur {total} photos"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Liste",
       "tileLayoutScroll": "Rangée défilante",
       "tileLayoutTitle": "Tuiles de l'écran d'accueil",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Ajouter le nom de l'église aux images partagées du Verset du jour",
+      "votdChurchNameHelp": "Lorsque quelqu'un partage ou télécharge l'image depuis l'application ou votre site web, le nom de votre église est ajouté en bas.",
+      "votdTitle": "Verset du jour"
     },
     "checkInPage": {
       "addToGroup": "Ajouter les nouveaux invités au groupe",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Centre",
+      "alignDefault": "Par défaut",
+      "alignLeft": "Gauche",
+      "alignRight": "Droite",
+      "alignment": "Alignement",
+      "chooseIcon": "Choisir une icône",
+      "noIcon": "Aucune icône",
+      "secondButton": "Second bouton (facultatif)",
+      "secondButtonHint": "Affiché à côté du premier bouton, avec la même couleur et la même forme.",
+      "shape": "Forme",
+      "shapeDefault": "Par défaut du thème",
+      "shapePill": "Pilule",
+      "shapeRounded": "Arrondi",
+      "shapeSquare": "Carré",
+      "textOnly": "Texte seul"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Calendrier sélectionné",
       "display": "Affichage",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Espace blanc"
     },
     "elementEdit": {
+      "cssClass": "Classe CSS",
+      "cssClassHint": "Noms de classes séparés par des espaces que vous pouvez styliser dans le CSS personnalisé.",
       "enableLightbox": "Activer la boîte lumineuse",
+      "groupAdvanced": "Avancé",
       "groupAnimation": "Animation",
       "groupContent": "Contenu",
       "groupStyle": "Style"
@@ -5999,6 +6032,8 @@
       "columnsError": "Les colonnes doivent totaliser 12",
       "columnsHelper": "Les nombres représentent des douzièmes de page.",
       "commonOptions": "Options communes",
+      "equalColumns": "Donner la même largeur à toutes les colonnes",
+      "fifths": "Cinquièmes",
       "halves": "Moitiés",
       "hideMobileOrder": "Masquer la commande mobile",
       "hideMobileSizes": "Masquer les tailles mobiles",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convertir en",
       "convertToBlock": "Convertir en bloc",
       "convertToBlockPrompt": "Êtes-vous sûr de vouloir copier cette section et tout son contenu dans un bloc ?",
+      "cssClass": "Classe CSS",
+      "dividerAccentColor": "Couleur de la ligne d'accent",
       "dividerBottom": "Séparateur du bas",
       "dividerColor": "Couleur",
       "dividerFlip": "Retourner horizontalement",
       "dividerHeight": "Hauteur",
       "dividerNone": "Aucun",
       "dividerShape": "Forme",
+      "dividerStyle": "Style",
+      "dividerStyleFill": "Forme pleine",
+      "dividerStyleLines": "Lignes",
       "dividerTop": "Séparateur du haut",
       "divider_curve": "Courbe",
       "divider_peaks": "Pics",

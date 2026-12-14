@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Datei auswählen",
+    "chooseFiles": "Dateien auswählen",
     "quotaExceeded": "Kontingent überschritten",
     "uploadFailed": "Upload fehlgeschlagen"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Seitenverhältnis",
+    "batchDone": "Fertig",
     "confirmDelete": "Löschen bestätigen",
     "freeForm": "Freie Form",
     "gallery": "Gallerie",
     "galleryImage": "Galleriefoto",
     "selectAPhoto": "Foto auswählen",
     "selectImage": "Bild auswählen",
+    "someFailed": "Einige Fotos konnten nicht hochgeladen werden.",
+    "statusFailed": "Fehlgeschlagen",
+    "statusUploaded": "Hochgeladen",
+    "statusUploading": "Wird hochgeladen",
+    "statusWaiting": "Wartet",
     "stockPhotos": "Stockfotos",
     "upload": "Hochladen",
-    "uploadError": "Bildverarbeitung abgeschlossen, aber der Upload ist fehlgeschlagen. Die API ist in dieser Umgebung möglicherweise nicht verfügbar."
+    "uploadError": "Bildverarbeitung abgeschlossen, aber der Upload ist fehlgeschlagen. Die API ist in dieser Umgebung möglicherweise nicht verfügbar.",
+    "uploadSeveral": "Mehrere Fotos hochladen",
+    "uploadSeveralHint": "Wählen Sie mehrere Fotos aus, um sie alle auf einmal hochzuladen. Jedes wird an die obige Form angepasst.",
+    "uploadingCount": "{n} von {total} Fotos werden hochgeladen"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Liste",
       "tileLayoutScroll": "Scroll-Ansicht",
       "tileLayoutTitle": "Layout des Startbildschirms",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Gemeindenamen zu geteilten Bildern des Verses des Tages hinzufügen",
+      "votdChurchNameHelp": "Wenn jemand das Bild aus der App oder von Ihrer Website teilt oder herunterlädt, wird der Name Ihrer Gemeinde unten hinzugefügt.",
+      "votdTitle": "Vers des Tages"
     },
     "checkInPage": {
       "addToGroup": "Zur Gruppe hinzufügen",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Komma-getrennt",
       "title": "Titel"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Mitte",
+      "alignDefault": "Standard",
+      "alignLeft": "Links",
+      "alignRight": "Rechts",
+      "alignment": "Ausrichtung",
+      "chooseIcon": "Symbol auswählen",
+      "noIcon": "Kein Symbol",
+      "secondButton": "Zweite Schaltfläche (optional)",
+      "secondButtonHint": "Wird neben der ersten Schaltfläche angezeigt, mit derselben Farbe und Form.",
+      "shape": "Form",
+      "shapeDefault": "Theme-Standard",
+      "shapePill": "Pille",
+      "shapeRounded": "Abgerundet",
+      "shapeSquare": "Eckig",
+      "textOnly": "Nur Text"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kuratierter Kalender",
       "display": "Anzeige",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Leerraum"
     },
     "elementEdit": {
+      "cssClass": "CSS-Klasse",
+      "cssClassHint": "Durch Leerzeichen getrennte Klassennamen, die Sie im benutzerdefinierten CSS gestalten können.",
       "enableLightbox": "Lightbox aktivieren",
+      "groupAdvanced": "Erweitert",
       "groupAnimation": "Animation",
       "groupContent": "Inhalt",
       "groupStyle": "Stil"
@@ -5999,6 +6032,8 @@
       "columnsError": "Spalten müssen sich zu 12 addieren",
       "columnsHelper": "Zahlen stellen Zwölftel der Seite dar.",
       "commonOptions": "Allgemeine Optionen",
+      "equalColumns": "Alle Spalten gleich breit machen",
+      "fifths": "Fünftel",
       "halves": "Hälften",
       "hideMobileOrder": "Mobile Reihenfolge ausblenden",
       "hideMobileSizes": "Mobile Größen ausblenden",
@@ -6063,12 +6098,17 @@
       "convertTo": "Konvertieren in",
       "convertToBlock": "In Block umwandeln",
       "convertToBlockPrompt": "Möchten Sie diesen Abschnitt und seinen gesamten Inhalt wirklich in einen Block kopieren?",
+      "cssClass": "CSS-Klasse",
+      "dividerAccentColor": "Farbe der Akzentlinie",
       "dividerBottom": "Unterer Trenner",
       "dividerColor": "Farbe",
       "dividerFlip": "Horizontal spiegeln",
       "dividerHeight": "Höhe",
       "dividerNone": "Keine",
       "dividerShape": "Form",
+      "dividerStyle": "Stil",
+      "dividerStyleFill": "Gefüllte Form",
+      "dividerStyleLines": "Linien",
       "dividerTop": "Oberer Trenner",
       "divider_curve": "Kurve",
       "divider_peaks": "Zacken",

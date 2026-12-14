@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Vybrat soubory",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Poměr stran",
+    "batchDone": "Hotovo",
     "confirmDelete": "Potvrdit smazání",
     "freeForm": "Volný formát",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Některé fotky se nepodařilo nahrát.",
+    "statusFailed": "Selhalo",
+    "statusUploaded": "Nahráno",
+    "statusUploading": "Nahrávání",
+    "statusWaiting": "Čeká",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Zpracování obrázku bylo dokončeno, ale nahrání selhalo. Rozhraní API nemusí být v tomto prostředí dostupné."
+    "uploadError": "Zpracování obrázku bylo dokončeno, ale nahrání selhalo. Rozhraní API nemusí být v tomto prostředí dostupné.",
+    "uploadSeveral": "Nahrát více fotek",
+    "uploadSeveralHint": "Vyberte více fotek a nahrajte je všechny najednou. Každá se přizpůsobí tvaru výše.",
+    "uploadingCount": "Nahrávání {n} z {total} fotek"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Seznam",
       "tileLayoutScroll": "Posuvný řádek",
       "tileLayoutTitle": "Dlaždice domovské obrazovky",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Přidat název církve do sdílených obrázků Verše dne",
+      "votdChurchNameHelp": "Když někdo sdílí nebo stáhne obrázek z aplikace nebo vašeho webu, název vaší církve se přidá dole.",
+      "votdTitle": "Verš dne"
     },
     "checkInPage": {
       "addToGroup": "Přidat nové hosty do skupiny",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Na střed",
+      "alignDefault": "Výchozí",
+      "alignLeft": "Vlevo",
+      "alignRight": "Vpravo",
+      "alignment": "Zarovnání",
+      "chooseIcon": "Vybrat ikonu",
+      "noIcon": "Bez ikony",
+      "secondButton": "Druhé tlačítko (volitelné)",
+      "secondButtonHint": "Zobrazí se vedle prvního tlačítka ve stejné barvě a tvaru.",
+      "shape": "Tvar",
+      "shapeDefault": "Výchozí motivu",
+      "shapePill": "Pilulka",
+      "shapeRounded": "Zaoblený",
+      "shapeSquare": "Hranatý",
+      "textOnly": "Pouze text"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kurátorovaný kalendář",
       "display": "Zobrazení",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Volné místo"
     },
     "elementEdit": {
+      "cssClass": "Třída CSS",
+      "cssClassHint": "Názvy tříd oddělené mezerami, které můžete stylovat ve vlastním CSS.",
       "enableLightbox": "Povolit Lightbox",
+      "groupAdvanced": "Pokročilé",
       "groupAnimation": "Animace",
       "groupContent": "Obsah",
       "groupStyle": "Styl"
@@ -5999,6 +6032,8 @@
       "columnsError": "Sloupce musí dohromady dát 12",
       "columnsHelper": "Čísla představují dvanáctiny stránky.",
       "commonOptions": "Běžné možnosti",
+      "equalColumns": "Nastavit všem sloupcům stejnou šířku",
+      "fifths": "Pětiny",
       "halves": "Poloviny",
       "hideMobileOrder": "Skrýt mobilní pořadí",
       "hideMobileSizes": "Skrýt mobilní velikosti",
@@ -6063,12 +6098,17 @@
       "convertTo": "Převést na",
       "convertToBlock": "Převést na blok",
       "convertToBlockPrompt": "Jste si jisti, že chcete zkopírovat tuto sekci a všechen její obsah do bloku?",
+      "cssClass": "Třída CSS",
+      "dividerAccentColor": "Barva zvýrazňující čáry",
       "dividerBottom": "Dolní oddělovač",
       "dividerColor": "Barva",
       "dividerFlip": "Překlopit vodorovně",
       "dividerHeight": "Výška",
       "dividerNone": "Žádný",
       "dividerShape": "Tvar",
+      "dividerStyle": "Styl",
+      "dividerStyleFill": "Vyplněný tvar",
+      "dividerStyleLines": "Čáry",
       "dividerTop": "Horní oddělovač",
       "divider_curve": "Křivka",
       "divider_peaks": "Špičky",

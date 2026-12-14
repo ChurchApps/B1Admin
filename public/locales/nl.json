@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Bestanden kiezen",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Beeldverhouding",
+    "batchDone": "Klaar",
     "confirmDelete": "Verwijdering bevestigen",
     "freeForm": "Vrije vorm",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Sommige foto's konden niet worden geüpload.",
+    "statusFailed": "Mislukt",
+    "statusUploaded": "Geüpload",
+    "statusUploading": "Bezig met uploaden",
+    "statusWaiting": "Wachten",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Afbeeldingsverwerking voltooid, maar uploaden is mislukt. De API is mogelijk niet beschikbaar in deze omgeving."
+    "uploadError": "Afbeeldingsverwerking voltooid, maar uploaden is mislukt. De API is mogelijk niet beschikbaar in deze omgeving.",
+    "uploadSeveral": "Meerdere foto's uploaden",
+    "uploadSeveralHint": "Kies meerdere foto's om ze allemaal tegelijk te uploaden. Elke foto wordt aangepast aan de vorm hierboven.",
+    "uploadingCount": "{n} van {total} foto's uploaden"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Lijst",
       "tileLayoutScroll": "Scrollende rij",
       "tileLayoutTitle": "Tegels op startscherm",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Kerknaam toevoegen aan gedeelde afbeeldingen van de Tekst van de dag",
+      "votdChurchNameHelp": "Wanneer iemand de afbeelding deelt of downloadt vanuit de app of uw website, wordt de naam van uw kerk onderaan toegevoegd.",
+      "votdTitle": "Vers van de dag"
     },
     "checkInPage": {
       "addToGroup": "Nieuwe gasten aan groep toevoegen",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Midden",
+      "alignDefault": "Standaard",
+      "alignLeft": "Links",
+      "alignRight": "Rechts",
+      "alignment": "Uitlijning",
+      "chooseIcon": "Pictogram kiezen",
+      "noIcon": "Geen pictogram",
+      "secondButton": "Tweede knop (optioneel)",
+      "secondButtonHint": "Wordt naast de eerste knop getoond, met dezelfde kleur en vorm.",
+      "shape": "Vorm",
+      "shapeDefault": "Standaard van thema",
+      "shapePill": "Pil",
+      "shapeRounded": "Afgerond",
+      "shapeSquare": "Vierkant",
+      "textOnly": "Alleen tekst"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Samengestelde agenda",
       "display": "Weergave",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Witruimte"
     },
     "elementEdit": {
+      "cssClass": "CSS-klasse",
+      "cssClassHint": "Door spaties gescheiden klassenamen die u in aangepaste CSS kunt opmaken.",
       "enableLightbox": "Lightbox inschakelen",
+      "groupAdvanced": "Geavanceerd",
       "groupAnimation": "Animatie",
       "groupContent": "Inhoud",
       "groupStyle": "Stijl"
@@ -5999,6 +6032,8 @@
       "columnsError": "Kolommen moeten opgeteld 12 zijn",
       "columnsHelper": "Getallen vertegenwoordigen twaalfden van pagina.",
       "commonOptions": "Gemeenschappelijke opties",
+      "equalColumns": "Alle kolommen even breed maken",
+      "fifths": "Vijfden",
       "halves": "Helften",
       "hideMobileOrder": "Mobiele volgorde verbergen",
       "hideMobileSizes": "Mobiele maten verbergen",
@@ -6063,12 +6098,17 @@
       "convertTo": "Converteren naar",
       "convertToBlock": "Converteren naar blok",
       "convertToBlockPrompt": "Weet je zeker dat je deze sectie en alle inhoud naar een blok wilt kopiëren?",
+      "cssClass": "CSS-klasse",
+      "dividerAccentColor": "Kleur accentlijn",
       "dividerBottom": "Onderscheiding",
       "dividerColor": "Kleur",
       "dividerFlip": "Horizontaal spiegelen",
       "dividerHeight": "Hoogte",
       "dividerNone": "Geen",
       "dividerShape": "Vorm",
+      "dividerStyle": "Stijl",
+      "dividerStyleFill": "Gevulde vorm",
+      "dividerStyleLines": "Lijnen",
       "dividerTop": "Bovenscheiding",
       "divider_curve": "Curve",
       "divider_peaks": "Pieken",

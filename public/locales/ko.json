@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "파일 선택",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "가로세로 비율",
+    "batchDone": "완료",
     "confirmDelete": "삭제 확인",
     "freeForm": "자유 형식",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "일부 사진을 업로드하지 못했습니다.",
+    "statusFailed": "실패",
+    "statusUploaded": "업로드됨",
+    "statusUploading": "업로드 중",
+    "statusWaiting": "대기 중",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "이미지 처리는 완료되었지만 업로드에 실패했습니다. 이 환경에서는 API를 사용할 수 없을 수 있습니다."
+    "uploadError": "이미지 처리는 완료되었지만 업로드에 실패했습니다. 이 환경에서는 API를 사용할 수 없을 수 있습니다.",
+    "uploadSeveral": "여러 사진 업로드",
+    "uploadSeveralHint": "여러 사진을 선택해 한 번에 모두 업로드하세요. 각 사진은 위의 모양에 맞춰집니다.",
+    "uploadingCount": "사진 {total}장 중 {n}장 업로드 중"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "목록",
       "tileLayoutScroll": "스크롤 줄",
       "tileLayoutTitle": "홈 화면 타일",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "공유되는 오늘의 말씀 이미지에 교회 이름 추가",
+      "votdChurchNameHelp": "누군가 앱이나 웹사이트에서 이미지를 공유하거나 다운로드하면 하단에 교회 이름이 추가됩니다.",
+      "votdTitle": "오늘의 말씀"
     },
     "checkInPage": {
       "addToGroup": "새 손님을 그룹에 추가",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "가운데",
+      "alignDefault": "기본값",
+      "alignLeft": "왼쪽",
+      "alignRight": "오른쪽",
+      "alignment": "정렬",
+      "chooseIcon": "아이콘 선택",
+      "noIcon": "아이콘 없음",
+      "secondButton": "두 번째 버튼(선택 사항)",
+      "secondButtonHint": "첫 번째 버튼 옆에 같은 색상과 모양으로 표시됩니다.",
+      "shape": "모양",
+      "shapeDefault": "테마 기본값",
+      "shapePill": "알약형",
+      "shapeRounded": "둥근 모서리",
+      "shapeSquare": "사각형",
+      "textOnly": "텍스트만"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "선별된 달력",
       "display": "표시",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "여백"
     },
     "elementEdit": {
+      "cssClass": "CSS 클래스",
+      "cssClassHint": "사용자 지정 CSS에서 스타일을 지정할 수 있는 공백으로 구분된 클래스 이름입니다.",
       "enableLightbox": "라이트박스 활성화",
+      "groupAdvanced": "고급",
       "groupAnimation": "애니메이션",
       "groupContent": "콘텐츠",
       "groupStyle": "스타일"
@@ -5999,6 +6032,8 @@
       "columnsError": "열의 합은 최대 12개여야 합니다.",
       "columnsHelper": "숫자는 페이지의 12분의 1을 나타냅니다.",
       "commonOptions": "공통 옵션",
+      "equalColumns": "모든 열을 같은 너비로 만들기",
+      "fifths": "5등분",
       "halves": "반쪽",
       "hideMobileOrder": "모바일 주문 숨기기",
       "hideMobileSizes": "모바일 크기 숨기기",
@@ -6063,12 +6098,17 @@
       "convertTo": "변환",
       "convertToBlock": "블록으로 변환",
       "convertToBlockPrompt": "이 섹션과 모든 콘텐츠를 블록으로 복사하시겠습니까?",
+      "cssClass": "CSS 클래스",
+      "dividerAccentColor": "강조선 색상",
       "dividerBottom": "하단 구분선",
       "dividerColor": "색상",
       "dividerFlip": "좌우 반전",
       "dividerHeight": "높이",
       "dividerNone": "없음",
       "dividerShape": "모양",
+      "dividerStyle": "스타일",
+      "dividerStyleFill": "채워진 도형",
+      "dividerStyleLines": "선",
       "dividerTop": "상단 구분선",
       "divider_curve": "곡선",
       "divider_peaks": "피크",

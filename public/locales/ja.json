@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "ファイルを選択",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "アスペクト比",
+    "batchDone": "完了",
     "confirmDelete": "削除の確認",
     "freeForm": "フリーフォーム",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "一部の写真をアップロードできませんでした。",
+    "statusFailed": "失敗",
+    "statusUploaded": "アップロード済み",
+    "statusUploading": "アップロード中",
+    "statusWaiting": "待機中",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "画像処理は完了しましたが、アップロードに失敗しました。この環境ではAPIが利用できない可能性があります。"
+    "uploadError": "画像処理は完了しましたが、アップロードに失敗しました。この環境ではAPIが利用できない可能性があります。",
+    "uploadSeveral": "複数の写真をアップロード",
+    "uploadSeveralHint": "複数の写真を選択して一度にアップロードします。各写真は上の形に合わせて調整されます。",
+    "uploadingCount": "{total} 枚中 {n} 枚目をアップロード中"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "リスト",
       "tileLayoutScroll": "スクロール行",
       "tileLayoutTitle": "ホーム画面のタイル",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "共有される今日の聖句の画像に教会名を追加",
+      "votdChurchNameHelp": "アプリやウェブサイトから画像が共有またはダウンロードされると、下部に教会名が追加されます。",
+      "votdTitle": "今日の聖句"
     },
     "checkInPage": {
       "addToGroup": "新しいゲストをグループに追加",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "カンマ区切り",
       "title": "タイトル"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "中央",
+      "alignDefault": "デフォルト",
+      "alignLeft": "左",
+      "alignRight": "右",
+      "alignment": "配置",
+      "chooseIcon": "アイコンを選択",
+      "noIcon": "アイコンなし",
+      "secondButton": "2つ目のボタン(任意)",
+      "secondButtonHint": "1つ目のボタンの横に、同じ色と形で表示されます。",
+      "shape": "形",
+      "shapeDefault": "テーマのデフォルト",
+      "shapePill": "ピル型",
+      "shapeRounded": "角丸",
+      "shapeSquare": "四角",
+      "textOnly": "テキストのみ"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "キュレーションされたカレンダー",
       "display": "表示",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "余白"
     },
     "elementEdit": {
+      "cssClass": "CSSクラス",
+      "cssClassHint": "カスタムCSSでスタイルを設定できる、スペース区切りのクラス名。",
       "enableLightbox": "ライトボックスを有効にする",
+      "groupAdvanced": "詳細設定",
       "groupAnimation": "アニメーション",
       "groupContent": "コンテンツ",
       "groupStyle": "スタイル"
@@ -5999,6 +6032,8 @@
       "columnsError": "列の合計は 12 になる必要があります",
       "columnsHelper": "数値はページ幅の 12 分の 1 を表します。",
       "commonOptions": "よく使う設定",
+      "equalColumns": "すべての列を同じ幅にする",
+      "fifths": "5分割",
       "halves": "2 分割",
       "hideMobileOrder": "モバイルの並び順を隠す",
       "hideMobileSizes": "モバイルの幅を隠す",
@@ -6063,12 +6098,17 @@
       "convertTo": "変換先",
       "convertToBlock": "ブロックに変換",
       "convertToBlockPrompt": "このセクションとそのすべてのコンテンツをブロックにコピーしますか？",
+      "cssClass": "CSSクラス",
+      "dividerAccentColor": "アクセント線の色",
       "dividerBottom": "下部の区切り",
       "dividerColor": "色",
       "dividerFlip": "左右反転",
       "dividerHeight": "高さ",
       "dividerNone": "なし",
       "dividerShape": "形状",
+      "dividerStyle": "スタイル",
+      "dividerStyleFill": "塗りつぶし図形",
+      "dividerStyleLines": "線",
       "dividerTop": "上部の区切り",
       "divider_curve": "カーブ",
       "divider_peaks": "山型",

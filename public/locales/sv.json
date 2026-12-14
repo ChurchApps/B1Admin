@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Välj filer",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Bildförhållande",
+    "batchDone": "Klar",
     "confirmDelete": "Bekräfta borttagning",
     "freeForm": "Friformat",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Vissa foton kunde inte laddas upp.",
+    "statusFailed": "Misslyckades",
+    "statusUploaded": "Uppladdad",
+    "statusUploading": "Laddar upp",
+    "statusWaiting": "Väntar",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Bildbehandlingen slutfördes, men uppladdningen misslyckades. API:et kanske inte är tillgängligt i denna miljö."
+    "uploadError": "Bildbehandlingen slutfördes, men uppladdningen misslyckades. API:et kanske inte är tillgängligt i denna miljö.",
+    "uploadSeveral": "Ladda upp flera foton",
+    "uploadSeveralHint": "Välj flera foton för att ladda upp alla på en gång. Varje foto anpassas till formen ovan.",
+    "uploadingCount": "Laddar upp {n} av {total} foton"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Lista",
       "tileLayoutScroll": "Rullande rad",
       "tileLayoutTitle": "Rutor på startskärmen",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Lägg till kyrkans namn på delade bilder med Dagens vers",
+      "votdChurchNameHelp": "När någon delar eller laddar ner bilden från appen eller er webbplats läggs er kyrkas namn till längst ner.",
+      "votdTitle": "Dagens vers"
     },
     "checkInPage": {
       "addToGroup": "Lägg till nya gäster i grupp",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Mitten",
+      "alignDefault": "Standard",
+      "alignLeft": "Vänster",
+      "alignRight": "Höger",
+      "alignment": "Justering",
+      "chooseIcon": "Välj ikon",
+      "noIcon": "Ingen ikon",
+      "secondButton": "Andra knappen (valfritt)",
+      "secondButtonHint": "Visas bredvid den första knappen, med samma färg och form.",
+      "shape": "Form",
+      "shapeDefault": "Temats standard",
+      "shapePill": "Piller",
+      "shapeRounded": "Rundad",
+      "shapeSquare": "Fyrkantig",
+      "textOnly": "Endast text"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kuraterad kalender",
       "display": "Visning",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Tomrum"
     },
     "elementEdit": {
+      "cssClass": "CSS-klass",
+      "cssClassHint": "Mellanslagsseparerade klassnamn som du kan formatera i anpassad CSS.",
       "enableLightbox": "Aktivera Lightbox",
+      "groupAdvanced": "Avancerat",
       "groupAnimation": "Animation",
       "groupContent": "Innehåll",
       "groupStyle": "Stil"
@@ -5999,6 +6032,8 @@
       "columnsError": "Kolumner måste summera till 12",
       "columnsHelper": "Siffror representerar tolftedelar av sidan.",
       "commonOptions": "Vanliga alternativ",
+      "equalColumns": "Gör alla kolumner lika breda",
+      "fifths": "Femtedelar",
       "halves": "Halva",
       "hideMobileOrder": "Dölj mobilordning",
       "hideMobileSizes": "Dölj mobilstorlekar",
@@ -6063,12 +6098,17 @@
       "convertTo": "Konvertera till",
       "convertToBlock": "Konvertera till block",
       "convertToBlockPrompt": "Är du säker på att du vill kopiera detta avsnitt och allt dess innehåll till ett block?",
+      "cssClass": "CSS-klass",
+      "dividerAccentColor": "Färg på accentlinje",
       "dividerBottom": "Nedre avdelare",
       "dividerColor": "Färg",
       "dividerFlip": "Vänd horisontellt",
       "dividerHeight": "Höjd",
       "dividerNone": "Ingen",
       "dividerShape": "Form",
+      "dividerStyle": "Stil",
+      "dividerStyleFill": "Fylld form",
+      "dividerStyleLines": "Linjer",
       "dividerTop": "Övre avdelare",
       "divider_curve": "Kurva",
       "divider_peaks": "Toppar",
