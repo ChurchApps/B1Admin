@@ -128,6 +128,28 @@ test("a task shows its full creation date and time", async ({ page }) => {
   await expect(identity.getByText(/Created [A-Z][a-z]{2} \d{1,2}, \d{4},? \d{1,2}:\d{2}\s?[AP]M by Donald Clark/)).toBeVisible({ timeout: 15000 });
 });
 
+// ChurchAppsSupport#1800: Created and Closed at the top of a task were shown in UTC while History showed local time.
+test.describe("in a non-UTC time zone", () => {
+  test.use({ timezoneId: "America/Chicago" });
+
+  test("a task shows its Created and Closed times in local time", async ({ page }) => {
+    const id = await createTask("Lock the side doors " + Date.now(), "Closed");
+    const ctx = await request.newContext();
+    const login = await ctx.post(`${process.env.API_BASE || "http://localhost:8084"}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
+    const jwt = (await login.json()).userChurches?.find((uc: { church?: { id?: string }; jwt?: string }) => uc.church?.id === "CHU00000001")?.jwt as string;
+    const task = await (await ctx.get(TASKS_API + "/" + id, { headers: { Authorization: "Bearer " + jwt } })).json();
+    await ctx.dispose();
+    const local = (iso: string) => {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+      return `${p.month} ${p.day}, ${p.year} ${p.hour}:${p.minute} ${p.dayPeriod}`;
+    };
+    await page.goto("/serving/tasks/" + id);
+    const identity = page.locator('[data-testid="task-identity"]');
+    await expect(identity.getByText("Created " + local(task.dateCreated) + " by Donald Clark")).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('[data-testid="task-closed-on"]')).toContainText(local(task.dateClosed));
+  });
+});
+
 test("an admin can rename any task and the title sticks", async ({ page }) => {
   const id = await createTask("Order new hymnals " + Date.now());
   await page.goto("/serving/tasks/" + id);
