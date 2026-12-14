@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Wybierz pliki",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Proporcje obrazu",
+    "batchDone": "Gotowe",
     "confirmDelete": "Potwierdź usunięcie",
     "freeForm": "Dowolny kształt",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Nie udało się przesłać niektórych zdjęć.",
+    "statusFailed": "Niepowodzenie",
+    "statusUploaded": "Przesłano",
+    "statusUploading": "Przesyłanie",
+    "statusWaiting": "Oczekuje",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Przetwarzanie obrazu zakończone, ale przesyłanie nie powiodło się. API może być niedostępne w tym środowisku."
+    "uploadError": "Przetwarzanie obrazu zakończone, ale przesyłanie nie powiodło się. API może być niedostępne w tym środowisku.",
+    "uploadSeveral": "Prześlij kilka zdjęć",
+    "uploadSeveralHint": "Wybierz kilka zdjęć, aby przesłać je wszystkie naraz. Każde zostanie dopasowane do kształtu powyżej.",
+    "uploadingCount": "Przesyłanie {n} z {total} zdjęć"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Lista",
       "tileLayoutScroll": "Przewijany rząd",
       "tileLayoutTitle": "Kafelki ekranu głównego",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Dodaj nazwę kościoła do udostępnianych obrazów z Wersetem dnia",
+      "votdChurchNameHelp": "Gdy ktoś udostępni lub pobierze obraz z aplikacji lub Twojej strony internetowej, nazwa Twojego kościoła zostanie dodana na dole.",
+      "votdTitle": "Werset dnia"
     },
     "checkInPage": {
       "addToGroup": "Dodaj nowych gości do grupy",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Do środka",
+      "alignDefault": "Domyślne",
+      "alignLeft": "Do lewej",
+      "alignRight": "Do prawej",
+      "alignment": "Wyrównanie",
+      "chooseIcon": "Wybierz ikonę",
+      "noIcon": "Brak ikony",
+      "secondButton": "Drugi przycisk (opcjonalnie)",
+      "secondButtonHint": "Wyświetlany obok pierwszego przycisku, w tym samym kolorze i kształcie.",
+      "shape": "Kształt",
+      "shapeDefault": "Domyślny motywu",
+      "shapePill": "Pigułka",
+      "shapeRounded": "Zaokrąglony",
+      "shapeSquare": "Kwadratowy",
+      "textOnly": "Tylko tekst"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kalendarz wyselekcjonowany",
       "display": "Wyświetlanie",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Odstęp"
     },
     "elementEdit": {
+      "cssClass": "Klasa CSS",
+      "cssClassHint": "Nazwy klas oddzielone spacjami, które możesz stylizować w niestandardowym CSS.",
       "enableLightbox": "Włącz Lightbox",
+      "groupAdvanced": "Zaawansowane",
       "groupAnimation": "Animacja",
       "groupContent": "Treść",
       "groupStyle": "Styl"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Ustaw jednakową szerokość wszystkich kolumn",
+      "fifths": "Piąte części",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Przekształć w blok",
       "convertToBlockPrompt": "Czy na pewno chcesz skopiować tę sekcję wraz z całą jej zawartością do bloku?",
+      "cssClass": "Klasa CSS",
+      "dividerAccentColor": "Kolor linii akcentu",
       "dividerBottom": "Dolny separator",
       "dividerColor": "Kolor",
       "dividerFlip": "Odwróć poziomo",
       "dividerHeight": "Wysokość",
       "dividerNone": "Brak",
       "dividerShape": "Kształt",
+      "dividerStyle": "Styl",
+      "dividerStyleFill": "Wypełniony kształt",
+      "dividerStyleLines": "Linie",
       "dividerTop": "Górny separator",
       "divider_curve": "Krzywa",
       "divider_peaks": "Szczyty",

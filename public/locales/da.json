@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Vælg filer",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Billedformat",
+    "batchDone": "Færdig",
     "confirmDelete": "Bekræft sletning",
     "freeForm": "Fri form",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Nogle billeder kunne ikke uploades.",
+    "statusFailed": "Mislykkedes",
+    "statusUploaded": "Uploadet",
+    "statusUploading": "Uploader",
+    "statusWaiting": "Venter",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Billedbehandling gennemført, men upload mislykkedes. API'en er muligvis ikke tilgængelig i dette miljø."
+    "uploadError": "Billedbehandling gennemført, men upload mislykkedes. API'en er muligvis ikke tilgængelig i dette miljø.",
+    "uploadSeveral": "Upload flere billeder",
+    "uploadSeveralHint": "Vælg flere billeder for at uploade dem alle på én gang. Hvert billede tilpasses formen ovenfor.",
+    "uploadingCount": "Uploader {n} af {total} billeder"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Liste",
       "tileLayoutScroll": "Rullende række",
       "tileLayoutTitle": "Fliser på startskærmen",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Tilføj kirkens navn til delte billeder med Dagens vers",
+      "votdChurchNameHelp": "Når nogen deler eller downloader billedet fra appen eller jeres hjemmeside, tilføjes jeres kirkes navn nederst.",
+      "votdTitle": "Dagens vers"
     },
     "checkInPage": {
       "addToGroup": "Tilføj nye gæster til gruppe",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Midten",
+      "alignDefault": "Standard",
+      "alignLeft": "Venstre",
+      "alignRight": "Højre",
+      "alignment": "Justering",
+      "chooseIcon": "Vælg ikon",
+      "noIcon": "Intet ikon",
+      "secondButton": "Anden knap (valgfri)",
+      "secondButtonHint": "Vises ved siden af den første knap med samme farve og form.",
+      "shape": "Form",
+      "shapeDefault": "Temastandard",
+      "shapePill": "Pille",
+      "shapeRounded": "Afrundet",
+      "shapeSquare": "Firkantet",
+      "textOnly": "Kun tekst"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kurateret kalender",
       "display": "Visning",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Mellemrum"
     },
     "elementEdit": {
+      "cssClass": "CSS-klasse",
+      "cssClassHint": "Mellemrumsadskilte klassenavne, som du kan style i brugerdefineret CSS.",
       "enableLightbox": "Aktivér Lightbox",
+      "groupAdvanced": "Avanceret",
       "groupAnimation": "Animation",
       "groupContent": "Indhold",
       "groupStyle": "Stil"
@@ -5999,6 +6032,8 @@
       "columnsError": "Kolonner skal summere til 12",
       "columnsHelper": "Tal repræsenterer tolvtedele af siden.",
       "commonOptions": "Fælles indstillinger",
+      "equalColumns": "Gør alle kolonner lige brede",
+      "fifths": "Femtedele",
       "halves": "Halvdele",
       "hideMobileOrder": "Skjul mobilrækkefølge",
       "hideMobileSizes": "Skjul mobilstørrelser",
@@ -6063,12 +6098,17 @@
       "convertTo": "Konverter til",
       "convertToBlock": "Konverter til blok",
       "convertToBlockPrompt": "Er du sikker på, at du vil kopiere denne sektion og alt dens indhold til en blok?",
+      "cssClass": "CSS-klasse",
+      "dividerAccentColor": "Farve på accentlinje",
       "dividerBottom": "Nederste deler",
       "dividerColor": "Farve",
       "dividerFlip": "Vend vandret",
       "dividerHeight": "Højde",
       "dividerNone": "Ingen",
       "dividerShape": "Form",
+      "dividerStyle": "Stil",
+      "dividerStyleFill": "Udfyldt form",
+      "dividerStyleLines": "Linjer",
       "dividerTop": "Øverste deler",
       "divider_curve": "Kurve",
       "divider_peaks": "Takker",

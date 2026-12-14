@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Alege fișierul",
+    "chooseFiles": "Alegeți fișiere",
     "quotaExceeded": "Spațiul de stocare a fost depășit. Ștergeți fișierele nefolosite sau extindeți planul de stocare.",
     "uploadFailed": "Încărcarea a eșuat. Vă rugăm să încercați din nou."
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Proporție de aspect",
+    "batchDone": "Gata",
     "confirmDelete": "Confirmă ștergerea",
     "freeForm": "Formă liberă",
     "gallery": "Galerie",
     "galleryImage": "Imagine din galerie",
     "selectAPhoto": "Selectează o fotografie",
     "selectImage": "Selectează imaginea",
+    "someFailed": "Unele fotografii nu au putut fi încărcate.",
+    "statusFailed": "Eșuat",
+    "statusUploaded": "Încărcată",
+    "statusUploading": "Se încarcă",
+    "statusWaiting": "În așteptare",
     "stockPhotos": "Fotografii de stoc",
     "upload": "Încarcă",
-    "uploadError": "Imaginea a fost procesată, dar încărcarea a eșuat. Este posibil ca API-ul să nu fie disponibil în acest mediu."
+    "uploadError": "Imaginea a fost procesată, dar încărcarea a eșuat. Este posibil ca API-ul să nu fie disponibil în acest mediu.",
+    "uploadSeveral": "Încărcați mai multe fotografii",
+    "uploadSeveralHint": "Alegeți mai multe fotografii pentru a le încărca pe toate deodată. Fiecare este potrivită la forma de mai sus.",
+    "uploadingCount": "Se încarcă {n} din {total} fotografii"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Listă",
       "tileLayoutScroll": "Rând derulant",
       "tileLayoutTitle": "Dalele ecranului principal",
-      "title": "Setările portalului"
+      "title": "Setările portalului",
+      "votdChurchName": "Adăugați numele bisericii la imaginile partajate cu Versetul zilei",
+      "votdChurchNameHelp": "Când cineva partajează sau descarcă imaginea din aplicație sau de pe site-ul dvs., numele bisericii dvs. este adăugat în partea de jos.",
+      "votdTitle": "Versetul zilei"
     },
     "checkInPage": {
       "addToGroup": "Adaugă vizitatorii noi într-un grup",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Separate prin virgulă",
       "title": "Titlu"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Centru",
+      "alignDefault": "Implicit",
+      "alignLeft": "Stânga",
+      "alignRight": "Dreapta",
+      "alignment": "Aliniere",
+      "chooseIcon": "Alegeți pictograma",
+      "noIcon": "Fără pictogramă",
+      "secondButton": "Al doilea buton (opțional)",
+      "secondButtonHint": "Afișat lângă primul buton, cu aceeași culoare și formă.",
+      "shape": "Formă",
+      "shapeDefault": "Implicit temă",
+      "shapePill": "Pastilă",
+      "shapeRounded": "Rotunjit",
+      "shapeSquare": "Pătrat",
+      "textOnly": "Doar text"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Calendar selectat",
       "display": "Afișare",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Spațiu liber"
     },
     "elementEdit": {
+      "cssClass": "Clasă CSS",
+      "cssClassHint": "Nume de clase separate prin spații pe care le puteți stiliza în CSS personalizat.",
       "enableLightbox": "Activează lightbox",
+      "groupAdvanced": "Avansat",
       "groupAnimation": "Animație",
       "groupContent": "Conținut",
       "groupStyle": "Stil"
@@ -5999,6 +6032,8 @@
       "columnsError": "Coloanele trebuie să însumeze 12",
       "columnsHelper": "Numerele reprezintă douăsprezecimi din pagină.",
       "commonOptions": "Opțiuni uzuale",
+      "equalColumns": "Faceți toate coloanele de aceeași lățime",
+      "fifths": "Cincimi",
       "halves": "Jumătăți",
       "hideMobileOrder": "Ascunde ordinea pe mobil",
       "hideMobileSizes": "Ascunde dimensiunile pe mobil",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convertește în",
       "convertToBlock": "Convertește în bloc",
       "convertToBlockPrompt": "Sigur doriți să copiați această secțiune și tot conținutul ei într-un bloc?",
+      "cssClass": "Clasă CSS",
+      "dividerAccentColor": "Culoarea liniei de accent",
       "dividerBottom": "Separator de jos",
       "dividerColor": "Culoare",
       "dividerFlip": "Întoarce pe orizontală",
       "dividerHeight": "Înălțime",
       "dividerNone": "Niciunul",
       "dividerShape": "Formă",
+      "dividerStyle": "Stil",
+      "dividerStyleFill": "Formă plină",
+      "dividerStyleLines": "Linii",
       "dividerTop": "Separator de sus",
       "divider_curve": "Curbă",
       "divider_peaks": "Vârfuri",

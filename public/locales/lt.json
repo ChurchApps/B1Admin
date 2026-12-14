@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Pasirinkti failus",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Kraštinių santykis",
+    "batchDone": "Atlikta",
     "confirmDelete": "Patvirtinti trynimą",
     "freeForm": "Laisva forma",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Kai kurių nuotraukų nepavyko įkelti.",
+    "statusFailed": "Nepavyko",
+    "statusUploaded": "Įkelta",
+    "statusUploading": "Įkeliama",
+    "statusWaiting": "Laukiama",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Vaizdo apdorojimas baigtas, tačiau įkėlimas nepavyko. Galbūt API šioje aplinkoje nepasiekiamas."
+    "uploadError": "Vaizdo apdorojimas baigtas, tačiau įkėlimas nepavyko. Galbūt API šioje aplinkoje nepasiekiamas.",
+    "uploadSeveral": "Įkelti kelias nuotraukas",
+    "uploadSeveralHint": "Pasirinkite kelias nuotraukas, kad įkeltumėte jas visas iš karto. Kiekviena pritaikoma prie aukščiau esančios formos.",
+    "uploadingCount": "Įkeliama {n} iš {total} nuotraukų"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Sąrašas",
       "tileLayoutScroll": "Slenkanti eilutė",
       "tileLayoutTitle": "Pradžios ekrano plytelės",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Pridėti bažnyčios pavadinimą prie bendrinamų Dienos eilutės paveikslėlių",
+      "votdChurchNameHelp": "Kai kas nors bendrina ar atsisiunčia paveikslėlį iš programėlės ar jūsų svetainės, jūsų bažnyčios pavadinimas pridedamas apačioje.",
+      "votdTitle": "Dienos eilutė"
     },
     "checkInPage": {
       "addToGroup": "Pridėti naujus svečius į grupę",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Centre",
+      "alignDefault": "Numatytasis",
+      "alignLeft": "Kairėje",
+      "alignRight": "Dešinėje",
+      "alignment": "Lygiavimas",
+      "chooseIcon": "Pasirinkti piktogramą",
+      "noIcon": "Be piktogramos",
+      "secondButton": "Antras mygtukas (neprivaloma)",
+      "secondButtonHint": "Rodomas šalia pirmojo mygtuko, tos pačios spalvos ir formos.",
+      "shape": "Forma",
+      "shapeDefault": "Temos numatytoji",
+      "shapePill": "Piliulė",
+      "shapeRounded": "Suapvalintas",
+      "shapeSquare": "Kvadratinis",
+      "textOnly": "Tik tekstas"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kuruotas kalendorius",
       "display": "Rodymas",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Tarpas"
     },
     "elementEdit": {
+      "cssClass": "CSS klasė",
+      "cssClassHint": "Tarpais atskirti klasių pavadinimai, kuriuos galite stilizuoti pasirinktiniame CSS.",
       "enableLightbox": "Įjungti šviesos dėžę",
+      "groupAdvanced": "Išplėstinės",
       "groupAnimation": "Animacija",
       "groupContent": "Turinys",
       "groupStyle": "Stilius"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Padaryti visus stulpelius vienodo pločio",
+      "fifths": "Penktadaliai",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Paversti bloku",
       "convertToBlockPrompt": "Ar tikrai norite nukopijuoti šią skiltį ir visą jos turinį į bloką?",
+      "cssClass": "CSS klasė",
+      "dividerAccentColor": "Akcento linijos spalva",
       "dividerBottom": "Apatinis skirtukas",
       "dividerColor": "Spalva",
       "dividerFlip": "Apversti horizontaliai",
       "dividerHeight": "Aukštis",
       "dividerNone": "Nėra",
       "dividerShape": "Forma",
+      "dividerStyle": "Stilius",
+      "dividerStyleFill": "Užpildyta forma",
+      "dividerStyleLines": "Linijos",
       "dividerTop": "Viršutinis skirtukas",
       "divider_curve": "Kreivė",
       "divider_peaks": "Smailės",

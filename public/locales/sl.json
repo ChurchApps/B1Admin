@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Izberi datoteke",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Razmerje stranic",
+    "batchDone": "Končano",
     "confirmDelete": "Potrdi brisanje",
     "freeForm": "Prosta oblika",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Nekaterih fotografij ni bilo mogoče naložiti.",
+    "statusFailed": "Ni uspelo",
+    "statusUploaded": "Naloženo",
+    "statusUploading": "Nalaganje",
+    "statusWaiting": "Čaka",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Obdelava slike je zaključena, vendar nalaganje ni uspelo. API morda v tem okolju ni na voljo."
+    "uploadError": "Obdelava slike je zaključena, vendar nalaganje ni uspelo. API morda v tem okolju ni na voljo.",
+    "uploadSeveral": "Naloži več fotografij",
+    "uploadSeveralHint": "Izberite več fotografij, da jih naložite vse hkrati. Vsaka se prilagodi zgornji obliki.",
+    "uploadingCount": "Nalaganje {n} od {total} fotografij"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Seznam",
       "tileLayoutScroll": "Drsna vrstica",
       "tileLayoutTitle": "Ploščice začetnega zaslona",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Dodaj ime cerkve na deljene slike Vrstice dneva",
+      "votdChurchNameHelp": "Ko nekdo deli ali prenese sliko iz aplikacije ali vaše spletne strani, se ime vaše cerkve doda na dno.",
+      "votdTitle": "Vrstica dneva"
     },
     "checkInPage": {
       "addToGroup": "Dodaj nove goste v skupino",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Sredina",
+      "alignDefault": "Privzeto",
+      "alignLeft": "Levo",
+      "alignRight": "Desno",
+      "alignment": "Poravnava",
+      "chooseIcon": "Izberi ikono",
+      "noIcon": "Brez ikone",
+      "secondButton": "Drugi gumb (neobvezno)",
+      "secondButtonHint": "Prikazan ob prvem gumbu, z enako barvo in obliko.",
+      "shape": "Oblika",
+      "shapeDefault": "Privzeto za temo",
+      "shapePill": "Tableta",
+      "shapeRounded": "Zaobljena",
+      "shapeSquare": "Kvadratna",
+      "textOnly": "Samo besedilo"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Urejen koledar",
       "display": "Prikaz",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Prazen prostor"
     },
     "elementEdit": {
+      "cssClass": "Razred CSS",
+      "cssClassHint": "S presledki ločena imena razredov, ki jih lahko oblikujete v CSS po meri.",
       "enableLightbox": "Omogoči Lightbox",
+      "groupAdvanced": "Napredno",
       "groupAnimation": "Animacija",
       "groupContent": "Vsebina",
       "groupStyle": "Slog"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Vsem stolpcem nastavi enako širino",
+      "fifths": "Petine",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Pretvori v blok",
       "convertToBlockPrompt": "Ali ste prepričani, da želite kopirati ta razdelek in vse njegove vsebine v blok?",
+      "cssClass": "Razred CSS",
+      "dividerAccentColor": "Barva poudarjalne črte",
       "dividerBottom": "Spodnji ločilnik",
       "dividerColor": "Barva",
       "dividerFlip": "Vodoravno zrcali",
       "dividerHeight": "Višina",
       "dividerNone": "Brez",
       "dividerShape": "Oblika",
+      "dividerStyle": "Slog",
+      "dividerStyleFill": "Zapolnjena oblika",
+      "dividerStyleLines": "Črte",
       "dividerTop": "Zgornji ločilnik",
       "divider_curve": "Krivulja",
       "divider_peaks": "Vrhovi",

@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "اختيار الملفات",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "نسبة العرض إلى الارتفاع",
+    "batchDone": "تم",
     "confirmDelete": "تأكيد الحذف",
     "freeForm": "حر",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "تعذّر رفع بعض الصور.",
+    "statusFailed": "فشل",
+    "statusUploaded": "تم الرفع",
+    "statusUploading": "جارٍ الرفع",
+    "statusWaiting": "في الانتظار",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "اكتملت معالجة الصورة، لكن فشل الرفع. قد لا تكون واجهة برمجة التطبيقات متاحة في هذه البيئة."
+    "uploadError": "اكتملت معالجة الصورة، لكن فشل الرفع. قد لا تكون واجهة برمجة التطبيقات متاحة في هذه البيئة.",
+    "uploadSeveral": "رفع عدة صور",
+    "uploadSeveralHint": "اختر عدة صور لرفعها جميعًا مرة واحدة. تُضبط كل صورة على الشكل أعلاه.",
+    "uploadingCount": "جارٍ رفع {n} من {total} صور"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "قائمة",
       "tileLayoutScroll": "صف متمرر",
       "tileLayoutTitle": "مربعات الشاشة الرئيسية",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "إضافة اسم الكنيسة إلى صور آية اليوم المشتركة",
+      "votdChurchNameHelp": "عندما يشارك أحدهم الصورة أو ينزّلها من التطبيق أو من موقعك الإلكتروني، يُضاف اسم كنيستك في الأسفل.",
+      "votdTitle": "آية اليوم"
     },
     "checkInPage": {
       "addToGroup": "إضافة الضيوف الجدد إلى مجموعة",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "وسط",
+      "alignDefault": "افتراضي",
+      "alignLeft": "يسار",
+      "alignRight": "يمين",
+      "alignment": "المحاذاة",
+      "chooseIcon": "اختيار أيقونة",
+      "noIcon": "بدون أيقونة",
+      "secondButton": "زر ثانٍ (اختياري)",
+      "secondButtonHint": "يظهر بجانب الزر الأول، بنفس اللون والشكل.",
+      "shape": "الشكل",
+      "shapeDefault": "افتراضي السمة",
+      "shapePill": "كبسولة",
+      "shapeRounded": "مستدير الزوايا",
+      "shapeSquare": "مربع",
+      "textOnly": "نص فقط"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "تقويم منسق",
       "display": "العرض",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "مساحة فارغة"
     },
     "elementEdit": {
+      "cssClass": "فئة CSS",
+      "cssClassHint": "أسماء فئات مفصولة بمسافات يمكنك تنسيقها في CSS المخصص.",
       "enableLightbox": "تمكين Lightbox",
+      "groupAdvanced": "متقدم",
       "groupAnimation": "الحركة",
       "groupContent": "المحتوى",
       "groupStyle": "النمط"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "جعل كل الأعمدة بنفس العرض",
+      "fifths": "أخماس",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "تحويل إلى كتلة",
       "convertToBlockPrompt": "هل أنت متأكد من أنك تريد نسخ هذا القسم وكل محتوياته إلى كتلة؟",
+      "cssClass": "فئة CSS",
+      "dividerAccentColor": "لون خط التمييز",
       "dividerBottom": "الفاصل السفلي",
       "dividerColor": "اللون",
       "dividerFlip": "قلب أفقي",
       "dividerHeight": "الارتفاع",
       "dividerNone": "بلا",
       "dividerShape": "الشكل",
+      "dividerStyle": "النمط",
+      "dividerStyleFill": "شكل مُعبّأ",
+      "dividerStyleLines": "خطوط",
       "dividerTop": "الفاصل العلوي",
       "divider_curve": "منحنى",
       "divider_peaks": "قمم",

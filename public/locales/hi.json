@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "फ़ाइलें चुनें",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "पक्षानुपात",
+    "batchDone": "हो गया",
     "confirmDelete": "हटाने की पुष्टि करें",
     "freeForm": "मुक्त रूप",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "कुछ फ़ोटो अपलोड नहीं हो सकीं।",
+    "statusFailed": "विफल",
+    "statusUploaded": "अपलोड हो गई",
+    "statusUploading": "अपलोड हो रही है",
+    "statusWaiting": "प्रतीक्षा में",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "छवि प्रसंस्करण पूर्ण हो गया, लेकिन अपलोड विफल रहा। API इस परिवेश में उपलब्ध नहीं हो सकता है।"
+    "uploadError": "छवि प्रसंस्करण पूर्ण हो गया, लेकिन अपलोड विफल रहा। API इस परिवेश में उपलब्ध नहीं हो सकता है।",
+    "uploadSeveral": "कई फ़ोटो अपलोड करें",
+    "uploadSeveralHint": "एक साथ अपलोड करने के लिए कई फ़ोटो चुनें। हर फ़ोटो ऊपर दिए गए आकार में फ़िट की जाती है।",
+    "uploadingCount": "{total} में से {n} फ़ोटो अपलोड हो रही है"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "सूची",
       "tileLayoutScroll": "स्क्रॉलिंग पंक्ति",
       "tileLayoutTitle": "होम स्क्रीन टाइलें",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "साझा की गई आज के वचन की छवियों में चर्च का नाम जोड़ें",
+      "votdChurchNameHelp": "जब कोई ऐप या आपकी वेबसाइट से चित्र साझा या डाउनलोड करता है, तो आपके चर्च का नाम नीचे जोड़ दिया जाता है।",
+      "votdTitle": "दिन का पद"
     },
     "checkInPage": {
       "addToGroup": "नए अतिथियों को समूह में जोड़ें",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "अल्पविराम-पृथक",
       "title": "शीर्षक"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "बीच में",
+      "alignDefault": "डिफ़ॉल्ट",
+      "alignLeft": "बाएँ",
+      "alignRight": "दाएँ",
+      "alignment": "संरेखण",
+      "chooseIcon": "आइकन चुनें",
+      "noIcon": "कोई आइकन नहीं",
+      "secondButton": "दूसरा बटन (वैकल्पिक)",
+      "secondButtonHint": "पहले बटन के बगल में, उसी रंग और आकार में दिखाया जाता है।",
+      "shape": "आकार",
+      "shapeDefault": "थीम डिफ़ॉल्ट",
+      "shapePill": "पिल",
+      "shapeRounded": "गोलाकार कोने",
+      "shapeSquare": "चौकोर",
+      "textOnly": "केवल टेक्स्ट"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "क्यूरेटेड कैलेंडर",
       "display": "प्रदर्शन",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "खाली स्थान"
     },
     "elementEdit": {
+      "cssClass": "CSS क्लास",
+      "cssClassHint": "स्पेस से अलग किए गए क्लास नाम जिन्हें आप कस्टम CSS में स्टाइल कर सकते हैं।",
       "enableLightbox": "लाइटबॉक्स सक्षम करें",
+      "groupAdvanced": "उन्नत",
       "groupAnimation": "एनीमेशन",
       "groupContent": "सामग्री",
       "groupStyle": "शैली"
@@ -5999,6 +6032,8 @@
       "columnsError": "कॉलमों का योग 12 तक होना चाहिए",
       "columnsHelper": "संख्याएं पेज के बारहवें हिस्से का प्रतिनिधित्व करती हैं।",
       "commonOptions": "सामान्य विकल्प",
+      "equalColumns": "सभी कॉलम की चौड़ाई एक समान करें",
+      "fifths": "पाँचवें हिस्से",
       "halves": "आधा",
       "hideMobileOrder": "मोबाइल ऑर्डर छुपाएं",
       "hideMobileSizes": "मोबाइल आकार छिपाएँ",
@@ -6063,12 +6098,17 @@
       "convertTo": "में कनवर्ट करें",
       "convertToBlock": "ब्लॉक में कनवर्ट करें",
       "convertToBlockPrompt": "क्या आप वाकई इस अनुभाग और इसकी सभी सामग्री को एक ब्लॉक में कॉपी करना चाहते हैं?",
+      "cssClass": "CSS क्लास",
+      "dividerAccentColor": "एक्सेंट रेखा का रंग",
       "dividerBottom": "निचला डिवाइडर",
       "dividerColor": "रंग",
       "dividerFlip": "क्षैतिज रूप से फ़्लिप करें",
       "dividerHeight": "ऊँचाई",
       "dividerNone": "कोई नहीं",
       "dividerShape": "आकार",
+      "dividerStyle": "शैली",
+      "dividerStyleFill": "भरा हुआ आकार",
+      "dividerStyleLines": "रेखाएँ",
       "dividerTop": "ऊपरी डिवाइडर",
       "divider_curve": "कर्व",
       "divider_peaks": "पीक्स",

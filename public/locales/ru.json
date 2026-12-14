@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Выбрать файлы",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Соотношение сторон",
+    "batchDone": "Готово",
     "confirmDelete": "Подтвердить удаление",
     "freeForm": "Произвольная форма",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Некоторые фотографии не удалось загрузить.",
+    "statusFailed": "Ошибка",
+    "statusUploaded": "Загружено",
+    "statusUploading": "Загрузка",
+    "statusWaiting": "Ожидание",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Обработка изображения завершена, но загрузка не удалась. Возможно, API недоступен в этой среде."
+    "uploadError": "Обработка изображения завершена, но загрузка не удалась. Возможно, API недоступен в этой среде.",
+    "uploadSeveral": "Загрузить несколько фото",
+    "uploadSeveralHint": "Выберите несколько фотографий, чтобы загрузить их все сразу. Каждая будет подогнана под форму выше.",
+    "uploadingCount": "Загрузка {n} из {total} фото"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Список",
       "tileLayoutScroll": "Прокручиваемый ряд",
       "tileLayoutTitle": "Плитки главного экрана",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Добавлять название церкви на изображения «Стих дня», которыми делятся",
+      "votdChurchNameHelp": "Когда кто-то делится изображением или скачивает его из приложения или с вашего сайта, внизу добавляется название вашей церкви.",
+      "votdTitle": "Стих дня"
     },
     "checkInPage": {
       "addToGroup": "Добавлять новых гостей в группу",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "По центру",
+      "alignDefault": "По умолчанию",
+      "alignLeft": "Слева",
+      "alignRight": "Справа",
+      "alignment": "Выравнивание",
+      "chooseIcon": "Выбрать значок",
+      "noIcon": "Без значка",
+      "secondButton": "Вторая кнопка (необязательно)",
+      "secondButtonHint": "Отображается рядом с первой кнопкой, того же цвета и формы.",
+      "shape": "Форма",
+      "shapeDefault": "По умолчанию темы",
+      "shapePill": "Таблетка",
+      "shapeRounded": "Скруглённая",
+      "shapeSquare": "Квадратная",
+      "textOnly": "Только текст"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Курируемый календарь",
       "display": "Отображение",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Пустое пространство"
     },
     "elementEdit": {
+      "cssClass": "CSS-класс",
+      "cssClassHint": "Имена классов через пробел, которые можно оформить в пользовательском CSS.",
       "enableLightbox": "Включить Lightbox",
+      "groupAdvanced": "Дополнительно",
       "groupAnimation": "Анимация",
       "groupContent": "Контент",
       "groupStyle": "Стиль"
@@ -5999,6 +6032,8 @@
       "columnsError": "Количество столбцов должно составлять до 12.",
       "columnsHelper": "Числа представляют двенадцатые части страницы.",
       "commonOptions": "Общие параметры",
+      "equalColumns": "Сделать все столбцы одинаковой ширины",
+      "fifths": "Пятые доли",
       "halves": "Половинки",
       "hideMobileOrder": "Скрыть мобильный заказ",
       "hideMobileSizes": "Скрыть размеры мобильных устройств",
@@ -6063,12 +6098,17 @@
       "convertTo": "Преобразовать в",
       "convertToBlock": "Преобразовать в блок",
       "convertToBlockPrompt": "Вы уверены, что хотите скопировать этот раздел и всё его содержимое в блок?",
+      "cssClass": "CSS-класс",
+      "dividerAccentColor": "Цвет акцентной линии",
       "dividerBottom": "Нижний разделитель",
       "dividerColor": "Цвет",
       "dividerFlip": "Отразить по горизонтали",
       "dividerHeight": "Высота",
       "dividerNone": "Нет",
       "dividerShape": "Форма",
+      "dividerStyle": "Стиль",
+      "dividerStyleFill": "Заполненная фигура",
+      "dividerStyleLines": "Линии",
       "dividerTop": "Верхний разделитель",
       "divider_curve": "Изгиб",
       "divider_peaks": "Пики",

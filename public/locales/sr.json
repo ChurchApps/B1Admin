@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Изабери датотеке",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Однос страна",
+    "batchDone": "Готово",
     "confirmDelete": "Потврди брисање",
     "freeForm": "Слободна форма",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Неке фотографије нису могле да се отпреме.",
+    "statusFailed": "Неуспешно",
+    "statusUploaded": "Отпремљено",
+    "statusUploading": "Отпремање",
+    "statusWaiting": "Чека",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Обрада слике је завршена, али отпремање није успело. API можда није доступан у овом окружењу."
+    "uploadError": "Обрада слике је завршена, али отпремање није успело. API можда није доступан у овом окружењу.",
+    "uploadSeveral": "Отпреми више фотографија",
+    "uploadSeveralHint": "Изаберите више фотографија да бисте их све отпремили одједном. Свака се прилагођава облику изнад.",
+    "uploadingCount": "Отпремање {n} од {total} фотографија"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Листа",
       "tileLayoutScroll": "Ред који се помера",
       "tileLayoutTitle": "Плочице почетног екрана",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Додај назив цркве на дељене слике Стиха дана",
+      "votdChurchNameHelp": "Када неко подели или преузме слику из апликације или са вашег сајта, назив ваше цркве се додаје на дну.",
+      "votdTitle": "Стих дана"
     },
     "checkInPage": {
       "addToGroup": "Додај нове госте у групу",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Центар",
+      "alignDefault": "Подразумевано",
+      "alignLeft": "Лево",
+      "alignRight": "Десно",
+      "alignment": "Поравнање",
+      "chooseIcon": "Изабери иконицу",
+      "noIcon": "Без иконице",
+      "secondButton": "Друго дугме (опционо)",
+      "secondButtonHint": "Приказује се поред првог дугмета, исте боје и облика.",
+      "shape": "Облик",
+      "shapeDefault": "Подразумевано за тему",
+      "shapePill": "Пилула",
+      "shapeRounded": "Заобљено",
+      "shapeSquare": "Квадратно",
+      "textOnly": "Само текст"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Кураторски календар",
       "display": "Приказ",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Празан простор"
     },
     "elementEdit": {
+      "cssClass": "CSS класа",
+      "cssClassHint": "Називи класа одвојени размаком које можете стилизовати у прилагођеном CSS-у.",
       "enableLightbox": "Омогући Lightbox",
+      "groupAdvanced": "Напредно",
       "groupAnimation": "Анимација",
       "groupContent": "Садржај",
       "groupStyle": "Стил"
@@ -5999,6 +6032,8 @@
       "columnsError": "Колоне морају збирно бити 12",
       "columnsHelper": "Бројеви представљају дванаестине странице.",
       "commonOptions": "Уобичајене опције",
+      "equalColumns": "Нека све колоне буду исте ширине",
+      "fifths": "Петине",
       "halves": "Половине",
       "hideMobileOrder": "Сакриј мобилни редослед",
       "hideMobileSizes": "Сакриј мобилне величине",
@@ -6063,12 +6098,17 @@
       "convertTo": "Конвертуј у",
       "convertToBlock": "Конвертуј у блок",
       "convertToBlockPrompt": "Да ли сте сигурни да желите да копирате ову секцију и сав њен садржај у блок?",
+      "cssClass": "CSS класа",
+      "dividerAccentColor": "Боја акцентне линије",
       "dividerBottom": "Доњи раздвајач",
       "dividerColor": "Боја",
       "dividerFlip": "Обрни хоризонтално",
       "dividerHeight": "Висина",
       "dividerNone": "Ниједан",
       "dividerShape": "Облик",
+      "dividerStyle": "Стил",
+      "dividerStyleFill": "Попуњен облик",
+      "dividerStyleLines": "Линије",
       "dividerTop": "Горњи раздвајач",
       "divider_curve": "Крива",
       "divider_peaks": "Врхови",

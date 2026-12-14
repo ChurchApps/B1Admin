@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Dosyaları Seç",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "En-Boy Oranı",
+    "batchDone": "Bitti",
     "confirmDelete": "Silmeyi Onayla",
     "freeForm": "Serbest Form",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Bazı fotoğraflar yüklenemedi.",
+    "statusFailed": "Başarısız",
+    "statusUploaded": "Yüklendi",
+    "statusUploading": "Yükleniyor",
+    "statusWaiting": "Bekliyor",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Görüntü işleme tamamlandı, ancak yükleme başarısız oldu. API bu ortamda kullanılamıyor olabilir."
+    "uploadError": "Görüntü işleme tamamlandı, ancak yükleme başarısız oldu. API bu ortamda kullanılamıyor olabilir.",
+    "uploadSeveral": "Birden Fazla Fotoğraf Yükle",
+    "uploadSeveralHint": "Hepsini aynı anda yüklemek için birden fazla fotoğraf seçin. Her biri yukarıdaki şekle sığdırılır.",
+    "uploadingCount": "{total} fotoğraftan {n} tanesi yükleniyor"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Liste",
       "tileLayoutScroll": "Kayan satır",
       "tileLayoutTitle": "Ana ekran kutucukları",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Paylaşılan Günün Ayeti görsellerine kilise adını ekle",
+      "votdChurchNameHelp": "Biri görseli uygulamadan veya web sitenizden paylaştığında ya da indirdiğinde, kilisenizin adı alt kısma eklenir.",
+      "votdTitle": "Günün Ayeti"
     },
     "checkInPage": {
       "addToGroup": "Yeni misafirleri gruba ekle",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Orta",
+      "alignDefault": "Varsayılan",
+      "alignLeft": "Sol",
+      "alignRight": "Sağ",
+      "alignment": "Hizalama",
+      "chooseIcon": "Simge seç",
+      "noIcon": "Simge yok",
+      "secondButton": "İkinci düğme (isteğe bağlı)",
+      "secondButtonHint": "İlk düğmenin yanında, aynı renk ve şekilde gösterilir.",
+      "shape": "Şekil",
+      "shapeDefault": "Tema varsayılanı",
+      "shapePill": "Hap",
+      "shapeRounded": "Yuvarlatılmış",
+      "shapeSquare": "Kare",
+      "textOnly": "Yalnızca metin"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Düzenlenmiş Takvim",
       "display": "Görünüm",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Boşluk"
     },
     "elementEdit": {
+      "cssClass": "CSS sınıfı",
+      "cssClassHint": "Özel CSS'te stil verebileceğiniz, boşlukla ayrılmış sınıf adları.",
       "enableLightbox": "Lightbox'ı Etkinleştir",
+      "groupAdvanced": "Gelişmiş",
       "groupAnimation": "Animasyon",
       "groupContent": "İçerik",
       "groupStyle": "Stil"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Tüm sütunları aynı genişlikte yap",
+      "fifths": "Beşte birler",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Bloğa Dönüştür",
       "convertToBlockPrompt": "Bu bölümü ve tüm içeriğini bir bloğa kopyalamak istediğinizden emin misiniz?",
+      "cssClass": "CSS sınıfı",
+      "dividerAccentColor": "Vurgu çizgisi rengi",
       "dividerBottom": "Alt Ayırıcı",
       "dividerColor": "Renk",
       "dividerFlip": "Yatay Çevir",
       "dividerHeight": "Yükseklik",
       "dividerNone": "Yok",
       "dividerShape": "Şekil",
+      "dividerStyle": "Stil",
+      "dividerStyleFill": "Dolu şekil",
+      "dividerStyleLines": "Çizgiler",
       "dividerTop": "Üst Ayırıcı",
       "divider_curve": "Kavis",
       "divider_peaks": "Tepeler",

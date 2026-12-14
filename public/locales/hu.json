@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Fájlok kiválasztása",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Képarány",
+    "batchDone": "Kész",
     "confirmDelete": "Törlés megerősítése",
     "freeForm": "Szabad forma",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Néhány fotót nem sikerült feltölteni.",
+    "statusFailed": "Sikertelen",
+    "statusUploaded": "Feltöltve",
+    "statusUploading": "Feltöltés",
+    "statusWaiting": "Várakozik",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "A képfeldolgozás befejeződött, de a feltöltés sikertelen volt. Előfordulhat, hogy az API nem érhető el ebben a környezetben."
+    "uploadError": "A képfeldolgozás befejeződött, de a feltöltés sikertelen volt. Előfordulhat, hogy az API nem érhető el ebben a környezetben.",
+    "uploadSeveral": "Több fotó feltöltése",
+    "uploadSeveralHint": "Válasszon ki több fotót, hogy egyszerre feltöltse őket. Mindegyik a fenti alakhoz igazodik.",
+    "uploadingCount": "{n}/{total} fotó feltöltése"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Lista",
       "tileLayoutScroll": "Görgetett sor",
       "tileLayoutTitle": "Kezdőképernyő csempéi",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Gyülekezet nevének hozzáadása a megosztott Napi ige képekhez",
+      "votdChurchNameHelp": "Amikor valaki megosztja vagy letölti a képet az alkalmazásból vagy a webhelyéről, a gyülekezet neve alul megjelenik.",
+      "votdTitle": "A nap igéje"
     },
     "checkInPage": {
       "addToGroup": "Új vendégek hozzáadása csoporthoz",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Középre",
+      "alignDefault": "Alapértelmezett",
+      "alignLeft": "Balra",
+      "alignRight": "Jobbra",
+      "alignment": "Igazítás",
+      "chooseIcon": "Ikon kiválasztása",
+      "noIcon": "Nincs ikon",
+      "secondButton": "Második gomb (nem kötelező)",
+      "secondButtonHint": "Az első gomb mellett jelenik meg, azonos színnel és alakkal.",
+      "shape": "Alak",
+      "shapeDefault": "Téma alapértelmezése",
+      "shapePill": "Kapszula",
+      "shapeRounded": "Lekerekített",
+      "shapeSquare": "Szögletes",
+      "textOnly": "Csak szöveg"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Válogatott naptár",
       "display": "Megjelenítés",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Térköz"
     },
     "elementEdit": {
+      "cssClass": "CSS-osztály",
+      "cssClassHint": "Szóközzel elválasztott osztálynevek, amelyeket az egyéni CSS-ben formázhat.",
       "enableLightbox": "Lightbox engedélyezése",
+      "groupAdvanced": "Speciális",
       "groupAnimation": "Animáció",
       "groupContent": "Tartalom",
       "groupStyle": "Stílus"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Minden oszlop legyen azonos szélességű",
+      "fifths": "Ötödök",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Átalakítás blokká",
       "convertToBlockPrompt": "Biztosan szeretné másolni ezt a szekciót és minden tartalmát egy blokkba?",
+      "cssClass": "CSS-osztály",
+      "dividerAccentColor": "Kiemelő vonal színe",
       "dividerBottom": "Alsó elválasztó",
       "dividerColor": "Szín",
       "dividerFlip": "Vízszintes tükrözés",
       "dividerHeight": "Magasság",
       "dividerNone": "Nincs",
       "dividerShape": "Alakzat",
+      "dividerStyle": "Stílus",
+      "dividerStyleFill": "Kitöltött alakzat",
+      "dividerStyleLines": "Vonalak",
       "dividerTop": "Felső elválasztó",
       "divider_curve": "Ív",
       "divider_peaks": "Csúcsok",

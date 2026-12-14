@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Chọn tệp",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Tỷ lệ khung hình",
+    "batchDone": "Xong",
     "confirmDelete": "Xác nhận xóa",
     "freeForm": "Tự do",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Không thể tải lên một số ảnh.",
+    "statusFailed": "Thất bại",
+    "statusUploaded": "Đã tải lên",
+    "statusUploading": "Đang tải lên",
+    "statusWaiting": "Đang chờ",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Xử lý hình ảnh đã hoàn tất, nhưng tải lên thất bại. API có thể không khả dụng trong môi trường này."
+    "uploadError": "Xử lý hình ảnh đã hoàn tất, nhưng tải lên thất bại. API có thể không khả dụng trong môi trường này.",
+    "uploadSeveral": "Tải lên nhiều ảnh",
+    "uploadSeveralHint": "Chọn nhiều ảnh để tải lên tất cả cùng lúc. Mỗi ảnh được căn theo hình dạng ở trên.",
+    "uploadingCount": "Đang tải lên {n} trên {total} ảnh"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Danh sách",
       "tileLayoutScroll": "Hàng cuộn",
       "tileLayoutTitle": "Ô trên màn hình chính",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Thêm tên hội thánh vào hình ảnh Câu Kinh Thánh Mỗi Ngày được chia sẻ",
+      "votdChurchNameHelp": "Khi ai đó chia sẻ hoặc tải xuống hình ảnh từ ứng dụng hoặc trang web của bạn, tên hội thánh của bạn sẽ được thêm ở phía dưới.",
+      "votdTitle": "Câu Kinh Thánh trong ngày"
     },
     "checkInPage": {
       "addToGroup": "Thêm khách mới vào nhóm",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Giữa",
+      "alignDefault": "Mặc định",
+      "alignLeft": "Trái",
+      "alignRight": "Phải",
+      "alignment": "Căn chỉnh",
+      "chooseIcon": "Chọn biểu tượng",
+      "noIcon": "Không có biểu tượng",
+      "secondButton": "Nút thứ hai (tùy chọn)",
+      "secondButtonHint": "Hiển thị bên cạnh nút đầu tiên, cùng màu và hình dạng.",
+      "shape": "Hình dạng",
+      "shapeDefault": "Mặc định của chủ đề",
+      "shapePill": "Viên thuốc",
+      "shapeRounded": "Bo tròn",
+      "shapeSquare": "Vuông",
+      "textOnly": "Chỉ văn bản"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Lịch tuyển chọn",
       "display": "Hiển thị",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Khoảng trắng"
     },
     "elementEdit": {
+      "cssClass": "Lớp CSS",
+      "cssClassHint": "Các tên lớp phân tách bằng dấu cách mà bạn có thể tạo kiểu trong CSS tùy chỉnh.",
       "enableLightbox": "Bật Lightbox",
+      "groupAdvanced": "Nâng cao",
       "groupAnimation": "Hiệu ứng động",
       "groupContent": "Nội dung",
       "groupStyle": "Kiểu dáng"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must Thêm up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Làm cho tất cả các cột có cùng độ rộng",
+      "fifths": "Phần năm",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Chuyển thành khối",
       "convertToBlockPrompt": "Bạn có chắc chắn muốn sao chép phần này và toàn bộ nội dung của nó vào một khối không?",
+      "cssClass": "Lớp CSS",
+      "dividerAccentColor": "Màu đường nhấn",
       "dividerBottom": "Đường Phân Cách Dưới",
       "dividerColor": "Màu Sắc",
       "dividerFlip": "Lật Ngang",
       "dividerHeight": "Chiều Cao",
       "dividerNone": "Không Có",
       "dividerShape": "Hình Dạng",
+      "dividerStyle": "Kiểu",
+      "dividerStyleFill": "Hình tô đầy",
+      "dividerStyleLines": "Đường kẻ",
       "dividerTop": "Đường Phân Cách Trên",
       "divider_curve": "Cong",
       "divider_peaks": "Đỉnh Nhọn",

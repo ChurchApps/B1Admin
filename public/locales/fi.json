@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "Valitse tiedostot",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "Kuvasuhde",
+    "batchDone": "Valmis",
     "confirmDelete": "Vahvista poisto",
     "freeForm": "Vapaa muoto",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "Joitakin kuvia ei voitu ladata.",
+    "statusFailed": "Epäonnistui",
+    "statusUploaded": "Ladattu",
+    "statusUploading": "Ladataan",
+    "statusWaiting": "Odottaa",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "Kuvan käsittely valmistui, mutta lataus epäonnistui. API ei ehkä ole käytettävissä tässä ympäristössä."
+    "uploadError": "Kuvan käsittely valmistui, mutta lataus epäonnistui. API ei ehkä ole käytettävissä tässä ympäristössä.",
+    "uploadSeveral": "Lataa useita kuvia",
+    "uploadSeveralHint": "Valitse useita kuvia ladataksesi ne kaikki kerralla. Jokainen sovitetaan yllä olevaan muotoon.",
+    "uploadingCount": "Ladataan {n}/{total} kuvaa"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "Luettelo",
       "tileLayoutScroll": "Vierivä rivi",
       "tileLayoutTitle": "Aloitusnäytön ruudut",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "Lisää seurakunnan nimi jaettuihin Päivän jae -kuviin",
+      "votdChurchNameHelp": "Kun joku jakaa tai lataa kuvan sovelluksesta tai verkkosivustoltasi, seurakuntasi nimi lisätään alareunaan.",
+      "votdTitle": "Päivän jae"
     },
     "checkInPage": {
       "addToGroup": "Lisää uudet vieraat ryhmään",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Keskitetty",
+      "alignDefault": "Oletus",
+      "alignLeft": "Vasen",
+      "alignRight": "Oikea",
+      "alignment": "Tasaus",
+      "chooseIcon": "Valitse kuvake",
+      "noIcon": "Ei kuvaketta",
+      "secondButton": "Toinen painike (valinnainen)",
+      "secondButtonHint": "Näytetään ensimmäisen painikkeen vieressä samalla värillä ja muodolla.",
+      "shape": "Muoto",
+      "shapeDefault": "Teeman oletus",
+      "shapePill": "Pilleri",
+      "shapeRounded": "Pyöristetty",
+      "shapeSquare": "Neliö",
+      "textOnly": "Vain teksti"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Kuratoitu kalenteri",
       "display": "Näyttö",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "Tyhjä tila"
     },
     "elementEdit": {
+      "cssClass": "CSS-luokka",
+      "cssClassHint": "Välilyönneillä erotetut luokkanimet, joita voit muotoilla mukautetussa CSS:ssä.",
       "enableLightbox": "Ota lightbox käyttöön",
+      "groupAdvanced": "Lisäasetukset",
       "groupAnimation": "Animaatio",
       "groupContent": "Sisältö",
       "groupStyle": "Tyyli"
@@ -5999,6 +6032,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Tee kaikista sarakkeista yhtä leveitä",
+      "fifths": "Viidennekset",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6063,12 +6098,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Muunna lohkoksi",
       "convertToBlockPrompt": "Haluatko varmasti kopioida tämän osion ja koko sen sisällön lohkoksi?",
+      "cssClass": "CSS-luokka",
+      "dividerAccentColor": "Korostusviivan väri",
       "dividerBottom": "Alaerotin",
       "dividerColor": "Väri",
       "dividerFlip": "Peilaa vaakasuunnassa",
       "dividerHeight": "Korkeus",
       "dividerNone": "Ei mitään",
       "dividerShape": "Muoto",
+      "dividerStyle": "Tyyli",
+      "dividerStyleFill": "Täytetty muoto",
+      "dividerStyleLines": "Viivat",
       "dividerTop": "Yläerotin",
       "divider_curve": "Kaari",
       "divider_peaks": "Piikit",

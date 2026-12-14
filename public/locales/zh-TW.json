@@ -1289,6 +1289,7 @@
   },
   "fileUpload": {
     "chooseFile": "Choose file",
+    "chooseFiles": "選擇檔案",
     "quotaExceeded": "Quota exceeded",
     "uploadFailed": "Upload failed"
   },
@@ -1460,15 +1461,24 @@
   },
   "gallery": {
     "aspectRatio": "寬高比",
+    "batchDone": "完成",
     "confirmDelete": "確認刪除",
     "freeForm": "自由形式",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "someFailed": "部分相片無法上傳。",
+    "statusFailed": "失敗",
+    "statusUploaded": "已上傳",
+    "statusUploading": "上傳中",
+    "statusWaiting": "等待中",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
-    "uploadError": "影像處理已完成，但上傳失敗。此環境可能無法使用該 API。"
+    "uploadError": "影像處理已完成，但上傳失敗。此環境可能無法使用該 API。",
+    "uploadSeveral": "上傳多張相片",
+    "uploadSeveralHint": "選擇多張相片一次全部上傳。每張相片都會配合上方的形狀。",
+    "uploadingCount": "正在上傳第 {n} 張，共 {total} 張相片"
   },
   "groups": {
     "export": {
@@ -2019,7 +2029,10 @@
       "tileLayoutList": "清單",
       "tileLayoutScroll": "捲動列",
       "tileLayoutTitle": "主畫面圖塊",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdChurchName": "在分享的每日經文圖片上加入教會名稱",
+      "votdChurchNameHelp": "當有人從應用程式或您的網站分享或下載圖片時，您的教會名稱會加在底部。",
+      "votdTitle": "每日金句"
     },
     "checkInPage": {
       "addToGroup": "將新訪客加入小組",
@@ -5329,6 +5342,23 @@
       "tagsHelper": "Comma-separated",
       "title": "Title"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "置中",
+      "alignDefault": "預設",
+      "alignLeft": "靠左",
+      "alignRight": "靠右",
+      "alignment": "對齊方式",
+      "chooseIcon": "選擇圖示",
+      "noIcon": "無圖示",
+      "secondButton": "第二個按鈕（選用）",
+      "secondButtonHint": "顯示在第一個按鈕旁邊，顏色和形狀相同。",
+      "shape": "形狀",
+      "shapeDefault": "佈景主題預設",
+      "shapePill": "膠囊形",
+      "shapeRounded": "圓角",
+      "shapeSquare": "方形",
+      "textOnly": "僅文字"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "精選日曆",
       "display": "顯示方式",
@@ -5570,7 +5600,10 @@
       "whiteSpace": "空白"
     },
     "elementEdit": {
+      "cssClass": "CSS 類別",
+      "cssClassHint": "以空格分隔的類別名稱，可在自訂 CSS 中設定樣式。",
       "enableLightbox": "啟用燈箱",
+      "groupAdvanced": "進階",
       "groupAnimation": "動畫",
       "groupContent": "內容",
       "groupStyle": "樣式"
@@ -5999,6 +6032,8 @@
       "columnsError": "列的總和必須達到 12",
       "columnsHelper": "數字表示頁面的十二分之一。",
       "commonOptions": "常用選項",
+      "equalColumns": "讓所有欄寬度相同",
+      "fifths": "五等分",
       "halves": "一半",
       "hideMobileOrder": "隱藏手機訂單",
       "hideMobileSizes": "隱藏手機尺寸",
@@ -6063,12 +6098,17 @@
       "convertTo": "轉換為",
       "convertToBlock": "轉換為塊",
       "convertToBlockPrompt": "您確定要將此部分及其所有內容複製到一個區塊中嗎？",
+      "cssClass": "CSS 類別",
+      "dividerAccentColor": "強調線顏色",
       "dividerBottom": "底部分隔線",
       "dividerColor": "顏色",
       "dividerFlip": "水平翻轉",
       "dividerHeight": "高度",
       "dividerNone": "無",
       "dividerShape": "形狀",
+      "dividerStyle": "樣式",
+      "dividerStyleFill": "填滿形狀",
+      "dividerStyleLines": "線條",
       "dividerTop": "頂部分隔線",
       "divider_curve": "曲線",
       "divider_peaks": "尖峰",
