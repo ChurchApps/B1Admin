@@ -518,10 +518,11 @@ test.describe.serial("Settings Management", () => {
     });
 
     test("role permission groups show how many permissions are checked", async () => {
+      // The seeded Donation Counter role grants Donations > Enter only.
       await page.goto("/settings/role/ROL00000011");
       const donations = page.locator("#rolePermissionsBox .MuiAccordion-root").filter({ has: page.locator(".MuiAccordionSummary-root", { hasText: "Donations" }) });
       const count = donations.getByTestId("role-permission-section-count");
-      await expect(count).toHaveText("2 of 5", { timeout: 15000 });
+      await expect(count).toHaveText("1 of 5", { timeout: 15000 });
       const tasks = page.locator("#rolePermissionsBox .MuiAccordion-root").filter({ has: page.locator(".MuiAccordionSummary-root", { hasText: "Tasks" }) });
       await expect(tasks.getByTestId("role-permission-section-count")).toHaveText("0 of 3");
 
@@ -532,11 +533,11 @@ test.describe.serial("Settings Management", () => {
       const posted = saved("POST");
       await editDonations.check();
       await posted;
-      await expect(count).toHaveText("3 of 5");
+      await expect(count).toHaveText("2 of 5");
       const deleted = saved("DELETE");
       await editDonations.uncheck();
       await deleted;
-      await expect(count).toHaveText("2 of 5");
+      await expect(count).toHaveText("1 of 5");
     });
   });
 

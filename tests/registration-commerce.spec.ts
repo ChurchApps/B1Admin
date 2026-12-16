@@ -160,6 +160,12 @@ test.describe.serial("Registrations Commerce — settings panels, paid roster, w
   });
 
   test("Types / Selections / Discount Codes panels persist across a reload (round-trip)", async () => {
+    let releaseCoupons!: () => void;
+    const couponsReady = new Promise<void>((resolve) => { releaseCoupons = resolve; });
+    await page.route(`**/registrations/coupons/event/${eventAId}*`, async (route) => {
+      await couponsReady;
+      await route.continue();
+    }, { times: 1 });
     await page.goto(`/registrations/${eventAId}?view=settings`);
     await expect(page.getByText(EVENT_A, { exact: false }).first()).toBeVisible({ timeout: 15000 });
 
@@ -180,14 +186,20 @@ test.describe.serial("Registrations Commerce — settings panels, paid roster, w
     expect(adultTypeId && childTypeId, "event A type ids").toBeTruthy();
 
     await page.getByRole("button", { name: "Selections", exact: true }).click();
-    await page.locator('[data-testid="add-registration-selection"]').click();
+    await page.getByTestId("add-registration-selection").click();
     await page.locator('[data-testid="selection-name"] input').first().fill("Commemorative T-Shirt");
     await page.locator('[data-testid="selection-price"] input').first().fill("12");
-    const selPost = page.waitForResponse((r) => r.url().includes("/registrations/selections") && r.request().method() === "POST" && r.ok(), { timeout: 15000 });
+    const selPost = page.waitForResponse((r) => r.url().includes("/registrations/selections") && r.request().method() === "POST", { timeout: 15000 });
     await page.locator('[data-testid="save-registration-selections"]').click();
-    await selPost;
+    expect((await selPost).ok()).toBeTruthy();
 
     await page.getByRole("button", { name: "Discount Codes", exact: true }).click();
+    try {
+      await expect(page.getByTestId("coupons-accordion").getByRole("progressbar")).toBeVisible();
+      await expect(page.getByTestId("add-registration-coupon")).toHaveCount(0);
+    } finally {
+      releaseCoupons();
+    }
     await page.locator('[data-testid="add-registration-coupon"]').click();
     await page.locator('[data-testid="coupon-code"] input').first().fill("EARLYBIRD");
     await page.locator('[data-testid="coupon-value"] input').first().fill("10");

@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Alert, Box, Stack, TextField, Button, Typography } from "@mui/material";
+import { Alert, LinearProgress, Box, Stack, TextField, Button, Typography } from "@mui/material";
 import { Add as AddIcon, Delete as DeleteIcon } from "@mui/icons-material";
 import { Locale } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
@@ -12,7 +12,7 @@ interface Props {
 }
 
 export const RegistrationSelectionsEdit: React.FC<Props> = ({ event, onDirtyChange }) => {
-  const { rows, saving, error, dirty, update, addRow, removeRow, save, ConfirmDialogElement } = useEditableRowList<RegistrationSelectionInterface>({
+  const { rows, ready, saving, error, dirty, update, addRow, removeRow, save, ConfirmDialogElement } = useEditableRowList<RegistrationSelectionInterface>({
     loadUrl: `/registrations/selections/event/${event.id}?churchId=${event.churchId}`,
     saveUrl: "/registrations/selections",
     deleteUrlPrefix: "/registrations/selections/",
@@ -26,8 +26,10 @@ export const RegistrationSelectionsEdit: React.FC<Props> = ({ event, onDirtyChan
 
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
 
+  if (!ready) return error ? <Alert severity="error">{error}</Alert> : <LinearProgress />;
+
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={1.5} inert={saving}>
       {ConfirmDialogElement}
       {rows.length === 0 && (
         <Typography variant="body2" color="text.secondary">{Locale.label("registrations.commerce.noSelections")}</Typography>

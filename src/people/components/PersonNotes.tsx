@@ -1,5 +1,6 @@
 import React, { memo } from "react";
-import { DisplayBox, Notes } from "@churchapps/apphelper";
+import { DisplayBox } from "@churchapps/apphelper";
+import { Notes } from "../../components/Notes";
 import { Box } from "@mui/material";
 import type { UserContextInterface } from "@churchapps/helpers";
 import { useNoteAudit } from "../../components/noteAudit";

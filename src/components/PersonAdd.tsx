@@ -43,12 +43,17 @@ export const PersonAdd: React.FC<Props> = ({ addFunction, searchClicked, filterL
   const [hasSearched, setHasSearched] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
 
+  // Recents and searches share the same list. A late response must never replace
+  // newer matches or put someone back after the user has added them.
+  const requestId = React.useRef(0);
   const loadRecent = async () => {
+    const request = ++requestId.current;
     const pickIds = getRecentPicks();
     const [picked, recent]: (PersonInterface[] | null)[] = await Promise.all([
       pickIds.length ? ApiHelper.get("/people/ids?ids=" + pickIds.join(","), "MembershipApi").catch((): null => null) : Promise.resolve([]),
       ApiHelper.get("/people/recent", "MembershipApi")
     ]);
+    if (request !== requestId.current) return;
     // The ids endpoint returns db order; put picks back in the order they were picked and drop deleted people.
     const pickedList = Array.isArray(picked) ? picked : null;
     const pickedOrdered = pickIds.map((id) => (pickedList || []).find((p) => p.id === id)).filter(Boolean) as PersonInterface[];
@@ -59,10 +64,12 @@ export const PersonAdd: React.FC<Props> = ({ addFunction, searchClicked, filterL
   };
 
   const filterListString = filterList.join(",");
-  const latestTermRef = React.useRef("");
   const searchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  React.useEffect(() => () => { if (searchTimerRef.current) clearTimeout(searchTimerRef.current); }, []);
+  React.useEffect(() => () => {
+    requestId.current++;
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+  }, []);
 
   React.useEffect(() => {
     if (!searchText.trim()) {
@@ -71,34 +78,33 @@ export const PersonAdd: React.FC<Props> = ({ addFunction, searchClicked, filterL
     }
   }, [searchText, filterListString]);
 
+  const search = async (term: string) => {
+    const request = ++requestId.current;
+    const data: PersonInterface[] = await ApiHelper.post("/people/search", { term }, "MembershipApi");
+    if (request !== requestId.current) return;
+    setHasSearched(true);
+    setSearchResults(data.filter((s) => !filterList.includes(s.id || "")));
+    searchClicked?.();
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
     setHasSearched(false);
     const value = e.currentTarget.value;
     setSearchText(value);
-    latestTermRef.current = value.trim();
+    requestId.current++;
+    setSearchResults([]);
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     if (autoSearch && value.trim().length >= 2) {
       const term = value.trim();
       // Wait for a pause in typing so each keystroke does not post its own search.
-      searchTimerRef.current = setTimeout(() => {
-        ApiHelper.post("/people/search", { term: term }, "MembershipApi").then((data: PersonInterface[]) => {
-          if (term !== latestTermRef.current) return;
-          setHasSearched(true);
-          const filteredResult = data.filter((s) => !filterList.includes(s.id || ""));
-          setSearchResults(filteredResult);
-          if (searchClicked) searchClicked();
-        });
-      }, SEARCH_DEBOUNCE_MS);
-    } else if (autoSearch && value.trim().length < 2) {
-      setSearchResults([]);
-      setHasSearched(false);
+      searchTimerRef.current = setTimeout(() => search(term), SEARCH_DEBOUNCE_MS);
     }
   };
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      // Until the typed search returns, the list still holds recent people, so search instead of adding one of those.
+      // Enter adds a person only after the typed search returns.
       if (autoSearch && hasSearched && searchResults.length > 0) {
         handleAdd(searchResults[0]);
       } else {
@@ -110,21 +116,11 @@ export const PersonAdd: React.FC<Props> = ({ addFunction, searchClicked, filterL
   const handleSearch = (e: React.MouseEvent | null) => {
     if (e !== null) e.preventDefault();
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
-    const term = searchText.trim();
-    ApiHelper.post("/people/search", { term: term }, "MembershipApi").then((data: PersonInterface[]) => {
-      setHasSearched(true);
-      const filteredResult = data.filter((s) => !filterList.includes(s.id || ""));
-      setSearchResults(filteredResult);
-      if (searchClicked) {
-        searchClicked();
-      }
-    });
+    void search(searchText.trim());
   };
   const handleAdd = (person: PersonInterface) => {
-    const sr: PersonInterface[] = [...searchResults];
-    const idx = sr.indexOf(person);
-    sr.splice(idx, 1);
-    setSearchResults(sr);
+    requestId.current++;
+    setSearchResults((results) => results.filter((entry) => entry !== person));
     if (person.id) saveRecentPicks([person.id, ...getRecentPicks().filter((id) => id !== person.id)]);
     addFunction(person);
   };

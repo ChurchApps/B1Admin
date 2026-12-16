@@ -38,7 +38,7 @@ test.describe("Audit log security category", () => {
     await page.locator(".MuiFormControl-root").filter({ hasText: "Category" }).locator(".MuiSelect-select").click();
     await page.getByRole("option", { name: "Security", exact: true }).click();
     const searched = page.waitForRequest((r) => r.url().includes("/auditlogs?") && r.url().includes("category=security"));
-    await page.getByRole("button", { name: "Search" }).click();
+    await page.getByRole("button", { name: "Search", exact: true }).click();
     await searched;
 
     const body = page.locator("table tbody");

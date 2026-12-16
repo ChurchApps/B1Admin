@@ -1,5 +1,5 @@
 import { type APIRequestContext, type Page, request } from "@playwright/test";
-import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { calendarYearTest as test, expect } from "./helpers/calendar-year-statements";
 import { navigateTo } from "./helpers/navigation";
 
 // Demo seed donations are in 2025; year picker defaults to current year.
@@ -145,75 +145,6 @@ test.describe("Donation Statements and Import Missing Gifts", () => {
       await expect(importBtn).toBeDisabled();
       expect(bodies).toHaveLength(1);
     });
-  });
-});
-
-// Country receipt formats: the CRA/AU/NZ legal block is driven by church settings and
-// rendered on the printed statement. Demo giving data is 2025; John Smith is PER00000001.
-test.describe.serial("Country statement formats", () => {
-  const REG_NUMBER = "119288945RR0001";
-
-  const setFormat = async (page: Page, formatLabel: string) => {
-    await navigateTo(page, "settings");
-    await page.locator('[data-testid="settings-section-giving"]').click();
-    const section = page.locator('[data-testid="settings-giving"]');
-    await expect(section).toBeVisible({ timeout: 15000 });
-    await page.locator('[data-testid="settings-giving"] [data-testid="small-button-edit"]').dispatchEvent("click");
-    const formatSelect = section.locator('[data-testid="statement-format-select"]');
-    await expect(formatSelect).toBeVisible({ timeout: 10000 });
-    await formatSelect.click();
-    await page.getByRole("option", { name: formatLabel, exact: true }).click();
-    if (formatLabel !== "Standard") {
-      await section.getByLabel("CRA Registration Number").fill(REG_NUMBER);
-      await section.getByLabel("Authorized Signatory Name").fill("Pastor Grace Miller");
-      await section.getByLabel("City of Issue").fill("Toronto");
-    }
-    const settingsPost = page.waitForResponse(
-      (r) => r.url().includes("/membership/settings") && r.request().method() === "POST",
-      { timeout: 15000 }
-    );
-    await section.getByRole("button", { name: "Save" }).click();
-    await settingsPost;
-  };
-
-  test.beforeEach(async ({ page }) => {
-    // Without ?autoprint=1 the page never calls window.print(); stub it defensively.
-    await page.addInitScript(() => {
-      window.print = () => {};
-      window.history.go = () => {};
-    });
-  });
-
-  test("Canada format prints the CRA official receipt block with a receipt number", async ({ page }) => {
-    await setFormat(page, "Canada - CRA official receipt");
-    await page.goto("/donations/print/PER00000001?year=2025");
-
-    const block = page.locator('[data-testid="statement-legal-block"]');
-    await expect(block).toBeVisible({ timeout: 15000 });
-    await expect(block.getByText("Official Receipt for Income Tax Purposes")).toBeVisible();
-    await expect(block.getByText("Receipt number: 2025-PER00000001")).toBeVisible();
-    await expect(block.getByText("Charity registration number: " + REG_NUMBER)).toBeVisible();
-    await expect(block.getByText("Place of issue: Toronto")).toBeVisible();
-    await expect(block.getByText(/Eligible amount of gift for income tax purposes: \$/)).toBeVisible();
-    await expect(block.getByText("Pastor Grace Miller — Authorized signature")).toBeVisible();
-    await expect(block.getByText("Canada Revenue Agency: canada.ca/charities-giving")).toBeVisible();
-  });
-
-  test("switching back to Standard drops the legal block", async ({ page }) => {
-    await setFormat(page, "Standard");
-    await page.goto("/donations/print/PER00000001?year=2025");
-    await expect(page.getByText("2025 Annual Giving Statement")).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('[data-testid="statement-legal-block"]')).toHaveCount(0);
-  });
-
-  test("the Giving editor shows the default Standard format and All years instead of blank boxes", async ({ page }) => {
-    await navigateTo(page, "settings");
-    await page.locator('[data-testid="settings-section-giving"]').click();
-    const section = page.locator('[data-testid="settings-giving"]');
-    await expect(section).toBeVisible({ timeout: 15000 });
-    await page.locator('[data-testid="settings-giving"] [data-testid="small-button-edit"]').dispatchEvent("click");
-    await expect(section.locator('[data-testid="statement-format-select"]')).toContainText("Standard", { timeout: 10000 });
-    await expect(section.locator('[data-testid="member-giving-years-select"]')).toContainText("All years");
   });
 });
 

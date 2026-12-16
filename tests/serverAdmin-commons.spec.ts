@@ -60,7 +60,8 @@ async function seedSongSubmission(ctx: APIRequestContext, userJwt: string, name:
   }
 
   const submitRes = await ctx.post(`${API}/commons/submissions/${submissionId}/submit`, { ...auth(userJwt), data: {} });
-  expect(submitRes.ok()).toBeTruthy();
+  // The lifetime song cap spans reset-demo runs. Include the API reason when a fixture fails.
+  await expect(submitRes).toBeOK();
   const submitBody = await submitRes.json();
   expect(submitBody.status).toBe("pending");
 

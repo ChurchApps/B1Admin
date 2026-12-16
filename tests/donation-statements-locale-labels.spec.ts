@@ -1,4 +1,4 @@
-import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { calendarYearTest as test, expect } from "./helpers/calendar-year-statements";
 
 // Issue 1098: the printed giving statement resolves every label through Locale.label().
 // The keys were built by concatenating a runtime labelPrefix, so locale-sync's static scan

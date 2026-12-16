@@ -275,6 +275,9 @@ test.describe.serial("Donations Management", () => {
 
     test("should delete fund", async () => {
       await openFundsTab(page);
+      const fundLink = page.getByRole("link", { name: TEST_FUND_RENAMED, exact: true });
+      const fundId = (await fundLink.getAttribute("href"))?.split("/").pop();
+      expect(fundId).toBeTruthy();
       const editBtn = fundRowEditButton(page, TEST_FUND_RENAMED);
       await expect(editBtn).toBeVisible({ timeout: 10000 });
       await editBtn.click();
@@ -285,8 +288,10 @@ test.describe.serial("Donations Management", () => {
       const dialog = page.locator('div[role="dialog"]').last();
       await expect(dialog).toContainText("Donations already recorded to it are kept");
       await expect(dialog).not.toContainText("all donations within it");
-      await confirmDelete(page);
-      await expect(page.locator("a").getByText(TEST_FUND_RENAMED, { exact: true })).toHaveCount(0, { timeout: 10000 });
+      const removed = page.waitForResponse(r => r.request().method() === "DELETE" && r.url().endsWith("/giving/funds/" + fundId));
+      await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+      expect((await removed).ok()).toBeTruthy();
+      await expect(fundLink).toHaveCount(0, { timeout: 10000 });
     });
   });
 });

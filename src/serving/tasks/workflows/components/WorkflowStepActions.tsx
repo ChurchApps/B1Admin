@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Chip, FormControlLabel, IconButton, ListSubheader, MenuItem, Select, Stack, TextField, Typography, Paper } from "@mui/material";
+import { Alert, Box, Button, LinearProgress, Checkbox, Chip, FormControlLabel, IconButton, ListSubheader, MenuItem, Select, Stack, TextField, Typography, Paper } from "@mui/material";
 import React from "react";
 import { flushSync } from "react-dom";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
@@ -70,12 +70,22 @@ export const WorkflowStepActions = (props: Props) => {
   const [pickerIndex, setPickerIndex] = React.useState<number | null>(null);
   const textRefs = React.useRef<Record<number, HTMLTextAreaElement | null>>({});
 
-  const load = React.useCallback(async () => {
-    const data = await ApiHelper.get("/workflowStepActions/step/" + props.stepId, "DoingApi");
-    setActions(data || []);
+  // Adding a row before the initial GET resolves would lose that edit when it returns.
+  const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
+  React.useEffect(() => {
+    let cancelled = false;
+    setLoadState("loading");
+    setActions([]);
+    setPickerIndex(null);
+    ApiHelper.get("/workflowStepActions/step/" + props.stepId, "DoingApi").then((data: WorkflowStepActionInterface[]) => {
+      if (cancelled) return;
+      setActions(data || []);
+      setLoadState("ready");
+    }).catch(() => {
+      if (!cancelled) setLoadState("error");
+    });
+    return () => { cancelled = true; };
   }, [props.stepId]);
-
-  React.useEffect(() => { load(); }, [load]);
   React.useEffect(() => {
     ApiHelper.get("/emailTemplates", "MessagingApi").then((d: EmailTemplateInterface[]) => setTemplates(d || [])).catch(() => setTemplates([]));
     ApiHelper.get("/texting/providers", "MessagingApi").then((d: unknown[]) => setTextingProviders(d || [])).catch(() => setTextingProviders([]));
@@ -350,7 +360,9 @@ export const WorkflowStepActions = (props: Props) => {
             </Stack>
           </Paper>
         ))}
-        <Button size="small" startIcon={<AddIcon />} data-testid="add-action-button" onClick={addAction}>{Locale.label("tasks.workflowActions.add")}</Button>
+        {loadState === "loading" && <LinearProgress />}
+        {loadState === "error" && <Alert severity="error">{Locale.label("dashboard.loadError")}</Alert>}
+        <Button size="small" startIcon={<AddIcon />} disabled={loadState !== "ready"} data-testid="add-action-button" onClick={addAction}>{Locale.label("tasks.workflowActions.add")}</Button>
       </Stack>
       {pickerIndex !== null && <ContentPicker onClose={() => setPickerIndex(null)} onSelect={handlePick} />}
     </Box>

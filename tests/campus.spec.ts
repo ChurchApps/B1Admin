@@ -111,7 +111,7 @@ test.describe.serial("Campus multi-site", () => {
     await expect(campusCheckbox).toBeVisible({ timeout: 10000 });
     await campusCheckbox.check();
     // Default is Main; pick North to match Donald's assignment above.
-    const valueSelect = membership.locator('[aria-haspopup="listbox"]').first();
+    const valueSelect = membership.getByRole("combobox").filter({ hasText: MAIN });
     await expect(valueSelect).toBeVisible({ timeout: 10000 });
     await expectResponse("/people/advancedSearch", () => pickOption(valueSelect, NORTH));
     await expect(page.locator("table tbody tr").filter({ hasText: "Donald Clark" }).first()).toBeVisible({ timeout: 10000 });

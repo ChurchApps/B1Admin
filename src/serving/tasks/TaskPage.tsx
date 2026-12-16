@@ -1,6 +1,7 @@
 import React, { useContext, useCallback } from "react";
 import { Box, Grid, Stack, Typography, Button, TextField, IconButton } from "@mui/material";
-import { ApiHelper, Notes, DateHelper, type ConversationInterface, Locale, Loading } from "@churchapps/apphelper";
+import { ApiHelper, DateHelper, type ConversationInterface, Locale, Loading } from "@churchapps/apphelper";
+import { Notes } from "../../components/Notes";
 import { type TaskInterface, type UserContextInterface } from "@churchapps/helpers";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
 import { PageContainer, EmptyState, RecordLayout, StatusBadge, TextAction, eyebrowSx, RecordActions } from "../../components/ui";

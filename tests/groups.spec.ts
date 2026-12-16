@@ -1001,6 +1001,29 @@ loggedInTest.describe("Session attendance save and layout", () => {
     await expect(page.getByTestId("session-attendance-status-button")).toBeVisible({ timeout: 10000 });
   }
 
+  loggedInTest("reads counts from the session list and only loads the selected roster", async ({ page }) => {
+    const sessions = Array.from({ length: 55 }, (_, i) => ({
+      id: i === 0 ? "SES00000001" : "history" + i,
+      sessionDate: new Date(Date.UTC(2024, 11, 31 - i, 12)).toISOString(),
+      displayName: "Meeting - Service " + i,
+      serviceTimeId: "service",
+      visitCount: 100 + i
+    }));
+    await page.route("**/attendance/sessions?groupId=GRP00000001", (route) => route.fulfill({ json: sessions }));
+    const rosters: string[] = [];
+    await page.route("**/attendance/visitsessions?sessionId=*", (route) => {
+      rosters.push(new URL(route.request().url()).searchParams.get("sessionId")!);
+      return route.fulfill({ json: [] });
+    });
+    await page.route("**/attendance/visitsessions/download/*", (route) => route.fulfill({ json: [] }));
+
+    await openSession(page);
+    await expect(page.getByRole("button").filter({ hasText: "Service 24" })).toContainText("124");
+    await page.getByRole("button", { name: "Go to page 3" }).click();
+    await expect(page.getByRole("button").filter({ hasText: "Service 54" })).toContainText("154");
+    expect(rosters).toEqual(["SES00000001"]);
+  });
+
   loggedInTest("warns before the tab closes while attendance is still saving", async ({ page }) => {
     await openSession(page);
     await expect(page.locator('input[type="checkbox"]:checked').first()).toBeVisible({ timeout: 10000 });

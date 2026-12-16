@@ -463,62 +463,70 @@ test.describe.serial("Serving Management - Lessons", () => {
       await expect(rows.nth(3)).toContainText("Zebedee Item");
     });
 
-    // Lesson Action and Add-On pick from lessons.church (LessonsApi on port 8090, not in local stack).
-    test.skip("should add lesson action to service order", async () => {
-      const minBtn = page.locator('[role="tab"]').getByText("Apollos Ministry");
-      await minBtn.click();
-      const plansBtn = page.locator("a").getByText("Apollos Plans");
-      await expect(plansBtn).toBeVisible({ timeout: 10000 });
-      await plansBtn.click();
-      await expect(page).toHaveURL(/\/serving\/planTypes\/[^/]+/);
-      const lesson = page.locator("a").getByText("Zacchaeus Lesson");
-      await expect(lesson).toBeVisible({ timeout: 10000 });
-      await lesson.click();
+    // Only the provider catalogue is a fixture. Imports and deletes go through the real service order.
+    const openOrder = async () => {
+      await page.getByRole("tab", { name: "Apollos Ministry" }).click();
+      await page.getByRole("link", { name: "Apollos Plans" }).click();
+      await page.getByRole("link", { name: "Zacchaeus Lesson" }).click();
       await page.getByTestId("plan-order-link").click();
       await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 10000 });
+    };
+    const orderItem = (label: string) => page.locator(".planItem").filter({ hasText: label });
+    const picker = () => page.getByRole("dialog").filter({ hasText: "Select External Item" });
+    const openPicker = async () => {
+      await openOrder();
+      const section = page.locator(".planItemHeader").filter({ hasText: "Zebedee Section" });
+      await section.getByRole("button", { name: /add item/i }).click();
+      await page.getByRole("menuitem", { name: "External Item" }).click();
+      await picker().getByRole("button", { name: "Lessons.church", exact: true }).click();
+    };
+    const importItem = async (label: string, itemType: string) => {
+      const saved = page.waitForResponse(r => r.url().endsWith("/doing/planItems") && r.request().method() === "POST");
+      await picker().getByTestId("import-selected-button").click();
+      const response = await saved;
+      expect(response.ok()).toBeTruthy();
+      expect(response.request().postDataJSON()).toEqual([expect.objectContaining({ label, itemType, providerId: "lessonschurch" })]);
+      await expect(orderItem(label)).toHaveCount(1);
+    };
 
-      // "Add Item" on the section row opens a menu with Song/Item/Lesson Action/Add-On options.
-      const addBtn = page.getByRole("button", { name: "Add Item" }).first();
-      await expect(addBtn).toBeVisible({ timeout: 10000 });
-      await addBtn.click();
-      const action = page.locator("li").getByText("Lesson Action");
-      await action.click();
-      const selectBtn = page.locator("button").getByText("Select Action");
-      await expect(selectBtn).toBeVisible({ timeout: 10000 });
-      await selectBtn.click();
-      const verifiedAction = page.locator("div a").getByText("Test JPEG");
-      await expect(verifiedAction).toHaveCount(1, { timeout: 10000 });
+    test("should add lesson action to service order", async () => {
+      // This suite shares a page. Keep the provider responses available for the add-on below.
+      await page.route("https://lessons.church/**", route => route.abort());
+      await page.route("**/providerProxy/browse", route => {
+        const { providerId, path } = route.request().postDataJSON();
+        const catalogue = [
+          { type: "folder", id: "lesson1", title: "Zacchaeus Story", path: "/lessons/program1/study1/lesson1/venue1", isLeaf: true },
+          { type: "file", id: "file1", title: "First Add On", mediaType: "video", url: "/first-addon.mp4", seconds: 90 }
+        ];
+        return route.fulfill({ json: providerId === "lessonschurch" && !path ? catalogue : [] });
+      });
+      // Lessons.church uses the proxy to browse, then reads public venue instructions directly.
+      const venue: Record<string, unknown> = {
+        planItems: { venueName: "Zacchaeus Story", items: [
+          { id: "head1", itemType: "header", label: "Story", children: [
+            { id: "sec1", itemType: "section", relatedId: "sec1", label: "Visuals" }
+          ] }
+        ] },
+        actions: { sections: [{ id: "sec1", actions: [{ id: "action1", name: "Test JPEG", actionType: "play", seconds: 60 }] }] },
+        feed: { sections: [] }
+      };
+      await page.route("https://api.lessons.church/**", route => {
+        const [, , , resource, id] = new URL(route.request().url()).pathname.split("/");
+        if (id !== "venue1" || !venue[resource]) return route.abort();
+        return route.fulfill({ json: venue[resource] });
+      });
+      await openPicker();
+      await picker().getByText("Zacchaeus Story", { exact: true }).click();
+      await picker().getByRole("button", { name: "Expand" }).first().click();
+      await picker().getByRole("checkbox", { name: "Select Test JPEG" }).check();
+      await importItem("Test JPEG", "providerPresentation");
     });
 
-    test.skip("should add add-on to service order", async () => {
-      const minBtn = page.locator('[role="tab"]').getByText("Apollos Ministry");
-      await minBtn.click();
-      const plansBtn = page.locator("a").getByText("Apollos Plans");
-      await expect(plansBtn).toBeVisible({ timeout: 10000 });
-      await plansBtn.click();
-      await expect(page).toHaveURL(/\/serving\/planTypes\/[^/]+/);
-      const lesson = page.locator("a").getByText("Zacchaeus Lesson");
-      await expect(lesson).toBeVisible({ timeout: 10000 });
-      await lesson.click();
-      await page.getByTestId("plan-order-link").click();
-      await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 10000 });
-
-      // Section "Add Item" opens menu with Song/Item/Lesson Action/Add-On options.
-      const addBtn = page.getByRole("button", { name: "Add Item" }).first();
-      await expect(addBtn).toBeVisible({ timeout: 10000 });
-      await addBtn.click();
-      const addition = page.locator("li").getByText("Add-On");
-      await addition.click();
-      const category = page.locator('[role="combobox"]');
-      await category.click();
-      const scriptureSong = page.locator("li").getByText("scripture song");
-      await scriptureSong.click();
-      const starTrek = page.locator("p").getByText("First Add On");
-      await starTrek.click();
-      const selectBtn = page.locator("button").getByText("Select Add-On");
-      await selectBtn.click();
-      const verifiedAddition = page.locator("div a").getByText("First Add On");
-      await expect(verifiedAddition).toHaveCount(1, { timeout: 10000 });
+    test("should add add-on to service order", async () => {
+      await openPicker();
+      await picker().getByTestId("browse-file-card").filter({ hasText: "First Add On" }).click();
+      await importItem("First Add On", "providerFile");
+      await expect(orderItem("Test JPEG")).toHaveCount(1);
     });
 
     test("should add a root-level item from the add menu", async () => {
@@ -570,27 +578,17 @@ test.describe.serial("Serving Management - Lessons", () => {
       await expect(page.getByText("Amazing Grace").first()).toBeVisible({ timeout: 10000 });
     });
 
-    test.skip("should delete add-on from service order", async () => {
-      const minBtn = page.locator('[role="tab"]').getByText("Apollos Ministry");
-      await minBtn.click();
-      const plansBtn = page.locator("a").getByText("Apollos Plans");
-      await expect(plansBtn).toBeVisible({ timeout: 10000 });
-      await plansBtn.click();
-      await expect(page).toHaveURL(/\/serving\/planTypes\/[^/]+/);
-      const lesson = page.locator("a").getByText("Zacchaeus Lesson");
-      await expect(lesson).toBeVisible({ timeout: 10000 });
-      await lesson.click();
-      await page.getByTestId("plan-order-link").click();
-      await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 10000 });
-
-      const editBtn = editIconButton(page).last();
-      await expect(editBtn).toBeVisible({ timeout: 10000 });
-      await editBtn.click();
-      const deleteBtn = page.locator("button").getByText("Delete");
-      await expect(deleteBtn).toBeVisible({ timeout: 10000 });
-      await deleteBtn.click();
-      const verifiedDeletion = page.locator("div a").getByText("First Add On");
-      await expect(verifiedDeletion).toHaveCount(0, { timeout: 10000 });
+    test("should delete add-on from service order", async () => {
+      await openOrder();
+      const addon = orderItem("First Add On");
+      await addon.getByRole("button", { name: "Delete Item" }).click();
+      const dialog = page.getByTestId("confirm-delete-item-dialog");
+      await expect(dialog).toContainText("First Add On");
+      await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+      await expect(addon).toHaveCount(0);
+      await page.reload();
+      await expect(orderItem("Test JPEG")).toHaveCount(1, { timeout: 10000 });
+      await expect(addon).toHaveCount(0);
     });
 
     test("header Include-in-services hides the section for an excluded service time", async () => {
@@ -621,12 +619,29 @@ test.describe.serial("Serving Management - Lessons", () => {
       await page.getByTestId("plan-order-link").click();
       await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 10000 });
 
-      await editIconButton(page).first().click();
+      let release!: () => void;
+      const gate = new Promise<void>(resolve => { release = resolve; });
+      await page.route("**/doing/planItemTimes/planItem/**", async route => {
+        await gate;
+        await route.continue();
+      }, { times: 1 });
+      const times = page.waitForResponse(r => r.url().includes("/doing/times/plan/") && r.ok());
+      const dialog = page.getByRole("dialog");
+      try {
+        await editIconButton(page).first().click();
+        await times;
+        await expect(dialog.getByRole("progressbar")).toBeVisible();
+        await expect(dialog.getByRole("checkbox", { name: /Second Service/ })).toHaveCount(0);
+      } finally {
+        release();
+      }
       await expect(page.getByText("Include in services")).toBeVisible({ timeout: 10000 });
       const secondBox = page.getByRole("checkbox", { name: /Second Service/ });
       await expect(secondBox).toBeChecked();
-      await secondBox.click();
-      await page.getByRole("dialog").getByRole("button", { name: /^Save$/ }).click();
+      await secondBox.uncheck();
+      const saved = page.waitForResponse(r => r.url().endsWith("/doing/planItemTimes") && r.request().method() === "POST");
+      await dialog.getByRole("button", { name: /^Save$/ }).click();
+      expect((await saved).ok()).toBeTruthy();
 
       await page.getByLabel("Viewing as").click();
       await page.getByRole("option", { name: /Second Service/ }).click();

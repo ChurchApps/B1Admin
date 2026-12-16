@@ -77,7 +77,7 @@ test.describe.serial("Multiple Websites", () => {
     await page.locator('[data-testid="add-page-button"]').click();
     await page.locator('[name="title"]').fill("Youth Home");
     const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-    await page.locator("button").getByText("Save").click();
+    await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
     await pagePost;
     await expect(page.locator("td").getByText("Youth Home")).toHaveCount(1, { timeout: 10000 });
   });

@@ -1,7 +1,6 @@
 import { test, expect, request as pwRequest, type APIRequestContext } from "@playwright/test";
 
 // Tasks on the person record: the newest tasks about the person, open and closed, with All tasks for the full list.
-const DONALD_CLARK = "PER00000080"; // no tasks about him in the seed
 const API = process.env.API_BASE || "http://localhost:8084";
 
 async function adminAuth(ctx: APIRequestContext) {
@@ -13,10 +12,19 @@ async function adminAuth(ctx: APIRequestContext) {
 
 test.describe.serial("People - Tasks on the person record", () => {
   const taskIds: string[] = [];
+  let personId: string;
 
   test.beforeAll(async () => {
     const api = await pwRequest.newContext();
     const auth = await adminAuth(api);
+    // Other specs create workflow tasks for seeded people. Use a record owned by this suite.
+    const last = "TaskSummary" + Date.now();
+    const created = await api.post(`${API}/membership/people`, {
+      ...auth, data: [{ name: { first: "Care", last }, contactInfo: {}, membershipStatus: "Member" }]
+    });
+    expect(created.ok()).toBe(true);
+    personId = (await created.json())[0].id;
+    expect(personId).toBeTruthy();
     // Saved one at a time so each gets a later taskNumber; the last saved is the newest.
     for (let i = 1; i <= 4; i++) {
       const res = await api.post(`${API}/doing/tasks`, {
@@ -26,8 +34,8 @@ test.describe.serial("People - Tasks on the person record", () => {
             title: `Care visit ${i}`,
             status: i === 1 ? "Closed" : "Open",
             associatedWithType: "person",
-            associatedWithId: DONALD_CLARK,
-            associatedWithLabel: "Donald Clark",
+            associatedWithId: personId,
+            associatedWithLabel: "Care " + last,
             assignedToType: "person",
             assignedToId: "PER00000082",
             assignedToLabel: "Demo User"
@@ -44,11 +52,12 @@ test.describe.serial("People - Tasks on the person record", () => {
     const api = await pwRequest.newContext();
     const auth = await adminAuth(api);
     for (const id of taskIds) await api.delete(`${API}/doing/tasks/${id}`, auth);
+    if (personId) await api.delete(`${API}/membership/people/${personId}`, auth);
     await api.dispose();
   });
 
   test("shows the three newest tasks about the person with their status", async ({ page }) => {
-    await page.goto(`/people/${DONALD_CLARK}`, { timeout: 60000 });
+    await page.goto(`/people/${personId}`, { timeout: 60000 });
     const section = page.getByTestId("person-tasks-section");
     await expect(section.getByRole("heading", { name: "Tasks" })).toBeVisible({ timeout: 30000 });
     const rows = section.getByTestId("person-task-row");
@@ -61,7 +70,7 @@ test.describe.serial("People - Tasks on the person record", () => {
   });
 
   test("All tasks shows every task, closed ones included, on the record", async ({ page }) => {
-    await page.goto(`/people/${DONALD_CLARK}`, { timeout: 60000 });
+    await page.goto(`/people/${personId}`, { timeout: 60000 });
     await page.getByTestId("person-tasks-all").click({ timeout: 30000 });
     await expect(page).toHaveURL(/view=tasks/);
     const rows = page.getByTestId("person-tasks-section").getByTestId("person-task-row");
@@ -73,7 +82,7 @@ test.describe.serial("People - Tasks on the person record", () => {
   });
 
   test("a task row opens the task", async ({ page }) => {
-    await page.goto(`/people/${DONALD_CLARK}`, { timeout: 60000 });
+    await page.goto(`/people/${personId}`, { timeout: 60000 });
     await page.getByTestId("person-tasks-section").getByRole("link", { name: "Care visit 4" }).click({ timeout: 30000 });
     await expect(page).toHaveURL(new RegExp(`/serving/tasks/${taskIds[3]}$`));
   });

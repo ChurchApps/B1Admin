@@ -22,7 +22,7 @@ test.beforeAll(async () => {
         name: "stub-imports",
         setup(build) {
           build.onResolve({ filter: /.*/ }, (args) => (args.kind === "entry-point" ? undefined : { path: args.path, namespace: "stub" }));
-          build.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const ApiHelper = {};", loader: "js" }));
+          build.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const ApiHelper = {}; export function fetchServingProviderInstructions() { throw new Error('Unexpected provider request'); }", loader: "js" }));
         }
       }
     ]

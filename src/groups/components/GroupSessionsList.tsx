@@ -1,12 +1,15 @@
 import React, { useCallback, memo, useMemo } from "react";
 import { type GroupInterface } from "@churchapps/helpers";
-import { type SessionInterface } from "../../helpers";
+import { type SessionInterface as BaseSession } from "../../helpers";
 import { ApiHelper, DateHelper, UserHelper, Permissions, Loading, Locale } from "@churchapps/apphelper";
 import { canReadGroupAttendance } from "../attendanceAccess";
 import { Box, Button, Divider, Icon, List, ListItem, ListItemButton, Pagination, Typography } from "@mui/material";
 import { Edit as EditIcon, Add as AddIcon } from "@mui/icons-material";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { CountChip, Surface, YearPills } from "../../components/ui";
+
+// The group sessions endpoint includes the visit count alongside each session.
+type SessionInterface = BaseSession & { visitCount?: number };
 
 interface Props {
   group: GroupInterface;
@@ -23,50 +26,20 @@ const isSameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a
 export const GroupSessionsList: React.FC<Props> = memo((props) => {
   const { group, selectedSession, onSelectSession, onEditSession, onAddSession, addedSession, initialSessionId } = props;
   const [sessions, setSessions] = React.useState<SessionInterface[]>([]);
-  const [sessionAttendanceCounts, setSessionAttendanceCounts] = React.useState<Record<string, number>>({});
+  const canViewCounts = canReadGroupAttendance(group.id);
   const [currentPage, setCurrentPage] = React.useState(1);
   const [selectedYear, setSelectedYear] = React.useState<string>("all");
   const sessionsPerPage = 25;
 
-  const loadSessionAttendanceCounts = useCallback(async (sessions: SessionInterface[]) => {
-    if (!canReadGroupAttendance(group.id)) return;
-    const counts: Record<string, number> = {};
-    const sessionsToLoadCounts = sessions.slice(0, 50);
-    const batchSize = 10;
-    for (let i = 0; i < sessionsToLoadCounts.length; i += batchSize) {
-      const batch = sessionsToLoadCounts.slice(i, i + batchSize);
-      const batchPromises = batch.map(async (session) => {
-        try {
-          const visitSessions = await ApiHelper.get(`/visitsessions?sessionId=${session.id}`, "AttendanceApi");
-          counts[session.id!] = visitSessions.length;
-        } catch (error) {
-          console.error(`Failed to load attendance for session ${session.id}:`, error);
-          counts[session.id!] = 0;
-        }
-      });
-      await Promise.all(batchPromises);
-      setSessionAttendanceCounts((prev) => ({ ...prev, ...counts }));
-    }
-  }, [group.id]);
-
-  const loadSessions = useCallback(() => {
-    if (group.id) {
-      ApiHelper.get("/sessions?groupId=" + group.id, "AttendanceApi").then(async (data: SessionInterface[]) => {
-        if (data.length > 0) {
-          const sortedSessions = [...data].sort((a, b) => {
-            const dateA = a?.sessionDate ? new Date(a.sessionDate).getTime() : 0;
-            const dateB = b?.sessionDate ? new Date(b.sessionDate).getTime() : 0;
-            return dateB - dateA;
-          });
-          setSessions(sortedSessions);
-          await loadSessionAttendanceCounts(sortedSessions);
-        } else {
-          setSessions(data);
-          setSessionAttendanceCounts({});
-        }
-      });
-    }
-  }, [group.id, loadSessionAttendanceCounts]);
+  React.useEffect(() => {
+    if (!group.id) return;
+    let cancelled = false;
+    ApiHelper.get("/sessions?groupId=" + group.id, "AttendanceApi").then((data: SessionInterface[]) => {
+      if (cancelled) return;
+      setSessions([...data].sort((a, b) => new Date(b.sessionDate || 0).getTime() - new Date(a.sessionDate || 0).getTime()));
+    });
+    return () => { cancelled = true; };
+  }, [group.id, addedSession?.id, addedSession?.sessionDate, addedSession?._updateTimestamp]);
 
   const availableYears = useMemo(() => {
     const years = new Set<string>();
@@ -136,17 +109,14 @@ export const GroupSessionsList: React.FC<Props> = memo((props) => {
     onSelectSession(session);
   }, [initialSessionId, sessions, onSelectSession]);
 
-  const paginatedSessions = useMemo(() => {
-    const startIndex = (currentPage - 1) * sessionsPerPage;
-    return filteredSessions.slice(startIndex, startIndex + sessionsPerPage);
-  }, [filteredSessions, currentPage, sessionsPerPage]);
-
   const totalPages = Math.ceil(filteredSessions.length / sessionsPerPage);
-  const canEdit = useMemo(() => UserHelper.checkAccess(Permissions.attendanceApi.attendance.edit), []);
+  const page = Math.min(currentPage, Math.max(totalPages, 1));
+  const paginatedSessions = useMemo(() => {
+    const startIndex = (page - 1) * sessionsPerPage;
+    return filteredSessions.slice(startIndex, startIndex + sessionsPerPage);
+  }, [filteredSessions, page, sessionsPerPage]);
 
-  React.useEffect(() => {
-    if (group.id !== undefined) loadSessions();
-  }, [group.id, addedSession?.id, addedSession?.sessionDate, addedSession?._updateTimestamp, loadSessions]);
+  const canEdit = useMemo(() => UserHelper.checkAccess(Permissions.attendanceApi.attendance.edit), []);
 
   const handleAddClick = useCallback(
     (e: React.MouseEvent) => {
@@ -176,7 +146,7 @@ export const GroupSessionsList: React.FC<Props> = memo((props) => {
     // The sessions list sends the service time only inside displayName ("MM/DD/YYYY - 9:00 AM Service").
     const nameSep = session.displayName?.indexOf(" - ") ?? -1;
     const timeLabel = session.serviceTime?.name || (nameSep >= 0 ? session.displayName!.substring(nameSep + 3) : "");
-    const count = sessionAttendanceCounts[session.id!];
+    const count = canViewCounts ? session.visitCount : undefined;
 
     const rightText = isFuture ? Locale.label("groups.groupSessions.upcoming") : count !== undefined ? String(count) : "";
 
@@ -284,7 +254,7 @@ export const GroupSessionsList: React.FC<Props> = memo((props) => {
           </List>
           {totalPages > 1 && (
             <Box sx={{ display: "flex", justifyContent: "center", py: 1, borderTop: 1, borderColor: "divider" }}>
-              <Pagination count={totalPages} page={currentPage} onChange={(_, page) => setCurrentPage(page)} color="primary" size="small" />
+              <Pagination count={totalPages} page={page} onChange={(_, page) => setCurrentPage(page)} color="primary" size="small" />
             </Box>
           )}
         </>

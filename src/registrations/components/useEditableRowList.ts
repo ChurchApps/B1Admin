@@ -25,16 +25,27 @@ export function useEditableRowList<T extends { id?: string }>(options: EditableR
   const [error, setError] = useState<string | null>(null);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
-  const load = () => {
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
+  const ready = enabled && loadedUrl === loadUrl;
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    setLoadedUrl(null);
+    setError(null);
     ApiHelper.get(loadUrl, api).then((data: T[]) => {
+      if (cancelled) return;
       const list = data || [];
       const sorted = sortBy ? [...list].sort((a, b) => (Number(a[sortBy]) || 0) - (Number(b[sortBy]) || 0)) : list;
       setRows(sorted);
       setSnapshot(JSON.stringify(sorted));
+      setLoadedUrl(loadUrl);
+    }).catch(() => {
+      if (!cancelled) setError(Locale.label("dashboard.loadError"));
     });
-  };
-
-  useEffect(() => { if (enabled) load(); }, [loadUrl, enabled]);
+    return () => { cancelled = true; };
+  }, [loadUrl, enabled, api, sortBy, revision]);
 
   // Inputs store their raw text (e.g. "12" for a numeric field) until coerce runs on save.
   const update = (i: number, field: keyof T, value: unknown) => {
@@ -66,7 +77,8 @@ export function useEditableRowList<T extends { id?: string }>(options: EditableR
       const kept = filter ? rows.filter(filter) : rows;
       const payload = coerce ? kept.map(coerce) : kept;
       if (payload.length > 0) await ApiHelper.post(saveUrl, payload, api);
-      load();
+      setLoadedUrl(null);
+      setRevision((value) => value + 1);
       return true;
     } catch (e) {
       setError((e as { message?: string } | null | undefined)?.message || Locale.label("common.saveError"));
@@ -76,7 +88,7 @@ export function useEditableRowList<T extends { id?: string }>(options: EditableR
     }
   };
 
-  const dirty = JSON.stringify(rows) !== snapshot;
+  const dirty = ready && JSON.stringify(rows) !== snapshot;
 
-  return { rows, saving, error, dirty, update, addRow, removeRow, save, ConfirmDialogElement };
+  return { rows, ready, saving, error, dirty, update, addRow, removeRow, save, ConfirmDialogElement };
 }

@@ -2,7 +2,8 @@ import { Drawer, Box, Typography, Stack, Button, Divider, MenuItem, Select, Link
 import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink } from "react-router-dom";
 import React, { useContext } from "react";
-import { ApiHelper, type ConversationInterface, Notes, Locale, UserHelper, Permissions } from "@churchapps/apphelper";
+import { ApiHelper, type ConversationInterface, Locale, UserHelper, Permissions } from "@churchapps/apphelper";
+import { Notes } from "../../../../components/Notes";
 import { AppIconButton } from "../../../../components/ui/AppIconButton";
 import { Close as CloseIcon, Person as PersonIcon, CheckCircle as CompleteIcon, Snooze as SnoozeIcon, SkipNext as SkipIcon, Undo as SendBackIcon, PushPin as PinIcon, DeleteOutline as RemoveIcon } from "@mui/icons-material";
 import UserContext from "../../../../UserContext";

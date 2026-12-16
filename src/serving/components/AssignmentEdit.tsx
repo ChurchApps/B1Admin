@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
-import { Box, Table, TableBody, TableCell, TableContainer, TableRow, Avatar, IconButton, TextField, Tooltip, Typography } from "@mui/material";
+import { useQuery } from "@tanstack/react-query";
+import { Alert, Box, LinearProgress, Table, TableBody, TableCell, TableContainer, TableRow, Avatar, IconButton, TextField, Tooltip, Typography } from "@mui/material";
 import { EventRepeat as EventRepeatIcon, Tune as TuneIcon } from "@mui/icons-material";
 import { type AssignmentInterface, type BlockoutDateInterface, type GroupMemberInterface, type PositionInterface } from "@churchapps/helpers";
 import { ApiHelper, DateHelper, Locale, PersonHelper } from "@churchapps/apphelper";
@@ -24,9 +25,7 @@ interface Props {
 }
 
 export const AssignmentEdit = (props: Props) => {
-  const [groupMembers, setGroupMembers] = React.useState<GroupMemberInterface[]>([]);
   const [searchText, setSearchText] = React.useState("");
-  const [pickerContext, setPickerContext] = React.useState<PickerContext>({ lastServed: [], sameDay: [] });
   const [preferencePerson, setPreferencePerson] = React.useState<{ id: string; name: string } | null>(null);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
   // Positions without a Volunteer Group can be filled by anyone in the church.
@@ -41,17 +40,23 @@ export const AssignmentEdit = (props: Props) => {
     ApiHelper.delete("/assignments/" + props.assignment.id, "DoingApi").then(() => props.updatedFunction(true));
   };
 
-  const loadData = () => {
-    if (!props.position?.groupId) return;
-    ApiHelper.get("/groupmembers?groupId=" + props.position.groupId, "MembershipApi").then((data: GroupMemberInterface[]) => {
-      setGroupMembers(data);
-    });
-    if (props.position.id) {
-      ApiHelper.get("/assignments/picker/" + props.position.id, "DoingApi")
-        .then((data: PickerContext) => setPickerContext({ lastServed: data?.lastServed || [], sameDay: data?.sameDay || [] }))
-        .catch(() => setPickerContext({ lastServed: [], sameDay: [] }));
+  const groupId = props.position?.groupId;
+  const positionId = props.position?.id;
+  // Availability changes the sort order. Publish both results together so a
+  // volunteer cannot move out from under a click when scheduling history arrives.
+  const picker = useQuery({
+    queryKey: ["assignmentPicker", groupId, positionId, props.assignment?.id],
+    enabled: !!groupId,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const [members, context]: [GroupMemberInterface[], PickerContext | null] = await Promise.all([
+        ApiHelper.get("/groupmembers?groupId=" + groupId, "MembershipApi"),
+        positionId ? ApiHelper.get("/assignments/picker/" + positionId, "DoingApi").catch(() => null) : null
+      ]);
+      return { members, lastServed: context?.lastServed || [], sameDay: context?.sameDay || [] };
     }
-  };
+  });
 
   const selectPersonId = (personId: string) => {
     const a = { ...props.assignment } as AssignmentInterface;
@@ -65,6 +70,8 @@ export const AssignmentEdit = (props: Props) => {
 
   const getMembers = () => {
     const rows: JSX.Element[] = [];
+    const pickerContext = picker.data;
+    if (!pickerContext) return rows;
     // Someone already in this position can't fill a second spot in it.
     const assigned = props.assignedPersonIds || [];
     // Blocked-out and already-serving members stay selectable but sort after everyone free,
@@ -72,7 +79,7 @@ export const AssignmentEdit = (props: Props) => {
     const blockoutFor = (gm: GroupMemberInterface) => findBlockout(props.blockoutDates, gm.personId, props.serviceDate);
     const lastServed = new Map(pickerContext.lastServed.map((l) => [l.personId, DateHelper.toDate(l.serviceDate)]));
     const term = searchText.trim().toLowerCase();
-    const available = groupMembers.filter((gm) => !assigned.includes(gm.personId))
+    const available = pickerContext.members.filter((gm) => !assigned.includes(gm.personId))
       .filter((gm) => !term || (gm.person?.name?.display || "").toLowerCase().includes(term))
       .map((gm) => ({
         gm,
@@ -97,7 +104,7 @@ export const AssignmentEdit = (props: Props) => {
       const { gm, blockout, sameDay, lastServed: served } = available[i];
       const personName = gm.person?.name?.display || Locale.label("person.unknown");
       rows.push(
-        <TableRow key={i}>
+        <TableRow key={gm.personId}>
           <TableCell>
             <Avatar src={PersonHelper.getPhotoUrl(gm.person!)} sx={{ width: 32, height: 32 }} />
           </TableCell>
@@ -143,7 +150,6 @@ export const AssignmentEdit = (props: Props) => {
 
   useEffect(() => {
     setPreferencePerson(null);
-    loadData();
   }, [props.position?.id, props.position?.groupId, props.assignment?.id]);
 
   return (
@@ -177,7 +183,11 @@ export const AssignmentEdit = (props: Props) => {
             />
             {/* The FormCard clips overflow, so a long team scrolls here and Done stays in view. */}
             <TableContainer sx={{ maxHeight: "max(200px, calc(100vh - 380px))" }}>
-              <Table size="small"><TableBody>{getMembers()}</TableBody></Table>
+              {picker.isPending ? <LinearProgress /> : picker.isError ? (
+                <Alert severity="error">{Locale.label("dashboard.loadError")}</Alert>
+              ) : (
+                <Table size="small"><TableBody>{getMembers()}</TableBody></Table>
+              )}
             </TableContainer>
           </>
         )}

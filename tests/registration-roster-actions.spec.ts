@@ -102,6 +102,12 @@ test.describe.serial("Registrations roster — filters, restore, edit, delete gu
     await ctx.dispose();
   });
 
+  test.beforeEach(async () => {
+    // The shared page retains its pointer across navigations. A previous row's
+    // action can otherwise open a tooltip over the next row as the roster mounts.
+    await page.mouse.move(0, 0);
+  });
+
   test.afterAll(async () => {
     try {
       const ctx = await request.newContext();

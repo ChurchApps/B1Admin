@@ -326,21 +326,31 @@ test.describe("Sermons Management", () => {
       await expect(validatedDeletion).toHaveCount(0, { timeout: 10000 });
     });
 
-    test.skip("should view your stream", async () => {
+    test("View Your Stream opens the church's public stream in a new tab", async () => {
+      const link = page.getByTestId("view-stream-link");
+      await expect(link).toHaveAttribute("target", "_blank");
+      const href = new URL((await link.getAttribute("href"))!, page.url());
+      expect(href.hostname.split(".")[0]).toBe("grace");
+      expect(href.pathname).toBe("/stream");
+
+      // Dev defaults to staging. Keep that navigation local, including the first request from the popup.
+      const local = process.env.B1APP_URL ? new URL("/stream", process.env.B1APP_URL) : null;
+      if (local) expect(local.hostname).toMatch(/^(grace\.localtest\.me|localhost|127\.0\.0\.1)$/);
       const context = page.context();
-      const settingsBtn = page.locator('[role="tablist"]').getByText("Settings");
-      await settingsBtn.click();
-
-      const viewBtn = page.locator("a").getByText("View Your Stream");
-      await expect(viewBtn).toBeVisible({ timeout: 10000 });
-      await viewBtn.click();
-
-      const [newPage] = await Promise.all([
-        context.waitForEvent("page"),
-        viewBtn.click()
-      ]);
-      await newPage.waitForLoadState();
-      await expect(newPage).toHaveURL(/vercel.com\/[^/]+/);
+      await context.route(href.href, route => {
+        if (!local) return route.fulfill({ contentType: "text/html", body: "<title>Local stream fixture</title>" });
+        if (href.href === local.href) return route.continue();
+        return route.fulfill({ status: 302, headers: { Location: local.href } });
+      }, { times: 1 });
+      const opened = page.waitForEvent("popup");
+      await link.click();
+      const stream = await opened;
+      try {
+        await expect(stream).toHaveURL(local?.href || href.href);
+        if (local) await expect(stream.locator("#chatSend")).toBeVisible({ timeout: 30000 });
+      } finally {
+        await stream.close();
+      }
     });
 
     test("should show settings tab with sidebar tabs section and view stream link", async () => {

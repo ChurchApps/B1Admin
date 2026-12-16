@@ -8,6 +8,13 @@ import { mockChurchLogo, DEMO_LOGO } from "./helpers/print-logo";
 
 // Group-level event editing in B1App; B1Admin manages curated calendars (aggregations for public display).
 
+async function saveAllDates(page: Page) {
+  await page.getByTestId("new-event-save-button").click();
+  await expect(page.getByTestId("edit-recurring-dialog")).toBeVisible();
+  await page.getByTestId("edit-recurring-all-radio").click();
+  await page.getByTestId("edit-recurring-save-button").click();
+}
+
 const DISPOSABLE_CALENDAR = "Zacchaeus Test Curated Calendar";
 
 async function openCalendarsPage(page: import("@playwright/test").Page) {
@@ -35,26 +42,14 @@ test.describe("Curated Calendars page", () => {
 
   test("opens the Create Calendar drawer when Add is clicked", async ({ page }) => {
     await openCalendarsPage(page);
-    const tlBtn = page.locator('[data-testid="add-calendar"]');
-    const emptyBtn = page.locator('[data-testid="empty-state-add-calendar"]');
-    if (await tlBtn.isVisible().catch(() => false)) {
-      await tlBtn.click();
-    } else {
-      await emptyBtn.click();
-    }
+    await page.getByRole("button", { name: "Add Calendar", exact: true }).click();
     await expect(page.locator('[data-testid="calendar-name-input"] input')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('[data-testid="save-calendar-button"]')).toBeVisible();
   });
 
   test("blocks Create with empty name (Create button disabled)", async ({ page }) => {
     await openCalendarsPage(page);
-    const tlBtn = page.locator('[data-testid="add-calendar"]');
-    const emptyBtn = page.locator('[data-testid="empty-state-add-calendar"]');
-    if (await tlBtn.isVisible().catch(() => false)) {
-      await tlBtn.click();
-    } else {
-      await emptyBtn.click();
-    }
+    await page.getByRole("button", { name: "Add Calendar", exact: true }).click();
     await expect(page.locator('[data-testid="save-calendar-button"]')).toBeDisabled();
   });
 });
@@ -86,13 +81,7 @@ test.describe.serial("Curated calendar lifecycle", () => {
 
   test("creates a curated calendar", async () => {
     await openCalendarsPage(page);
-    const tlBtn = page.locator('[data-testid="add-calendar"]');
-    const emptyBtn = page.locator('[data-testid="empty-state-add-calendar"]');
-    if (await tlBtn.isVisible().catch(() => false)) {
-      await tlBtn.click();
-    } else {
-      await emptyBtn.click();
-    }
+    await page.getByRole("button", { name: "Add Calendar", exact: true }).click();
     await page.locator('[data-testid="calendar-name-input"] input').fill(DISPOSABLE_CALENDAR);
     await page.locator('[data-testid="save-calendar-button"]').click();
     const row = page.locator("table tbody tr").filter({ hasText: DISPOSABLE_CALENDAR }).first();
@@ -164,9 +153,7 @@ test.describe.serial("New Event modal — Recurring", () => {
     await login(page);
 
     await openCalendarsPage(page);
-    const tlBtn = page.locator('[data-testid="add-calendar"]');
-    const emptyBtn = page.locator('[data-testid="empty-state-add-calendar"]');
-    if (await tlBtn.isVisible().catch(() => false)) await tlBtn.click(); else await emptyBtn.click();
+    await page.getByRole("button", { name: "Add Calendar", exact: true }).click();
     await page.locator('[data-testid="calendar-name-input"] input').fill(RECURRING_CALENDAR);
     await page.locator('[data-testid="save-calendar-button"]').click();
     const row = page.locator("table tbody tr").filter({ hasText: RECURRING_CALENDAR }).first();
@@ -284,9 +271,7 @@ test.describe.serial("Editing an existing calendar event", () => {
     await login(page);
 
     await openCalendarsPage(page);
-    const tlBtn = page.locator('[data-testid="add-calendar"]');
-    const emptyBtn = page.locator('[data-testid="empty-state-add-calendar"]');
-    if (await tlBtn.isVisible().catch(() => false)) await tlBtn.click(); else await emptyBtn.click();
+    await page.getByRole("button", { name: "Add Calendar", exact: true }).click();
     await page.locator('[data-testid="calendar-name-input"] input').fill(EDIT_CALENDAR);
     await page.locator('[data-testid="save-calendar-button"]').click();
     const row = page.locator("table tbody tr").filter({ hasText: EDIT_CALENDAR }).first();
@@ -353,8 +338,7 @@ test.describe.serial("Editing an existing calendar event", () => {
     await expect(page.locator('[data-testid="new-event-photo"] img')).toHaveAttribute("src", /zacchaeus-event\.jpg$/);
 
     const eventPost = page.waitForResponse((r) => r.url().includes("/content/events") && r.request().method() === "POST" && r.ok(), { timeout: 15000 });
-    await page.locator('[data-testid="new-event-save-button"]').click();
-    await confirmDelete(page);
+    await saveAllDates(page);
     const saved = await (await eventPost).json();
     expect(saved[0]?.photoUrl, "saved photoUrl").toMatch(/zacchaeus-event\.jpg$/);
     await expect(page.locator('[data-testid="new-event-save-button"]')).toHaveCount(0, { timeout: 15000 });
@@ -376,8 +360,7 @@ test.describe.serial("Editing an existing calendar event", () => {
     await page.locator('[data-testid="new-event-tags-input"] input').fill("youth, students");
 
     const eventPost = page.waitForResponse((r) => r.url().includes("/content/events") && r.request().method() === "POST" && r.ok(), { timeout: 15000 });
-    await page.locator('[data-testid="new-event-save-button"]').click();
-    await confirmDelete(page);
+    await saveAllDates(page);
     const saved = await (await eventPost).json();
     expect(saved[0]?.tags, "saved tags").toBe("youth, students");
     await expect(page.locator('[data-testid="new-event-save-button"]')).toHaveCount(0, { timeout: 15000 });
@@ -390,17 +373,14 @@ test.describe.serial("Editing an existing calendar event", () => {
     await page.locator('[data-testid="calendar-event-cancel-button"]').click();
   });
 
-  test("warns that saving a recurring event updates the whole series, then persists the edit", async () => {
+  test("offers All dates when saving a recurring event and persists the series edit", async () => {
     const block = await findEventBlock(page, EDIT_EVENT_TITLE);
     await block.click();
     await page.locator('[data-testid="calendar-event-edit-button"]').click();
     const titleInput = page.locator('[data-testid="new-event-title-input"] input');
     await expect(titleInput).toBeVisible({ timeout: 10000 });
     await titleInput.fill(EDIT_EVENT_TITLE_UPDATED);
-    await page.locator('[data-testid="new-event-save-button"]').click();
-    const confirmDialog = page.locator('div[role="dialog"]').last();
-    await expect(confirmDialog).toContainText("update the entire series", { timeout: 10000 });
-    await confirmDelete(page);
+    await saveAllDates(page);
     await expect(page.locator('[data-testid="new-event-save-button"]')).toHaveCount(0, { timeout: 15000 });
     await expect(page.locator(".rbc-event").filter({ hasText: EDIT_EVENT_TITLE_UPDATED }).first()).toBeVisible({ timeout: 15000 });
   });
@@ -457,9 +437,7 @@ test.describe.serial("Private events on a curated calendar", () => {
     await page.locator('[data-testid="calendar-event-edit-button"]').click();
     await page.locator('[data-testid="new-event-visibility-select"]').click();
     await page.getByRole("option", { name: "Private" }).click();
-    await page.locator('[data-testid="new-event-save-button"]').click();
-    await expect(page.locator('div[role="dialog"]').last()).toContainText("update the entire series", { timeout: 10000 });
-    await confirmDelete(page);
+    await saveAllDates(page);
     await expect(page.locator('[data-testid="new-event-save-button"]')).toHaveCount(0, { timeout: 15000 });
 
     await page.reload();
@@ -594,6 +572,8 @@ test.describe("Curated calendar groups", () => {
       expect(curRes.ok()).toBeTruthy();
 
       await openCuratedCalendar(page, calendarId);
+      // Other events from this group can hide ours behind "+ more" in the month grid.
+      await page.locator(".rbc-date-cell:not(.rbc-off-range)").getByRole("button", { name: pad2(start.getDate()), exact: true }).click();
       await page.getByText(title, { exact: true }).first().click();
       const removeButton = page.getByTestId("calendar-event-delete-button");
       await expect(removeButton).toHaveText("Remove from Calendar", { timeout: 15000 });

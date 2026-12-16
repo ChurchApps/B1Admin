@@ -28,9 +28,10 @@ async function createPlanType(ctx: APIRequestContext, auth: { headers: { Authori
 // Reminders editor is in a collapsed Accordion; expand via "Reminders" summary.
 async function expandReminders(page: Page) {
   const toggle = page.locator('[data-testid="plan-type-reminder-enabled-toggle"]');
-  if (await toggle.isVisible({ timeout: 500 }).catch(() => false)) return;
-  await page.locator('[role="dialog"]').getByText("Reminders", { exact: true }).first().click();
-  await toggle.waitFor({ state: "visible", timeout: 10000 });
+  const summary = page.getByRole("dialog").getByRole("button", { name: "Reminders", exact: true });
+  if (await summary.getAttribute("aria-expanded") !== "true") await summary.click();
+  // The input becomes visible before the accordion has finished moving.
+  await expect(page.locator(".MuiCollapse-entered").filter({ has: toggle })).toBeVisible();
 }
 
 async function setEnabled(page: Page, on: boolean) {
@@ -161,6 +162,7 @@ test.describe.serial("Serving Reminders", () => {
     await expect(text).toBeVisible({ timeout: 10000 });
     await expect(text).not.toBeChecked();
     await text.check();
+    await expect(text).toBeChecked();
     await expect(page.getByText("only to people who turned on text reminders", { exact: false })).toBeVisible();
 
     const upsert = page.waitForResponse((r) => /\/messaging\/reminders\/scope\/plan\//.test(r.url()) && r.request().method() === "POST" && r.ok(), { timeout: 15000 });

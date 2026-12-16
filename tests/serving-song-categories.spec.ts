@@ -36,6 +36,10 @@ test.describe("Serving - song categories", () => {
     await page.goto("/serving/songs");
     await expect(page.getByText("Amazing Grace")).toBeVisible({ timeout: 20000 });
 
+    // Other specs add songs, pushing the last alphabetical title onto page two.
+    await page.getByRole("combobox", { name: /Rows per page/ }).click();
+    await page.getByRole("option", { name: "25", exact: true }).click();
+    await expect(page.getByRole("link", { name: "What a Beautiful Name" })).toBeVisible();
     await page.getByTestId("songs-category-Sunday").click();
     await expect(page.getByRole("link", { name: "What a Beautiful Name" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Amazing Grace" })).toHaveCount(0);

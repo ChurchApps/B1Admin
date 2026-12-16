@@ -30,7 +30,7 @@ test.describe.serial("Issue 1050 - section link color", () => {
     await page.locator('[data-testid="add-page-button"]').click();
     await page.locator('[name="title"]').fill(PAGE_NAME);
     const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-    await page.locator("button").getByText("Save").click();
+    await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
     await pagePost;
     await expect(page.locator("td").getByText(PAGE_NAME)).toBeVisible({ timeout: 10000 });
     await expect(page.locator('[name="title"]')).toHaveCount(0);
