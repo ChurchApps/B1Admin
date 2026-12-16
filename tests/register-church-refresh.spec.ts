@@ -117,3 +117,38 @@ test("picker and switch request the selected church using the saved user session
   expect(requested).toEqual(["", fixtureId, otherId]);
   expect(joins).toBe(0);
 });
+
+test("picker sorts church names and keeps delayed public logos with the right churches", async ({ page }) => {
+  const rows = [
+    { id: "FIX00000001", name: "Zion" },
+    { id: "FIX00000002", name: "Église 10" },
+    { id: "FIX00000003", name: "Église 2" },
+    { id: "FIX00000004", name: "alpha" }
+  ];
+  await page.route("**/membership/users/login", async route => {
+    const response = await route.fetch();
+    const userChurches = rows.map(church => ({ church, deferred: true, person: { id: "" }, apis: [] }));
+    await route.fulfill({ response, json: { ...(await response.json()), userChurches } });
+  });
+  let release!: () => void;
+  const waitForFirst = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/membership/settings/public/FIX*", async route => {
+    const id = route.request().url().split("/").pop();
+    if (id === rows[3].id) await waitForFirst;
+    if (id === rows[1].id) return route.fulfill({ json: {} });
+    return route.fulfill({ json: { logoLight: "/test-logo/" + id } });
+  });
+  await page.route("**/test-logo/*", route => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" />' }));
+  await page.goto("/login");
+  await page.locator('input[type="email"]').fill("demo@b1.church");
+  await page.locator('input[type="password"]').fill("password");
+  await page.locator('input[type="password"]').press("Enter");
+  const dialog = page.getByRole("dialog");
+  const names = dialog.getByText(/^(alpha|Église 2|Église 10|Zion)$/);
+  await expect(names).toHaveText(["alpha", "Église 2", "Église 10", "Zion"]);
+  await expect(dialog.getByAltText("Zion logo")).toHaveAttribute("src", "/test-logo/" + rows[0].id);
+  release();
+  await expect(dialog.getByAltText("alpha logo")).toHaveAttribute("src", "/test-logo/" + rows[3].id);
+  await expect(dialog.getByAltText("Église 10 logo")).toHaveCount(0);
+  await expect(names).toHaveText(["alpha", "Église 2", "Église 10", "Zion"]);
+});

@@ -156,3 +156,62 @@ diff --git a/dist/components/wrapper/ChurchList.js b/dist/components/wrapper/Chu
                  await UserHelper.selectChurch(props.context, userChurch.church.id, undefined);
                  // Call the onChurchChange callback if provided
                  if (props.onChurchChange) {
+diff --git a/dist/login/components/SelectChurchModal.js b/dist/login/components/SelectChurchModal.js
+--- a/dist/login/components/SelectChurchModal.js
++++ b/dist/login/components/SelectChurchModal.js
+@@ -1,6 +1,7 @@
+ "use client";
+ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+ import React from "react";
++import { ApiHelper } from "@churchapps/helpers";
+ import { SelectChurchSearch } from "./SelectChurchSearch";
+ import { SelectableChurch } from "./SelectableChurch";
+ import { ErrorMessages } from "../..";
+@@ -9,6 +10,38 @@
+ import { Locale } from "../helpers";
+ export const SelectChurchModal = (props) => {
+     const [showSearch, setShowSearch] = React.useState(false);
++    const [logos, setLogos] = React.useState(() => new Map());
++    const churches = React.useMemo(() => {
++        const order = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
++        return [...(props.userChurches || [])].sort((a, b) =>
++            order.compare(a.church.name || "", b.church.name || "") || a.church.id.localeCompare(b.church.id));
++    }, [props.userChurches]);
++    React.useEffect(() => {
++        if (!props.show || showSearch)
++            return;
++        // Do no work on remembered sign-ins. Limit parallel public requests
++        // when the picker opens and never block selection on a logo.
++        let stopped = false;
++        const queue = churches.filter(uc => uc.deferred && !uc.church.settings?.some(s => s.keyName === "logoLight" && s.value));
++        const load = async () => {
++            while (!stopped && queue.length) {
++                const id = queue.shift().church.id;
++                try {
++                    const settings = await ApiHelper.getAnonymous("/settings/public/" + encodeURIComponent(id), "MembershipApi");
++                    const url = settings?.logoLight || settings?.logoDark;
++                    if (!stopped && url)
++                        setLogos(previous => new Map(previous).set(id, url));
++                }
++                catch { /* Leave the default church icon on a failed request. */ }
++            }
++        };
++        for (let i = Math.min(3, queue.length); i > 0; i--)
++            void load();
++        return () => { stopped = true; };
++    }, [props.show, showSearch, churches]);
++    const withLogo = church => logos.has(church.id)
++        ? { ...church, settings: [{ keyName: "logoLight", value: logos.get(church.id) }] }
++        : church;
+     const handleClose = () => {
+         window.location.reload();
+     };
+@@ -16,7 +49,7 @@
+         if (showSearch || props.userChurches?.length === 0)
+             return _jsx(SelectChurchSearch, { selectChurch: props.selectChurch, registeredChurchCallback: props.registeredChurchCallback, appName: props.appName });
+         else {
+-            return (_jsxs(_Fragment, { children: [props.userChurches?.map(uc => (_jsx(SelectableChurch, { church: uc.church, selectChurch: props.selectChurch }, uc.church.id))), _jsx(Box, { sx: { textAlign: "center", mt: 3 }, children: _jsx("button", { type: "button", style: {
++            return (_jsxs(_Fragment, { children: [churches.map(uc => (_jsx(SelectableChurch, { church: withLogo(uc.church), selectChurch: props.selectChurch }, uc.church.id))), _jsx(Box, { sx: { textAlign: "center", mt: 3 }, children: _jsx("button", { type: "button", style: {
+                                 display: "inline-block",
+                                 background: "none",
+                                 border: "none",
