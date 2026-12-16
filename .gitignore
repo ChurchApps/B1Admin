@@ -134,3 +134,6 @@ dist
 # TernJS port file
 .tern-port
 .auth-state.json
+
+# Private self-host snapshots
+/backups/

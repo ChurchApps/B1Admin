@@ -16,15 +16,36 @@
 
 ## 🚀 Self-Hosting (Beta)
 
-Run your own private instance — B1Admin, the B1 member portal, the API, and a MySQL database.
+Run B1Admin, the member portal and the API on one host with Docker Compose. The API creates a shared SQLite database, one file per church, upload storage and private keys. Bible reading and search require outbound HTTPS to the ChurchApps API. Verse text stays out of the images and databases.
 
 ### Docker
 
+For a **new installation**, run this command from a B1Admin checkout with Docker Compose v2.24.4 or newer.
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | bash -s -- --domain church.example.org
+./deploy/b1 install --build
 ```
 
-Prebuilt images, automatic HTTPS, one domain (`/` website, `/admin` dashboard, `/api`). Leave out `--domain` for a local install at http://localhost. Then open `/admin` and register — the first account becomes the server admin. Upgrade any time with `./deploy/b1 upgrade` (it backs up first). See the [Docker self-hosting guide](https://support.churchapps.org/docs/developer/deployment/docker) for email, backups, and the rest.
+This builds the dashboard locally and pulls **source code** for Api and B1App from GitHub. To build three sibling checkouts, set `API_CONTEXT=../Api` and `B1APP_CONTEXT=../B1App` before the command and save these settings in the generated `.env` before future upgrades. Use the same Docker project name for all commands.
+
+Open http://localhost/admin and register a church. The website runs at `/`, the dashboard at `/admin/` and the API at `/api/`. The first church uses `church` by default. To display another church, set `DEFAULT_CHURCH_SLUG` in `.env` to its subdomain and run `docker compose up -d --no-build`. For a public domain, add `--domain church.example.org` at installation. Caddy binds to loopback for localhost installs. Public domain installs open ports 80 and 443 on all IPv4 interfaces for HTTPS. Keep new installations behind a firewall while setting up access and mail. With email disabled, signup returns a one-time login credential without proving mailbox ownership.
+
+The first user owns their church. For server-level access, verify the user's ID and email directly with them, run the following command on the host and have the user sign in again.
+
+```bash
+docker compose exec api node tools/selfhost/grant-admin.mjs USER_ID EMAIL
+```
+
+The image release workflow publishes SQLite bundles under `sqlite-<version>` and `sqlite-stable`. Use `./deploy/b1 install --version X.Y.Z` only after a matching SQLite release is available. Older `stable` images and existing MySQL volumes belong to the previous installation. Keep those deployments, scripts and backups intact until a separate migration is tested. The installer does not convert databases.
+
+### Backups and recovery
+
+- `./deploy/b1 backup` briefly stops the API. Each private `backups/<timestamp>-<id>/` directory contains shared and church databases, SQLite journals, uploads, JWT and encryption keys, configuration and checksums. Encrypt the entire directory before copying it off-host. Retain only the copies you need. Never publish it.
+- `./deploy/b1 upgrade` prepares the next release or local build and backs up before restarting. Pin a published bundle using `./deploy/b1 upgrade X.Y.Z`. For source builds, record your three source revisions and keep matching images or rebuild them before recovery.
+- `./deploy/b1 restore backups/<timestamp>-<id>` **replaces all current API data, uploads, keys and configuration**. Use only trusted snapshots. On a fresh host, bring the deployment files, the backup and matching images. Use the same project name. Caddy obtains its own certificates. Verify login, church selection and uploads after recovery.
+- `./deploy/b1 rollback` restores the newest completed snapshot and its recorded release. With source builds the local image tags must already point to the matching source versions. Never run `docker compose down -v` on a live installation.
+
+For a disposable recovery drill after a source build, run `node deploy/sqlite-smoke.mjs` with Node 24 and Docker access. The test uses a temporary project and loopback port. Pass the source build's Compose project name as the first argument if it differs from `b1church`.
 
 ### Railway
 

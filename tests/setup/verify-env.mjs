@@ -81,7 +81,7 @@ async function checkDbConnections() {
   if (missing.length > 0) {
     refuse([
       `Api is missing database connections for: ${missing.join(", ")}.`,
-      "Check API_DATABASE_URL in Api/.env.",
+      "Start Api with yarn dev and check that its local SQLite directory is writable.",
     ]);
   }
 }

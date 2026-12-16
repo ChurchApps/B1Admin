@@ -3,6 +3,10 @@
 # Downloads the compose stack into ./b1church and runs ./deploy/b1 install. No git, no Node needed.
 set -euo pipefail
 base="https://raw.githubusercontent.com/ChurchApps/B1Admin/main"
+if [ -e b1church ]; then
+  echo "b1church already exists. Run the installer from an empty directory to preserve existing deployments." >&2
+  exit 1
+fi
 mkdir -p b1church/deploy && cd b1church
 curl -fsSL "$base/docker-compose.yml" -o docker-compose.yml
 curl -fsSL "$base/deploy/Caddyfile" -o deploy/Caddyfile

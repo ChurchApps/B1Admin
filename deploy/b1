@@ -1,47 +1,64 @@
 #!/usr/bin/env bash
-# b1 — install, upgrade, back up, restore and roll back a self-hosted B1 stack.
-# Runs from the folder that holds docker-compose.yml. Needs Docker with Compose v2.
+# Install and maintain the SQLite self-host stack. Requires Docker Compose v2.
 set -euo pipefail
+umask 077
 cd "$(dirname "$0")/.."
-export MSYS_NO_PATHCONV=1   # Git Bash on Windows would otherwise rewrite /backup paths passed to docker
-host_pwd() { pwd -W 2>/dev/null || pwd; }
+export MSYS_NO_PATHCONV=1
 
 usage() {
   cat <<EOF
 Usage: ./deploy/b1 <command>
 
-  install [--domain example.org] [--version X]  first-time setup: writes .env with fresh secrets, pulls, starts
-  upgrade [version]                             backup, pull the given (or current) version, restart, verify
-  backup                                        snapshot database + uploads + .env into ./backups/<timestamp>
-  restore <backup-dir>                          put a snapshot back (stops the api while it runs)
-  rollback                                      restore the newest backup and its recorded version
-  status                                        container health and installed version
-  logs [service]                                follow logs
-
-Pin a release with B1_VERSION in .env (default: stable).
+  install [--domain example.org] [--version X | --build]
+  upgrade [version]           take a backup and restart with a SQLite bundle or local build
+  backup                      stop the API briefly and save all private volumes and .env
+  restore <backup-dir>        replace data, keys, uploads and configuration from a trusted snapshot
+  rollback                    restore the newest complete snapshot
+  status                      show containers and installed version
+  logs [service]              follow logs
 EOF
 }
 
+fail() { echo "$*" >&2; exit 1; }
 compose() { docker compose "$@"; }
-rand_hex() { if command -v openssl >/dev/null 2>&1; then openssl rand -hex "$1"; else head -c "$1" /dev/urandom | od -An -tx1 | tr -d ' \n'; fi; }
-load_env() { set -a; [ -f .env ] && . ./.env; set +a; }
-env_get() { grep -E "^$1=" .env 2>/dev/null | head -1 | cut -d= -f2- || true; }
-env_set() { if grep -qE "^$1=" .env 2>/dev/null; then sed -i.bak "s|^$1=.*|$1=$2|" .env && rm -f .env.bak; else echo "$1=$2" >> .env; fi; }
+# Never source configuration or restored mail passwords as shell code.
+env_get() { grep -E "^$1=" "${2:-.env}" 2>/dev/null | head -1 | cut -d= -f2- || true; }
+valid_version() { [[ "$1" == stable || "$1" =~ ^[0-9]+(\.[0-9]+){2}$ ]] || fail "Choose stable or a numeric SQLite release such as 2027.1.1"; }
+set_version() {
+  valid_version "$1"
+  if grep -q '^B1_VERSION=' .env; then
+    sed "s/^B1_VERSION=.*/B1_VERSION=$1/" .env > .env.new
+    mv .env.new .env
+  else
+    echo "B1_VERSION=$1" >> .env
+  fi
+}
+
+require_sqlite() {
+  local project="${COMPOSE_PROJECT_NAME:-$(env_get COMPOSE_PROJECT_NAME)}"
+  project="${project:-b1church}"
+  local volumes
+  volumes=$(docker volume ls -q --filter "label=com.docker.compose.project=$project")
+  if grep -q '^MYSQL_ROOT_PASSWORD=' .env 2>/dev/null || grep -qxF "${project}_mysql-data" <<< "$volumes"; then
+    fail "Legacy MySQL installation detected. Keep the original deployment and backup. SQLite requires a separate fresh installation or a reviewed data migration."
+  fi
+}
 
 write_env() {
-  local domain="$1" version="$2" site url
-  if [ "$domain" = "localhost" ]; then site="http://localhost"; url="http://localhost"; else site="$domain"; url="https://$domain"; fi
+  local domain="$1" version="$2" source="$3" site url bind
+  [[ "$domain" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || fail "Expected a bare domain"
+  valid_version "$version"
+  if [ "$source" = true ] && [ ! -f docker-compose.build.yml ]; then fail "Use --build from a B1Admin checkout"; fi
+  if [ "$domain" = localhost ]; then site=http://localhost; url=http://localhost; bind=127.0.0.1; else site="$domain"; url="https://$domain"; bind=0.0.0.0; fi
   cat > .env <<EOF
-# Written by ./deploy/b1 install on $(date -u +%FT%TZ). Keep this file: it holds the keys that unlock your data.
+# Keep this file private. The API generates persistent secrets in api-keys.
 B1_VERSION=$version
 DOMAIN=$domain
 SITE_ADDRESS=$site
+B1_BIND_ADDRESS=$bind
 PUBLIC_URL=$url
-MYSQL_ROOT_PASSWORD=$(rand_hex 16)
-JWT_SECRET=$(rand_hex 32)
-ENCRYPTION_KEY=$(rand_hex 16)
 
-# Email (recommended; without it members cannot reset their own passwords)
+# Without mail, members cannot reset their own passwords.
 MAIL_SYSTEM=
 SMTP_HOST=
 SMTP_USER=
@@ -49,94 +66,134 @@ SMTP_PASS=
 SMTP_SECURE=false
 SUPPORT_EMAIL=noreply@$domain
 EOF
-  chmod 600 .env
-}
-
-wait_healthy() {
-  local tries=0
-  echo "Waiting for the api to come up..."
-  while [ $tries -lt 60 ]; do
-    local state
-    state=$(docker inspect --format '{{.State.Health.Status}}' "$(compose ps -aq api 2>/dev/null)" 2>/dev/null || echo starting)
-    [ "$state" = "healthy" ] && return 0
-    if [ "$(docker inspect --format '{{.State.Status}}' "$(compose ps -aq api)" 2>/dev/null)" = "exited" ]; then
-      echo "The api container stopped. Last log lines:"; compose logs --tail 40 api; return 1
-    fi
-    sleep 5; tries=$((tries + 1))
-  done
-  echo "Timed out waiting for the api. Check: ./deploy/b1 logs api"; return 1
-}
-
-do_backup() {
-  load_env
-  local dir="backups/$(date +%Y%m%d-%H%M%S)"
-  mkdir -p "$dir"
-  echo "Backing up to $dir"
-  compose exec -T -e MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql mysqldump -uroot --single-transaction --routines --triggers --add-drop-database \
-    --databases membership attendance content giving messaging doing commons > "$dir/db.sql"
-  local api_id; api_id=$(compose ps -aq api)
-  if [ -n "$api_id" ]; then
-    docker run --rm --volumes-from "$api_id" -v "$(host_pwd)/$dir":/backup alpine tar czf /backup/content.tgz -C /app/content .
+  if [ "$source" = true ]; then
+    printf 'COMPOSE_PATH_SEPARATOR=:\nCOMPOSE_FILE=docker-compose.yml:docker-compose.build.yml\n' >> .env
   fi
-  cp .env "$dir/env"
-  echo "$(env_get B1_VERSION)" > "$dir/version"
-  echo "Backup complete: $dir ($(du -sh "$dir" | cut -f1))"
+}
+
+source_build() { [[ "$(env_get COMPOSE_FILE)" == *docker-compose.build.yml* ]]; }
+prepare_images() {
+  if source_build; then
+    compose build
+    compose pull caddy
+  else
+    B1_VERSION="$1" compose pull
+  fi
+}
+start() {
+  compose up -d --no-build --wait --wait-timeout 300
+}
+api_id() { compose ps -aq api; }
+
+# The API image already contains tar. Keep the archive off the volumes and
+# use only the stopped service's mounts. The helper runs as the same UID.
+volume_tool() {
+  local mounts="$1" image="$2"
+  shift 2
+  docker run --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+    --volumes-from "$mounts" --entrypoint sh "$image" -ec "$@"
+}
+checksum() {
+  if command -v sha256sum >/dev/null; then sha256sum "$@"
+  else shasum -a 256 "$@"
+  fi
+}
+do_backup() {
+  local id image dir tmp version running
+  [ -f .env ] || fail "Missing .env. Save your existing Compose configuration before backing up."
+  id=$(api_id)
+  [ -n "$id" ] || fail "Missing API container"
+  image=$(docker inspect --format '{{.Image}}' "$id")
+  version=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$id")
+  version="${version:-$(env_get B1_VERSION)}"
+  valid_version "${version:-stable}"
+  mkdir -p backups
+  tmp=$(mktemp -d backups/.partial.XXXXXXXX)
+  dir="backups/$(date -u +%Y%m%d-%H%M%S)-${tmp##*.}"
+  cp .env "$tmp/env"
+  echo "${version:-stable}" > "$tmp/version"
+  running=$(docker inspect --format '{{.State.Running}}' "$id")
+  if [ "$running" = true ]; then
+    trap 'docker start "$id" >/dev/null' EXIT
+    compose stop api
+  fi
+  volume_tool "$id:ro" "$image" '
+    test -s /data/shared.sqlite && test -s /keys/encryption && test -s /keys/jwt || exit 1
+    tar czf - -C / data keys app/content
+  ' < /dev/null > "$tmp/state.tgz"
+  if [ "$running" = true ]; then
+    docker start "$id" >/dev/null
+    trap - EXIT
+  fi
+  (cd "$tmp" && checksum state.tgz env version > SHA256SUMS)
+  mv "$tmp" "$dir"
+  echo "Backup complete in $dir"
 }
 
 do_restore() {
-  local dir="$1"
-  [ -f "$dir/db.sql" ] || { echo "No db.sql in $dir"; exit 1; }
-  load_env
-  echo "Restoring $dir (the api stops while this runs)"
-  compose stop api
-  compose exec -T -e MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql mysql -uroot < "$dir/db.sql"
-  if [ -f "$dir/content.tgz" ]; then
-    docker run --rm --volumes-from "$(compose ps -aq api)" -v "$(host_pwd)/$dir":/backup alpine sh -c 'rm -rf /app/content/* && tar xzf /backup/content.tgz -C /app/content'
-  fi
-  [ -f "$dir/version" ] && env_set B1_VERSION "$(cat "$dir/version")"
-  compose up -d
-  wait_healthy
+  local dir="$1" version id image
+  for part in env version state.tgz SHA256SUMS; do
+    [ -s "$dir/$part" ] || fail "Not a complete SQLite backup"
+  done
+  (cd "$dir" && checksum state.tgz env version | cmp -s - SHA256SUMS) || fail "Backup checksum mismatch"
+  version=$(cat "$dir/version")
+  valid_version "$version"
+  ! grep -q '^MYSQL_ROOT_PASSWORD=' "$dir/env" || fail "MySQL backups require a separate migration"
+  echo "Restoring trusted backup from $dir"
+  if [ -f .env ]; then compose stop api; fi
+  cp "$dir/env" .env
+  chmod 600 .env
+  set_version "$version"
+  compose create --no-build --force-recreate api
+  id=$(api_id)
+  image=$(docker inspect --format '{{.Image}}' "$id")
+  volume_tool "$id" "$image" '
+    find /data /keys /app/content -mindepth 1 -delete
+    tar xzf - -C / data keys app/content
+    test -s /data/shared.sqlite && test -s /keys/encryption && test -s /keys/jwt
+  ' < "$dir/state.tgz"
+  start
 }
 
 cmd="${1:-help}"; shift || true
+case "$cmd" in install|upgrade|restore|backup|rollback) require_sqlite ;; esac
 case "$cmd" in
   install)
-    domain="localhost"; version="stable"
-    while [ $# -gt 0 ]; do case "$1" in --domain) domain="$2"; shift 2;; --version) version="$2"; shift 2;; *) echo "Unknown option $1"; exit 1;; esac; done
-    command -v docker >/dev/null || { echo "Docker is not installed: https://docs.docker.com/engine/install/"; exit 1; }
-    docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required"; exit 1; }
-    if [ -f .env ]; then echo ".env already exists; use ./deploy/b1 upgrade"; exit 1; fi
-    if docker volume ls -q | grep -qx "b1church_mysql-data"; then
-      echo "A b1church database volume already exists. Either write a .env with its MYSQL_ROOT_PASSWORD and run ./deploy/b1 upgrade,"
-      echo "or remove the old data first: docker compose down -v"; exit 1
-    fi
-    write_env "$domain" "$version"
-    compose pull
-    compose up -d
-    wait_healthy
-    echo
-    echo "Done. Open $(env_get PUBLIC_URL)/admin and click Register — the first account becomes the server admin."
-    [ "$domain" = "localhost" ] || echo "HTTPS is automatic once DNS for $domain points at this machine (ports 80 and 443 open)."
+    domain=localhost; version=stable; source=false
+    while [ $# -gt 0 ]; do case "$1" in
+      --domain) domain="$2"; shift 2;;
+      --version) version="$2"; shift 2;;
+      --build) source=true; shift;;
+      *) fail "Unknown option $1";;
+    esac; done
+    docker compose version >/dev/null || fail "Docker Compose v2 is required"
+    [ ! -e .env ] || fail ".env already exists"
+    project="${COMPOSE_PROJECT_NAME:-b1church}"
+    if docker volume inspect "${project}_api-data" >/dev/null 2>&1; then fail "Existing SQLite data. Restore the matching configuration."; fi
+    write_env "$domain" "$version" "$source"
+    prepare_images "$version"
+    start
+    echo "Open $(env_get PUBLIC_URL)/admin and register. Server access is granted separately from the host."
     ;;
   upgrade)
-    [ -f .env ] || { echo "No .env here; run ./deploy/b1 install first"; exit 1; }
-    [ -n "${1:-}" ] && env_set B1_VERSION "$1"
-    load_env
-    echo "Upgrading to ${B1_VERSION:-stable}"
-    compose pull
+    [ -f .env ] || fail "Run ./deploy/b1 install first"
+    version="${1:-$(env_get B1_VERSION)}"
+    valid_version "$version"
+    if source_build && [ $# -gt 0 ]; then fail "Choose source revisions in your build contexts"; fi
+    prepare_images "$version"
     do_backup
-    compose up -d --remove-orphans
-    if wait_healthy; then echo "Upgrade complete."; else echo "Upgrade failed. Run ./deploy/b1 rollback to go back."; exit 1; fi
+    set_version "$version"
+    start || fail "Upgrade failed. Run ./deploy/b1 rollback to go back."
     ;;
   backup) do_backup ;;
-  restore) [ -n "${1:-}" ] || { usage; exit 1; }; do_restore "$1" ;;
+  restore) [ -n "${1:-}" ] || fail "Provide a backup directory"; do_restore "$1" ;;
   rollback)
-    last=$(ls -d backups/*/ 2>/dev/null | sort | tail -1)
-    [ -n "$last" ] || { echo "No backups found"; exit 1; }
-    cp "${last}env" .env
-    do_restore "${last%/}"
+    last=""
+    for backup in backups/*/SHA256SUMS; do if [ -f "$backup" ]; then last="${backup%/*}"; fi; done
+    [ -n "$last" ] || fail "No complete backup found"
+    do_restore "$last"
     ;;
-  status) load_env; echo "Installed version: ${B1_VERSION:-stable}  URL: ${PUBLIC_URL:-http://localhost}"; compose ps ;;
+  status) echo "Configured version $(env_get B1_VERSION) at $(env_get PUBLIC_URL)"; compose ps ;;
   logs) compose logs -f --tail 100 "$@" ;;
   *) usage ;;
 esac
