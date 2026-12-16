@@ -12,7 +12,7 @@ const openNewPageEditor = async (page: Page, title: string) => {
   await addPageButton.click();
   await page.locator('[name="title"]').fill(title);
   const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-  await page.locator("button").getByText("Save").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
   await pagePost;
   const newPageDialog = page.locator('div[role="dialog"]:has-text("New Page")');
   // The dialog normally closes itself after Save; only cancel it if it is still up, and tolerate it closing mid-click.
@@ -86,7 +86,7 @@ test.describe("Website Management", () => {
       await addBtn.click();
       const name = page.locator('[name="title"]');
       await name.fill("Zacchaeus Test Page");
-      const saveBtn = page.locator("button").getByText("Save");
+      const saveBtn = page.getByRole("dialog").getByRole("button", { name: "Save", exact: true });
       // Wait for POST to avoid race where table refetch lags behind dialog close.
       const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
       await saveBtn.click();
@@ -127,7 +127,7 @@ test.describe("Website Management", () => {
       await settingsBtn.click();
       const name = page.locator('[name="title"]');
       await name.fill("Zebedee Test Page");
-      const saveBtn = page.locator("button").getByText("Save");
+      const saveBtn = page.getByRole("dialog").getByRole("button", { name: "Save", exact: true });
       await saveBtn.click();
       // Settings now open over the pages list, so the renamed page lands back in the table.
       const validatedPage = page.locator("td").getByText("Zebedee Test Page");
@@ -157,7 +157,7 @@ test.describe("Website Management", () => {
       await page.locator('[data-testid="page-visibility-select"]').click();
       await page.getByRole("option", { name: "Members & Staff" }).click();
       let pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-      await page.locator("button").getByText("Save").click();
+      await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
       await pagePost;
 
       await navigateToSite(page);
@@ -168,7 +168,7 @@ test.describe("Website Management", () => {
       await page.locator('[data-testid="page-visibility-select"]').click();
       await page.getByRole("option", { name: "Everyone" }).click();
       pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-      await page.locator("button").getByText("Save").click();
+      await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
       await pagePost;
     });
 
@@ -558,7 +558,7 @@ test.describe("Website Management", () => {
       await page.locator('[data-testid="add-page-button"]').click();
       await page.locator('[name="title"]').fill(PAGE_NAME);
       const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-      await page.locator("button").getByText("Save").click();
+      await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
       await pagePost;
       await expect(page.locator("td").getByText(PAGE_NAME)).toBeVisible({ timeout: 10000 });
       await expect(page.locator('[name="title"]')).toHaveCount(0);
@@ -1469,7 +1469,7 @@ test.describe("Website Management", () => {
       await addBtn.click();
       await page.locator('[name="title"]').fill("Zacchaeus Layout Page");
       const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-      await page.locator("button").getByText("Save").click();
+      await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
       await pagePost;
       // Wait for the row to land and the Add Page dialog to fully close, otherwise
       // its backdrop intercepts the edit-page click under parallel load.
@@ -1479,22 +1479,8 @@ test.describe("Website Management", () => {
       const editBtn = page.locator("tr").filter({ hasText: "Zacchaeus Layout Page" }).first().locator('[data-testid="edit-content-button"]');
       await editBtn.click();
 
-      const addContentBtn = page.locator('[data-testid="content-editor-add-button"]');
-      // The content-editor route compiles on first hit; wait it out before interacting.
-      await expect(addContentBtn).toBeVisible({ timeout: 30000 });
-      const ensurePanelOpen = async () => {
-        const visible = await page.locator('[data-testid="draggable-element-section"]').isVisible({ timeout: 500 }).catch(() => false);
-        if (!visible) await addContentBtn.click();
-      };
-      await ensurePanelOpen();
-      const section = page.locator('[data-testid="draggable-element-section"]');
-      await expect(section).toBeVisible({ timeout: 10000 });
-      const dropzone = page.locator('div [data-testid="droppable-area"]').first();
-      await section.hover();
-      await page.mouse.down();
-      await page.mouse.move(-10, -10);
-      await dropzone.hover();
-      await page.mouse.up();
+      // Start with the empty page's template picker. Dragging from the panel is covered separately.
+      await page.getByRole("button", { name: "Add your first section", exact: true }).click({ timeout: 30000 });
       // Split hero carries a heading, a button, and a photo — three content kinds to remap.
       const heroSplitCard = page.locator('[data-testid="template-heroSplit"]');
       await expect(heroSplitCard).toBeVisible({ timeout: 10000 });
@@ -1554,7 +1540,7 @@ test.describe("Website Management", () => {
       await addPageBtn.click();
       await page.locator('[name="title"]').fill(PAGE_NAME);
       const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-      await page.locator("button").getByText("Save").click();
+      await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
       await pagePost;
       const row = page.locator("tr").filter({ hasText: PAGE_NAME }).first();
       await expect(row).toBeVisible({ timeout: 15000 });

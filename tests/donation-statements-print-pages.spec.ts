@@ -1,5 +1,5 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
-import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { calendarYearTest as test, expect } from "./helpers/calendar-year-statements";
 
 // Printed giving statements used screen-sized type and spacing with no page-break rules, so a statement
 // spilled onto extra sheets and the closing note could land alone on a nearly blank page.

@@ -1,13 +1,14 @@
-import { ApiHelper, CurrencyHelper, Locale, SmallButton } from "@churchapps/apphelper";
-import { type DonationInterface, type FundDonationInterface, type FundInterface, type PersonInterface } from "@churchapps/helpers";
+import { CurrencyHelper, Locale, SmallButton } from "@churchapps/apphelper";
+import { type DonationInterface, type FundDonationInterface, type FundInterface } from "@churchapps/helpers";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import UserContext from "../UserContext";
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { Alert, Box, CircularProgress, Typography } from "@mui/material";
 import { type PledgeProgressRowInterface } from "../helpers";
 import { GivingStatementDocument, parseStatementSettings, type ContributionRow, type FundTotal } from "./components/GivingStatementDocument";
 import { usePrintLogo } from "../components/PrintChurchHeader";
+import { useStatementPeople } from "./useStatementPeople";
 import { statementDonations } from "./statementDonations";
 import { currentStatementYear, statementRange, statementYearOf } from "./statementPeriod";
 
@@ -26,7 +27,7 @@ export const PrintAllStatementsPage = () => {
   const startMonth = statementSettings.yearStartMonth;
   const currYear = yearParam ? parseInt(yearParam, 10) : currentStatementYear(startMonth);
   // The statement year depends on the church's start month, so wait for the settings before asking for gifts.
-  const settingsReady = !churchSettings.isPlaceholderData;
+  const settingsReady = !churchSettings.isPlaceholderData && !churchSettings.isError;
 
   // One year only: a church's full giving history can be too large for one response.
   const { startDate, endDate } = statementRange(currYear, startMonth);
@@ -53,10 +54,12 @@ export const PrintAllStatementsPage = () => {
     placeholderData: []
   });
 
+  const giftsReady = !allDonations.isPlaceholderData && !allFundDonations.isPlaceholderData && !funds.isPlaceholderData;
   const yearDonations = useMemo(() => {
+    if (!giftsReady) return [];
     const inYear = allDonations.data?.filter((don) => statementYearOf(don.donationDate, startMonth) === currYear) || [];
     return statementDonations(inYear, allFundDonations.data || [], funds.data || []);
-  }, [allDonations.data, allFundDonations.data, funds.data, currYear, startMonth]);
+  }, [allDonations.data, allFundDonations.data, funds.data, giftsReady, currYear, startMonth]);
 
   const personIds = useMemo(() => {
     const ids = new Set<string>();
@@ -68,17 +71,7 @@ export const PrintAllStatementsPage = () => {
     return Array.from(ids).sort();
   }, [yearDonations]);
 
-  const people = useQuery<PersonInterface[]>({
-    queryKey: ["statementPeople", personIds],
-    queryFn: async () => {
-      const chunks: string[][] = [];
-      for (let i = 0; i < personIds.length; i += 200) chunks.push(personIds.slice(i, i + 200));
-      const results: PersonInterface[][] = await Promise.all(chunks.map((ids) => ApiHelper.get("/people/ids?ids=" + ids.join(","), "MembershipApi")));
-      return results.flat().sort((a, b) => (a.name?.last || "").localeCompare(b.name?.last || "") || (a.name?.first || "").localeCompare(b.name?.first || ""));
-    },
-    placeholderData: [],
-    enabled: personIds.length > 0
-  });
+  const people = useStatementPeople(context?.userChurch?.church?.id, personIds);
 
   const fundDonationsByPerson = useMemo(() => {
     const donationsById = new Map(yearDonations.map((d) => [d.id, d]));
@@ -93,18 +86,19 @@ export const PrintAllStatementsPage = () => {
     return result;
   }, [allFundDonations.data, yearDonations]);
 
-  const isLoading = allDonations.isPlaceholderData || allFundDonations.isPlaceholderData || funds.isPlaceholderData || (personIds.length > 0 && people.isPlaceholderData);
+  const failed = churchSettings.isError || allDonations.isError || allFundDonations.isError || funds.isError || people.isError;
+  const isLoading = !giftsReady || (personIds.length > 0 && people.isPlaceholderData);
 
   const autoprint = searchParams.get("autoprint") === "1";
   const hasPrinted = useRef(false);
   const printLogo = usePrintLogo(context?.userChurch?.church?.id);
 
   useEffect(() => {
-    if (autoprint && !isLoading && people.data && people.data.length > 0 && printLogo.ready && !hasPrinted.current) {
+    if (autoprint && !failed && !isLoading && people.data && people.data.length > 0 && printLogo.ready && !hasPrinted.current) {
       hasPrinted.current = true;
       window.print();
     }
-  }, [autoprint, isLoading, people.data, printLogo.ready]);
+  }, [autoprint, failed, isLoading, people.data, printLogo.ready]);
 
   useEffect(() => {
     const handleAfterPrint = () => window.history.back();
@@ -157,6 +151,8 @@ export const PrintAllStatementsPage = () => {
 
     return result.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   };
+
+  if (failed) return <Alert severity="error">{Locale.label("dashboard.loadError", "Couldn’t load this. Refresh to try again.")}</Alert>;
 
   if (isLoading) {
     return (

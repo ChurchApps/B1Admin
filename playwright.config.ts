@@ -61,6 +61,7 @@ export default defineConfig({
         PORT: new URL(baseURL).port || "3101",
         REACT_APP_STAGE: "dev",
         REACT_APP_API_BASE: apiBase,
+        REACT_APP_CONTENT_ROOT: process.env.REACT_APP_CONTENT_ROOT || apiBase + "/content",
         REACT_APP_MESSAGING_API_SOCKET: messagingSocket
       },
       url: baseURL,

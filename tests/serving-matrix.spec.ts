@@ -56,19 +56,33 @@ test.describe.serial("Serving — Editable Scheduling Matrix", () => {
   test("clicking a gap cell assigns a volunteer via AssignmentEdit", async () => {
     await openOverview();
     await expect(usherCell()).toHaveText("—");
-    await usherCell().click();
-
+    // Availability can reorder the list. It must finish loading before a member can be clicked.
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/assignments/picker/**", async route => {
+      await gate;
+      await route.continue();
+    }, { times: 1 });
+    const members = page.waitForResponse(r => r.url().includes("/groupmembers?groupId=") && r.ok());
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible({ timeout: 10000 });
+    try {
+      await usherCell().click();
+      await members;
+      await expect(dialog.getByRole("progressbar")).toBeVisible();
+      await expect(dialog.locator("table button")).toHaveCount(0);
+    } finally {
+      release();
+    }
 
     // Member name buttons live in the embedded AssignmentEdit's table.
     const memberBtn = dialog.locator("table button").first();
     await expect(memberBtn).toBeVisible({ timeout: 10000 });
-    const firstName = (await memberBtn.innerText()).trim().split(" ")[0];
+    const name = (await memberBtn.innerText()).trim();
+    const firstName = name.split(" ")[0];
 
     const post = page.waitForResponse((r) => r.url().includes("/assignments") && r.request().method() === "POST", { timeout: 15000 });
-    await memberBtn.click();
-    await post;
+    await dialog.getByRole("button", { name, exact: true }).click();
+    expect((await post).ok()).toBeTruthy();
 
     // Count-1 position -> AssignmentEdit signals done -> dialog closes.
     await expect(dialog).toHaveCount(0, { timeout: 10000 });
@@ -105,8 +119,8 @@ test.describe.serial("Serving — Editable Scheduling Matrix", () => {
     await expect(memberBtn).toBeVisible({ timeout: 10000 });
     const name = (await memberBtn.innerText()).trim();
     const post = page.waitForResponse((r) => r.url().includes("/assignments") && r.request().method() === "POST", { timeout: 15000 });
-    await memberBtn.click();
-    await post;
+    await dialog.getByRole("button", { name, exact: true }).click();
+    expect((await post).ok()).toBeTruthy();
 
     // One spot is still open, so the dialog stays; the person just assigned is gone from the list.
     await expect(dialog.locator('[data-testid^="matrix-remove-"]')).toHaveCount(1, { timeout: 10000 });

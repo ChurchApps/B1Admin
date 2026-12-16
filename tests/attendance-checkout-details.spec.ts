@@ -21,12 +21,17 @@ async function selectSession(page: Page, date: string) {
   await expect(page.locator('[data-cy="session-present-msg"]')).toBeVisible({ timeout: 10000 });
 }
 
-async function checkOut(visitId: string, checkedOutBy: string, checkedInById: string) {
+async function attendanceApi() {
   const apiBase = process.env.API_BASE || "http://localhost:8084";
   const ctx = await request.newContext();
   const loginRes = await (await ctx.post(`${apiBase}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
   const jwt = loginRes.userChurches.find((uc: { church: { id: string } }) => uc.church.id === "CHU00000001").jwt;
   const headers = { Authorization: "Bearer " + jwt };
+  return { ctx, apiBase, headers };
+}
+
+async function checkOut(visitId: string, checkedOutBy: string, checkedInById: string) {
+  const { ctx, apiBase, headers } = await attendanceApi();
   const visit = await (await ctx.get(`${apiBase}/attendance/visits/${visitId}`, { headers })).json();
   const saved = await ctx.post(`${apiBase}/attendance/visits`, { headers, data: [{ ...visit, checkedInById }] });
   expect(saved.ok()).toBe(true);
@@ -37,6 +42,20 @@ async function checkOut(visitId: string, checkedOutBy: string, checkedInById: st
 
 test.describe("Attendance check-out details", () => {
   test.describe.configure({ mode: "serial" });
+  let sessionId: string;
+  let personId: string | undefined;
+
+  // Other suites exercise the empty sessions view for Prayer Team.
+  test.afterAll(async () => {
+    if (!sessionId) return;
+    const { ctx, apiBase, headers } = await attendanceApi();
+    try {
+      if (personId) expect((await ctx.delete(`${apiBase}/attendance/visitsessions?sessionId=${sessionId}&personId=${personId}`, { headers })).ok()).toBeTruthy();
+      expect((await ctx.delete(`${apiBase}/attendance/sessions/${sessionId}`, { headers })).ok()).toBeTruthy();
+    } finally {
+      await ctx.dispose();
+    }
+  });
 
   test("session roster and CSV show check-in, who checked the child in, check-out and who picked them up", async ({ page }) => {
     await openSeedGroup(page, SESSION_GROUP);
@@ -45,7 +64,10 @@ test.describe("Attendance check-out details", () => {
     await page.locator('[data-testid="session-date-input"] input').fill(SESSION_DATE);
     const saveBtn = page.getByRole("button", { name: "Save", exact: true });
     await expect(saveBtn).toBeEnabled({ timeout: 10000 });
+    const created = page.waitForResponse((r) => r.url().endsWith("/attendance/sessions") && r.request().method() === "POST" && r.ok());
     await saveBtn.click();
+    sessionId = (await (await created).json())[0].id;
+    expect(sessionId).toBeTruthy();
     await selectSession(page, SESSION_DATE);
 
     await page.getByRole("checkbox", { name: CHILD }).check();
@@ -53,6 +75,8 @@ test.describe("Attendance check-out details", () => {
     await page.getByTestId("save-attendance-button").click();
     const visitSessions: { visitId: string; visit?: { personId?: string; checkinTime?: string } }[] = await (await reloaded).json();
     expect(visitSessions).toHaveLength(1);
+    personId = visitSessions[0].visit?.personId;
+    expect(personId).toBeTruthy();
     expect(visitSessions[0].visit?.checkinTime).toBeTruthy();
 
     // Before check-out only Checked In is shown.

@@ -178,6 +178,8 @@ const styles = {
 export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Props) {
   const [activeFilters, setActiveFilters] = useState<Record<string, ActiveFilter>>({});
   const [expandedCategories, setExpandedCategories] = useState<string[]>(["names"]);
+  const typeLabelId = React.useId();
+  const entityLabelId = React.useId();
   const [complexFilterDialog, setComplexFilterDialog] = useState<{ open: boolean; field: string | null }>({ open: false, field: null });
   const [complexConfig, setComplexConfig] = useState<ComplexFilterConfig | null>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout>(undefined);
@@ -1066,8 +1068,9 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
           <DialogContent>
             <Stack spacing={2} sx={{ mt: 1 }}>
               <FormControl fullWidth>
-                <InputLabel>{Locale.label("people.peopleSearch.type")}</InputLabel>
+                <InputLabel id={typeLabelId}>{Locale.label("people.peopleSearch.type")}</InputLabel>
                 <Select
+                  labelId={typeLabelId}
                   value={complexConfig?.operator || ""}
                   label={Locale.label("people.peopleSearch.type")}
                   onChange={(e) => {
@@ -1100,7 +1103,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
               !isAnyFundOperator(complexConfig.operator) &&
               complexConfig.operator !== "attendedAny" && (
                 <FormControl fullWidth>
-                  <InputLabel>
+                  <InputLabel id={entityLabelId}>
                     {complexFilterDialog.field === "memberDonations"
                       ? Locale.label("people.peopleSearch.fund")
                       : complexConfig.operator === "attendedCampus"
@@ -1112,6 +1115,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
                             : Locale.label("people.peopleSearch.group")}
                   </InputLabel>
                   <Select
+                    labelId={entityLabelId}
                     value={complexConfig?.entityValue || ""}
                     label={
                       complexFilterDialog.field === "memberDonations"
@@ -1231,8 +1235,9 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             <FormControl fullWidth>
-              <InputLabel>{Locale.label("people.peopleSearch.type")}</InputLabel>
+              <InputLabel id={typeLabelId}>{Locale.label("people.peopleSearch.type")}</InputLabel>
               <Select
+                labelId={typeLabelId}
                 value={complexConfig?.operator || ""}
                 label={Locale.label("people.peopleSearch.type")}
                 onChange={(e) => {
@@ -1265,7 +1270,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
               !isAnyFundOperator(complexConfig.operator) &&
               complexConfig.operator !== "attendedAny" && (
               <FormControl fullWidth>
-                <InputLabel>
+                <InputLabel id={entityLabelId}>
                   {complexFilterDialog.field === "memberDonations"
                     ? Locale.label("people.peopleSearch.fund")
                     : complexConfig.operator === "attendedCampus"
@@ -1277,6 +1282,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
                           : Locale.label("people.peopleSearch.group")}
                 </InputLabel>
                 <Select
+                  labelId={entityLabelId}
                   value={complexConfig?.entityValue || ""}
                   label={
                     complexFilterDialog.field === "memberDonations"

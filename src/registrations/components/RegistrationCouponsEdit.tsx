@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Alert, Box, Stack, TextField, Button, Typography, MenuItem, Chip } from "@mui/material";
+import { Alert, LinearProgress, Box, Stack, TextField, Button, Typography, MenuItem, Chip } from "@mui/material";
 import { Add as AddIcon, Delete as DeleteIcon } from "@mui/icons-material";
 import { Locale } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
@@ -19,7 +19,7 @@ const toLocalInput = (d: Date | string | undefined) => {
 const toDate = (v: string) => (v ? new Date(v) : null);
 
 export const RegistrationCouponsEdit: React.FC<Props> = ({ event, onDirtyChange }) => {
-  const { rows, saving, error, dirty, update, addRow, removeRow, save, ConfirmDialogElement } = useEditableRowList<RegistrationCouponInterface>({
+  const { rows, ready, saving, error, dirty, update, addRow, removeRow, save, ConfirmDialogElement } = useEditableRowList<RegistrationCouponInterface>({
     loadUrl: `/registrations/coupons/event/${event.id}`,
     saveUrl: "/registrations/coupons",
     deleteUrlPrefix: "/registrations/coupons/",
@@ -44,8 +44,10 @@ export const RegistrationCouponsEdit: React.FC<Props> = ({ event, onDirtyChange 
 
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
 
+  if (!ready) return error ? <Alert severity="error">{error}</Alert> : <LinearProgress />;
+
   return (
-    <Stack spacing={1.5}>
+    <Stack spacing={1.5} inert={saving}>
       {ConfirmDialogElement}
       {rows.length === 0 && (
         <Typography variant="body2" color="text.secondary">{Locale.label("registrations.commerce.noCoupons")}</Typography>

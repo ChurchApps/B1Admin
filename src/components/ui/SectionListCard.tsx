@@ -14,6 +14,7 @@ interface SectionListEmpty {
 }
 
 interface SectionListCardProps {
+  "data-testid"?: string;
   icon: ReactNode;
   title: string;
   count: number;
@@ -28,8 +29,8 @@ interface SectionListCardProps {
   children?: ReactNode;
 }
 
-export const SectionListCard: React.FC<SectionListCardProps> = ({ icon, title, count, onAdd, addLabel, addButtonVariant = "outlined", addButtonSize = "medium", addButtonTestId, loading, empty, cardSx, children }) => (
-  <Card sx={cardSx}>
+export const SectionListCard: React.FC<SectionListCardProps> = ({ "data-testid": testId, icon, title, count, onAdd, addLabel, addButtonVariant = "outlined", addButtonSize = "medium", addButtonTestId, loading, empty, cardSx, children }) => (
+  <Card sx={cardSx} data-testid={testId}>
     <Stack className="om-head" direction="row" justifyContent="space-between" alignItems="center" spacing={2} sx={{ px: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: 2 }}>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
         {React.cloneElement(icon as React.ReactElement<{ className?: string; sx?: SxProps<Theme> }>, { className: "om-icon", sx: { color: "text.secondary", fontSize: 20 } })}

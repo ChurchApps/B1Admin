@@ -1,6 +1,23 @@
-import { request } from "@playwright/test";
+import { type Page, request } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
 import { confirmDelete, personAddButton } from "./helpers/fixtures";
+
+// Several edits save the whole seeded task (TSK00000001) or its reminder
+// (TSK00000003). Concurrent submissions can overwrite a different field.
+test.describe.configure({ mode: "default" });
+
+// A church can include an honorific in the display name. Check that the exact
+// name picked for the intended person is carried into the task and history.
+async function pickAssignee(page: Page, name: "Donald Clark" | "Demo User") {
+  await page.locator('[name="personAddText"]').fill(name);
+  await page.getByTestId("search-button").click();
+  const id = name === "Donald Clark" ? "PER00000080" : "PER00000082";
+  const button = page.getByTestId("add-person-button-" + id);
+  const row = page.getByRole("row").filter({ has: button });
+  const displayName = await row.getByRole("button").filter({ hasText: name }).innerText();
+  await button.click();
+  return displayName;
+}
 
 // Issue #1259: workflow "Send email" bell notifications were saved as tasks pointing at the
 // email template id, so clicking one opened /serving/tasks/<templateId> and the page crashed.
@@ -20,8 +37,10 @@ test("a hand-made task can be given a due date", async ({ page }) => {
   await page.goto("/serving/tasks/TSK00000001");
   const due = page.locator('[data-testid="task-due-input"] input');
   await expect(due).toBeVisible({ timeout: 15000 });
+  const saved = page.waitForResponse(r => r.request().method() === "POST" && r.url().endsWith("/doing/tasks"));
   await due.fill("2030-01-15");
   await due.blur();
+  expect((await saved).ok()).toBeTruthy();
   await page.reload();
   await expect(page.locator('[data-testid="task-due-input"] input')).toHaveValue("2030-01-15", { timeout: 15000 });
 });
@@ -36,9 +55,7 @@ test("a task can be created with no person or group", async ({ page }) => {
   await expect(associate).toHaveValue("");
 
   await page.locator('[data-testid="assign-to-input"]').click();
-  await page.locator('[name="personAddText"]').fill("Demo User");
-  await page.locator('[data-testid="search-button"]').click();
-  await personAddButton(page, "Demo User").click();
+  await pickAssignee(page, "Demo User");
   await page.locator('[data-testid="content-picker-done"]').click();
 
   await page.locator('[name="title"]').fill("Order more coffee");
@@ -63,15 +80,13 @@ test("a task's person or group can be cleared", async ({ page }) => {
 test("reassigning a task notifies the new assignee", async ({ page }) => {
   await page.goto("/serving/tasks/TSK00000001");
   await page.locator('[data-testid="task-assign"]').click();
-  await page.locator('[name="personAddText"]').fill("Donald Clark");
-  await page.locator('[data-testid="search-button"]').click();
   const notification = page.waitForRequest((req) => req.method() === "POST" && req.url().includes("/notifications/create"), { timeout: 15000 });
-  await personAddButton(page, "Donald Clark").click();
+  const donald = await pickAssignee(page, "Donald Clark");
   const body = (await notification).postDataJSON();
   expect(body.peopleIds).toEqual(["PER00000080"]);
   expect(body.contentType).toBe("task");
   expect(body.contentId).toBe("TSK00000001");
-  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText("Donald Clark", { timeout: 15000 });
+  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText(donald, { timeout: 15000 });
 });
 
 // ChurchAppsSupport#1574: the task page shows the phone and email of the person the task is about,
@@ -167,11 +182,9 @@ test("reassigning a task adds a history line", async ({ page }) => {
   const id = await createTask("Call the plumber " + Date.now());
   await page.goto("/serving/tasks/" + id);
   await page.locator('[data-testid="task-assign"]').click({ timeout: 15000 });
-  await page.locator('[name="personAddText"]').fill("Demo User");
-  await page.locator('[data-testid="search-button"]').click();
-  await personAddButton(page, "Demo User").click();
-  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText("Demo User", { timeout: 15000 });
-  await expect(page.locator('[data-testid="task-history"]')).toContainText("Reassigned from Donald Clark to Demo User", { timeout: 15000 });
+  const demo = await pickAssignee(page, "Demo User");
+  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText(demo, { timeout: 15000 });
+  await expect(page.locator('[data-testid="task-history"]')).toContainText("Reassigned from Donald Clark to " + demo, { timeout: 15000 });
 });
 
 test("an admin can delete a closed task", async ({ page }) => {
@@ -190,10 +203,8 @@ test("an admin can delete a closed task", async ({ page }) => {
 test("a task reminder can be sent now to the assignee", async ({ page }) => {
   await page.goto("/serving/tasks/TSK00000003");
   await page.locator('[data-testid="task-assign"]').click();
-  await page.locator('[name="personAddText"]').fill("Donald Clark");
-  await page.locator('[data-testid="search-button"]').click();
-  await personAddButton(page, "Donald Clark").click();
-  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText("Donald Clark", { timeout: 15000 });
+  const donald = await pickAssignee(page, "Donald Clark");
+  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText(donald, { timeout: 15000 });
 
   await page.locator('[data-testid="task-reminders-toggle"]').click();
   const toggle = page.locator('[data-testid="task-reminder-enabled-toggle"] input');
@@ -214,10 +225,8 @@ test("a task reminder can be sent now to the assignee", async ({ page }) => {
 test("turning the task reminder off after Send now clears the sent line", async ({ page }) => {
   await page.goto("/serving/tasks/TSK00000003");
   await page.locator('[data-testid="task-assign"]').click();
-  await page.locator('[name="personAddText"]').fill("Donald Clark");
-  await page.locator('[data-testid="search-button"]').click();
-  await personAddButton(page, "Donald Clark").click();
-  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText("Donald Clark", { timeout: 15000 });
+  const donald = await pickAssignee(page, "Donald Clark");
+  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText(donald, { timeout: 15000 });
 
   await page.locator('[data-testid="task-reminders-toggle"]').click();
   const toggle = page.locator('[data-testid="task-reminder-enabled-toggle"] input');
@@ -247,10 +256,8 @@ test("turning the task reminder off after Send now clears the sent line", async 
 test("Send now with Text reports texts sent and skipped", async ({ page }) => {
   await page.goto("/serving/tasks/TSK00000003");
   await page.locator('[data-testid="task-assign"]').click();
-  await page.locator('[name="personAddText"]').fill("Donald Clark");
-  await page.locator('[data-testid="search-button"]').click();
-  await personAddButton(page, "Donald Clark").click();
-  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText("Donald Clark", { timeout: 15000 });
+  const donald = await pickAssignee(page, "Donald Clark");
+  await expect(page.locator('[data-testid="task-assigned-label"]')).toHaveText(donald, { timeout: 15000 });
   await page.locator('[data-testid="task-reminders-toggle"]').click();
   const toggle = page.locator('[data-testid="task-reminder-enabled-toggle"] input');
   if (!(await toggle.isChecked())) await toggle.check();
@@ -282,12 +289,8 @@ test("New Task creates one task per picked person", async ({ page }) => {
   await page.goto("/serving/tasks");
   await page.locator('[data-testid="add-task-button"]').click();
   await page.locator('[data-testid="assign-to-input"]').click();
-  await page.locator('[name="personAddText"]').fill("Donald Clark");
-  await page.locator('[data-testid="search-button"]').click();
-  await personAddButton(page, "Donald Clark").click();
-  await page.locator('[name="personAddText"]').fill("Demo User");
-  await page.locator('[data-testid="search-button"]').click();
-  await personAddButton(page, "Demo User").click();
+  const donald = await pickAssignee(page, "Donald Clark");
+  const demo = await pickAssignee(page, "Demo User");
   const selected = page.locator('[data-testid="content-picker-selected"]');
   await expect(selected).toContainText("Donald Clark", { timeout: 15000 });
   await expect(selected).toContainText("Demo User");
@@ -298,7 +301,7 @@ test("New Task creates one task per picked person", async ({ page }) => {
   const posted = page.waitForRequest((req) => req.method() === "POST" && /\/doing\/tasks$/.test(req.url()), { timeout: 15000 });
   await page.locator("button").getByText("Save").click();
   const body = (await posted).postDataJSON();
-  expect(body.map((t: any) => t.assignedToLabel)).toEqual(["Donald Clark", "Demo User"]);
+  expect(body.map((t: any) => t.assignedToLabel)).toEqual([donald, demo]);
   await page.locator('[data-testid="tasklist-tab-created"]').click();
   await expect(page.locator('[data-testid="task-list"] tr', { hasText: title })).toHaveCount(2, { timeout: 15000 });
 });
@@ -331,11 +334,8 @@ test("New Task creates one task per associated person", async ({ page }) => {
   await page.goto("/serving/tasks");
   await page.locator('[data-testid="add-task-button"]').click();
   await page.locator('[data-testid="associate-with-input"] input').click();
-  for (const name of ["Donald Clark", "Demo User"]) {
-    await page.locator('[name="personAddText"]').fill(name);
-    await page.locator('[data-testid="search-button"]').click();
-    await personAddButton(page, name).click();
-  }
+  const donald = await pickAssignee(page, "Donald Clark");
+  const demo = await pickAssignee(page, "Demo User");
   const selected = page.locator('[data-testid="content-picker-selected"]');
   await expect(selected).toContainText("Donald Clark", { timeout: 15000 });
   await expect(selected).toContainText("Demo User");
@@ -347,11 +347,8 @@ test("New Task creates one task per associated person", async ({ page }) => {
   await expect(page.locator('[data-testid="associate-with-input"] input')).toHaveValue("2 people");
 
   await page.locator('[data-testid="assign-to-input"]').click();
-  for (const name of ["Demo User", "Donald Clark"]) {
-    await page.locator('[name="personAddText"]').fill(name);
-    await page.locator('[data-testid="search-button"]').click();
-    await personAddButton(page, name).click();
-  }
+  await pickAssignee(page, "Demo User");
+  await pickAssignee(page, "Donald Clark");
   await page.locator('[data-testid="content-picker-done"]').click();
   await expect(page.locator('[data-testid="task-total-hint"]')).toHaveText("4 tasks will be created.");
 
@@ -360,11 +357,11 @@ test("New Task creates one task per associated person", async ({ page }) => {
   await page.locator("button").getByText("Save").click();
   const body = (await posted).postDataJSON();
   expect(body.map((t: any) => t.assignedToLabel + " / " + t.associatedWithLabel).sort()).toEqual([
-    "Demo User / Demo User",
-    "Demo User / Donald Clark",
-    "Donald Clark / Demo User",
-    "Donald Clark / Donald Clark"
-  ]);
+    `${demo} / ${demo}`,
+    `${demo} / ${donald}`,
+    `${donald} / ${demo}`,
+    `${donald} / ${donald}`
+  ].sort());
   expect(body.every((t: any) => t.associatedWithType === "person" && t.title === title)).toBe(true);
   await page.locator('[data-testid="tasklist-tab-created"]').click();
   await expect(page.locator('[data-testid="task-list"] tr', { hasText: title })).toHaveCount(4, { timeout: 15000 });

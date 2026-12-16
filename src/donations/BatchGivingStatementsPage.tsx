@@ -10,10 +10,11 @@ import {
   PrintOutlined as PrintIcon,
   SettingsOutlined as SettingsIcon
 } from "@mui/icons-material";
-import { Locale, CurrencyHelper, UserHelper, Permissions, ArrayHelper, UniqueIdHelper } from "@churchapps/apphelper";
-import { type DonationInterface, type FundDonationInterface, type PersonInterface, type FundInterface } from "@churchapps/helpers";
+import { Locale, CurrencyHelper, UserHelper, Permissions, UniqueIdHelper } from "@churchapps/apphelper";
+import { type DonationInterface, type FundDonationInterface, type FundInterface } from "@churchapps/helpers";
 import JSZip from "jszip";
-import { statementDonations } from "./statementDonations";
+import { useStatementPeople } from "./useStatementPeople";
+import { indexStatementDonations, statementDonations } from "./statementDonations";
 import { currentStatementYear, parseStartMonth, statementPeriodLabel, statementRange, statementYearLabel, statementYearOf } from "./statementPeriod";
 import UserContext from "../UserContext";
 import { withBase } from "../helpers/basePath";
@@ -28,7 +29,7 @@ export const BatchGivingStatementsPage = () => {
     enabled: !UniqueIdHelper.isMissing(churchId)
   });
   const startMonth = parseStartMonth(churchSettings.data?.statementYearStartMonth);
-  const settingsReady = !churchSettings.isPlaceholderData;
+  const settingsReady = !churchSettings.isPlaceholderData && !churchSettings.isError;
   const currentYear = currentStatementYear(startMonth);
   // undefined until chosen, so the default follows the church's statement year once the settings load.
   const [chosenYear, setChosenYear] = useState<number | undefined>(undefined);
@@ -56,31 +57,19 @@ export const BatchGivingStatementsPage = () => {
     placeholderData: []
   });
 
+  const giftsReady = !allDonations.isPlaceholderData && !allFundDonations.isPlaceholderData && !funds.isPlaceholderData;
   const yearDonations = useMemo(() => {
+    if (!giftsReady) return [];
     const inYear = allDonations.data?.filter((don) => statementYearOf(don.donationDate, startMonth) === selectedYear) || [];
     return statementDonations(inYear, allFundDonations.data || [], funds.data || []);
-  }, [allDonations.data, allFundDonations.data, funds.data, selectedYear, startMonth]);
+  }, [allDonations.data, allFundDonations.data, funds.data, giftsReady, selectedYear, startMonth]);
 
-  const personIds = useMemo(() => {
-    const ids = new Set<string>();
-    yearDonations.forEach((donation) => {
-      if (donation.personId) {
-        ids.add(donation.personId);
-      }
-    });
-    return Array.from(ids);
-  }, [yearDonations]);
-
-  const people = useQuery<PersonInterface[]>({
-    queryKey: ["/people/ids?ids=" + personIds.join(","), "MembershipApi"],
-    placeholderData: [],
-    enabled: personIds.length > 0
-  });
-
-  const yearFundDonations = useMemo(() => {
-    return allFundDonations.data?.filter((fundDonation) =>
-      yearDonations.some((donation) => donation.id === fundDonation.donationId)) || [];
-  }, [allFundDonations.data, yearDonations]);
+  const { byPerson, byDonation, totalAmount } = useMemo(
+    () => indexStatementDonations(yearDonations, allFundDonations.data || []),
+    [yearDonations, allFundDonations.data]
+  );
+  const personIds = useMemo(() => Array.from(byPerson.keys()).sort(), [byPerson]);
+  const people = useStatementPeople(churchId, personIds);
 
   const handlePrintAll = () => {
     const url = withBase(`/donations/print-all?year=${selectedYear}`);
@@ -90,18 +79,16 @@ export const BatchGivingStatementsPage = () => {
   const handleDownloadZip = async () => {
     const zip = new JSZip();
 
-    personIds.forEach((personId) => {
-      const person = people.data?.find((p) => p.id === personId);
-      const personDonations = yearDonations.filter((d) => d.personId === personId);
-
+    const peopleById = new Map(people.data?.map((p) => [p.id, p]));
+    const fundsById = new Map(funds.data?.map((f) => [f.id, f]));
+    byPerson.forEach((personDonations, personId) => {
+      const person = peopleById.get(personId);
       const csvRows: string[] = [];
       csvRows.push("amount,donationDate,fundName,method,methodDetails,memo"); // Header
 
       personDonations.forEach((donation) => {
-        const fundDonationsForThisDonation = yearFundDonations.filter((fd) => fd.donationId === donation.id);
-
-        fundDonationsForThisDonation.forEach((fd) => {
-          const fund = ArrayHelper.getOne(funds.data || [], "id", fd.fundId);
+        byDonation.get(donation.id || "")?.forEach((fd) => {
+          const fund = fundsById.get(fd.fundId || "");
           const amount = fd.amount || 0;
           const donationDate = donation.donationDate || "";
           const fundName = fund?.name || "";
@@ -111,7 +98,7 @@ export const BatchGivingStatementsPage = () => {
 
           const escapeCsv = (value: unknown) => {
             const str = String(value);
-            if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+            if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
               return `"${str.replace(/"/g, '""')}"`;
             }
             return str;
@@ -143,17 +130,10 @@ export const BatchGivingStatementsPage = () => {
   };
 
   const totalDonors = personIds.length;
-  const totalAmount = useMemo(() => {
-    let total = 0;
-    yearFundDonations.forEach((fd) => {
-      total += fd.amount || 0;
-    });
-    return total;
-  }, [yearFundDonations]);
-
   const totalDonations = yearDonations.length;
 
-  const isLoading = allDonations.isLoading || allFundDonations.isLoading || allDonations.isPlaceholderData || allFundDonations.isPlaceholderData || funds.isPlaceholderData || (personIds.length > 0 && people.isLoading);
+  const failed = churchSettings.isError || allDonations.isError || allFundDonations.isError || funds.isError || people.isError;
+  const isLoading = !giftsReady || (personIds.length > 0 && people.isPlaceholderData);
 
   const yearOptions = Array.from({ length: 6 }, (_, i) => currentYear - i);
 
@@ -203,7 +183,7 @@ export const BatchGivingStatementsPage = () => {
                 </FormControl>
               </Surface>
 
-              {!isLoading && (
+              {!failed && !isLoading && (
                 <Surface>
                   <Typography variant="h3" component="h2">
                     {Locale.label("donations.batchStatements.summary")} ({selectedYearLabel})
@@ -246,7 +226,9 @@ export const BatchGivingStatementsPage = () => {
                 {Locale.label("donations.batchStatements.downloadOptions")}
               </Typography>
               <Divider sx={{ my: 2 }} />
-              {isLoading ? (
+              {failed ? (
+                <Alert severity="error">{Locale.label("dashboard.loadError", "Couldn’t load this. Refresh to try again.")}</Alert>
+              ) : isLoading ? (
                 <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
                   <CircularProgress />
                 </Box>

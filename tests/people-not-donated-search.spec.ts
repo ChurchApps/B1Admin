@@ -14,7 +14,8 @@ async function addNotDonatedFilter(page: Page, typeLabel: string, fundName?: str
   await activity.getByText("Activity", { exact: true }).click();
   const donations = activity.getByText("Member Donations", { exact: true }).locator('xpath=preceding-sibling::span//input[@type="checkbox"]');
   await expect(donations).toBeVisible({ timeout: 10000 });
-  await donations.check();
+  // The checkbox opens the editor. It becomes checked after Save.
+  await donations.click();
 
   const dialog = page.getByRole("dialog").filter({ hasText: "Member Donations" });
   await expect(dialog).toBeVisible({ timeout: 10000 });

@@ -1,10 +1,8 @@
 import type { Page } from "@playwright/test";
 import { request } from "@playwright/test";
-import { servingTest as test, expect } from "./helpers/test-fixtures";
-import { login } from "./helpers/auth";
-import { navigateToServing, navigateToPeople } from "./helpers/navigation";
+import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { navigateToPeople } from "./helpers/navigation";
 import { openKnownPerson, SEED_PEOPLE, recoverFromViteError, personAddButton } from "./helpers/fixtures";
-import { STORAGE_STATE_PATH } from "./global-setup";
 
 // ZACCHAEUS is the marker name for rows these tests create.
 
@@ -14,6 +12,13 @@ async function gotoWorkflows(page: Page) {
   await page.goto("/serving/tasks/workflows");
   await expect(page).toHaveURL(/\/serving\/tasks\/workflows/, { timeout: 10000 });
   await recoverFromViteError(page, page.locator('[data-testid="add-workflow-button"]'));
+}
+
+// Reopening the board navigates away and can cancel an in-flight save.
+async function saveTaskAction(page: Page, path: string, action: () => Promise<void>) {
+  const saved = page.waitForResponse(r => r.url().endsWith("/tasks/" + path) && r.request().method() === "POST");
+  await action();
+  expect((await saved).ok()).toBeTruthy();
 }
 
 async function openSeedBoard(page: Page) {
@@ -39,15 +44,10 @@ test.describe.serial("Serving Management - Workflows", () => {
 
   let page: Page;
 
-  test.beforeAll(async ({ browser }) => {
-    const context = await browser.newContext({ storageState: STORAGE_STATE_PATH });
-    page = await context.newPage();
-    await login(page);
-    await navigateToServing(page);
-  });
-
-  test.afterAll(async () => {
-    await page?.context().close();
+  // The serial cases share API records, but each needs a fresh document and its
+  // own route handlers. Repeated board reloads in one long-lived tab can stall.
+  test.beforeEach(({ page: currentPage }) => {
+    page = currentPage;
   });
 
   test("workflows list shows seeded workflows", async () => {
@@ -80,7 +80,7 @@ test.describe.serial("Serving Management - Workflows", () => {
     await page.locator('[data-testid="workflow-card-TSK00000101"]').click();
     await page.locator('[data-testid="workflow-card-drawer"]').waitFor({ state: "visible", timeout: 10000 });
     await page.locator('[data-testid="card-step-select"]').click();
-    await page.getByRole("option", { name: "Call" }).click();
+    await saveTaskAction(page, "TSK00000101/moveStep", () => page.getByRole("option", { name: "Call" }).click());
     await openSeedBoard(page);
     await expect(page.locator('[data-testid="workflow-column-WFS00000002"] [data-testid="workflow-card-TSK00000101"]')).toBeVisible({ timeout: 10000 });
   });
@@ -90,7 +90,7 @@ test.describe.serial("Serving Management - Workflows", () => {
     await page.locator('[data-testid="workflow-card-TSK00000101"]').click();
     await page.locator('[data-testid="workflow-card-drawer"]').waitFor({ state: "visible", timeout: 10000 });
     await page.locator('[data-testid="card-snooze-button"]').click();
-    await page.locator('[data-testid="snooze-1"]').click();
+    await saveTaskAction(page, "TSK00000101/snooze", () => page.locator('[data-testid="snooze-1"]').click());
     await openSeedBoard(page);
     await expect(page.locator('[data-testid="card-snoozed-TSK00000101"]')).toBeVisible({ timeout: 10000 });
   });
@@ -100,7 +100,7 @@ test.describe.serial("Serving Management - Workflows", () => {
     await page.locator('[data-testid="workflow-card-TSK00000105"]').waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
     await page.locator('[data-testid="workflow-card-TSK00000101"]').click();
     await page.locator('[data-testid="workflow-card-drawer"]').waitFor({ state: "visible", timeout: 10000 });
-    await page.locator('[data-testid="card-complete-button"]').click();
+    await saveTaskAction(page, "TSK00000101/complete", () => page.locator('[data-testid="card-complete-button"]').click());
     await openSeedBoard(page);
     await expect(page.locator('[data-testid="workflow-card-TSK00000101"]')).toHaveCount(0, { timeout: 10000 });
   });
@@ -116,7 +116,10 @@ test.describe.serial("Serving Management - Workflows", () => {
 
     let drawer = await openCard();
     await drawer.getByPlaceholder("Type a message...").fill("Called James, has two kids");
+    // The composer clears immediately, before the new conversation and message are saved.
+    const posted = page.waitForResponse(r => r.url().endsWith("/messaging/messages") && r.request().method() === "POST");
     await drawer.locator("button").filter({ has: page.getByText("send", { exact: true }) }).click();
+    expect((await posted).ok()).toBeTruthy();
     await expect(drawer.getByPlaceholder("Type a message...")).toHaveValue("", { timeout: 10000 });
 
     drawer = await openCard();
@@ -260,10 +263,10 @@ test.describe.serial("Serving Management - Workflows", () => {
     await openSeedBoard(page);
     await page.locator('[data-testid="workflow-card-TSK00000104"]').click();
     await page.locator('[data-testid="workflow-card-drawer"]').waitFor({ state: "visible", timeout: 10000 });
-    await page.locator('[data-testid="card-pin-button"]').click();
+    await saveTaskAction(page, "TSK00000104/pin", () => page.getByTestId("card-pin-button").click());
     // Pinned assignment overrides default assignee when moving steps.
     await page.locator('[data-testid="card-step-select"]').click();
-    await page.getByRole("option", { name: "Call" }).click();
+    await saveTaskAction(page, "TSK00000104/moveStep", () => page.getByRole("option", { name: "Call" }).click());
 
     await openSeedBoard(page);
     const moved = page.locator('[data-testid="workflow-column-WFS00000002"] [data-testid="workflow-card-TSK00000104"]');
@@ -276,13 +279,13 @@ test.describe.serial("Serving Management - Workflows", () => {
     await openSeedBoard(page);
     await page.locator('[data-testid="workflow-card-TSK00000102"]').click();
     await page.locator('[data-testid="workflow-card-drawer"]').waitFor({ state: "visible", timeout: 10000 });
-    await page.locator('[data-testid="card-skip-button"]').click();
+    await saveTaskAction(page, "TSK00000102/skip", () => page.getByTestId("card-skip-button").click());
     await openSeedBoard(page);
     await expect(page.locator('[data-testid="workflow-column-WFS00000002"] [data-testid="workflow-card-TSK00000102"]')).toBeVisible({ timeout: 10000 });
 
     await page.locator('[data-testid="workflow-card-TSK00000102"]').click();
     await page.locator('[data-testid="workflow-card-drawer"]').waitFor({ state: "visible", timeout: 10000 });
-    await page.locator('[data-testid="card-sendback-button"]').click();
+    await saveTaskAction(page, "TSK00000102/sendBack", () => page.getByTestId("card-sendback-button").click());
     await openSeedBoard(page);
     await expect(page.locator('[data-testid="workflow-column-WFS00000001"] [data-testid="workflow-card-TSK00000102"]')).toBeVisible({ timeout: 10000 });
   });
@@ -292,7 +295,7 @@ test.describe.serial("Serving Management - Workflows", () => {
     await page.locator('[data-testid="card-select-TSK00000102"]').getByRole("checkbox").check();
     await page.locator('[data-testid="card-select-TSK00000103"]').getByRole("checkbox").check();
     await page.locator('[data-testid="bulk-action-bar"]').waitFor({ state: "visible", timeout: 10000 });
-    await page.locator('[data-testid="bulk-complete-button"]').click();
+    await saveTaskAction(page, "bulk/complete", () => page.getByTestId("bulk-complete-button").click());
     await openSeedBoard(page);
     await expect(page.locator('[data-testid="workflow-card-TSK00000102"]')).toHaveCount(0, { timeout: 10000 });
     await expect(page.locator('[data-testid="workflow-card-TSK00000103"]')).toHaveCount(0, { timeout: 10000 });
@@ -344,6 +347,8 @@ test.describe.serial("Serving Management - Workflows", () => {
     await page.locator('[data-testid="workflow-card-TSK00000106"]').click();
     await page.locator('[data-testid="workflow-card-drawer"]').waitFor({ state: "visible", timeout: 10000 });
     await page.locator('[data-testid="card-outcome-WSR00000001"]').click();
+    // The drawer closes after the completion POST. Wait before checking persisted state.
+    await expect(page.getByTestId("workflow-card-drawer")).toBeHidden();
     await openBoardById(page, "WFL00000003");
     await expect(page.locator('[data-testid="workflow-column-WFS00000007"] [data-testid="workflow-card-TSK00000106"]')).toBeVisible({ timeout: 10000 });
   });
@@ -353,6 +358,8 @@ test.describe.serial("Serving Management - Workflows", () => {
     await page.locator('[data-testid="workflow-card-TSK00000107"]').click();
     await page.locator('[data-testid="workflow-card-drawer"]').waitFor({ state: "visible", timeout: 10000 });
     await page.locator('[data-testid="card-outcome-WSR00000002"]').click();
+    // The drawer closes after the completion POST. Wait before checking persisted state.
+    await expect(page.getByTestId("workflow-card-drawer")).toBeHidden();
     await openBoardById(page, "WFL00000003");
     await expect(page.locator('[data-testid="workflow-card-TSK00000107"]')).toHaveCount(0, { timeout: 10000 });
   });
@@ -760,7 +767,18 @@ test.describe.serial("Serving Management - Workflows", () => {
     await ctx.dispose();
 
     await openBoardById(page, wf.id);
-    await page.locator(`[data-testid="edit-step-${auto.id}"]`).click();
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/workflowStepActions/step/" + auto.id, async route => {
+      await gate;
+      await route.continue();
+    }, { times: 1 });
+    try {
+      await page.getByTestId("edit-step-" + auto.id).click();
+      await expect(page.getByTestId("add-action-button")).toBeDisabled();
+    } finally {
+      release();
+    }
     await page.locator('[data-testid="add-action-button"]').click();
     await page.locator('[data-testid="action-type-0"]').click();
     await page.getByRole("option", { name: "Send Text" }).click();

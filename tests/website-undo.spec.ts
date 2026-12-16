@@ -55,7 +55,7 @@ test.describe.serial("Website undo/redo", () => {
     await page.locator('[data-testid="add-page-button"]').click();
     await page.locator('[name="title"]').fill("Zacchaeus Undo Page");
     const pagePost = page.waitForResponse(r => r.url().endsWith("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-    await saveButton().click();
+    await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
     pageId = (await (await pagePost).json())[0].id;
 
     // Blank section + one text element gives the chain a section to duplicate and a field to type in.
@@ -188,7 +188,7 @@ siteTest("reopening the editor keeps a single Initial state in history", async (
   await page.locator('[data-testid="add-page-button"]').click();
   await page.locator('[name="title"]').fill(title);
   const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
-  await page.locator("button").getByText("Save").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
   await pagePost;
   const newPageDialog = page.locator('div[role="dialog"]:has-text("New Page")');
   if (await newPageDialog.isVisible()) await newPageDialog.locator("button").getByText("Cancel").click();

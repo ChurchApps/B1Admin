@@ -82,6 +82,8 @@ test("editing an all-day event loads the switch on with date-only Start and End"
   expect(link.ok()).toBeTruthy();
 
   await page.goto(`/calendars/${CALENDAR_ID}`);
+  // Month view can hide this event behind "+ more" when the 20th is a busy Sunday.
+  await page.locator(".rbc-date-cell").getByRole("button", { name: String(eventDay.getDate()), exact: true }).click();
   const event = page.locator(".rbc-event").filter({ hasText: title }).first();
   await expect(event).toBeVisible({ timeout: 15000 });
   await event.click();

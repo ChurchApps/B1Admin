@@ -1,14 +1,15 @@
 import React, { useCallback, memo, useMemo } from "react";
 import { type GroupInterface, type GroupMemberInterface, type PersonInterface, type VisitInterface, type VisitSessionInterface } from "@churchapps/helpers";
 import { Link } from "react-router-dom";
-import { ApiHelper, ArrayHelper, Locale, PersonHelper, Permissions, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, ArrayHelper, Loading, Locale, PersonHelper, Permissions, UserHelper } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
-import { Alert, Avatar, Box, Button, Checkbox, Chip, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Button, Checkbox, Chip, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
 import { Print as PrintIcon } from "@mui/icons-material";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { CountChip, ExportButton, Surface } from "../../components/ui";
 import { SessionStatusDialog } from "./SessionStatusDialog";
 import { useCanPrintRoster, type SessionInterface } from "../../helpers";
+import { loadPeopleByIds } from "../../helpers/loadPeopleByIds";
 import { withBase } from "../../helpers/basePath";
 import { canReadGroupAttendance } from "../attendanceAccess";
 import { type CheckinDetails, checkinDetailColumns, formatClockTime, visibleCheckinColumns } from "../../attendance/checkinDetails";
@@ -58,6 +59,7 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
   const [extraPeople, setExtraPeople] = React.useState<PersonInterface[]>([]);
   const [attendance, setAttendance] = React.useState<AttendanceMap>({});
   const [originalAttendance, setOriginalAttendance] = React.useState<AttendanceMap>({});
+  const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
   const [saving, setSaving] = React.useState(false);
   const [message, setMessage] = React.useState<{ type: "success" | "error"; text: string } | null>(null);
   const [downloadData, setDownloadData] = React.useState<Record<string, unknown>[]>([]);
@@ -83,9 +85,21 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
 
   const loadAttendance = useCallback(() => {
     const seq = ++loadSeqRef.current;
+    setLoadState("loading");
     setExtraPeople([]);
     setMessage(null);
+    setVisitSessions([]);
+    setPeople([]);
+    setCheckinTypes({});
+    setCheckinDetails({});
+    setAttendance({});
+    setOriginalAttendance({});
+    setDownloadData([]);
     if (session?.id && canReadGroupAttendance(group?.id)) {
+      // A late CSV response must never be paired with the next session's notes.
+      ApiHelper.get("/visitsessions/download/" + session.id, "AttendanceApi").then((data: Record<string, unknown>[]) => {
+        if (seq === loadSeqRef.current) setDownloadData(data);
+      }).catch(() => undefined);
       ApiHelper.get("/visitsessions?sessionId=" + session.id, "AttendanceApi").then((vs: VisitSessionInterface[]) => {
         if (seq !== loadSeqRef.current) return;
         setVisitSessions(vs);
@@ -106,40 +120,24 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
         setOriginalAttendance(present);
         const peopleIds = ArrayHelper.getUniqueValues(vs, "visit.personId");
         if (peopleIds.length > 0) {
-          ApiHelper.get("/people/ids?ids=" + escape(peopleIds.join(",")), "MembershipApi").then((data: PersonInterface[]) => {
+          return loadPeopleByIds(peopleIds, (path) => ApiHelper.get(path, "MembershipApi")).then((data: PersonInterface[]) => {
             if (seq === loadSeqRef.current) setPeople(data);
           });
-        } else {
-          setPeople([]);
         }
+      }).then(() => {
+        if (seq === loadSeqRef.current) setLoadState("ready");
       }).catch(() => {
-        if (seq !== loadSeqRef.current) return;
-        setVisitSessions([]);
-        setPeople([]);
+        if (seq === loadSeqRef.current) setLoadState("error");
       });
     } else {
-      setVisitSessions([]);
-      setPeople([]);
-      setCheckinTypes({});
-      setCheckinDetails({});
-      setAttendance({});
-      setOriginalAttendance({});
-    }
-  }, [session?.id, group?.id]);
-
-  const loadDownloadData = useCallback(() => {
-    if (session?.id && canReadGroupAttendance(group?.id)) {
-      ApiHelper.get("/visitsessions/download/" + session.id, "AttendanceApi").then((data: Record<string, unknown>[]) => setDownloadData(data)).catch(() => setDownloadData([]));
+      setLoadState("ready");
     }
   }, [session?.id, group?.id]);
 
   React.useEffect(() => {
     loadAttendance();
+    return () => { ++loadSeqRef.current; };
   }, [loadAttendance]);
-
-  React.useEffect(() => {
-    loadDownloadData();
-  }, [loadDownloadData]);
 
   // Full roster: every group member, plus anyone already marked present or added
   // from the search who isn't a member (visitors).
@@ -155,12 +153,12 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
 
   // A person picked from the search is ticked locally; the Save button records it.
   React.useEffect(() => {
-    if (!addedPerson?.id) return;
+    if (!addedPerson?.id || loadState !== "ready" || saving) return;
     const person = addedPerson;
     setExtraPeople((prev) => (prev.some((p) => p.id === person.id) ? prev : [...prev, person]));
     setAttendance((prev) => ({ ...prev, [person.id!]: true }));
     addedCallback?.(person.id!);
-  }, [addedPerson, addedCallback]);
+  }, [addedPerson, addedCallback, loadState, saving]);
 
   const toggle = useCallback((personId: string) => {
     setAttendance((prev) => ({ ...prev, [personId]: !prev[personId] }));
@@ -201,7 +199,8 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
   }, [saving]);
 
   const handleSave = useCallback(async () => {
-    if (!session?.id) return;
+    if (!session?.id || loadState !== "ready") return;
+    const seq = loadSeqRef.current;
     setSaving(true);
     setMessage(null);
     try {
@@ -213,16 +212,16 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
         }),
         ...changes.toRemove.map((personId) => ApiHelper.delete("/visitsessions?sessionId=" + session.id + "&personId=" + personId, "AttendanceApi"))
       ]);
-      loadAttendance();
-      loadDownloadData();
       onSaved?.();
+      if (seq !== loadSeqRef.current) return;
+      loadAttendance();
       setMessage({ type: "success", text: Locale.label("groups.groupSessions.attendanceSaved") });
     } catch {
-      setMessage({ type: "error", text: Locale.label("groups.groupSessions.attendanceSaveFailed") });
+      if (seq === loadSeqRef.current) setMessage({ type: "error", text: Locale.label("groups.groupSessions.attendanceSaveFailed") });
     } finally {
       setSaving(false);
     }
-  }, [session?.id, changes, loadAttendance, loadDownloadData, onSaved]);
+  }, [session?.id, changes, loadAttendance, loadState, onSaved]);
 
   const openRoster = useCallback(
     (query: string) => {
@@ -263,6 +262,13 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
         </Typography>
       </Surface>
     );
+  }
+
+  if (loadState === "loading") return <Loading />;
+  if (loadState === "error") {
+    return <Alert severity="error" action={<Button onClick={loadAttendance}>{Locale.label("common.retry", "Retry")}</Button>}>
+      {Locale.label("groups.groupSessions.attendanceLoadFailed", "Couldn't load attendance.")}
+    </Alert>;
   }
 
   const tableRows = roster.map(({ person, isMember }) => {
@@ -366,18 +372,20 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
               </>
             )}
           </Stack>
-          <Table id="groupMemberTable" size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell padding="checkbox" />
-                <TableCell />
-                <TableCell>{Locale.label("common.name")}</TableCell>
-                <TableCell>{Locale.label("attendance.checkinType.header")}</TableCell>
-                {checkinColumns.map((c) => <TableCell key={c.key}>{c.label()}</TableCell>)}
-              </TableRow>
-            </TableHead>
-            <TableBody>{tableRows}</TableBody>
-          </Table>
+          <TableContainer>
+            <Table id="groupMemberTable" size="small">
+              <TableHead>
+                <TableRow>
+                  <TableCell padding="checkbox" />
+                  <TableCell />
+                  <TableCell>{Locale.label("common.name")}</TableCell>
+                  <TableCell>{Locale.label("attendance.checkinType.header")}</TableCell>
+                  {checkinColumns.map((c) => <TableCell key={c.key}>{c.label()}</TableCell>)}
+                </TableRow>
+              </TableHead>
+              <TableBody>{tableRows}</TableBody>
+            </Table>
+          </TableContainer>
         </>
       )}
 

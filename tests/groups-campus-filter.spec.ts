@@ -15,6 +15,9 @@ async function apiAuth(api: APIRequestContext) {
 }
 
 test.describe("Groups campus filter", () => {
+  // The second test adds a campus. Check the single-campus state before it does.
+  test.describe.configure({ mode: "default" });
+
   test("is hidden for a single campus", async ({ page }) => {
     const auth = await apiAuth(page.request);
     const campuses = await (await page.request.get(`${API_BASE}/membership/campuses`, auth)).json();

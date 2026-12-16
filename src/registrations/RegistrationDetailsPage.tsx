@@ -40,6 +40,8 @@ import { RegistrationSettingsEdit } from "./components/RegistrationSettingsEdit"
 import { RegistrationDetailDialog } from "./components/RegistrationDetailDialog";
 import { AppIconButton } from "../components/ui/AppIconButton";
 import { BackVerb, CardWithHeader, FilterChip, PageContainer, Pill, RecordLayout, StatusBadge, TextAction, numericCellSx, tableScrollSx, useRecordView, RecordActions } from "../components/ui";
+import { mapLimit } from "../helpers/batching";
+import { loadPeopleByIds } from "../helpers/loadPeopleByIds";
 import { formatDateSafe } from "../helpers/DateFormatHelper";
 import { EventReminderEdit } from "../calendars/components/EventReminderEdit";
 import { ShareLinkDialog } from "../components/ShareLinkDialog";
@@ -127,8 +129,8 @@ export const RegistrationDetailsPage = () => {
     // Matches the API's capacity count: pending + confirmed. Waitlisted people are shown separately.
     setCount((regsData || []).filter((r: CommerceRegistrationInterface) => isActive(r.status)).length);
     setLoading(false);
-    const personIds = [...new Set((regsData || []).map((r: CommerceRegistrationInterface) => r.personId).filter(Boolean))];
-    const people: PersonInterface[] = personIds.length ? await ApiHelper.get("/people/ids?ids=" + personIds.join(","), "MembershipApi").catch(() => []) : [];
+    const personIds = (regsData || []).map((r: CommerceRegistrationInterface) => r.personId);
+    const people: PersonInterface[] = await loadPeopleByIds(personIds, (path) => ApiHelper.get(path, "MembershipApi")).catch(() => []);
     setRegistrantNames(new Map((people || []).map((p) => [p.id as string, p])));
   };
 
@@ -261,23 +263,27 @@ export const RegistrationDetailsPage = () => {
     const questionTitles: string[] = [];
     const seenQ = new Set<string>();
     const exportRows = visibleRegistrations;
-    const personIds = [...new Set(exportRows.map((r) => r.personId).filter(Boolean))];
-    const people: PersonInterface[] = personIds.length ? await ApiHelper.get("/people/ids?ids=" + personIds.join(","), "MembershipApi").catch(() => []) : [];
+    const personIds = exportRows.map((r) => r.personId).filter((id) => id && !registrantNames.has(id));
+    const people: PersonInterface[] = await loadPeopleByIds(personIds, (path) => ApiHelper.get(path, "MembershipApi")).catch(() => []);
     const nameMap = new Map<string, string>(people.map((p) => [p.id as string, p.name?.display || ""]));
-    await Promise.all(exportRows.map(async (reg) => {
+    const submissions = await mapLimit(exportRows, 4, async (reg) => {
       const detail = await ApiHelper.get(`/registrations/${reg.id}`, "ContentApi").catch(() => null);
       if (detail) detailMap.set(reg.id as string, detail);
       if (reg.formSubmissionId) {
         const sub: { questions?: { id: string; title: string }[]; answers?: { questionId: string; value: string }[] } | null = await ApiHelper.get(`/formsubmissions/${reg.formSubmissionId}/?include=questions,answers`, "MembershipApi").catch(() => null);
-        if (sub) {
-          const qById = new Map<string, string>((sub.questions || []).map((q) => [q.id, q.title]));
-          (sub.questions || []).forEach((q) => { if (!seenQ.has(q.title)) { seenQ.add(q.title); questionTitles.push(q.title); } });
-          const map: Record<string, string> = {};
-          (sub.answers || []).forEach((a) => { const t = qById.get(a.questionId); if (t) map[t] = a.value; });
-          answerMap.set(reg.id as string, map);
-        }
+        return sub;
       }
-    }));
+      return null;
+    });
+    // Collect columns in roster order, independent of request completion order.
+    submissions.forEach((sub, i) => {
+      if (!sub) return;
+      const qById = new Map<string, string>((sub.questions || []).map((q) => [q.id, q.title]));
+      (sub.questions || []).forEach((q) => { if (!seenQ.has(q.title)) { seenQ.add(q.title); questionTitles.push(q.title); } });
+      const map: Record<string, string> = Object.create(null);
+      (sub.answers || []).forEach((a) => { const t = qById.get(a.questionId); if (t) map[t] = a.value; });
+      answerMap.set(exportRows[i].id as string, map);
+    });
 
     const header = [
       Locale.label("registrations.registrationDetailsPage.csvName"),
@@ -301,9 +307,9 @@ export const RegistrationDetailsPage = () => {
       }).join("; ");
       const total = Number(reg.totalAmount) || 0;
       const paid = Number(reg.amountPaid) || 0;
-      const answers = answerMap.get(reg.id as string) || {};
+      const answers = answerMap.get(reg.id as string);
       rows.push([
-        (reg.personId && (nameMap.get(reg.personId) || reg.personId)) || Locale.label("registrations.registrationDetailsPage.guest"),
+        (reg.personId && (registrantNames.get(reg.personId)?.name?.display || nameMap.get(reg.personId) || reg.personId)) || Locale.label("registrations.registrationDetailsPage.guest"),
         members,
         getTypeNames(reg),
         selText,
@@ -312,7 +318,7 @@ export const RegistrationDetailsPage = () => {
         money(Math.max(0, total - paid)),
         reg.status || "",
         reg.registeredDate ? new Date(reg.registeredDate).toLocaleDateString(DateHelper.locale) : "",
-        ...questionTitles.map((t) => answers[t] || "")
+        ...questionTitles.map((t) => answers?.[t] || "")
       ]);
     });
     const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");

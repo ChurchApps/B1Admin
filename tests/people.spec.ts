@@ -555,7 +555,7 @@ test.describe("People Management", () => {
       await expect(seekText.or(donationRow)).toBeVisible({ timeout: 10000 });
     });
 
-    // Skipped: Stripe fields in iframe inaccessible to Playwright.
+    // Live provider coverage needs a disposable Stripe sandbox customer and teardown.
     test.skip("should add card from people donations tab", async ({ page }) => {
       await openPersonRow(page, SEED_PEOPLE.DONALD);
       const donationBtn = page.getByTestId("person-giving-all");
@@ -591,7 +591,7 @@ test.describe("People Management", () => {
       await expect(addBtn).toBeVisible({ timeout: 10000 });
     });
 
-    // Skipped: Stripe fields in iframe inaccessible to Playwright.
+    // Live bank setup requires a sandbox customer and Financial Connections authorization.
     test.skip("should add bank account from people donations tab", async ({ page }) => {
       await openPersonRow(page, SEED_PEOPLE.DONALD);
       const donationBtn = page.getByTestId("person-giving-all");
@@ -873,9 +873,23 @@ test.describe("People Management", () => {
         await page.locator('#householdBox button[aria-label="Edit"]').first().click();
         await page.locator('[data-testid="add-household-member-button"]').click();
         const search = page.locator('input[name="personAddText"]');
-        await search.fill(last);
-        await page.locator('[data-testid="search-button"]').click();
         const results = page.locator("#householdMemberAddTable");
+        // Make the typed search slower than recents. Its eventual matches must
+        // not be clickable as stale recents while the request is in flight.
+        await expect(results.getByRole("button").first()).toBeVisible();
+        let release!: () => void;
+        const gate = new Promise<void>(resolve => { release = resolve; });
+        await page.route("**/membership/people/search", async route => {
+          await gate;
+          await route.continue();
+        }, { times: 1 });
+        try {
+          await search.fill(last);
+          await page.getByTestId("search-button").click();
+          await expect(results.getByRole("button")).toHaveCount(0);
+        } finally {
+          release();
+        }
         // Anna is already in the household, so she is not offered.
         await expect(results.getByTestId(`add-person-button-${ids[1]}`)).toBeVisible({ timeout: 10000 });
         await expect(results.getByTestId(`add-person-button-${ids[0]}`)).toHaveCount(0);
@@ -995,6 +1009,14 @@ test.describe("People Management", () => {
       await openPersonRow(page, SEED_PEOPLE.DONALD);
       const editBtn = personDetailsEditButton(page);
       await editBtn.first().click();
+      const saveForThisPerson = async () => {
+        await page.locator("button").getByText("Save").click();
+        // A changed home phone on a shared household offers to update the family too.
+        const dialog = page.getByRole("dialog", { name: "Update Home Phone" });
+        await expect(editBtn.first().or(dialog).first()).toBeVisible({ timeout: 10000 });
+        if (await dialog.isVisible()) await dialog.getByRole("button", { name: "No", exact: true }).click();
+        await expect(editBtn.first()).toBeVisible({ timeout: 10000 });
+      };
       const homePhone = page.locator("#homePhone");
       await expect(homePhone).toBeVisible({ timeout: 10000 });
       // Phone labels load from localization (regression: keys pointed at a missing path).
@@ -1009,8 +1031,7 @@ test.describe("People Management", () => {
       await homePhone.press("ControlOrMeta+a");
       await homePhone.pressSequentially("5555552504");
       await expect(homePhone).toHaveValue("555 555 2504");
-      await page.locator("button").getByText("Save").click();
-      await expect(editBtn.first()).toBeVisible({ timeout: 10000 });
+      await saveForThisPerson();
       // Reopen and confirm the formatted number persisted.
       await editBtn.first().click();
       const reopened = page.locator("#homePhone");
@@ -1021,8 +1042,7 @@ test.describe("People Management", () => {
       await reopened.press("ControlOrMeta+a");
       await reopened.pressSequentially("2079460958");
       await expect(reopened).toHaveValue("20 7946 0958");
-      await page.locator("button").getByText("Save").click();
-      await expect(editBtn.first()).toBeVisible({ timeout: 10000 });
+      await saveForThisPerson();
       await editBtn.first().click();
       await expect(page.locator("#homePhone")).toHaveValue("20 7946 0958", { timeout: 10000 });
     });
@@ -1042,14 +1062,25 @@ test.describe("People Management", () => {
 
     test("should merge person details", async ({ page }) => {
       test.slow();
-      await openPersonRow(page, SEED_PEOPLE.PATRICIA);
+      // Merging deletes the duplicate. Leave the seeded Moores available to the registration suite.
+      const last = "Merge" + Date.now();
+      const duplicate = "Zebedee " + last;
+      const survivor = "Zacchaeus " + last;
+      for (const first of ["Zebedee", "Zacchaeus"]) {
+        await navigateToPeople(page);
+        await page.locator('[name="first"]').fill(first);
+        await page.locator('[name="last"]').fill(last);
+        await page.locator('[name="email"]').fill(`merge-${first}-${last}@example.com`);
+        await page.locator('[type="submit"]').click();
+        await page.waitForURL(/\/people\/[^/]+/);
+      }
+      const survivorUrl = page.url();
       const editBtn = personDetailsEditButton(page);
       await editBtn.first().click();
       const mergeBtn = page.locator("button").getByText("merge");
       await mergeBtn.click();
       const mergeSearch = page.locator('[name="personAddText"]');
-      // Full name "Robert Moore" disambiguates from other Roberts in seed data.
-      await mergeSearch.fill("Robert Moore");
+      await mergeSearch.fill(duplicate);
       const searchResponse = page.waitForResponse(
         (response) => response.url().includes("/people/search") && response.status() === 200,
         { timeout: 20000 }
@@ -1058,9 +1089,9 @@ test.describe("People Management", () => {
       await page.locator("#mergeBox").getByRole("button", { name: "Search" }).click();
       await searchResponse;
       // Anchor on expected household member result row.
-      const robertRow = page.locator("#searchResults tr").filter({ hasText: "Robert Moore" }).first();
-      await expect(robertRow).toBeVisible({ timeout: 20000 });
-      await robertRow.locator('[data-testid="select-person-button"]').click();
+      const duplicateRow = page.locator("#searchResults tr").filter({ hasText: duplicate }).first();
+      await expect(duplicateRow).toBeVisible({ timeout: 20000 });
+      await duplicateRow.locator('[data-testid="select-person-button"]').click();
       // Wait for modal to mount before clicking confirm.
       const confirmBtn = page.locator('[data-cy="confirm-merge"]');
       await expect(confirmBtn).toBeVisible({ timeout: 20000 });
@@ -1076,13 +1107,20 @@ test.describe("People Management", () => {
       await deleteResponse;
       await navAfterMerge;
 
-      // After merge, one of the two should no longer show in search results.
-      await navigateToPeople(page);
-      const searchInput = page.locator('input[name="searchText"]');
-      await expect(searchInput).toBeVisible({ timeout: 10000 });
-      await searchInput.fill("Robert Moore");
-      const validatedMerge = page.locator("table tbody tr").filter({ hasText: "Robert Moore" });
-      await expect(validatedMerge).toHaveCount(0, { timeout: 20000 });
+      // Wait for the search to finish before asserting the duplicate disappeared.
+      const results = page.waitForResponse(r => r.url().includes("/people/advancedSearch") && r.ok());
+      await page.locator('input[name="searchText"]').fill(last);
+      await results;
+      const rows = page.locator("table tbody tr").filter({ hasText: last });
+      await expect(rows).toHaveCount(1, { timeout: 10000 });
+      await expect(rows).toContainText(survivor);
+      await expect(rows).not.toContainText(duplicate);
+
+      await page.goto(survivorUrl);
+      await personDetailsEditButton(page).first().click();
+      await page.locator("button").getByText("Delete").click();
+      await confirmDelete(page);
+      await page.waitForURL(/\/people(\?|$)/);
     });
 
     test("should delete person from details page", async ({ page }) => {
@@ -1303,6 +1341,7 @@ test.describe("People Management", () => {
       const popupPromise = page.waitForEvent("popup");
       await page.getByRole("button", { name: /^Print (Directory|Results)$/ }).click();
       const popup = await popupPromise;
+      await popup.getByTestId("print-directory-print-button").click();
       await popup.waitForFunction(() => typeof (window as any).__printedText === "string", null, { timeout: 30000 });
       const text = await popup.evaluate(() => (window as any).__printedText as string);
       await popup.close();
@@ -1735,5 +1774,86 @@ test.describe("Person requests & registrations", () => {
     await page.goto(`/people/${demoPersonId}`);
     const description = page.getByTestId("person-requests-table").getByTestId(`person-request-description-${requestId}`);
     await expect(description).toHaveText("Overnight lock-in for the youth group with games and pizza", { timeout: 10000 });
+  });
+});
+
+// The two live Stripe tests above still require a provider account. These exercise the
+// actual Admin forms with a local Stripe.js boundary and no access to the payment API.
+loggedInTest.describe("Person giving — local payment provider", () => {
+  const gateway = { id: "fixture-gateway", provider: "Stripe", publicKey: "pk_test_fixture", currency: "usd" };
+
+  async function openMethods(page: Page, method: "card" | "bank") {
+    await page.route(/^https:\/\/[^/]*stripe\.com\//, route => route.abort());
+    await page.addInitScript(() => {
+      // React Stripe Elements uses these methods to recognize and mount its client.
+      const unexpected = () => { throw new Error("Unexpected payment operation"); };
+      Object.assign(window, { Stripe: (key: string) => {
+        if (key !== "pk_test_fixture") return unexpected();
+        const field = {
+          mount: (host: HTMLElement) => { host.textContent = "Fixture card ending 4242"; },
+          destroy() {}
+        };
+        let collected = false;
+        return {
+          elements: () => ({ create: () => field, getElement: () => field }),
+          createToken: unexpected,
+          confirmCardPayment: unexpected,
+          createPaymentMethod: async (details: { type: string; card: unknown }) => {
+            if (details.type !== "card" || details.card !== field) return unexpected();
+            return { paymentMethod: { id: "pm_fixture" } };
+          },
+          collectBankAccountForSetup: async ({ clientSecret, params }: { clientSecret: string; params: { payment_method_type: string } }) => {
+            if (clientSecret !== "fixture-secret" || params.payment_method_type !== "us_bank_account") return unexpected();
+            collected = true;
+            return { setupIntent: { payment_method: "pm_fixture_bank" } };
+          },
+          confirmUsBankAccountSetup: async (secret: string) => {
+            if (!collected || secret !== "fixture-secret") return unexpected();
+            return { setupIntent: { status: "succeeded" } };
+          }
+        };
+      } });
+    });
+    const calls: Record<string, unknown>[] = [];
+    await page.route("**/giving/**", async route => {
+      const req = route.request();
+      const path = new URL(req.url()).pathname;
+      if (path.endsWith("/giving/gateways")) return route.fulfill({ json: [gateway] });
+      if (path.includes("/donate/gateways/")) return route.fulfill({ json: { gateways: [gateway] } });
+      if (path.includes("/paymentmethods/personid/")) {
+        const saved = { id: method === "card" ? "pm_fixture" : "pm_fixture_bank", type: method, provider: "stripe", name: "Fixture", last4: method === "card" ? "4242" : "6789" };
+        return route.fulfill({ json: calls.length ? [saved] : [] });
+      }
+      const action = method === "card" ? "addcard" : "ach-setup-intent";
+      if (req.method() === "POST" && path.endsWith("/paymentmethods/" + action)) {
+        calls.push(req.postDataJSON());
+        return route.fulfill({ json: method === "card" ? { paymentMethod: { id: "pm_fixture" } } : { clientSecret: "fixture-secret" } });
+      }
+      if (path.includes("/paymentmethods/") || req.method() !== "GET") return route.abort();
+      return route.continue();
+    });
+    await page.goto("/people");
+    await openPersonRow(page, SEED_PEOPLE.DONALD);
+    const personId = new URL(page.url()).pathname.split("/").pop();
+    await page.getByTestId("person-giving-all").click();
+    await page.getByTestId("giving-payment-methods").click();
+    await page.locator("#addBtnGroup").click();
+    await page.getByLabel("add-" + method, { exact: true }).click();
+    return { calls, personId };
+  }
+
+  loggedInTest("submits a card token for the selected person and refreshes saved methods", async ({ page }) => {
+    const { calls, personId } = await openMethods(page, "card");
+    await expect(page.getByText("Fixture card ending 4242")).toBeVisible();
+    await page.locator("#input-box").getByLabel("save-button").click();
+    await expect(page.getByText("Fixture ****4242")).toBeVisible();
+    expect(calls).toEqual([expect.objectContaining({ personId, id: "pm_fixture", gatewayId: gateway.id })]);
+  });
+
+  loggedInTest("collects and confirms a bank setup intent before showing the bank account", async ({ page }) => {
+    const { calls, personId } = await openMethods(page, "bank");
+    await page.getByRole("button", { name: "Connect Bank Account" }).click();
+    await expect(page.getByText("Fixture ****6789")).toBeVisible();
+    expect(calls).toEqual([expect.objectContaining({ personId, gatewayId: gateway.id, email: SEED_PEOPLE.DONALD_EMAIL })]);
   });
 });

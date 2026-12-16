@@ -124,7 +124,7 @@ test.describe.serial("Webhooks", () => {
     await page.locator("tr").filter({ hasText: WEBHOOK_NAME_EDITED }).first().getByText(WEBHOOK_NAME_EDITED).click();
 
     // Switch the connector type to Slack — a single MUI Select on the editor.
-    const connectorSelect = page.getByRole("combobox");
+    const connectorSelect = page.getByRole("combobox", { name: /Connector Type/ });
     await expect(connectorSelect).toBeVisible({ timeout: 10000 });
     await connectorSelect.click();
     await page.getByRole("option", { name: "Slack", exact: true }).click();
@@ -138,7 +138,7 @@ test.describe.serial("Webhooks", () => {
 
     // Reopen and confirm the connector type persisted.
     await page.locator("tr").filter({ hasText: WEBHOOK_NAME_EDITED }).first().getByText(WEBHOOK_NAME_EDITED).click();
-    await expect(page.getByRole("combobox")).toHaveText("Slack", { timeout: 10000 });
+    await expect(page.getByRole("combobox", { name: /Connector Type/ })).toHaveText("Slack", { timeout: 10000 });
 
     // A test delivery for a Slack connector carries a Slack {text} message,
     // not the raw {event,...} envelope — the test route returns the delivery.
@@ -159,7 +159,7 @@ test.describe.serial("Webhooks", () => {
     await page.getByRole("button", { name: "New Webhook" }).click();
     await page.getByLabel("Name", { exact: true }).fill("Zacchaeus Mailchimp Webhook");
 
-    const connectorSelect = page.getByRole("combobox");
+    const connectorSelect = page.getByRole("combobox", { name: /Connector Type/ });
     await connectorSelect.click();
     await page.getByRole("option", { name: "Mailchimp", exact: true }).click();
 
@@ -179,7 +179,7 @@ test.describe.serial("Webhooks", () => {
     await page.getByRole("button", { name: "New Webhook" }).click();
     await page.getByLabel("Name", { exact: true }).fill("Zacchaeus Mailchimp Webhook");
 
-    const connectorSelect = page.getByRole("combobox");
+    const connectorSelect = page.getByRole("combobox", { name: /Connector Type/ });
     await connectorSelect.click();
     await page.getByRole("option", { name: "Mailchimp", exact: true }).click();
 

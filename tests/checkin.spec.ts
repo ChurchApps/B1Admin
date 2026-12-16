@@ -236,7 +236,7 @@ loggedInTest.describe("Check-in: QR sign-up fields", () => {
     expect(await reg.json()).toEqual({ ok: true });
     const found = (await (await ctx.get(`${API}/membership/people/search?term=${encodeURIComponent(lastName)}`, { headers })).json()) as { id?: string; name?: { first?: string } }[];
     const head = found.find((p) => p.name?.first === "Zelda");
-    expect(head?.id).toBeTruthy();
+    if (!head?.id) throw new Error("Expected a saved guest with an ID");
     try {
       const roster = (await (await ctx.get(`${API}/membership/groupmembers?groupId=GRP00000005`, { headers })).json()) as any[];
       expect(roster.some((gm) => gm.personId === head.id)).toBeTruthy();

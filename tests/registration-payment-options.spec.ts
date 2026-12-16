@@ -60,6 +60,9 @@ test.describe.serial("Registrations — self-cancel, pay later and deposit setti
     expect(event.allowSelfCancel).toBe(false);
     expect(event.allowPayLater).toBe(true);
 
+    // Saving returns to the roster. Reopen settings before verifying a fresh load.
+    await page.getByTestId("registration-settings-button").click();
+    await expect(page).toHaveURL(/view=settings/);
     await page.reload();
     await expect(page.locator('[data-testid="allow-self-cancel-switch"] input')).not.toBeChecked({ timeout: 15000 });
     await expect(page.locator('[data-testid="allow-pay-later-switch"] input')).toBeChecked();

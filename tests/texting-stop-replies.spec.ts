@@ -30,7 +30,7 @@ test.describe.serial("Texting STOP replies", () => {
   test.afterAll(async () => {
     const ctx = await request.newContext();
     const auth = await apiAuth(ctx);
-    await ctx.post(`${API_BASE}/membership/users/updateOptedOut`, { ...auth, data: { personId: DONALD_ID, optedOut: false } });
+    if (inboundPath) await ctx.post(`${API_BASE}${inboundPath}`, { form: { From: "+12175552502", Body: "START" } });
     // Put the seeded Clearstream provider back after the Twilio test
     await ctx.post(`${API_BASE}/messaging/texting/providers`, { ...auth, data: [{ id: "TXP00000001", provider: "clearstream", apiKey: "demo_api_key_clearstream", apiSecret: "", fromNumber: "+12175550000", enabled: true }] });
     await ctx.dispose();
@@ -59,12 +59,15 @@ test.describe.serial("Texting STOP replies", () => {
     const ignored = await ctx.post(`${API_BASE}${inboundPath}`, { form: { From: "+12175552502", Body: "See you Sunday" } });
     expect((await ignored.json()).optedOut).toBe(0);
 
+    const before = await (await ctx.get(`${API_BASE}/membership/people/${DONALD_ID}`, auth)).json();
+    expect(Boolean(before.smsOptedOut)).toBe(false);
     const stop = await ctx.post(`${API_BASE}${inboundPath}`, { form: { From: "+12175552502", Body: "STOP" } });
     expect(stop.status()).toBe(200);
     expect((await stop.json()).optedOut).toBeGreaterThanOrEqual(1);
 
     const person = await (await ctx.get(`${API_BASE}/membership/people/${DONALD_ID}`, auth)).json();
-    expect(Boolean(person.optedOut)).toBe(true);
+    expect(Boolean(person.smsOptedOut)).toBe(true);
+    expect(person.optedOut).toBe(before.optedOut); // Directory visibility is independent of texting.
     await ctx.dispose();
   });
 

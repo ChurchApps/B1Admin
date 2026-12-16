@@ -70,9 +70,9 @@ export function FormQuestionEdit(props: Props) {
     switch (ft) {
       case "Multiple Choice":
       case "Checkbox":
-        return <ChoicesEdit question={watchedQuestion} updatedFunction={(q) => reset(q)} />;
+        return <ChoicesEdit question={watchedQuestion} updatedFunction={(q) => reset({ ...q, showIf: q.showIf ?? noCondition })} />;
       case "Payment":
-        return <PaymentEdit question={watchedQuestion} updatedFunction={(q) => reset(q)} />;
+        return <PaymentEdit question={watchedQuestion} updatedFunction={(q) => reset({ ...q, showIf: q.showIf ?? noCondition })} />;
       case "Heading":
         return null;
       case FILE_UPLOAD:

@@ -2,6 +2,7 @@ import React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiHelper } from "@churchapps/apphelper";
 import { FORBIDDEN_KEYS, type CustomFieldChoice, type CustomFieldDefinition, type CustomFieldType, type CustomFieldValidation, type EntityType } from "@churchapps/customizations";
+import { chunk, mapLimit } from "../../helpers/batching";
 import { useCustomizations } from "../CustomizationContext";
 import { valueToText } from "../format";
 import { currentChurchId } from "../scope";
@@ -83,26 +84,6 @@ const hashIds = (ids: string[]): string => {
   const s = ids.join(",");
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return `${ids.length}:${(h >>> 0).toString(36)}`;
-};
-
-const chunk = <T, >(list: T[], size: number): T[][] => {
-  const out: T[][] = [];
-  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
-  return out;
-};
-
-/** Run `fn` over items with at most `limit` in flight. */
-const mapLimit = async <T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> => {
-  const results: R[] = new Array(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const i = next++;
-      results[i] = await fn(items[i]);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
-  return results;
 };
 
 /**

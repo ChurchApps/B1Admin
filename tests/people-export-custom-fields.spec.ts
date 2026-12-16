@@ -97,7 +97,7 @@ test.describe("People export custom fields", () => {
     await page.locator('input[name="searchText"]').fill("Clark");
     const found = await (await searched).json();
     expect(found.length).toBeGreaterThan(0);
-    await expect(page.getByTestId("people-results-bar")).toContainText(new RegExp(`\\b${found.length} (people|person)\\b`), { timeout: 15000 });
+    await expect(page.getByTestId("people-results-bar").getByText(new RegExp(`\\b${found.length} (people|person)\\b`))).toBeVisible({ timeout: 15000 });
 
     const { header, records } = await clickExport(page);
     expect(header).toContain("Zz Export Shirt Size");

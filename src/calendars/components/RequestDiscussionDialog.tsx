@@ -1,7 +1,8 @@
 import React, { useContext } from "react";
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
-import { ApiHelper, Loading, Locale, Notes } from "@churchapps/apphelper";
+import { ApiHelper, Loading, Locale } from "@churchapps/apphelper";
+import { Notes } from "../../components/Notes";
 import { type ConversationInterface, type EventInterface, type UserContextInterface } from "@churchapps/helpers";
 import UserContext from "../../UserContext";
 import { useContentConversation } from "../../components/ContentNotes";

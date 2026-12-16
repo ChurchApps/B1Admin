@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText, FormControl, FormControlLabel, FormGroup, Grid, InputLabel, List, ListItem, ListItemText, MenuItem, OutlinedInput, Select, Stack, TextField, Typography } from "@mui/material";
+import { Alert, LinearProgress, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText, FormControl, FormControlLabel, FormGroup, Grid, InputLabel, List, ListItem, ListItemText, MenuItem, OutlinedInput, Select, Stack, TextField, Typography } from "@mui/material";
 import { Search as SearchIcon } from "@mui/icons-material";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { type PlanItemInterface, type PlanItemTimeInterface, type SongDetailInterface } from "../../helpers";
@@ -49,6 +49,7 @@ export const PlanItemEdit = (props: Props) => {
   const [hasSearched, setHasSearched] = React.useState(false);
   const [isSaving, setIsSaving] = React.useState(false);
   const [isDeleting, setIsDeleting] = React.useState(false);
+  const [timesStatus, setTimesStatus] = React.useState<"loading" | "ready" | "error">("loading");
   const [serviceTimes, setServiceTimes] = React.useState<TimeInterface[]>([]);
   const [originalExclusions, setOriginalExclusions] = React.useState<PlanItemTimeInterface[]>([]);
   const [timeSettings, setTimeSettings] = React.useState<Record<string, TimeSettings>>({});
@@ -67,30 +68,33 @@ export const PlanItemEdit = (props: Props) => {
     setPlanItem(pi);
   };
 
-  const loadData = React.useCallback(async () => {
+  React.useEffect(() => {
+    const { planId, id } = props.planItem;
     setPlanItem(props.planItem);
-    if (!props.planItem?.planId) return;
-    try {
-      const times: TimeInterface[] = await ApiHelper.get("/times/plan/" + props.planItem.planId, "DoingApi");
+    setServiceTimes([]);
+    setOriginalExclusions([]);
+    setTimeSettings({});
+    setTimesStatus(planId ? "loading" : "ready");
+    if (!planId) return;
+
+    // Publish the checkboxes only after their saved state is known. A late
+    // exclusions response must never overwrite an edit made in this dialog.
+    let cancelled = false;
+    Promise.all([
+      ApiHelper.get("/times/plan/" + planId, "DoingApi"),
+      id ? ApiHelper.get("/planItemTimes/planItem/" + id, "DoingApi") : []
+    ]).then(([times, exclusions]: [TimeInterface[], PlanItemTimeInterface[]]) => {
+      if (cancelled) return;
       const services = (times || []).filter((t) => (t.serviceTimeType ?? "service") === "service");
       services.sort((a, b) => new Date(a.startTime || 0).getTime() - new Date(b.startTime || 0).getTime());
+      setOriginalExclusions(exclusions || []);
+      setTimeSettings(buildTimeSettings(exclusions || []));
       setServiceTimes(services);
-    } catch {
-      setServiceTimes([]);
-    }
-    if (props.planItem?.id) {
-      try {
-        const exs: PlanItemTimeInterface[] = await ApiHelper.get("/planItemTimes/planItem/" + props.planItem.id, "DoingApi");
-        setOriginalExclusions(exs || []);
-        setTimeSettings(buildTimeSettings(exs || []));
-      } catch {
-        setOriginalExclusions([]);
-        setTimeSettings({});
-      }
-    } else {
-      setOriginalExclusions([]);
-      setTimeSettings({});
-    }
+      setTimesStatus("ready");
+    }).catch(() => {
+      if (!cancelled) setTimesStatus("error");
+    });
+    return () => { cancelled = true; };
   }, [props.planItem]);
 
   // A row exists for (planItem, time) only while that time is excluded or has a position override;
@@ -148,10 +152,6 @@ export const PlanItemEdit = (props: Props) => {
       return { ...prev, [timeId]: { ...current, positionId: positionId || undefined } };
     });
   };
-
-  React.useEffect(() => {
-    loadData();
-  }, [loadData]);
 
   const getHeaderText = () => {
     if (planItem?.itemType === "header") return Locale.label("plans.planItemEdit.editHeader");
@@ -382,6 +382,8 @@ export const PlanItemEdit = (props: Props) => {
               </Select>
             </FormControl>
           )}
+          {timesStatus === "loading" && <LinearProgress />}
+          {timesStatus === "error" && <Alert severity="error">{Locale.label("dashboard.loadError")}</Alert>}
           {serviceTimes.length > 1 && (
             <Box>
               <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
@@ -440,7 +442,7 @@ export const PlanItemEdit = (props: Props) => {
           </>
         )}
         <Button onClick={props.onDone} variant="outlined" disabled={isSaving}>{Locale.label("common.cancel") || "Cancel"}</Button>
-        <Button onClick={handleSave} variant="contained" disabled={isSaving} startIcon={isSaving ? <CircularProgress size={16} /> : null}>
+        <Button onClick={handleSave} variant="contained" disabled={isSaving || timesStatus === "loading"} startIcon={isSaving ? <CircularProgress size={16} /> : null}>
           {Locale.label("common.save") || "Save"}
         </Button>
       </DialogActions>

@@ -38,7 +38,9 @@ test.describe.serial("Group Join Requests", () => {
     await requestOption.click();
     const savePost = page.waitForResponse((r) => r.url().includes("/groups") && r.request().method() === "POST");
     await page.locator("#groupDetailsBox button").filter({ hasText: /^save$/i }).first().click();
-    await savePost;
+    expect((await savePost).ok()).toBeTruthy();
+    // Saving also persists extra fields before leaving ?view=edit.
+    await expect(page.getByTestId("edit-group-button")).toBeVisible();
     await page.reload();
     await page.waitForURL(/\/groups\/(?!health(?:\/|$))[^/?#]+/, { timeout: 10000, waitUntil: "commit" });
     await page.locator('[data-testid="edit-group-button"]').click();
@@ -47,7 +49,8 @@ test.describe.serial("Group Join Requests", () => {
     await page.locator('li[role="option"]').filter({ hasText: /Open \(/i }).click();
     const cleanupPost = page.waitForResponse((r) => r.url().includes("/groups") && r.request().method() === "POST");
     await page.locator("#groupDetailsBox button").filter({ hasText: /^save$/i }).first().click();
-    await cleanupPost;
+    expect((await cleanupPost).ok()).toBeTruthy();
+    await expect(page.getByTestId("edit-group-button")).toBeVisible();
   });
 
   test("members tab still renders for a group in request mode", async () => {

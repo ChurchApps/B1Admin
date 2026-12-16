@@ -321,6 +321,8 @@ test.describe("Attendance Management", () => {
       const table = page.locator('[id="reportsBox"] table.MuiTable-root');
       await expect(table.locator("td").getByText("Sep 27, 2026", { exact: true })).toBeVisible({ timeout: 10000 });
       await expect(table.locator("td").getByText("Sep 26, 2026", { exact: true })).toHaveCount(0);
+      // Both opening the report and running it can start a request.
+      await page.unrouteAll({ behavior: "wait" });
     });
   });
 
