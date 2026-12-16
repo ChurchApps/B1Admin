@@ -438,7 +438,7 @@ __metadata:
 
 "@churchapps/apphelper@patch:@churchapps/apphelper@npm%3A1.17.2#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch":
   version: 1.17.2
-  resolution: "@churchapps/apphelper@patch:@churchapps/apphelper@npm%3A1.17.2#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch::version=1.17.2&hash=5e3ac3"
+  resolution: "@churchapps/apphelper@patch:@churchapps/apphelper@npm%3A1.17.2#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch::version=1.17.2&hash=f098cc"
   dependencies:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
@@ -492,7 +492,7 @@ __metadata:
       optional: true
     react-google-recaptcha:
       optional: true
-  checksum: 10c0/a6c0a28c02ab51f5b606ded6d8b204d4d0df9f361ae75f10c49ba8141f56f8c6175fa178a715d3b64581a6b8f3e0f9e9f3654ed581b0473437566a5ab4284bdf
+  checksum: 10c0/c147a507ee5b0c5403c573af7ed08efa1593bb6be98b63c36d7b11782ef857ebd2110007a5c0dee214d3eeb3f0e4a2316c77b5a47a3a5b0089ebf93882332755
   languageName: node
   linkType: hard
 

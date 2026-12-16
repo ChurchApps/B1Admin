@@ -1,8 +1,7 @@
 diff --git a/dist/login/LoginPage.js b/dist/login/LoginPage.js
-index 63671e1155c1f14480a68fcd9b2934227c2986f6..fe78f47fe55114bebe93d9be9959ccc7d92d99f4 100644
 --- a/dist/login/LoginPage.js
 +++ b/dist/login/LoginPage.js
-@@ -122,7 +122,7 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+@@ -122,7 +122,7 @@
              }
          }
      };
@@ -11,14 +10,14 @@ index 63671e1155c1f14480a68fcd9b2934227c2986f6..fe78f47fe55114bebe93d9be9959ccc7
          userJwtBackup = resp.user.jwt || "";
          setUserJwt(userJwtBackup);
          ApiHelper.setDefaultPermissions(resp.user.jwt || "");
-@@ -135,7 +135,14 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+@@ -135,7 +135,14 @@
          UserHelper.user = resp.user;
          const search = new URLSearchParams(location?.search);
          const churchIdInParams = search.get("churchId");
 -        if (props.keyName)
 +        // A refresh after joining a church still sees the pre-selection cookie snapshot.
 +        if (requestedChurchId) {
-+            if (!ArrayHelper.getOne(resp.userChurches, "church.id", requestedChurchId))
++            if (!ArrayHelper.getOne(resp.userChurches, "church.id", requestedChurchId)?.jwt)
 +                throw new Error(Locale.label("login.validate.selectingChurch"));
 +            selectedChurchId = requestedChurchId;
 +            await selectChurchById();
@@ -27,7 +26,17 @@ index 63671e1155c1f14480a68fcd9b2934227c2986f6..fe78f47fe55114bebe93d9be9959ccc7
              selectChurchByKeyName();
          else if (churchIdInParams)
              selectChurch(churchIdInParams);
-@@ -231,7 +238,7 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+@@ -227,11 +234,16 @@
+             setErrors([]);
+             selectedChurchId = churchId;
+             setCookie("lastChurchId", churchId, { path: "/", maxAge: COOKIE_MAX_AGE });
+-            if (!ArrayHelper.getOne(UserHelper.userChurches, "church.id", churchId)) {
++            const entry = ArrayHelper.getOne(UserHelper.userChurches, "church.id", churchId);
++            if (entry?.deferred) {
++                await login({ jwt: UserHelper.user.jwt }, "/users/login", churchId);
++                return;
++            }
++            if (!entry) {
                  const userChurch = await ApiHelper.post("/churches/select", { churchId: churchId }, "MembershipApi");
                  UserHelper.setupApiHelper(userChurch);
                  await ApiHelper.get("/people/claim/" + churchId, "MembershipApi");
@@ -36,7 +45,7 @@ index 63671e1155c1f14480a68fcd9b2934227c2986f6..fe78f47fe55114bebe93d9be9959ccc7
                  return;
              }
              await UserHelper.selectChurch(props.context, churchId, undefined);
-@@ -241,6 +248,7 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+@@ -241,6 +253,7 @@
              console.log("Error in selecting church: ", err);
              setErrors([Locale.label("login.validate.selectingChurch")]);
              loginFormRef?.current?.setSubmitting?.(false);
@@ -44,7 +53,7 @@ index 63671e1155c1f14480a68fcd9b2934227c2986f6..fe78f47fe55114bebe93d9be9959ccc7
          }
      }
      const handleLoginErrors = async (errors, loginEmail) => {
-@@ -277,7 +285,7 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+@@ -277,11 +290,16 @@
              setErrors([Locale.label("login.validate.invalid")]);
          }
      };
@@ -53,7 +62,17 @@ index 63671e1155c1f14480a68fcd9b2934227c2986f6..fe78f47fe55114bebe93d9be9959ccc7
          setErrors([]);
          setIsSubmitting(true);
          try {
-@@ -290,11 +298,15 @@ const LoginPageContent = ({ showLogo = true, loginContainerCssProps, ...props })
+-            const resp = await ApiHelper.postAnonymous(path, data, "MembershipApi");
++            // Existing sessions can resolve the saved church on the first round trip.
++            // First-time sign-ins get a picker and resolve only the church they choose.
++            const churchId = requestedChurchId || new URLSearchParams(location.search).get("churchId") || cookies.lastChurchId;
++            const resp = await ApiHelper.postAnonymous(path, { ...data, churchMode: "selected", churchId }, "MembershipApi");
++            if (churchId && resp.unavailableChurchIds?.includes(churchId))
++                throw new Error(Locale.label("login.validate.selectingChurch"));
+             setIsSubmitting(false);
+             if (resp.mfaRequired) {
+                 setPendingAutoLogin(false);
+@@ -290,12 +308,18 @@
                  return;
              }
              setMfaToken("");
@@ -63,13 +82,17 @@ index 63671e1155c1f14480a68fcd9b2934227c2986f6..fe78f47fe55114bebe93d9be9959ccc7
          catch (e) {
              setPendingAutoLogin(false);
              setWelcomeBackName("");
+-            if (data.mfaToken)
 +            if (requestedChurchId) {
 +                setIsSubmitting(false);
 +                throw e;
 +            }
-             if (data.mfaToken)
++            if (e?.message === Locale.label("login.validate.selectingChurch"))
++                setErrors([e.message]);
++            else if (data.mfaToken)
                  setErrors([e?.message === "Too many requests" ? e.message : Locale.label("login.mfaInvalid")]);
              else if (data.code)
+                 setErrors([e?.message === "Too many requests" ? e.message : Locale.label("login.validate.emailCode")]);
 diff --git a/dist/login/components/SelectChurchRegister.js b/dist/login/components/SelectChurchRegister.js
 index bbdb8dc7cdd7714d36eb48f316de4cd58b9ed42d..d0fa471b172ecc0a4ea006342bc96e3cb3fc8f3e 100644
 --- a/dist/login/components/SelectChurchRegister.js
@@ -104,3 +127,32 @@ index bbdb8dc7cdd7714d36eb48f316de4cd58b9ed42d..d0fa471b172ecc0a4ea006342bc96e3c
                  }
              })
                  .catch((e) => {
+diff --git a/dist/components/wrapper/ChurchList.js b/dist/components/wrapper/ChurchList.js
+--- a/dist/components/wrapper/ChurchList.js
++++ b/dist/components/wrapper/ChurchList.js
+@@ -4,9 +4,11 @@
+ import { ArrayHelper } from "@churchapps/helpers";
+ import { ApiHelper } from "@churchapps/helpers";
+ import { UserHelper } from "@churchapps/helpers";
++import { useCookies } from "react-cookie";
+ import { NavItem } from "./NavItem";
+ import { Locale } from "../../helpers";
+ export const ChurchList = props => {
++    const [, setCookie] = useCookies(["lastChurchId"]);
+     const [userChurches, setUserChurches] = useState(() => {
+         try {
+             // If we have currentUserChurch, use it as fallback
+@@ -110,6 +112,13 @@
+         const userChurch = uc;
+         const churchName = uc.church.name;
+         result.push(_jsx(NavItem, { selected: (uc.church.id === props.currentUserChurch.church.id) && true, onClick: async () => {
++                if (userChurch.deferred) {
++                    // Reuse the saved user session. A fresh page also drops the previous
++                    // church's permissions, subscriptions and cached profile together.
++                    setCookie("lastChurchId", userChurch.church.id, { path: "/", maxAge: 32 * 24 * 60 * 60 });
++                    window.location.assign("/login");
++                    return;
++                }
+                 await UserHelper.selectChurch(props.context, userChurch.church.id, undefined);
+                 // Call the onChurchChange callback if provided
+                 if (props.onChurchChange) {
