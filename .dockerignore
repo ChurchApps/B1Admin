@@ -3,5 +3,10 @@ build
 dist
 .git
 .env*
-.yarn
+.yarn/*
+!.yarn/patches
 public/apphelper
+
+backups
+**/*.sqlite*
+**/*.db

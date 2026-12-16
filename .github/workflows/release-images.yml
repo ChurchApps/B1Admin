@@ -1,6 +1,6 @@
-# Publishes the self-host images (b1-api, b1-admin, b1-app) to GHCR as one versioned bundle.
-# Run by hand: pick a version like 2026.10.1. Each image is tagged <version> and, when promote is on, stable.
-name: Release self-host images
+# Publishes the SQLite self-host images (b1-api, b1-admin, b1-app) to GHCR as one versioned bundle.
+# Run by hand: pick a version like 2026.10.1. Each image is tagged sqlite-<version> and, when promote is on, sqlite-stable.
+name: Release SQLite self-host images
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ on:
         description: "ChurchApps/B1Admin git ref"
         default: main
       promote:
-        description: "Also move the stable tag to this version"
+        description: "Also move the sqlite-stable tag to this version"
         type: boolean
         default: true
 
@@ -32,6 +32,10 @@ jobs:
     outputs:
       ns: ${{ steps.ns.outputs.ns }}
     steps:
+      - name: Require a numeric SQLite release version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: '[[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){2}$ ]]'
       - id: ns
         run: echo "ns=ghcr.io/$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z')" >> $GITHUB_OUTPUT
 
@@ -48,16 +52,36 @@ jobs:
     steps:
       - name: Resolve source
         id: src
+        env:
+          API_REF: ${{ inputs.api_ref }}
+          B1ADMIN_REF: ${{ inputs.b1admin_ref }}
+          B1APP_REF: ${{ inputs.b1app_ref }}
         run: |
+          for ref in "$API_REF" "$B1ADMIN_REF" "$B1APP_REF"; do
+            [[ "$ref" =~ ^[A-Za-z0-9_./-]+$ ]] || exit 1
+          done
           case "${{ matrix.image }}" in
-            b1-api) echo "repo=ChurchApps/Api" >> $GITHUB_OUTPUT; echo "ref=${{ inputs.api_ref }}" >> $GITHUB_OUTPUT ;;
-            b1-admin) echo "repo=ChurchApps/B1Admin" >> $GITHUB_OUTPUT; echo "ref=${{ inputs.b1admin_ref }}" >> $GITHUB_OUTPUT ;;
-            b1-app) echo "repo=ChurchApps/B1App" >> $GITHUB_OUTPUT; echo "ref=${{ inputs.b1app_ref }}" >> $GITHUB_OUTPUT ;;
+            b1-api) echo "repo=ChurchApps/Api" >> $GITHUB_OUTPUT; echo "ref=$API_REF" >> $GITHUB_OUTPUT ;;
+            b1-admin) echo "repo=ChurchApps/B1Admin" >> $GITHUB_OUTPUT; echo "ref=$B1ADMIN_REF" >> $GITHUB_OUTPUT ;;
+            b1-app) echo "repo=ChurchApps/B1App" >> $GITHUB_OUTPUT; echo "ref=$B1APP_REF" >> $GITHUB_OUTPUT ;;
           esac
       - uses: actions/checkout@v4
         with:
           repository: ${{ steps.src.outputs.repo }}
           ref: ${{ steps.src.outputs.ref }}
+      - name: Check SQLite sources before publishing
+        run: |
+          case "${{ matrix.image }}" in
+            b1-api)
+              test -f tools/selfhost/storage.mjs
+              test -f src/shared/infrastructure/hostedBible.ts
+              grep -Fq 'tools/selfhost/start.mjs' Dockerfile ;;
+            b1-app)
+              if test -e public/votd/verses.json; then
+                echo "Legacy bundled verses are excluded from SQLite releases"
+                exit 1
+              fi ;;
+          esac
       - name: Record commit
         run: mkdir -p /tmp/meta && git rev-parse HEAD > "/tmp/meta/${{ matrix.image }}.sha"
       - uses: docker/setup-buildx-action@v3
@@ -72,6 +96,7 @@ jobs:
         with:
           context: .
           platforms: linux/${{ matrix.platform.arch }}
+          labels: org.opencontainers.image.version=${{ inputs.version }}
           outputs: type=image,name=${{ needs.prep.outputs.ns }}/${{ matrix.image }},push-by-digest=true,name-canonical=true,push=true
       - name: Save digest
         run: echo "${{ steps.build.outputs.digest }}" > "/tmp/meta/${{ matrix.image }}.${{ matrix.platform.arch }}.digest"
@@ -102,8 +127,8 @@ jobs:
         run: |
           set -e
           for image in b1-api b1-admin b1-app; do
-            tags="-t $NS/$image:${{ inputs.version }}"
-            [ "${{ inputs.promote }}" = "true" ] && tags="$tags -t $NS/$image:stable"
+            tags="-t $NS/$image:sqlite-${{ inputs.version }}"
+            [ "${{ inputs.promote }}" = "true" ] && tags="$tags -t $NS/$image:sqlite-stable"
             docker buildx imagetools create $tags \
               "$NS/$image@$(cat /tmp/meta/$image.amd64.digest)" \
               "$NS/$image@$(cat /tmp/meta/$image.arm64.digest)"
@@ -124,4 +149,4 @@ jobs:
           gh release create "selfhost-${{ inputs.version }}" bundle.txt \
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Self-host ${{ inputs.version }}" \
-            --notes "Images: $NS/b1-api, b1-admin, b1-app tagged ${{ inputs.version }}$([ "${{ inputs.promote }}" = "true" ] && echo ' and stable'). Upgrade with: ./deploy/b1 upgrade ${{ inputs.version }}"
+            --notes "Images: $NS/b1-api, b1-admin, b1-app tagged sqlite-${{ inputs.version }}$([ "${{ inputs.promote }}" = "true" ] && echo ' and sqlite-stable'). Upgrade with: ./deploy/b1 upgrade ${{ inputs.version }}"

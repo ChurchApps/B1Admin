@@ -1,8 +1,8 @@
-# Self-hosted B1 stack: Caddy (HTTPS) + MySQL + Api + B1Admin + B1App, all behind one domain.
+# Self-hosted B1 stack: Caddy (HTTPS) + Api (SQLite) + B1Admin + B1App, all behind one domain.
 #   /        B1App  (church website + member portal)
 #   /admin   B1Admin
 #   /api     Api (REST, uploads, websocket)
-# Install and upgrade with ./deploy/b1 (it writes the .env with real secrets). Every value below has a localhost default.
+# Install and upgrade with ./deploy/b1 (SQLite releases only). Keys are created on the private api-keys volume.
 
 name: b1church
 
@@ -10,46 +10,26 @@ services:
   caddy:
     image: caddy:2.10
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "${B1_BIND_ADDRESS:-127.0.0.1}:80:80"
+      - "${B1_BIND_ADDRESS:-127.0.0.1}:443:443"
+      - "${B1_BIND_ADDRESS:-127.0.0.1}:443:443/udp"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
     depends_on:
-      - api
-      - b1admin
-      - b1app
-    restart: unless-stopped
-
-  mysql:
-    image: mysql:8.4
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-churchapps}
-    volumes:
-      - mysql-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
+      api:
+        condition: service_healthy
+      b1admin:
+        condition: service_healthy
+      b1app:
+        condition: service_healthy
     restart: unless-stopped
 
   api:
-    image: ghcr.io/churchapps/b1-api:${B1_VERSION:-stable}
-    depends_on:
-      mysql:
-        condition: service_healthy
+    image: ghcr.io/churchapps/b1-api:sqlite-${B1_VERSION:-stable}
     environment:
-      JWT_SECRET: ${JWT_SECRET:-please-change-this-jwt-secret}
-      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-PleaseChangeThisDockerDefaultKey}
-      FILE_STORE: ${FILE_STORE:-disk}
-      AWS_S3_BUCKET: ${AWS_S3_BUCKET:-}
-      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
-      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
-      AWS_REGION: ${AWS_REGION:-}
       DELIVERY_PROVIDER: local
       CONTENT_ROOT: ${PUBLIC_URL:-http://localhost}/api/content
       SOCKET_URL: ${PUBLIC_URL:-http://localhost}/api/
@@ -67,29 +47,25 @@ services:
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
       PEXELS_KEY: ${PEXELS_KEY:-}
       VIMEO_TOKEN: ${VIMEO_TOKEN:-}
-      API_BIBLE_KEY: ${API_BIBLE_KEY:-}
       WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
       WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY:-}
       WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-}
-      MEMBERSHIP_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/membership
-      ATTENDANCE_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/attendance
-      CONTENT_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/content
-      GIVING_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/giving
-      MESSAGING_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/messaging
-      DOING_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/doing
-      DOING_MEMBERSHIP_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/membership
-      REPORTING_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/reporting
-      COMMONS_CONNECTION_STRING: mysql://root:${MYSQL_ROOT_PASSWORD:-churchapps}@mysql:3306/commons
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     volumes:
+      - api-data:/data
+      - api-keys:/keys
       - api-content:/app/content
     restart: unless-stopped
 
   b1admin:
-    image: ghcr.io/churchapps/b1-admin:${B1_VERSION:-stable}
+    image: ghcr.io/churchapps/b1-admin:sqlite-${B1_VERSION:-stable}
     restart: unless-stopped
 
   b1app:
-    image: ghcr.io/churchapps/b1-app:${B1_VERSION:-stable}
+    image: ghcr.io/churchapps/b1-app:sqlite-${B1_VERSION:-stable}
     environment:
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost}
       B1_API_INTERNAL_URL: http://api:8084
@@ -97,6 +73,7 @@ services:
     restart: unless-stopped
 
 volumes:
-  mysql-data:
+  api-data:
+  api-keys:
   api-content:
   caddy-data:
