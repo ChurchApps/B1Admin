@@ -80,3 +80,40 @@ for (const ownProfile of [true, false]) {
     expect(reads).not.toContain(previousId);
   });
 }
+
+test("picker and switch request the selected church using the saved user session", async ({ page }) => {
+  const fixtureId = "CHU00000001";
+  const otherId = "OLD00000002";
+  const requested: string[] = [];
+  let joins = 0;
+  await page.route("**/membership/churches/select", route => {
+    joins++;
+    return route.abort();
+  });
+  await page.route("**/membership/users/login", async route => {
+    const data = route.request().postDataJSON();
+    expect(data.churchMode).toBe("selected");
+    if (requested.length) expect(!!data.jwt && !data.password).toBeTruthy();
+    requested.push(data.churchId || "");
+    // Model a second listing without creating a church or minting a token for it.
+    const response = await route.fetch({ postData: { ...data, churchId: fixtureId } });
+    const body = await response.json();
+    const fixture = body.userChurches.find((uc: { church: { id: string } }) => uc.church.id === fixtureId);
+    const entry = { church: { ...fixture.church, name: "First Church" }, person: { id: fixture.person.id }, apis: [], deferred: true };
+    const other = { church: { id: otherId, name: "Second Church" }, person: { id: "" }, apis: [], deferred: true };
+    const first = data.churchId === fixtureId ? { ...fixture, church: entry.church } : entry;
+    await route.fulfill({ response, json: { ...body, userChurches: data.churchId === otherId ? [entry] : [first, other] } });
+  });
+  await page.goto("/login");
+  await page.locator('input[type="email"]').fill("demo@b1.church");
+  await page.locator('input[type="password"]').fill("password");
+  await page.locator('input[type="password"]').press("Enter");
+  await page.getByRole("dialog").getByText("First Church", { exact: true }).click();
+  await page.locator("#user-menu-button").click();
+  await page.getByText("Switch Church", { exact: true }).click();
+  await page.getByText("Second Church", { exact: true }).click();
+  // A revoked link at switch time must return to the picker and never auto-join.
+  await expect(page.getByRole("dialog").getByText("First Church", { exact: true })).toBeVisible();
+  expect(requested).toEqual(["", fixtureId, otherId]);
+  expect(joins).toBe(0);
+});
