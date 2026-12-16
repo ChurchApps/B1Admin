@@ -20,13 +20,14 @@ Run B1Admin, the member portal and the API on one host with Docker Compose. The 
 
 ### Docker
 
-For a **new installation**, run this command from a B1Admin checkout with Docker Compose v2.24.4 or newer.
+For a **new installation**, run this command in an empty directory with Docker Compose v2.24.4 or newer.
 
 ```bash
-./deploy/b1 install --build
+curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | bash
+cd b1church
 ```
 
-This builds the dashboard locally and pulls **source code** for Api and B1App from GitHub. To build three sibling checkouts, set `API_CONTEXT=../Api` and `B1APP_CONTEXT=../B1App` before the command and save these settings in the generated `.env` before future upgrades. Use the same Docker project name for all commands.
+By default this builds all three images from GitHub source. From an existing B1Admin source checkout, run `./deploy/b1 install --build` instead. To build three sibling checkouts, set `API_CONTEXT=../Api` and `B1APP_CONTEXT=../B1App` before the command and save these settings in the generated `.env` before future upgrades. Use the same Docker project name for all commands.
 
 Open http://localhost/admin and register a church. The website runs at `/`, the dashboard at `/admin/` and the API at `/api/`. The first church uses `church` by default. To display another church, set `DEFAULT_CHURCH_SLUG` in `.env` to its subdomain and run `docker compose up -d --no-build`. For a public domain, add `--domain church.example.org` at installation. Caddy binds to loopback for localhost installs. Public domain installs open ports 80 and 443 on all IPv4 interfaces for HTTPS. Keep new installations behind a firewall while setting up access and mail. With email disabled, signup returns a one-time login credential without proving mailbox ownership.
 
@@ -41,7 +42,7 @@ The image release workflow publishes SQLite bundles under `sqlite-<version>` and
 ### Backups and recovery
 
 - `./deploy/b1 backup` briefly stops the API. Each private `backups/<timestamp>-<id>/` directory contains shared and church databases, SQLite journals, uploads, JWT and encryption keys, configuration and checksums. Encrypt the entire directory before copying it off-host. Retain only the copies you need. Never publish it.
-- `./deploy/b1 upgrade` prepares the next release or local build and backs up before restarting. Pin a published bundle using `./deploy/b1 upgrade X.Y.Z`. For source builds, record your three source revisions and keep matching images or rebuild them before recovery.
+- `./deploy/b1 upgrade` backs up before pulling or building the next release. Pin a published bundle using `./deploy/b1 upgrade X.Y.Z`. For source builds, record your three source revisions and keep matching images or rebuild them before recovery.
 - `./deploy/b1 restore backups/<timestamp>-<id>` **replaces all current API data, uploads, keys and configuration**. Use only trusted snapshots. On a fresh host, bring the deployment files, the backup and matching images. Use the same project name. Caddy obtains its own certificates. Verify login, church selection and uploads after recovery.
 - `./deploy/b1 rollback` restores the newest completed snapshot and its recorded release. With source builds the local image tags must already point to the matching source versions. Never run `docker compose down -v` on a live installation.
 

@@ -9,6 +9,7 @@ if [ -e b1church ]; then
 fi
 mkdir -p b1church/deploy && cd b1church
 curl -fsSL "$base/docker-compose.yml" -o docker-compose.yml
+curl -fsSL "$base/docker-compose.build.yml" -o docker-compose.build.yml
 curl -fsSL "$base/deploy/Caddyfile" -o deploy/Caddyfile
 curl -fsSL "$base/deploy/b1" -o deploy/b1
 chmod +x deploy/b1
