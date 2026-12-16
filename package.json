@@ -5,10 +5,10 @@
   "type": "module",
   "packageManager": "yarn@4.15.0",
   "dependencies": {
-    "@churchapps/apphelper": "patch:@churchapps/apphelper@npm%3A1.17.2#~/.yarn/patches/@churchapps-apphelper-npm-1.17.1-c6a5bb8ae4.patch",
+    "@churchapps/apphelper": "^1.18.0",
     "@churchapps/content-providers": "^0.18.4",
     "@churchapps/customizations": "^0.1.0",
-    "@churchapps/helpers": "^2.18.2",
+    "@churchapps/helpers": "^2.18.3",
     "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.3.11",
     "@mui/x-date-pickers": "^8",
