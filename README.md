@@ -39,6 +39,10 @@ docker compose exec api node tools/selfhost/grant-admin.mjs USER_ID EMAIL
 
 The image release workflow publishes SQLite bundles under `sqlite-<version>` and `sqlite-stable`. Use `./deploy/b1 install --version X.Y.Z` only after a matching SQLite release is available. Older `stable` images and existing MySQL volumes belong to the previous installation. Keep those deployments, scripts and backups intact until a separate migration is tested. The installer does not convert databases.
 
+### Optional web clients
+
+Add `--checkin`, `--transfer` or both to a source installation for separate B1Checkin and B1Transfer sites. See [client installation, DNS and upgrade instructions](deploy/optional-clients.md).
+
 ### Existing SQLite installations
 
 Use `./deploy/b1 upgrade` in the original deployment folder. This installs the latest source for source builds and the configured image version for published bundles. Choose a new published bundle with `./deploy/b1 upgrade X.Y.Z`. Keep the same Compose project and volumes. The API upgrades the shared directory during startup, checks idle churches in the background and applies required changes before serving an older church. This includes release-defined index changes and explicit column conversions. Health checks can pass while background upgrades continue. A separate database command is unnecessary.

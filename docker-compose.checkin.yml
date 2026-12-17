@@ -1,0 +1,67 @@
+# Source-only option. The installer adds this overlay to COMPOSE_FILE for --checkin.
+services:
+  b1admin:
+    build:
+      args:
+        VITE_SELFHOST_CHECKIN: ${CHECKIN_SITE:-http://checkin.localhost}
+  caddy:
+    configs:
+      - source: checkin-site
+        target: /etc/caddy/clients/checkin.caddy
+    depends_on:
+      b1checkin:
+        condition: service_healthy
+  b1checkin:
+    image: ${COMPOSE_PROJECT_NAME:-b1church}-b1checkin:source
+    pull_policy: never
+    build:
+      context: ${B1CHECKIN_CONTEXT:-https://github.com/ChurchApps/B1Checkin.git}
+      args:
+        EXPO_PUBLIC_API_ROOT: ${PUBLIC_URL:-http://localhost}/api
+        EXPO_PUBLIC_CONTENT_ROOT: ${PUBLIC_URL:-http://localhost}/api/content
+        EXPO_PUBLIC_APP_ROOT: ${PUBLIC_URL:-http://localhost}
+      dockerfile_inline: |
+        FROM node:24-slim AS build
+        WORKDIR /app
+        RUN corepack enable
+        COPY package.json yarn.lock .yarnrc.yml ./
+        COPY modules/ ./modules/
+        COPY patches/ ./patches/
+        RUN yarn install --immutable && yarn postinstall
+        COPY app.json app.config.js metro.config.js tsconfig.json ./
+        COPY app/ ./app/
+        COPY assets/ ./assets/
+        COPY components/ ./components/
+        COPY constants/ ./constants/
+        COPY hooks/ ./hooks/
+        COPY plugins/ ./plugins/
+        COPY src/ ./src/
+        COPY scripts/selfhost.sh ./scripts/selfhost.sh
+        ARG EXPO_PUBLIC_API_ROOT
+        ARG EXPO_PUBLIC_CONTENT_ROOT
+        ARG EXPO_PUBLIC_APP_ROOT
+        RUN sh scripts/selfhost.sh
+        FROM caddy:2.10
+        COPY --from=build /app/dist/ /srv/
+        CMD ["caddy", "file-server", "--root", "/srv", "--listen", ":8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+configs:
+  checkin-site:
+    content: |
+      ${CHECKIN_SITE:-http://checkin.localhost} {
+        encode gzip
+        header {
+          Referrer-Policy no-referrer
+          X-Content-Type-Options nosniff
+          X-Frame-Options DENY
+          Cache-Control no-cache
+        }
+        @deep not path / /*.*
+        redir @deep / 302
+        reverse_proxy b1checkin:8080
+      }

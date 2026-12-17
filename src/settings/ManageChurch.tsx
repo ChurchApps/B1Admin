@@ -1,3 +1,4 @@
+import { clientLinks } from "./clientLinks";
 import { useCallback, useEffect, useState } from "react";
 import { type CampusInterface, type ChurchInterface, type DomainInterface, type GenericSettingInterface, type TextingProviderInterface } from "@churchapps/helpers";
 import { type PaymentGatewaysInterface } from "../helpers/Interfaces";
@@ -331,7 +332,7 @@ export const ManageChurch = () => {
   };
 
   const address = [church.data.address1, church.data.address2, church.data.city, [church.data.state, church.data.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  const importExportUrl = `https://transfer.b1.church/login?churchId=${churchId}#jwt=${encodeURIComponent(jwt || "")}`;
+  const links = clientLinks(process.env.REACT_APP_STAGE === "selfhost", import.meta.env.VITE_SELFHOST_TRANSFER, import.meta.env.VITE_SELFHOST_CHECKIN, churchId, jwt);
 
   return (
     <SettingsLayout
@@ -343,9 +344,10 @@ export const ManageChurch = () => {
           {address && <Box component="span" data-testid="church-address" sx={{ display: "block", mt: 0.5 }}>{address}</Box>}
         </>
       )}
-      verbs={(
+      verbs={(links.transfer || links.checkin) && (
         <VerbRow>
-          <MuiLink href={importExportUrl} target="_blank" rel="noreferrer noopener" underline="hover" sx={{ typography: "body2", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 0.75 }}><ImportExportIcon sx={{ fontSize: 18 }} />{Locale.label("settings.manageChurch.imEx")}</MuiLink>
+          {links.transfer && <MuiLink href={links.transfer} target="_blank" rel="noreferrer noopener" underline="hover" sx={{ typography: "body2", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 0.75 }}><ImportExportIcon sx={{ fontSize: 18 }} />{Locale.label("settings.manageChurch.imEx")}</MuiLink>}
+          {links.checkin && <MuiLink href={links.checkin} target="_blank" rel="noreferrer noopener" underline="hover" sx={{ typography: "body2", fontWeight: 600 }}>B1Checkin</MuiLink>}
         </VerbRow>
       )}
       nav={<SectionNav hideOnMobile label={Locale.label("settings.landing.configuration")} sections={sections} selected={activeKey} onSelect={selectSection} />}>
