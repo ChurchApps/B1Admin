@@ -7,6 +7,7 @@ import { HtmlEditor } from "@churchapps/apphelper/markdown";
 import { useSendDialog, type SendDialogError } from "./useSendDialog";
 import { SendDialogShell } from "./SendDialogShell";
 import { withBase } from "../../helpers/basePath";
+import { appendMergeFieldToHtml, insertIntoFocusedEditor, keepFocus } from "../../helpers/emailMergeFields";
 
 const MERGE_FIELDS = [
   { key: "{{firstName}}", label: Locale.label("groups.sendEmailDialog.mergeFieldFirstName") },
@@ -15,29 +16,6 @@ const MERGE_FIELDS = [
   { key: "{{email}}", label: Locale.label("groups.sendEmailDialog.mergeFieldEmail") },
   { key: "{{churchName}}", label: Locale.label("groups.sendEmailDialog.mergeFieldChurchName") }
 ];
-
-const BODY_MERGE_TARGET_SELECTOR = "p, div, li, h1, h2, h3, h4, h5, h6, blockquote, td, th";
-
-const appendMergeFieldToHtml = (html: string, field: string) => {
-  const currentHtml = html?.trim() || "";
-  if (!currentHtml) return `<p>${field}</p>`;
-  if (typeof DOMParser === "undefined") return `${currentHtml}${field}`;
-
-  const doc = new DOMParser().parseFromString(currentHtml, "text/html");
-  const targetElements = Array.from(doc.body.querySelectorAll(BODY_MERGE_TARGET_SELECTOR));
-  const target = targetElements[targetElements.length - 1];
-
-  if (target) {
-    target.appendChild(doc.createTextNode(field));
-    return doc.body.innerHTML;
-  }
-
-  const paragraph = doc.createElement("p");
-  paragraph.innerHTML = doc.body.innerHTML;
-  paragraph.appendChild(doc.createTextNode(field));
-  doc.body.replaceChildren(paragraph);
-  return doc.body.innerHTML;
-};
 
 interface EmailTemplateOption {
   id: string;
@@ -355,7 +333,8 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
             </Typography>
             <Stack direction="row" spacing={0.5} flexWrap="wrap" sx={{ mb: 1 }}>
               {mergeFields.map(f => (
-                <Chip key={f.key} label={f.label} size="small" variant="outlined" onClick={() => {
+                <Chip key={f.key} label={f.label} size="small" variant="outlined" onMouseDown={keepFocus} onClick={() => {
+                  if (insertIntoFocusedEditor(f.key)) return;
                   setHtmlContent(prev => appendMergeFieldToHtml(prev, f.key));
                   setBodyEditorKey(k => k + 1);
                 }} sx={{ cursor: "pointer" }} />
@@ -365,6 +344,7 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
           <Box sx={{ border: "1px solid", borderColor: "divider", borderRadius: "var(--b1-radius-control)", p: 1 }}>
             <HtmlEditor
               key={bodyEditorKey}
+              preserveHtml
               value={htmlContent}
               onChange={(val) => setHtmlContent(val)}
               style={{ minHeight: 200 }}
