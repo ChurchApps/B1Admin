@@ -54,6 +54,7 @@ for (const clients of [[], ["transfer"], ["checkin"], ["transfer", "checkin"]]) 
       assert.equal(stack.services.b1admin.build.args["VITE_SELFHOST_" + name.toUpperCase()], url);
       assert.ok(site.includes("reverse_proxy b1" + name + ":8080"));
     }
+    if (b1checkin) assert.ok(stack.configs["checkin-site"].content.includes("not path / /_expo/* /assets/*"));
     if (b1checkin) assert.deepEqual(b1checkin.build.args, {
       EXPO_PUBLIC_API_ROOT: origin + "/api", EXPO_PUBLIC_APP_ROOT: origin, EXPO_PUBLIC_CONTENT_ROOT: origin + "/api/content"
     });

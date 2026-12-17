@@ -61,7 +61,7 @@ configs:
           X-Frame-Options DENY
           Cache-Control no-cache
         }
-        @deep not path / /*.*
+        @deep not path / /_expo/* /assets/* /favicon.ico /index.html
         redir @deep / 302
         reverse_proxy b1checkin:8080
       }
