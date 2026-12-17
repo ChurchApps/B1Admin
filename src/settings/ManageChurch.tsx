@@ -332,7 +332,7 @@ export const ManageChurch = () => {
   };
 
   const address = [church.data.address1, church.data.address2, church.data.city, [church.data.state, church.data.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-  const links = clientLinks(process.env.REACT_APP_STAGE === "selfhost", import.meta.env.VITE_SELFHOST_TRANSFER, import.meta.env.VITE_SELFHOST_CHECKIN, churchId, jwt);
+  const links = clientLinks(process.env.REACT_APP_STAGE === "selfhost" || import.meta.env.VITE_LOCAL_STACK === "1", import.meta.env.VITE_SELFHOST_TRANSFER, import.meta.env.VITE_SELFHOST_CHECKIN, churchId, jwt);
 
   return (
     <SettingsLayout

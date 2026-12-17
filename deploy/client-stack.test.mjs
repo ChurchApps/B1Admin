@@ -77,6 +77,8 @@ test("Self-hosted settings keep login credentials on the admin origin", async ()
   assert.deepEqual(clientLinks(true, undefined, undefined, "id", "secret"), { transfer: undefined, checkin: undefined });
   assert.deepEqual(clientLinks(true, "transfer.example.org", "http://checkin.localhost", "id", "secret"),
     { transfer: "https://transfer.example.org/login", checkin: "http://checkin.localhost" });
+  assert.equal(clientLinks(true, "http://127.0.0.1:13102", undefined, "id", "secret").transfer, "http://127.0.0.1:13102/login");
+  assert.equal(clientLinks(true, "http://127.0.0.1:13102@host.invalid", undefined, "id", "secret").transfer, undefined);
   assert.equal(clientLinks(true, "javascript:void(0)", undefined, "id", "secret").transfer, undefined);
   assert.equal(clientLinks(false, undefined, undefined, "abc", "a/b").transfer, "https://transfer.b1.church/login?churchId=abc#jwt=a%2Fb");
 });

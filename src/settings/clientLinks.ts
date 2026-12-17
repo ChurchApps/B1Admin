@@ -2,6 +2,7 @@
 // The optional Compose sites use bare public hostnames or explicit localhost URLs.
 function localClient(site?: string) {
   if (!site) return undefined;
+  if (/^http:\/\/127\.0\.0\.1:[0-9]{1,5}$/.test(site) && Number(site.split(":")[2]) <= 65535) return site;
   if (/^http:\/\/(transfer|checkin)\.localhost$/.test(site)) return site;
   return /^[a-z0-9][a-z0-9.-]*$/i.test(site) ? "https://" + site : undefined;
 }
