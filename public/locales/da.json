@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Enhver"
     },
+    "retry": "Prøv igen",
     "right": "Højre",
     "save": "Gem",
     "saveChanges": "Gem ændringer",
@@ -1714,6 +1715,7 @@
       "allYears": "Alle år",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Fremmøde for",
+      "attendanceLoadFailed": "Kunne ikke indlæse fremmødet.",
       "attendanceSaveFailed": "Fremmødet kunne ikke gemmes. Prøv venligst igen.",
       "attendanceSaved": "Fremmøde gemt.",
       "new": "Ny",
@@ -2577,6 +2579,7 @@
       "allTasks": "Alle opgaver",
       "allYears": "Alle år",
       "attendanceSummary": "{count} af de seneste {weeks} uger",
+      "backTo": "Tilbage til {name}",
       "cancelled": "Annulleret",
       "email": "E-mail",
       "emailBounced": "Den seneste e-mail til denne adresse blev afvist.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Dette er ikke din kanal-URL",
       "youtubeId": "YouTube-ID"
     },
+    "streamSettings": {
+      "subtitle": "Vælg de faner, der vises ved siden af din livestream",
+      "title": "Streamindstillinger"
+    },
     "subtitle": "Administrer dit prædikenbibliotek og livestreams",
     "title": "Prædikener"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Tjek tilgængelighed",
       "buttonTipIssues": "{count} tilgængelighedsproblemer at gennemgå",
       "close": "Luk",
+      "contrastLow": "Teksten {fg} på baggrunden {bg} har et kontrastforhold på {ratio}:1, hvilket er under minimum på 4.5:1.",
+      "contrastLowHeading": "Overskriftsfarven {fg} på baggrunden {bg} har et kontrastforhold på {ratio}:1, hvilket er under minimum på 4.5:1.",
+      "emptyButtonText": "Denne knap linker til {url}, men har ingen tekst.",
+      "emptyCardText": "Dette kort linker til {url}, men har ingen titel eller tekst.",
+      "emptyLinkAnchor": "Et link har ingen læsbar tekst. Tilføj tekst, så formålet er tydeligt.",
       "errorLabel": "Fejl",
+      "headingMultipleH1": "Denne side har mere end én H1-overskrift. Brug en enkelt H1 som sidens titel.",
+      "headingNoH1": "Denne side har ingen H1-overskrift. Tilføj én overskrift på øverste niveau som sidens titel.",
+      "headingSkipped": "Overskriftsniveauet springer fra H{from} til H{to}. Øg overskriftsniveauerne ét ad gangen.",
       "highlight": "Vis på siden",
+      "missingAltGallery": "Galleribillede {n} mangler alt-tekst.",
+      "missingAltImage": "Billedet mangler alt-tekst. Tilføj en beskrivelse, så skærmlæsere kan formidle det.",
       "noIssues": "Ingen tilgængelighedsproblemer fundet",
       "noIssuesDetail": "Billeder har alt-tekst, farver overholder kontrastminimum, og overskrifter er i korrekt rækkefølge.",
       "pageLevel": "Hele siden",

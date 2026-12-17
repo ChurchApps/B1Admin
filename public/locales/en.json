@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "Retry",
     "right": "Right",
     "save": "Save",
     "saveChanges": "Save Changes",
@@ -986,9 +987,9 @@
       "export": "Export",
       "failedEvents": "Failed events ({count})",
       "giftCount": "{count} gifts",
+      "importMissingGiftsLink": "Import missing gifts",
       "noOpenBatches": "No open batches. Choose All to see closed batches.",
       "status": "Status",
-      "importMissingGiftsLink": "Import missing gifts",
       "subtitle": "Manage donation batches and track giving records"
     },
     "donationEdit": {
@@ -1714,6 +1715,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "Couldn't load attendance.",
       "attendanceSaveFailed": "Attendance could not be saved. Please try again.",
       "attendanceSaved": "Attendance saved.",
       "new": "New",
@@ -1975,6 +1977,7 @@
       "calendars": "Calendars",
       "devices": "Devices",
       "files": "Files",
+      "importMissingGifts": "Import Missing Gifts",
       "liveStreamTimes": "Live Stream Times",
       "pages": "Pages",
       "profile": "Profile",
@@ -1982,7 +1985,6 @@
       "roomsResources": "Rooms & Resources",
       "sermons": "Sermons",
       "streamSettings": "Settings",
-      "importMissingGifts": "Import Missing Gifts",
       "website": "Website"
     }
   },
@@ -2577,6 +2579,7 @@
       "allTasks": "All tasks",
       "allYears": "All years",
       "attendanceSummary": "{count} of the last {weeks} weeks",
+      "backTo": "Back to {name}",
       "cancelled": "Cancelled",
       "email": "Email",
       "emailBounced": "The last email to this address bounced.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - This is not your channel url",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Choose the tabs shown beside your live stream",
+      "title": "Stream Settings"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Sermons"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Check accessibility",
       "buttonTipIssues": "{count} accessibility issues to review",
       "close": "Close",
+      "contrastLow": "Text {fg} on background {bg} has a {ratio}:1 contrast ratio, below the 4.5:1 minimum.",
+      "contrastLowHeading": "Heading color {fg} on background {bg} has a {ratio}:1 contrast ratio, below the 4.5:1 minimum.",
+      "emptyButtonText": "This button links to {url} but has no text label.",
+      "emptyCardText": "This card links to {url} but has no title or text.",
+      "emptyLinkAnchor": "A link has no readable text. Add text so its purpose is clear.",
       "errorLabel": "Error",
+      "headingMultipleH1": "This page has more than one H1 heading. Use a single H1 as the page title.",
+      "headingNoH1": "This page has no H1 heading. Add one top-level heading as the page title.",
+      "headingSkipped": "Heading level jumps from H{from} to H{to}. Increase heading levels one at a time.",
       "highlight": "Show in page",
+      "missingAltGallery": "Gallery image {n} is missing alt text.",
+      "missingAltImage": "Image is missing alt text. Add a description so screen readers can convey it.",
       "noIssues": "No accessibility issues found",
       "noIssuesDetail": "Images have alt text, colors meet contrast minimums, and headings are in order.",
       "pageLevel": "Whole page",
@@ -5341,6 +5358,23 @@
       "tags": "Tags",
       "tagsHelper": "Comma-separated",
       "title": "Title"
+    },
+    "buttonLinkEdit": {
+      "alignCenter": "Center",
+      "alignDefault": "Default",
+      "alignLeft": "Left",
+      "alignRight": "Right",
+      "alignment": "Alignment",
+      "chooseIcon": "Choose icon",
+      "noIcon": "No icon",
+      "secondButton": "Second button (optional)",
+      "secondButtonHint": "Shown beside the first button, with the same color and shape.",
+      "shape": "Shape",
+      "shapeDefault": "Theme default",
+      "shapePill": "Pill",
+      "shapeRounded": "Rounded",
+      "shapeSquare": "Square",
+      "textOnly": "Text only"
     },
     "calendarElementEdit": {
       "curatedCalendar": "Curated Calendar",
@@ -5583,13 +5617,13 @@
       "whiteSpace": "White Space"
     },
     "elementEdit": {
+      "cssClass": "CSS class",
+      "cssClassHint": "Space-separated class names you can style in Custom CSS.",
       "enableLightbox": "Enable Lightbox",
+      "groupAdvanced": "Advanced",
       "groupAnimation": "Animation",
       "groupContent": "Content",
-      "groupStyle": "Style",
-      "groupAdvanced": "Advanced",
-      "cssClass": "CSS class",
-      "cssClassHint": "Space-separated class names you can style in Custom CSS."
+      "groupStyle": "Style"
     },
     "elementSelection": {
       "moveDown": "Move down",
@@ -6015,6 +6049,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Make all columns the same width",
+      "fifths": "Fifths",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6039,9 +6075,7 @@
       "thirds": "Thirds",
       "totalInvalid": "Total: {total}/12",
       "totalValid": "Total: 12/12",
-      "width": "Width",
-      "fifths": "Fifths",
-      "equalColumns": "Make all columns the same width"
+      "width": "Width"
     },
     "rowMobileOrder": {
       "customizeOrder": "Customize Mobile Order",
@@ -6081,12 +6115,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Convert To Block",
       "convertToBlockPrompt": "Are you sure you wish to copy this section and all of it's contents to a block?",
+      "cssClass": "CSS class",
+      "dividerAccentColor": "Accent line color",
       "dividerBottom": "Bottom Divider",
       "dividerColor": "Color",
       "dividerFlip": "Flip Horizontally",
       "dividerHeight": "Height",
       "dividerNone": "None",
       "dividerShape": "Shape",
+      "dividerStyle": "Style",
+      "dividerStyleFill": "Filled shape",
+      "dividerStyleLines": "Lines",
       "dividerTop": "Top Divider",
       "divider_curve": "Curve",
       "divider_peaks": "Peaks",
@@ -6098,12 +6137,7 @@
       "duplicate": "Duplicate",
       "duplicateSection": "Duplicate Section",
       "id": "ID",
-      "saveError": "Could not save this section. Please try again.",
-      "cssClass": "CSS class",
-      "dividerStyle": "Style",
-      "dividerStyleFill": "Filled shape",
-      "dividerStyleLines": "Lines",
-      "dividerAccentColor": "Accent line color"
+      "saveError": "Could not save this section. Please try again."
     },
     "sectionTemplates": {
       "aboutSplit": "About Us",
@@ -6411,23 +6445,6 @@
       "scaleDesc": "Multiplier for each heading level (default: 1.25)",
       "smallText": "Small Text - {size}: Supporting text and captions",
       "typographyScale": "Typography Scale"
-    },
-    "buttonLinkEdit": {
-      "chooseIcon": "Choose icon",
-      "noIcon": "No icon",
-      "textOnly": "Text only",
-      "shape": "Shape",
-      "shapeDefault": "Theme default",
-      "shapeSquare": "Square",
-      "shapeRounded": "Rounded",
-      "shapePill": "Pill",
-      "alignment": "Alignment",
-      "alignDefault": "Default",
-      "alignLeft": "Left",
-      "alignCenter": "Center",
-      "alignRight": "Right",
-      "secondButton": "Second button (optional)",
-      "secondButtonHint": "Shown beside the first button, with the same color and shape."
     }
   },
   "songs": {

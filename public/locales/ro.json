@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Oricare"
     },
+    "retry": "Reîncearcă",
     "right": "Dreapta",
     "save": "Salvează",
     "saveChanges": "Salvează modificările",
@@ -1714,6 +1715,7 @@
       "allYears": "Toți anii",
       "assignServiceTimeHint": "Alocați acest grup unei ore de serviciu din Persoane → Prezență → Configurare.",
       "attFor": "Prezența pentru",
+      "attendanceLoadFailed": "Prezența nu a putut fi încărcată.",
       "attendanceSaveFailed": "Prezența nu a putut fi salvată. Încercați din nou.",
       "attendanceSaved": "Prezența a fost salvată.",
       "new": "Nouă",
@@ -2577,6 +2579,7 @@
       "allTasks": "Toate sarcinile",
       "allYears": "Toți anii",
       "attendanceSummary": "{count} din ultimele {weeks} săptămâni",
+      "backTo": "Înapoi la {name}",
       "cancelled": "Anulată",
       "email": "E-mail",
       "emailBounced": "Ultimul e-mail trimis la această adresă a fost returnat.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Aceasta nu este adresa canalului",
       "youtubeId": "ID YouTube"
     },
+    "streamSettings": {
+      "subtitle": "Alegeți filele afișate lângă transmisiunea live",
+      "title": "Setările transmisiunii"
+    },
     "subtitle": "Gestionați biblioteca de predici și transmisiunile live",
     "title": "Predici"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Verifică accesibilitatea",
       "buttonTipIssues": "{count} probleme de accesibilitate de verificat",
       "close": "Închide",
+      "contrastLow": "Textul {fg} pe fundalul {bg} are un raport de contrast de {ratio}:1, sub minimul de 4.5:1.",
+      "contrastLowHeading": "Culoarea titlului {fg} pe fundalul {bg} are un raport de contrast de {ratio}:1, sub minimul de 4.5:1.",
+      "emptyButtonText": "Acest buton duce la {url}, dar nu are etichetă text.",
+      "emptyCardText": "Acest card duce la {url}, dar nu are titlu sau text.",
+      "emptyLinkAnchor": "Un link nu are text lizibil. Adăugați text pentru ca scopul lui să fie clar.",
       "errorLabel": "Eroare",
+      "headingMultipleH1": "Această pagină are mai mult de un titlu H1. Folosiți un singur H1 ca titlu al paginii.",
+      "headingNoH1": "Această pagină nu are un titlu H1. Adăugați un titlu de nivel superior ca titlu al paginii.",
+      "headingSkipped": "Nivelul titlului sare de la H{from} la H{to}. Creșteți nivelurile titlurilor pe rând, câte unul.",
       "highlight": "Arată în pagină",
+      "missingAltGallery": "Imaginii {n} din galerie îi lipsește textul alternativ.",
+      "missingAltImage": "Imaginii îi lipsește textul alternativ. Adăugați o descriere pentru ca cititoarele de ecran să o poată reda.",
       "noIssues": "Nu s-au găsit probleme de accesibilitate",
       "noIssuesDetail": "Imaginile au text alternativ, culorile respectă contrastul minim, iar titlurile sunt în ordine.",
       "pageLevel": "Toată pagina",

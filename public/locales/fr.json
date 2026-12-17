@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "N'importe"
     },
+    "retry": "Réessayer",
     "right": "Droite",
     "save": "Enregistrer",
     "saveChanges": "Enregistrer les modifications",
@@ -1714,6 +1715,7 @@
       "allYears": "Toutes les années",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Présence pour",
+      "attendanceLoadFailed": "Impossible de charger les présences.",
       "attendanceSaveFailed": "Impossible d'enregistrer les présences. Veuillez réessayer.",
       "attendanceSaved": "Présences enregistrées.",
       "new": "Nouveau",
@@ -2577,6 +2579,7 @@
       "allTasks": "Toutes les tâches",
       "allYears": "Toutes les années",
       "attendanceSummary": "{count} des {weeks} dernières semaines",
+      "backTo": "Retour à {name}",
       "cancelled": "Annulé",
       "email": "Email",
       "emailBounced": "Le dernier e-mail envoyé à cette adresse a été rejeté.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Ce n'est pas l'URL de votre chaîne",
       "youtubeId": "ID YouTube"
     },
+    "streamSettings": {
+      "subtitle": "Choisissez les onglets affichés à côté de votre diffusion en direct",
+      "title": "Paramètres de diffusion"
+    },
     "subtitle": "Gérer votre bibliothèque de sermons et diffusions en direct",
     "title": "Sermons"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Vérifier l'accessibilité",
       "buttonTipIssues": "{count} problèmes d'accessibilité à examiner",
       "close": "Fermer",
+      "contrastLow": "Le texte {fg} sur l'arrière-plan {bg} a un rapport de contraste de {ratio}:1, inférieur au minimum de 4.5:1.",
+      "contrastLowHeading": "La couleur de titre {fg} sur l'arrière-plan {bg} a un rapport de contraste de {ratio}:1, inférieur au minimum de 4.5:1.",
+      "emptyButtonText": "Ce bouton renvoie vers {url}, mais n'a pas de libellé.",
+      "emptyCardText": "Cette carte renvoie vers {url}, mais n'a ni titre ni texte.",
+      "emptyLinkAnchor": "Un lien n'a pas de texte lisible. Ajoutez du texte pour que son objectif soit clair.",
       "errorLabel": "Erreur",
+      "headingMultipleH1": "Cette page a plus d'un titre H1. Utilisez un seul H1 comme titre de la page.",
+      "headingNoH1": "Cette page n'a pas de titre H1. Ajoutez un titre de premier niveau comme titre de la page.",
+      "headingSkipped": "Le niveau de titre passe de H{from} à H{to}. Augmentez les niveaux de titre un par un.",
       "highlight": "Afficher sur la page",
+      "missingAltGallery": "L'image {n} de la galerie n'a pas de texte alternatif.",
+      "missingAltImage": "L'image n'a pas de texte alternatif. Ajoutez une description pour que les lecteurs d'écran puissent la restituer.",
       "noIssues": "Aucun problème d'accessibilité trouvé",
       "noIssuesDetail": "Les images ont un texte alternatif, les couleurs respectent les contrastes minimums et les titres sont dans l'ordre.",
       "pageLevel": "Page entière",

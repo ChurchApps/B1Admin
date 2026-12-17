@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "Újra",
     "right": "Right",
     "save": "Save",
     "saveChanges": "Save Changes",
@@ -1714,6 +1715,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "A jelenlétet nem sikerült betölteni.",
       "attendanceSaveFailed": "A jelenlétet nem sikerült menteni. Kérjük, próbálja újra.",
       "attendanceSaved": "Jelenlét mentve.",
       "new": "New",
@@ -2577,6 +2579,7 @@
       "allTasks": "Összes feladat",
       "allYears": "Minden év",
       "attendanceSummary": "Az elmúlt {weeks} hétből {count}",
+      "backTo": "Vissza ide: {name}",
       "cancelled": "Visszavonva",
       "email": "E-mail",
       "emailBounced": "Az erre a címre küldött legutóbbi e-mail visszapattant.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Ez nem a csatorna URL-je",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Válassza ki az élő közvetítés mellett megjelenő lapokat",
+      "title": "Közvetítés beállításai"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Sermons"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Akadálymentesség ellenőrzése",
       "buttonTipIssues": "{count} akadálymentességi probléma az áttekintéshez",
       "close": "Bezárás",
+      "contrastLow": "A(z) {fg} szöveg kontrasztaránya a(z) {bg} háttéren {ratio}:1, ami a 4.5:1 minimum alatt van.",
+      "contrastLowHeading": "A(z) {fg} címsorszín kontrasztaránya a(z) {bg} háttéren {ratio}:1, ami a 4.5:1 minimum alatt van.",
+      "emptyButtonText": "Ez a gomb ide hivatkozik: {url}, de nincs szöveges felirata.",
+      "emptyCardText": "Ez a kártya ide hivatkozik: {url}, de nincs címe vagy szövege.",
+      "emptyLinkAnchor": "Az egyik hivatkozásnak nincs olvasható szövege. Adjon hozzá szöveget, hogy egyértelmű legyen a célja.",
       "errorLabel": "Hiba",
+      "headingMultipleH1": "Ezen az oldalon egynél több H1 címsor van. Egyetlen H1 címsort használjon az oldal címeként.",
+      "headingNoH1": "Ezen az oldalon nincs H1 címsor. Adjon hozzá egy legfelső szintű címsort az oldal címeként.",
+      "headingSkipped": "A címsorszint H{from} szintről H{to} szintre ugrik. A címsorszinteket egyesével növelje.",
       "highlight": "Megjelenítés az oldalon",
+      "missingAltGallery": "A galéria {n}. képének nincs alternatív szövege.",
+      "missingAltImage": "A képnek nincs alternatív szövege. Adjon meg leírást, hogy a képernyőolvasók fel tudják olvasni.",
       "noIssues": "Nem található akadálymentességi probléma",
       "noIssuesDetail": "A képeknek van alternatív szövege, a színek megfelelnek a kontrasztminimumnak, és a címsorok sorrendje helyes.",
       "pageLevel": "Teljes oldal",
