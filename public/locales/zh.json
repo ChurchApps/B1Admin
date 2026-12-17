@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "任何"
     },
+    "retry": "重试",
     "right": "右",
     "save": "保存",
     "saveChanges": "保存更改",
@@ -1714,6 +1715,7 @@
       "allYears": "所有年份",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "出席",
+      "attendanceLoadFailed": "无法加载出勤记录。",
       "attendanceSaveFailed": "无法保存出勤记录。请重试。",
       "attendanceSaved": "出勤记录已保存。",
       "new": "新建",
@@ -2577,6 +2579,7 @@
       "allTasks": "所有任务",
       "allYears": "所有年份",
       "attendanceSummary": "最近 {weeks} 周中出席 {count} 周",
+      "backTo": "返回{name}",
       "cancelled": "已取消",
       "email": "邮件",
       "emailBounced": "最近一封发往此地址的电子邮件被退回。",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - 这不是您的频道 URL",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "选择在直播旁边显示的标签页",
+      "title": "直播设置"
+    },
     "subtitle": "管理您的讲道库和直播",
     "title": "讲道"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "检查无障碍功能",
       "buttonTipIssues": "{count} 个需要查看的无障碍问题",
       "close": "关闭",
+      "contrastLow": "背景 {bg} 上的文本 {fg} 对比度为 {ratio}:1，低于 4.5:1 的最低要求。",
+      "contrastLowHeading": "背景 {bg} 上的标题颜色 {fg} 对比度为 {ratio}:1，低于 4.5:1 的最低要求。",
+      "emptyButtonText": "此按钮链接到 {url}，但没有文本标签。",
+      "emptyCardText": "此卡片链接到 {url}，但没有标题或文本。",
+      "emptyLinkAnchor": "有一个链接没有可读文本。请添加文本，使其用途清晰明了。",
       "errorLabel": "错误",
+      "headingMultipleH1": "此页面有多个 H1 标题。请只使用一个 H1 作为页面标题。",
+      "headingNoH1": "此页面没有 H1 标题。请添加一个顶级标题作为页面标题。",
+      "headingSkipped": "标题级别从 H{from} 跳到 H{to}。请逐级增加标题级别。",
       "highlight": "在页面中显示",
+      "missingAltGallery": "图库图片 {n} 缺少替代文本。",
+      "missingAltImage": "图片缺少替代文本。请添加描述，以便屏幕阅读器能够传达图片内容。",
       "noIssues": "未发现无障碍问题",
       "noIssuesDetail": "图片有替代文本，颜色符合最低对比度要求，标题顺序正确。",
       "pageLevel": "整个页面",

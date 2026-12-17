@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Qualunque"
     },
+    "retry": "Riprova",
     "right": "Destra",
     "save": "Salva",
     "saveChanges": "Salva modifiche",
@@ -1714,6 +1715,7 @@
       "allYears": "Tutti gli anni",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Partecipazione per",
+      "attendanceLoadFailed": "Impossibile caricare le presenze.",
       "attendanceSaveFailed": "Impossibile salvare le presenze. Riprova.",
       "attendanceSaved": "Presenze salvate.",
       "new": "Nuovo",
@@ -2577,6 +2579,7 @@
       "allTasks": "Tutte le attività",
       "allYears": "Tutti gli anni",
       "attendanceSummary": "{count} delle ultime {weeks} settimane",
+      "backTo": "Torna a {name}",
       "cancelled": "Annullato",
       "email": "Email",
       "emailBounced": "L'ultima email a questo indirizzo è stata respinta.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Questo non è l'URL del tuo canale",
       "youtubeId": "ID YouTube"
     },
+    "streamSettings": {
+      "subtitle": "Scegli le schede mostrate accanto alla tua diretta streaming",
+      "title": "Impostazioni dello streaming"
+    },
     "subtitle": "Gestisci la tua libreria di sermoni e le dirette streaming",
     "title": "Sermoni"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Controlla accessibilità",
       "buttonTipIssues": "{count} problemi di accessibilità da rivedere",
       "close": "Chiudi",
+      "contrastLow": "Il testo {fg} sullo sfondo {bg} ha un rapporto di contrasto di {ratio}:1, inferiore al minimo di 4.5:1.",
+      "contrastLowHeading": "Il colore del titolo {fg} sullo sfondo {bg} ha un rapporto di contrasto di {ratio}:1, inferiore al minimo di 4.5:1.",
+      "emptyButtonText": "Questo pulsante rimanda a {url} ma non ha un'etichetta di testo.",
+      "emptyCardText": "Questa scheda rimanda a {url} ma non ha né titolo né testo.",
+      "emptyLinkAnchor": "Un link non ha testo leggibile. Aggiungi del testo in modo che il suo scopo sia chiaro.",
       "errorLabel": "Errore",
+      "headingMultipleH1": "Questa pagina ha più di un titolo H1. Usa un solo H1 come titolo della pagina.",
+      "headingNoH1": "Questa pagina non ha un titolo H1. Aggiungi un titolo di primo livello come titolo della pagina.",
+      "headingSkipped": "Il livello del titolo passa da H{from} a H{to}. Aumenta i livelli dei titoli uno alla volta.",
       "highlight": "Mostra nella pagina",
+      "missingAltGallery": "All'immagine {n} della galleria manca il testo alternativo.",
+      "missingAltImage": "All'immagine manca il testo alternativo. Aggiungi una descrizione in modo che gli screen reader possano comunicarla.",
       "noIssues": "Nessun problema di accessibilità trovato",
       "noIssuesDetail": "Le immagini hanno testo alternativo, i colori rispettano i contrasti minimi e i titoli sono in ordine.",
       "pageLevel": "Intera pagina",

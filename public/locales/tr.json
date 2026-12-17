@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "Tekrar dene",
     "right": "Right",
     "save": "Kaydet",
     "saveChanges": "Değişiklikleri Kaydet",
@@ -1714,6 +1715,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "Katılım yüklenemedi.",
       "attendanceSaveFailed": "Katılım kaydedilemedi. Lütfen tekrar deneyin.",
       "attendanceSaved": "Katılım kaydedildi.",
       "new": "New",
@@ -2577,6 +2579,7 @@
       "allTasks": "Tüm görevler",
       "allYears": "Tüm yıllar",
       "attendanceSummary": "Son {weeks} haftanın {count} haftası",
+      "backTo": "{name} sayfasına dön",
       "cancelled": "İptal edildi",
       "email": "E-posta",
       "emailBounced": "Bu adrese gönderilen son e-posta geri döndü.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Bu kanal URL'niz değildir",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Canlı yayınınızın yanında gösterilecek sekmeleri seçin",
+      "title": "Yayın Ayarları"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Vaazlar"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Erişilebilirliği kontrol et",
       "buttonTipIssues": "İncelenecek {count} erişilebilirlik sorunu",
       "close": "Kapat",
+      "contrastLow": "{bg} arka planı üzerindeki {fg} metninin kontrast oranı {ratio}:1; bu, 4.5:1 olan minimum değerin altında.",
+      "contrastLowHeading": "{bg} arka planı üzerindeki {fg} başlık renginin kontrast oranı {ratio}:1; bu, 4.5:1 olan minimum değerin altında.",
+      "emptyButtonText": "Bu düğme {url} adresine bağlanıyor ancak metin etiketi yok.",
+      "emptyCardText": "Bu kart {url} adresine bağlanıyor ancak başlığı veya metni yok.",
+      "emptyLinkAnchor": "Bir bağlantının okunabilir metni yok. Amacının anlaşılması için metin ekleyin.",
       "errorLabel": "Hata",
+      "headingMultipleH1": "Bu sayfada birden fazla H1 başlığı var. Sayfa başlığı olarak tek bir H1 kullanın.",
+      "headingNoH1": "Bu sayfada H1 başlığı yok. Sayfa başlığı olarak en üst düzeyde bir başlık ekleyin.",
+      "headingSkipped": "Başlık düzeyi H{from} düzeyinden H{to} düzeyine atlıyor. Başlık düzeylerini birer birer artırın.",
       "highlight": "Sayfada göster",
+      "missingAltGallery": "Galerideki {n} numaralı görselde alternatif metin yok.",
+      "missingAltImage": "Görselde alternatif metin yok. Ekran okuyucuların aktarabilmesi için bir açıklama ekleyin.",
       "noIssues": "Erişilebilirlik sorunu bulunamadı",
       "noIssuesDetail": "Görsellerde alt metin var, renkler kontrast minimumlarını karşılıyor ve başlıklar doğru sırada.",
       "pageLevel": "Tüm sayfa",

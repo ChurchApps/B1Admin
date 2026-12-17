@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "कोई"
     },
+    "retry": "पुनः प्रयास करें",
     "right": "दाएं",
     "save": "सहेजें",
     "saveChanges": "परिवर्तन सहेजें",
@@ -1714,6 +1715,7 @@
       "allYears": "सभी वर्ष",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "के लिए उपस्थिति",
+      "attendanceLoadFailed": "उपस्थिति लोड नहीं की जा सकी।",
       "attendanceSaveFailed": "उपस्थिति सहेजी नहीं जा सकी। कृपया पुनः प्रयास करें।",
       "attendanceSaved": "उपस्थिति सहेजी गई।",
       "new": "नया",
@@ -2577,6 +2579,7 @@
       "allTasks": "सभी कार्य",
       "allYears": "सभी वर्ष",
       "attendanceSummary": "पिछले {weeks} सप्ताहों में से {count}",
+      "backTo": "{name} पर वापस जाएं",
       "cancelled": "रद्द",
       "email": "ईमेल",
       "emailBounced": "इस पते पर भेजा गया पिछला ईमेल बाउंस हो गया।",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - यह आपका चैनल URL नहीं है",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "अपने लाइव स्ट्रीम के बगल में दिखाए जाने वाले टैब चुनें",
+      "title": "स्ट्रीम सेटिंग्स"
+    },
     "subtitle": "अपने उपदेश पुस्तकालय और लाइव स्ट्रीम प्रबंधित करें",
     "title": "उपदेश"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "एक्सेसिबिलिटी जांचें",
       "buttonTipIssues": "समीक्षा के लिए {count} एक्सेसिबिलिटी समस्याएं",
       "close": "बंद करें",
+      "contrastLow": "पृष्ठभूमि {bg} पर टेक्स्ट {fg} का कंट्रास्ट अनुपात {ratio}:1 है, जो न्यूनतम 4.5:1 से कम है।",
+      "contrastLowHeading": "पृष्ठभूमि {bg} पर शीर्षक के रंग {fg} का कंट्रास्ट अनुपात {ratio}:1 है, जो न्यूनतम 4.5:1 से कम है।",
+      "emptyButtonText": "यह बटन {url} से लिंक है, लेकिन इस पर कोई टेक्स्ट नहीं है।",
+      "emptyCardText": "यह कार्ड {url} से लिंक है, लेकिन इसमें कोई शीर्षक या टेक्स्ट नहीं है।",
+      "emptyLinkAnchor": "एक लिंक में पढ़ने योग्य टेक्स्ट नहीं है। टेक्स्ट जोड़ें ताकि उसका उद्देश्य स्पष्ट हो।",
       "errorLabel": "त्रुटि",
+      "headingMultipleH1": "इस पेज पर एक से अधिक H1 शीर्षक हैं। पेज के शीर्षक के रूप में केवल एक H1 का उपयोग करें।",
+      "headingNoH1": "इस पेज पर कोई H1 शीर्षक नहीं है। पेज के शीर्षक के रूप में एक शीर्ष-स्तरीय शीर्षक जोड़ें।",
+      "headingSkipped": "शीर्षक स्तर H{from} से सीधे H{to} पर चला जाता है। शीर्षक स्तर एक-एक करके बढ़ाएँ।",
       "highlight": "पृष्ठ में दिखाएं",
+      "missingAltGallery": "गैलरी की छवि {n} में alt टेक्स्ट नहीं है।",
+      "missingAltImage": "छवि में alt टेक्स्ट नहीं है। विवरण जोड़ें ताकि स्क्रीन रीडर इसे बता सकें।",
       "noIssues": "कोई एक्सेसिबिलिटी समस्या नहीं मिली",
       "noIssuesDetail": "छवियों में alt टेक्स्ट है, रंग न्यूनतम कंट्रास्ट को पूरा करते हैं, और शीर्षक सही क्रम में हैं।",
       "pageLevel": "संपूर्ण पृष्ठ",

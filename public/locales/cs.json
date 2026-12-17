@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Jakýkoli"
     },
+    "retry": "Zkusit znovu",
     "right": "Vpravo",
     "save": "Uložit",
     "saveChanges": "Uložit změny",
@@ -1714,6 +1715,7 @@
       "allYears": "Všechny roky",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Docházka za",
+      "attendanceLoadFailed": "Docházku se nepodařilo načíst.",
       "attendanceSaveFailed": "Docházku se nepodařilo uložit. Zkuste to prosím znovu.",
       "attendanceSaved": "Docházka byla uložena.",
       "new": "Nový",
@@ -2577,6 +2579,7 @@
       "allTasks": "Všechny úkoly",
       "allYears": "Všechny roky",
       "attendanceSummary": "{count} z posledních {weeks} týdnů",
+      "backTo": "Zpět na {name}",
       "cancelled": "Zrušeno",
       "email": "E-mail",
       "emailBounced": "Poslední e-mail na tuto adresu se vrátil.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Toto není URL vašeho kanálu",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Vyberte karty zobrazené vedle živého vysílání",
+      "title": "Nastavení vysílání"
+    },
     "subtitle": "Spravujte svou knihovnu kázání a živé přenosy",
     "title": "Kázání"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Zkontrolovat přístupnost",
       "buttonTipIssues": "{count} problémů s přístupností ke kontrole",
       "close": "Zavřít",
+      "contrastLow": "Text {fg} na pozadí {bg} má kontrastní poměr {ratio}:1, což je méně než minimum 4.5:1.",
+      "contrastLowHeading": "Barva nadpisu {fg} na pozadí {bg} má kontrastní poměr {ratio}:1, což je méně než minimum 4.5:1.",
+      "emptyButtonText": "Toto tlačítko odkazuje na {url}, ale nemá žádný textový popisek.",
+      "emptyCardText": "Tato karta odkazuje na {url}, ale nemá žádný nadpis ani text.",
+      "emptyLinkAnchor": "Odkaz nemá žádný čitelný text. Přidejte text, aby byl jeho účel jasný.",
       "errorLabel": "Chyba",
+      "headingMultipleH1": "Tato stránka má více než jeden nadpis H1. Použijte jako název stránky jediný H1.",
+      "headingNoH1": "Tato stránka nemá žádný nadpis H1. Přidejte jeden nadpis nejvyšší úrovně jako název stránky.",
+      "headingSkipped": "Úroveň nadpisu přeskakuje z H{from} na H{to}. Zvyšujte úrovně nadpisů postupně po jedné.",
       "highlight": "Zobrazit na stránce",
+      "missingAltGallery": "Obrázku galerie č. {n} chybí alternativní text.",
+      "missingAltImage": "Obrázku chybí alternativní text. Přidejte popis, aby jej čtečky obrazovky mohly předat.",
       "noIssues": "Nebyly nalezeny žádné problémy s přístupností",
       "noIssuesDetail": "Obrázky mají alternativní text, barvy splňují minimální kontrast a nadpisy jsou v pořádku.",
       "pageLevel": "Celá stránka",
