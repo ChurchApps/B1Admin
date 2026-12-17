@@ -4319,6 +4319,7 @@
       "title": "Background Jobs"
     },
     "migrationsTab": {
+      "sqlite": "SQLite databases are upgraded automatically when the server opens them. No manual migration is required.",
       "applied": "Applied",
       "baseline": "Record as Already Applied",
       "baselineConfirm": "Record {count} {module} migration(s) as already applied on {environment}? Nothing is run; this only writes the migration history so the remaining ones can be run.",

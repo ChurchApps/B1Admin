@@ -63,7 +63,7 @@ function Details({ data }: { data: Results }) {
     { label: "First recorded visit", rows: first, hint: "No earlier visit on file" },
     { label: "Came back", rows: returned, hint: first.length ? Math.round(100 * returned.length / first.length) + "% of first visitors returned by period end" : "No first visits" },
     { label: "Absent this period", rows: prior.filter(p => !p.days), hint: "Attended the previous period" },
-    ...(data.hasServing ? [{ label: "Volunteers", rows: people.filter(p => p.volunteer), hint: "Accepted at least one assignment" }] : [])
+    ...(data.hasServing ? [{ label: "Volunteers", rows: people.filter(p => p.volunteer), hint: "Accepted an assignment in a non-confidential ministry" }] : [])
   ];
   const rows = (cards.find(c => c.label === filter)?.rows || []).filter(p => p.name.toLowerCase().includes(search.trim().toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
   const peak = Math.max(1, ...weeks.map(w => w.count));
