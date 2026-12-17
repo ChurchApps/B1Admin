@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "Bandyti dar kartą",
     "right": "Right",
     "save": "Išsaugoti",
     "saveChanges": "Save Changes",
@@ -1714,6 +1715,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "Nepavyko įkelti lankomumo.",
       "attendanceSaveFailed": "Nepavyko išsaugoti lankomumo. Bandykite dar kartą.",
       "attendanceSaved": "Lankomumas išsaugotas.",
       "new": "New",
@@ -2577,6 +2579,7 @@
       "allTasks": "Visos užduotys",
       "allYears": "Visi metai",
       "attendanceSummary": "{count} iš paskutinių {weeks} sav.",
+      "backTo": "Atgal į {name}",
       "cancelled": "Atšaukta",
       "email": "El. paštas",
       "emailBounced": "Paskutinis el. laiškas šiuo adresu buvo atmestas.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Tai nėra jūsų kanalo URL",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Pasirinkite skirtukus, rodomus šalia tiesioginės transliacijos",
+      "title": "Transliacijos nustatymai"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Sermons"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Tikrinti prieinamumą",
       "buttonTipIssues": "{count} prieinamumo problemos, kurias reikia peržiūrėti",
       "close": "Uždaryti",
+      "contrastLow": "Teksto {fg} kontrasto santykis fone {bg} yra {ratio}:1, mažesnis už minimalų 4.5:1.",
+      "contrastLowHeading": "Antraštės spalvos {fg} kontrasto santykis fone {bg} yra {ratio}:1, mažesnis už minimalų 4.5:1.",
+      "emptyButtonText": "Šis mygtukas nukreipia į {url}, bet neturi teksto etiketės.",
+      "emptyCardText": "Ši kortelė nukreipia į {url}, bet neturi nei pavadinimo, nei teksto.",
+      "emptyLinkAnchor": "Nuoroda neturi skaitomo teksto. Pridėkite tekstą, kad jos paskirtis būtų aiški.",
       "errorLabel": "Klaida",
+      "headingMultipleH1": "Šiame puslapyje yra daugiau nei viena H1 antraštė. Puslapio pavadinimui naudokite vieną H1.",
+      "headingNoH1": "Šiame puslapyje nėra H1 antraštės. Pridėkite vieną aukščiausio lygio antraštę kaip puslapio pavadinimą.",
+      "headingSkipped": "Antraštės lygis peršoka iš H{from} į H{to}. Antraščių lygius didinkite po vieną.",
       "highlight": "Rodyti puslapyje",
+      "missingAltGallery": "Galerijos vaizdui {n} trūksta alternatyvaus teksto.",
+      "missingAltImage": "Vaizdui trūksta alternatyvaus teksto. Pridėkite aprašymą, kad ekrano skaitytuvai galėtų jį perteikti.",
       "noIssues": "Prieinamumo problemų nerasta",
       "noIssuesDetail": "Vaizdai turi alt tekstą, spalvos atitinka minimalų kontrastą, o antraštės išdėstytos teisinga tvarka.",
       "pageLevel": "Visas puslapis",

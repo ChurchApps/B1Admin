@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Elk"
     },
+    "retry": "Opnieuw proberen",
     "right": "Rechts",
     "save": "Opslaan",
     "saveChanges": "Wijzigingen opslaan",
@@ -1714,6 +1715,7 @@
       "allYears": "Alle jaren",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Aanwezigheid voor",
+      "attendanceLoadFailed": "Kon de aanwezigheid niet laden.",
       "attendanceSaveFailed": "De aanwezigheid kon niet worden opgeslagen. Probeer het opnieuw.",
       "attendanceSaved": "Aanwezigheid opgeslagen.",
       "new": "Nieuw",
@@ -2577,6 +2579,7 @@
       "allTasks": "Alle taken",
       "allYears": "Alle jaren",
       "attendanceSummary": "{count} van de laatste {weeks} weken",
+      "backTo": "Terug naar {name}",
       "cancelled": "Geannuleerd",
       "email": "E-mail",
       "emailBounced": "De laatste e-mail naar dit adres kon niet worden afgeleverd.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Dit is niet je kanaal-URL",
       "youtubeId": "YouTube-ID"
     },
+    "streamSettings": {
+      "subtitle": "Kies de tabbladen die naast uw livestream worden getoond",
+      "title": "Streaminstellingen"
+    },
     "subtitle": "Beheer uw prekenbibliotheek en livestreams",
     "title": "Preken"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Toegankelijkheid controleren",
       "buttonTipIssues": "{count} toegankelijkheidsproblemen om te bekijken",
       "close": "Sluiten",
+      "contrastLow": "Tekst {fg} op achtergrond {bg} heeft een contrastverhouding van {ratio}:1, onder het minimum van 4.5:1.",
+      "contrastLowHeading": "Kopkleur {fg} op achtergrond {bg} heeft een contrastverhouding van {ratio}:1, onder het minimum van 4.5:1.",
+      "emptyButtonText": "Deze knop linkt naar {url} maar heeft geen tekstlabel.",
+      "emptyCardText": "Deze kaart linkt naar {url} maar heeft geen titel of tekst.",
+      "emptyLinkAnchor": "Een link heeft geen leesbare tekst. Voeg tekst toe zodat het doel duidelijk is.",
       "errorLabel": "Fout",
+      "headingMultipleH1": "Deze pagina heeft meer dan één H1-kop. Gebruik één H1 als paginatitel.",
+      "headingNoH1": "Deze pagina heeft geen H1-kop. Voeg één kop van het hoogste niveau toe als paginatitel.",
+      "headingSkipped": "Het kopniveau springt van H{from} naar H{to}. Verhoog kopniveaus één voor één.",
       "highlight": "Tonen in pagina",
+      "missingAltGallery": "Galerijafbeelding {n} heeft geen alt-tekst.",
+      "missingAltImage": "De afbeelding heeft geen alt-tekst. Voeg een beschrijving toe zodat schermlezers deze kunnen overbrengen.",
       "noIssues": "Geen toegankelijkheidsproblemen gevonden",
       "noIssuesDetail": "Afbeeldingen hebben alt-tekst, kleuren voldoen aan de contrastminimums en koppen staan in de juiste volgorde.",
       "pageLevel": "Hele pagina",

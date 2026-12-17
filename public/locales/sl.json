@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Katero koli"
     },
+    "retry": "Poskusi znova",
     "right": "Desno",
     "save": "Shrani",
     "saveChanges": "Shrani spremembe",
@@ -1714,6 +1715,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "Prisotnosti ni bilo mogoče naložiti.",
       "attendanceSaveFailed": "Prisotnosti ni bilo mogoče shraniti. Poskusite znova.",
       "attendanceSaved": "Prisotnost shranjena.",
       "new": "New",
@@ -2577,6 +2579,7 @@
       "allTasks": "Vse naloge",
       "allYears": "Vsa leta",
       "attendanceSummary": "{count} od zadnjih {weeks} tednov",
+      "backTo": "Nazaj na {name}",
       "cancelled": "Preklicano",
       "email": "E-pošta",
       "emailBounced": "Zadnja e-pošta na ta naslov je bila zavrnjena.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - To ni vaš URL kanala",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Izberite zavihke, prikazane ob vašem prenosu v živo",
+      "title": "Nastavitve prenosa"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Pridige"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Preveri dostopnost",
       "buttonTipIssues": "{count} težav z dostopnostjo za pregled",
       "close": "Zapri",
+      "contrastLow": "Besedilo {fg} na ozadju {bg} ima kontrastno razmerje {ratio}:1, kar je pod minimumom 4.5:1.",
+      "contrastLowHeading": "Barva naslova {fg} na ozadju {bg} ima kontrastno razmerje {ratio}:1, kar je pod minimumom 4.5:1.",
+      "emptyButtonText": "Ta gumb vodi na {url}, vendar nima besedilne oznake.",
+      "emptyCardText": "Ta kartica vodi na {url}, vendar nima naslova ali besedila.",
+      "emptyLinkAnchor": "Povezava nima berljivega besedila. Dodajte besedilo, da bo njen namen jasen.",
       "errorLabel": "Napaka",
+      "headingMultipleH1": "Ta stran ima več kot en naslov H1. Za naslov strani uporabite en sam H1.",
+      "headingNoH1": "Ta stran nima naslova H1. Dodajte en naslov najvišje ravni kot naslov strani.",
+      "headingSkipped": "Raven naslova preskoči s H{from} na H{to}. Ravni naslovov povečujte postopoma, po eno naenkrat.",
       "highlight": "Prikaži na strani",
+      "missingAltGallery": "Slika {n} v galeriji nima nadomestnega besedila.",
+      "missingAltImage": "Slika nima nadomestnega besedila. Dodajte opis, da ga bralniki zaslona lahko posredujejo.",
       "noIssues": "Ni najdenih težav z dostopnostjo",
       "noIssuesDetail": "Slike imajo alternativno besedilo, barve ustrezajo minimalnemu kontrastu, naslovi pa so v pravilnem vrstnem redu.",
       "pageLevel": "Cela stran",

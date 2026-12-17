@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "任何"
     },
+    "retry": "重試",
     "right": "右",
     "save": "儲存",
     "saveChanges": "儲存更改",
@@ -1714,6 +1715,7 @@
       "allYears": "所有年份",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "出席",
+      "attendanceLoadFailed": "無法載入出席紀錄。",
       "attendanceSaveFailed": "無法儲存出席紀錄。請再試一次。",
       "attendanceSaved": "出席紀錄已儲存。",
       "new": "新建",
@@ -2577,6 +2579,7 @@
       "allTasks": "所有任務",
       "allYears": "所有年份",
       "attendanceSummary": "最近 {weeks} 週中出席 {count} 週",
+      "backTo": "返回{name}",
       "cancelled": "已取消",
       "email": "電子郵件",
       "emailBounced": "最近一封寄到此地址的電子郵件被退回。",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - 這不是您的頻道 URL",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "選擇在直播旁邊顯示的分頁",
+      "title": "直播設定"
+    },
     "subtitle": "管理您的講道庫和直播",
     "title": "講道"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "檢查無障礙功能",
       "buttonTipIssues": "{count} 個需要檢視的無障礙問題",
       "close": "關閉",
+      "contrastLow": "背景 {bg} 上的文字 {fg} 對比度為 {ratio}:1，低於 4.5:1 的最低要求。",
+      "contrastLowHeading": "背景 {bg} 上的標題顏色 {fg} 對比度為 {ratio}:1，低於 4.5:1 的最低要求。",
+      "emptyButtonText": "此按鈕連結到 {url}，但沒有文字標籤。",
+      "emptyCardText": "此卡片連結到 {url}，但沒有標題或文字。",
+      "emptyLinkAnchor": "有一個連結沒有可讀文字。請新增文字，讓其用途清楚明瞭。",
       "errorLabel": "錯誤",
+      "headingMultipleH1": "此頁面有多個 H1 標題。請只使用一個 H1 作為頁面標題。",
+      "headingNoH1": "此頁面沒有 H1 標題。請新增一個最上層標題作為頁面標題。",
+      "headingSkipped": "標題層級從 H{from} 跳到 H{to}。請逐級增加標題層級。",
       "highlight": "在頁面中顯示",
+      "missingAltGallery": "圖庫圖片 {n} 缺少替代文字。",
+      "missingAltImage": "圖片缺少替代文字。請新增描述，讓螢幕閱讀器能夠傳達圖片內容。",
       "noIssues": "未發現無障礙問題",
       "noIssuesDetail": "圖片有替代文本，顏色符合最低對比度要求，標題順序正確。",
       "pageLevel": "整個頁面",

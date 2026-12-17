@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "Thử lại",
     "right": "Right",
     "save": "Lưu",
     "saveChanges": "Lưu Changes",
@@ -1714,6 +1715,7 @@
       "allYears": "Tất cả Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Tham dự for",
+      "attendanceLoadFailed": "Không thể tải dữ liệu tham dự.",
       "attendanceSaveFailed": "Không thể lưu điểm danh. Vui lòng thử lại.",
       "attendanceSaved": "Đã lưu điểm danh.",
       "new": "Mới",
@@ -2577,6 +2579,7 @@
       "allTasks": "Tất cả nhiệm vụ",
       "allYears": "Tất cả các năm",
       "attendanceSummary": "{count} trong {weeks} tuần qua",
+      "backTo": "Quay lại {name}",
       "cancelled": "Đã hủy",
       "email": "Email",
       "emailBounced": "Email gần nhất gửi đến địa chỉ này bị trả lại.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Đây không phải là URL kênh của bạn",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Chọn các thẻ hiển thị bên cạnh buổi phát trực tiếp của bạn",
+      "title": "Cài đặt phát trực tiếp"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Sermons"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Kiểm tra khả năng truy cập",
       "buttonTipIssues": "{count} vấn đề về khả năng truy cập cần xem xét",
       "close": "Đóng",
+      "contrastLow": "Văn bản {fg} trên nền {bg} có tỷ lệ tương phản {ratio}:1, thấp hơn mức tối thiểu 4.5:1.",
+      "contrastLowHeading": "Màu tiêu đề {fg} trên nền {bg} có tỷ lệ tương phản {ratio}:1, thấp hơn mức tối thiểu 4.5:1.",
+      "emptyButtonText": "Nút này liên kết đến {url} nhưng không có nhãn văn bản.",
+      "emptyCardText": "Thẻ này liên kết đến {url} nhưng không có tiêu đề hoặc văn bản.",
+      "emptyLinkAnchor": "Một liên kết không có văn bản đọc được. Hãy thêm văn bản để làm rõ mục đích của liên kết.",
       "errorLabel": "Lỗi",
+      "headingMultipleH1": "Trang này có nhiều hơn một tiêu đề H1. Hãy dùng một H1 duy nhất làm tiêu đề trang.",
+      "headingNoH1": "Trang này không có tiêu đề H1. Hãy thêm một tiêu đề cấp cao nhất làm tiêu đề trang.",
+      "headingSkipped": "Cấp tiêu đề nhảy từ H{from} sang H{to}. Hãy tăng cấp tiêu đề từng bậc một.",
       "highlight": "Hiển thị trên trang",
+      "missingAltGallery": "Hình ảnh {n} trong thư viện thiếu văn bản thay thế.",
+      "missingAltImage": "Hình ảnh thiếu văn bản thay thế. Hãy thêm mô tả để trình đọc màn hình có thể truyền đạt nội dung.",
       "noIssues": "Không tìm thấy vấn đề về khả năng truy cập",
       "noIssuesDetail": "Hình ảnh có văn bản thay thế, màu sắc đáp ứng mức tương phản tối thiểu và tiêu đề được sắp xếp đúng thứ tự.",
       "pageLevel": "Toàn bộ trang",

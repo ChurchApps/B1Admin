@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Qualquer"
     },
+    "retry": "Tentar novamente",
     "right": "Direita",
     "save": "Salvar",
     "saveChanges": "Salvar alterações",
@@ -1714,6 +1715,7 @@
       "allYears": "Todos os anos",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Presença para",
+      "attendanceLoadFailed": "Não foi possível carregar a presença.",
       "attendanceSaveFailed": "Não foi possível salvar a presença. Tente novamente.",
       "attendanceSaved": "Presença salva.",
       "new": "Novo",
@@ -2577,6 +2579,7 @@
       "allTasks": "Todas as tarefas",
       "allYears": "Todos os anos",
       "attendanceSummary": "{count} das últimas {weeks} semanas",
+      "backTo": "Voltar para {name}",
       "cancelled": "Cancelado",
       "email": "Email",
       "emailBounced": "O último e-mail para este endereço foi devolvido.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Esta não é a URL do seu canal",
       "youtubeId": "ID do YouTube"
     },
+    "streamSettings": {
+      "subtitle": "Escolha as abas exibidas ao lado da sua transmissão ao vivo",
+      "title": "Configurações da transmissão"
+    },
     "subtitle": "Gerencie sua biblioteca de sermões e transmissões ao vivo",
     "title": "Sermões"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Verificar acessibilidade",
       "buttonTipIssues": "{count} problemas de acessibilidade para revisar",
       "close": "Fechar",
+      "contrastLow": "O texto {fg} sobre o fundo {bg} tem uma taxa de contraste de {ratio}:1, abaixo do mínimo de 4.5:1.",
+      "contrastLowHeading": "A cor de título {fg} sobre o fundo {bg} tem uma taxa de contraste de {ratio}:1, abaixo do mínimo de 4.5:1.",
+      "emptyButtonText": "Este botão leva a {url}, mas não tem um rótulo de texto.",
+      "emptyCardText": "Este cartão leva a {url}, mas não tem título nem texto.",
+      "emptyLinkAnchor": "Um link não tem texto legível. Adicione texto para que sua finalidade fique clara.",
       "errorLabel": "Erro",
+      "headingMultipleH1": "Esta página tem mais de um título H1. Use um único H1 como título da página.",
+      "headingNoH1": "Esta página não tem um título H1. Adicione um título de nível superior como título da página.",
+      "headingSkipped": "O nível do título pula de H{from} para H{to}. Aumente os níveis de título um de cada vez.",
       "highlight": "Mostrar na página",
+      "missingAltGallery": "A imagem {n} da galeria não tem texto alternativo.",
+      "missingAltImage": "A imagem não tem texto alternativo. Adicione uma descrição para que os leitores de tela possam transmiti-la.",
       "noIssues": "Nenhum problema de acessibilidade encontrado",
       "noIssuesDetail": "As imagens têm texto alternativo, as cores atendem aos mínimos de contraste e os títulos estão em ordem.",
       "pageLevel": "Página inteira",
