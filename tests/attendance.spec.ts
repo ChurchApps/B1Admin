@@ -310,6 +310,8 @@ test.describe("Attendance Management", () => {
         const body = await response.json();
         const pad = (n: number) => String(n).padStart(2, "0");
         body.table = (body.table || []).map((row: any) => {
+          // SQLite already returns the UTC date. Preserve it even on hosts west of UTC.
+          if (/^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z)?$/.test(row.week)) return row;
           const d = new Date(row.week);
           return { ...row, week: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T00:00:00.000Z` };
         });
@@ -397,6 +399,8 @@ test.describe("Attendance Management", () => {
   });
 
   test.describe("Group Attendance check-in details", () => {
+    // SQLite stores the seeded 08:45 timestamp in UTC. Pin the browser clock to the fixture.
+    test.use({ timezoneId: "UTC" });
     test("shows each person's check-in time and membership status", async ({ page }) => {
       await openReport(page, "Group Attendance");
       await page.locator('[id="mui-component-select-campusId"]').click();
