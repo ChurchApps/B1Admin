@@ -113,6 +113,13 @@ try {
       const urls = pages.map(p=>p.url);
       assert.deepEqual(urls,["/","/visit","/connect","/gather","/messages"]);
       const sections = payload("/sections/tree").map(p=>p.section);
+      const first = sections.filter(s => s.sort === 1);
+      assert.equal(first.length, 5);
+      for (const section of first) {
+        for (const styles of Object.values(JSON.parse(section.stylesJSON || "{}"))) {
+          assert.equal(styles["padding-top"], undefined, "preserve fixed header clearance on each page");
+        }
+      }
       const flatten = elements => elements.flatMap(e=>[e,...flatten(e.elements||[])]);
       const elements = sections.flatMap(s=>flatten(s.elements));
       assert.equal(elements.filter(e=>e.elementType==="calendar" && JSON.parse(e.answersJSON).calendarId==="cal").length,calendar ? (name==="Hearth" ? 2 : 1) : 0);

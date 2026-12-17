@@ -5,9 +5,10 @@ const band = (color: "dark" | "darkAccent" | "light" | "lightAccent", elements: 
   section: {
     background: "var(--" + color + ")",
     textColor: color.startsWith("dark") ? "light" : "dark",
+    // Leave top spacing to the renderer. Its first section clears the fixed navigation.
     styles: {
-      all: { "padding-top": "72px", "padding-bottom": "72px", "text-align": center ? "center" : "left" },
-      mobile: { "padding-top": "36px", "padding-bottom": "36px" }
+      all: { "padding-bottom": "72px", "text-align": center ? "center" : "left" },
+      mobile: { "padding-bottom": "36px" }
     }
   },
   elements
