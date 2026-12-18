@@ -71,7 +71,7 @@ jobs:
       - name: Test bootstrap, maintenance and failure recovery
         working-directory: B1Admin
         run: |
-          node --test deploy/client-stack.test.mjs
+          node --test deploy/client-stack.test.mjs deploy/promote.test.mjs
           python3 -m unittest discover -s deploy -p '*_test.py'
           docker pull nginx:alpine
           bash deploy/maintenance-smoke.sh
@@ -244,17 +244,13 @@ jobs:
             --repo "${{ github.repository }}" --target "${{ needs.verify.outputs.admin }}" \
             --title "Self-host ${{ inputs.version }}" \
             --notes "Images: $NS/b1-api, b1-admin, b1-app tagged sqlite-${{ inputs.version }}$([ "${{ inputs.promote }}" = "true" ] && echo ' and sqlite-stable'). Upgrade with: ./deploy/b1 upgrade ${{ inputs.version }}"
+      - uses: actions/checkout@v4
+        if: inputs.promote
+        with:
+          ref: ${{ needs.verify.outputs.admin }}
+          persist-credentials: false
       - name: Promote the complete release for one-command installations
         if: inputs.promote
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          for image in api admin app; do
-            digest=$(sed -n "s/^image_$image=//p" bundle.txt)
-            docker buildx imagetools create -t "$NS/b1-$image:sqlite-stable" "$NS/b1-$image@$digest"
-          done
-          gh release view selfhost-channel >/dev/null 2>&1 ||
-            gh release create selfhost-channel --target "$GITHUB_SHA" --latest=false \
-              --title "Self-host stable channel" --notes "Current promoted SQLite bundle."
-          gh release upload selfhost-channel bundle.txt --clobber
+        run: bash deploy/promote.sh "${{ inputs.version }}" --promote

@@ -99,6 +99,12 @@ Configure optional integrations over HTTPS or from localhost. Existing secret va
 
 The image release workflow publishes SQLite bundles under `sqlite-<version>` and `sqlite-stable`. Use `./deploy/b1 install --version X.Y.Z` only after a matching SQLite release is available. Older `stable` images and existing MySQL volumes belong to the previous installation. Keep those deployments, scripts and backups intact until a separate migration is tested. The installer does not convert databases.
 
+### Release operator checks
+
+Run **Release SQLite self-host images** on the reviewed branch. Leave verification enabled for a dry run. To publish a numbered candidate, turn off both verification-only mode and promotion. Tests still run before publication. Use exact commit IDs for all three repositories. The build uses the commits checked out by the verification job.
+
+Before changing the stable channel, check the main installer and run `./deploy/promote.sh X.Y.Z`. This read-only check compares the numbered release manifest to its image digests and checks amd64 and arm64 availability. Try the pinned version from a fresh machine and verify migration and recovery with a test backup. After approval, an operator authenticated to GitHub and GHCR can run `./deploy/promote.sh X.Y.Z --promote` to point stable at that same numbered release without rebuilding. This updates the three compatibility tags and finally the shared channel manifest. Check the public default installer once the new manifest is visible.
+
 ### Optional web clients
 
 Add `--checkin`, `--transfer` or both to a source installation for separate B1Checkin and B1Transfer sites. See [client installation, DNS and upgrade instructions](deploy/optional-clients.md).
