@@ -89,6 +89,23 @@ describe("ChordProHelper flat spelling", () => {
   });
 });
 
+describe("ChordProHelper minor keys", () => {
+  it("names the picker's keys as minor keys for a minor song", () => {
+    assert.equal(ChordProHelper.isMinorKey("Cm"), true);
+    assert.equal(ChordProHelper.isMinorKey("F# minor"), true);
+    assert.equal(ChordProHelper.isMinorKey("C"), false);
+    assert.equal(ChordProHelper.isMinorKey("Bb major"), false);
+    assert.equal(ChordProHelper.keyNamesFor("Cm")[2], "Dm");
+    assert.equal(ChordProHelper.keyNamesFor("C")[2], "D");
+  });
+
+  it("spells minor keys with flats when their relative major does", () => {
+    assert.equal(ChordProHelper.usesFlatsFor("Cm", ChordProHelper.noteMap.D), true);
+    assert.equal(ChordProHelper.usesFlatsFor("Cm", ChordProHelper.noteMap.E), false);
+    assert.equal(ChordProHelper.usesFlatsFor("C", ChordProHelper.noteMap.D), false);
+  });
+});
+
 describe("ChordProHelper.getTransposition", () => {
   it("moves a chart from the song's key to the plan's key", () => {
     assert.deepEqual(ChordProHelper.getTransposition("G", "A"), { offset: 2, useFlats: false });
