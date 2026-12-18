@@ -1,0 +1,53 @@
+# Source-only option. The installer adds this overlay to COMPOSE_FILE for --transfer.
+services:
+  b1admin:
+    build:
+      args:
+        VITE_SELFHOST_TRANSFER: ${TRANSFER_SITE:-http://transfer.localhost}
+  caddy:
+    configs:
+      - source: transfer-site
+        target: /etc/caddy/clients/transfer.caddy
+    depends_on:
+      b1transfer:
+        condition: service_healthy
+  b1transfer:
+    image: ${COMPOSE_PROJECT_NAME:-b1church}-b1transfer:source
+    pull_policy: never
+    build:
+      context: ${B1TRANSFER_CONTEXT:-https://github.com/ChurchApps/B1Transfer.git}
+      args:
+        VITE_B1_ROOT: ${PUBLIC_URL:-http://localhost}
+      dockerfile_inline: |
+        FROM node:24-slim AS build
+        WORKDIR /app
+        RUN corepack enable
+        COPY package.json yarn.lock .yarnrc.yml ./
+        RUN yarn install --immutable
+        COPY public/ ./public/
+        COPY src/ ./src/
+        COPY types/ ./types/
+        COPY index.html tsconfig.json tsconfig.node.json vite.config.ts ./
+        ARG VITE_B1_ROOT
+        RUN yarn postinstall && VITE_API_BASE_URL="/api" VITE_CONTENT_ROOT="/api/content" yarn build
+        FROM nginx:alpine
+        COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+        COPY --from=build /app/build/ /usr/share/nginx/html/
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+configs:
+  transfer-site:
+    content: |
+      ${TRANSFER_SITE:-http://transfer.localhost} {
+        encode gzip
+        handle_path /api/* {
+          reverse_proxy api:8084
+        }
+        handle {
+          reverse_proxy b1transfer:8080
+        }
+      }

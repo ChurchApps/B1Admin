@@ -16,6 +16,7 @@ interface ModuleStatus {
 }
 
 interface MigrationsResponse {
+  storage?: string;
   environment: string;
   modules: ModuleStatus[];
 }
@@ -126,6 +127,14 @@ export const MigrationsTab = () => {
     if (m.pending.length === 0) return <StatusBadge tone="success">{Locale.label("serverAdmin.migrationsTab.upToDate")}</StatusBadge>;
     return <StatusBadge tone="warning">{Locale.label("serverAdmin.migrationsTab.pendingCount").replace("{count}", String(m.pending.length))}</StatusBadge>;
   };
+
+  if (data?.storage === "sqlite") {
+    return (
+      <AdminPanel headerText={Locale.label("serverAdmin.migrationsTab.title")}>
+        <Alert severity="info" data-testid="sqlite-migrations">{Locale.label("serverAdmin.migrationsTab.sqlite")}</Alert>
+      </AdminPanel>
+    );
+  }
 
   return (
     <AdminPanel headerText={Locale.label("serverAdmin.migrationsTab.title")} subtitle={data ? <>{Locale.label("serverAdmin.serverHealth.environment")}: <strong>{data.environment || "—"}</strong>. {Locale.label("serverAdmin.migrationsTab.subtitle")}</> : undefined}>

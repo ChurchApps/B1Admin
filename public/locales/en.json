@@ -4319,6 +4319,7 @@
       "title": "Background Jobs"
     },
     "migrationsTab": {
+      "sqlite": "SQLite databases are upgraded automatically when the server opens them. No manual migration is required.",
       "applied": "Applied",
       "baseline": "Record as Already Applied",
       "baselineConfirm": "Record {count} {module} migration(s) as already applied on {environment}? Nothing is run; this only writes the migration history so the remaining ones can be run.",
@@ -6218,7 +6219,13 @@
         "media": "Bold and dark, built around sermons and streaming.",
         "modern": "Rounded cards and a bright indigo palette.",
         "simple": "Clean, uncluttered pages that load fast.",
-        "visitor": "Built around planning a first visit."
+        "visitor": "Built around planning a first visit.",
+        "harbor": "Sea glass and deep teal, with Sunday details for first-time visitors.",
+        "hearth": "Warm clay and cream for a church built around shared meals.",
+        "grove": "Leafy greens and rounded cards for family ministries.",
+        "signal": "Bold violet and condensed type for a sermon library.",
+        "commons": "Berry tones and a photo gallery for neighborhood service.",
+        "chapel": "Ink blue and quiet serif type for reflective worship."
       },
       "errFailed": "We couldn't create the site from this template. Please try again.",
       "exists": "Already exists",
@@ -6231,7 +6238,13 @@
         "media": "Media First",
         "modern": "Modern",
         "simple": "Simple",
-        "visitor": "Visitor Focused"
+        "visitor": "Visitor Focused",
+        "harbor": "Harbor",
+        "hearth": "Hearth",
+        "grove": "Grove",
+        "signal": "Signal",
+        "commons": "Commons",
+        "chapel": "Chapel"
       },
       "nav": {
         "about": "About",
@@ -6240,7 +6253,8 @@
         "home": "Home",
         "live": "Live",
         "sermons": "Sermons",
-        "visit": "Visit"
+        "visit": "Visit",
+        "gather": "Events"
       },
       "navLinksNote": "These links will be added to your navigation menu.",
       "pageCount": "{count} pages",
@@ -6248,9 +6262,18 @@
         "about": "About Us",
         "connect": "Connect",
         "home": "Home",
-        "visit": "Plan Your Visit"
+        "visit": "Plan Your Visit",
+        "gather": "Events",
+        "messages": "Messages"
       },
-      "title": "Start From a Template"
+      "title": "Start From a Template",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "calendar": "Events calendar",
+      "sample": "Editable examples",
+      "sampleNote": "Preview uses sample content. Review times, address, events and photos before sharing your pages.",
+      "paletteNote": "Your current site colors and fonts will be kept.",
+      "loadFailed": "Could not check existing site content. Close this window and try again."
     },
     "siteWidgets": {
       "addAction": "Add Action",

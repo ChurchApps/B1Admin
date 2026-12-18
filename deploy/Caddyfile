@@ -21,3 +21,6 @@
 		reverse_proxy b1app:3000
 	}
 }
+
+# Optional source overlays mount only enabled sites. An empty glob adds no sites.
+import /etc/caddy/clients/*.caddy

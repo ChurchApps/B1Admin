@@ -4,6 +4,7 @@ import { Box, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import type { AttendanceInterface, GroupInterface, GroupServiceTimeInterface } from "@churchapps/helpers";
 import { Locale, UserHelper, Permissions } from "@churchapps/apphelper";
+import { Engagement } from "./components/Engagement";
 import { AttendanceSetup } from "./components/AttendanceSetup";
 import { HeadcountEntry } from "./components/HeadcountEntry";
 import { AttendanceIdentity, ThisWeekSlice, type AttendanceView } from "./components/AttendancePlate";
@@ -28,7 +29,9 @@ export const AttendancePage = () => {
   const canSetup = UserHelper.checkAccess(Permissions.attendanceApi.services.edit);
   const allowed: Record<string, boolean> = { setup: canSetup, kiosk: canKiosk, headcount: canHeadcount, years: canYears };
   const view = (allowed[requestedView] ? requestedView : "") as AttendanceView;
-  const kind = REPORTS[searchParams.get("kind") || ""] ? searchParams.get("kind")! : "attendance";
+  const canEngage = canYears && UserHelper.checkAccess(Permissions.membershipApi.people.view);
+  const requestedKind = searchParams.get("kind") || "";
+  const kind = Object.hasOwn(REPORTS, requestedKind) || (canEngage && requestedKind === "engagement") ? requestedKind : "attendance";
 
   // Same query keys as AttendanceSetup, so its refetch after an edit updates these counts too.
   const onSetup = view === "setup";
@@ -107,10 +110,11 @@ export const AttendancePage = () => {
               options={[
                 { value: "attendance", label: Locale.label("attendance.tabs.attTrend"), "data-testid": "attendance-tab-trend" },
                 { value: "headcountTrend", label: Locale.label("attendance.tabs.headcountTrend"), "data-testid": "attendance-tab-headcount-trend" },
-                { value: "groups", label: Locale.label("attendance.tabs.groupAtt"), "data-testid": "attendance-tab-groups" }
+                { value: "groups", label: Locale.label("attendance.tabs.groupAtt"), "data-testid": "attendance-tab-groups" },
+                ...(canEngage ? [{ value: "engagement", label: Locale.label("attendance.tabs.engagement", "Engagement"), "data-testid": "attendance-tab-engagement" }] : [])
               ]}
             />
-            <Box sx={flatSliceSx}><ReportWithFilter key={kind} keyName={REPORTS[kind]} autoRun={true} /></Box>
+            {kind === "engagement" ? <Engagement /> : <Box sx={flatSliceSx}><ReportWithFilter key={kind} keyName={REPORTS[kind]} autoRun={true} /></Box>}
           </YearLedger>
         );
       default:
