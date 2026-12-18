@@ -106,6 +106,9 @@ try {
     assert.ok(pages.every(p => p.siteId === "branch"));
     if (existing) assert.deepEqual(pages.map(p=>p.url), ["/about","/visit"]);
     else {
+      const css=payload("/globalStyles")[0][0].customCss;
+      assert.ok(css.includes(".wc-"+name.toLowerCase()+".wc-hero"));
+      assert.ok(css.includes("@container"));
       const {light,lightAccent,accent,darkAccent,dark} = JSON.parse(payload("/globalStyles")[0][0].palette);
       for (const [bg,fg] of [[light,dark],[lightAccent,dark],[light,accent],[light,darkAccent],[lightAccent,accent]]) {
         assert.ok((luminance(bg)+0.05)/(luminance(fg)+0.05)>=4.5, name + " low contrast " + bg + " " + fg);
@@ -122,7 +125,7 @@ try {
       }
       const flatten = elements => elements.flatMap(e=>[e,...flatten(e.elements||[])]);
       const elements = sections.flatMap(s=>flatten(s.elements));
-      assert.equal(elements.filter(e=>e.elementType==="calendar" && JSON.parse(e.answersJSON).calendarId==="cal").length,calendar ? (name==="Hearth" ? 2 : 1) : 0);
+      assert.equal(elements.filter(e=>e.elementType==="calendar" && JSON.parse(e.answersJSON).calendarId==="cal").length,calendar ? (name==="Hearth" ? 3 : 2) : 0);
       assert.equal(elements.filter(e=>JSON.parse(e.answersJSON).text?.includes("<h1>")).length,5);
       for (const e of elements) {
         const a=JSON.parse(e.answersJSON);
