@@ -6,6 +6,19 @@ import { DateHelper } from "@churchapps/helpers";
 import * as Sentry from "@sentry/react";
 import { sentryEnabled } from "./helpers/sentryEnabled";
 
+// Keep the installer secret out of HTTP URLs, redirects and analytics.
+// Only the same-origin registration request needs it.
+if (process.env.REACT_APP_STAGE === "selfhost") {
+  const setup = /^#setup=([a-f0-9]{64})$/.exec(window.location.hash);
+  if (setup) {
+    window.history.replaceState(null, "", window.location.pathname);
+    const secure = window.location.protocol === "https:";
+    if (secure || window.location.hostname === "localhost") {
+      document.cookie = `b1setup=${setup[1]}; Path=/api/membership/users/register; Max-Age=1800; SameSite=Strict${secure ? "; Secure" : ""}`;
+    }
+  }
+}
+
 const originalGetDisplayDuration = DateHelper.getDisplayDuration;
 
 DateHelper.getDisplayDuration = (d: Date) => {

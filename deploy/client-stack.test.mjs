@@ -157,3 +157,29 @@ test("An inaccessible Docker daemon fails before downloading or creating an inst
   }), /Cannot access Docker/);
   assert.equal(existsSync(join(cwd, "b1church")), false);
 });
+
+test("preview bootstraps matching Git contexts and prints the private link", t => {
+  const { cwd } = fixture(t);
+  const key = "a".repeat(64);
+  writeFileSync(join(cwd, "curl"), `#!/bin/sh
+set -eu
+test "$2" = "https://raw.githubusercontent.com/ChurchApps/B1Admin/selfhost/host-management/$4"
+cp "../$4" "$4"
+`, { mode: 0o700 });
+  const docker = join(cwd, "docker");
+  writeFileSync(docker, readFileSync(docker, "utf8").replace('case "$1 $2" in',
+    `case "$1 $2" in
+  "compose exec") test "$*" = "compose exec -T api node tools/selfhost/grant-admin.mjs --setup" || exit 2; echo ${key} ;;`));
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  const output = execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname, "--preview"], {
+    cwd, env, encoding: "utf8", stdio: "pipe"
+  });
+  assert.ok(output.includes("http://localhost/admin/#setup=" + key));
+  const stack = join(cwd, "b1church");
+  assert.ok(!readFileSync(join(stack, ".env"), "utf8").includes(key));
+  const config = JSON.parse(execFileSync("docker", ["compose", "config", "--format", "json"], { cwd: stack }));
+  for (const repo of ["Api", "B1Admin", "B1App"]) {
+    assert.equal(config.services[repo.toLowerCase()].build.context, "https://github.com/ChurchApps/" + repo + ".git#selfhost/host-management");
+  }
+});

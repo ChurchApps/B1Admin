@@ -96,7 +96,12 @@ EOF
       printf '%s_SITE=%s\n' "$(echo "$client" | tr '[:lower:]' '[:upper:]')" "$address" >> .env
     done
     # The one-line installer only downloads deployment scripts.
-    if [ ! -f Dockerfile ]; then
+    if [ "${B1_PREVIEW:-}" = 1 ]; then
+      for client in Api B1Admin B1App; do
+        printf '%s_CONTEXT=https://github.com/ChurchApps/%s.git#selfhost/host-management\n' "${client^^}" "$client" >> .env
+      done
+      echo 'COMPOSE_PARALLEL_LIMIT=1' >> .env
+    elif [ ! -f Dockerfile ]; then
       echo 'B1ADMIN_CONTEXT=https://github.com/ChurchApps/B1Admin.git' >> .env
     fi
   fi
@@ -381,7 +386,7 @@ case "$cmd" in
     done
     echo "Ports 80 and 443 are published on all IPv4 interfaces. Restrict access with your firewall."
     if [ "$(env_get PUBLIC_URL)" = http://localhost ]; then echo "For LAN links, set PUBLIC_URL in .env to http://YOUR_SERVER_IP and run docker compose up -d --no-build"; fi
-    echo "Open $(env_get PUBLIC_URL)/admin and register. Server access is granted separately from the host."
+    echo "Admin address $(env_get PUBLIC_URL)/admin/"
     ;;
   upgrade)
     [ -f .env ] || fail "Run ./deploy/b1 install first"

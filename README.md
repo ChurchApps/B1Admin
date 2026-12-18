@@ -28,7 +28,15 @@ curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/inst
 
 **Before installing**, restrict ports 80 and 443 to trusted devices with the host or network firewall. The installer publishes HTTP and HTTPS ports on all IPv4 interfaces by default. Check reachability from another network. HTTP traffic is unencrypted. Use HTTPS for public access.
 
-Omarchy normally requires sudo for Docker. After reviewing the installer, use this command from a terminal. It creates `/opt/b1church` and installs system-wide units that run even when signed out.
+**Omarchy development preview**. On a clean machine with curl, review the branch installer and run this command. It installs missing Docker, Compose, Buildx, Git and Python packages with pacman, enables Docker, builds all three preview branches in `/opt/b1church` and enables browser maintenance and nightly backups with systemd. Allow time and memory for a full source build. This preview follows branch code on upgrades.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/selfhost/host-management/deploy/install.sh | sudo bash -s -- --omarchy --preview
+```
+
+Open the **private setup link** printed at the end on the same computer and register within 30 minutes. Keep the entire link, including the fragment after `#`, private. The new account receives server admin automatically. Set a password and create your church. See **Server Admin → Host management**. If setup expired or you registered through the ordinary URL, use the manual grant below.
+
+For the stable channel on Omarchy with prerequisites already installed, use the following command once a release with these features has been promoted.
 
 ```bash
 cd /opt && curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash
@@ -57,7 +65,7 @@ curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/inst
 
 Without SMTP, registration goes directly to password creation. Use an email address as your login identifier or a unique local alias such as `alex@local.invalid`. A mailbox is unnecessary. This cannot verify an address, deliver invitations or send password resets. Existing in-app alerts remain available. Without mail, self-registration does not automatically claim an existing person's record by email. Prefer SMTP before inviting the congregation.
 
-The first user owns their church. For server-level access, verify the account ID and sign-in address shown on the user’s Profile page directly with the owner, run the following command on the host and have the user sign in again.
+Church ownership alone does not grant server access. Only registration through the private installer link grants it automatically. For manual access or recovery, verify the account ID and sign-in address shown on the user’s Profile page directly with the owner, run the following command on the host and have the user sign in again.
 
 ```bash
 docker compose exec api node tools/selfhost/grant-admin.mjs USER_ID EMAIL
