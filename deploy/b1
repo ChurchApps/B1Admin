@@ -454,9 +454,13 @@ doctor() {
 
 uninstall() {
   local answer name scope=() units=/etc/systemd/system
-  echo "This stops ChurchApps and removes its containers. Volumes, files, settings and backups stay in $PWD or Docker."
-  read -r -p "Type STOP to continue: " answer </dev/tty
-  [ "$answer" = STOP ] || fail "Cancelled"
+  echo "This will uninstall ChurchApps from this server."
+  echo "Your data, files, settings and backups will be preserved."
+  read -r -p "Continue with uninstall? [y/N] " answer </dev/tty || fail "Cancelled"
+  case "$answer" in
+    [yY]|[yY][eE][sS]) ;;
+    *) fail "Cancelled" ;;
+  esac
   if (( EUID )); then scope=(--user); units="$HOME/.config/systemd/user"; fi
   name=$(printf %s "$PWD" | sha256sum | cut -c1-16)
   for unit in "b1-backup-$name.timer" "b1-manager-$name.service" "b1-backup-$name.service"; do
