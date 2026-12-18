@@ -1063,6 +1063,44 @@ test.describe("Website Management", () => {
     });
   });
 
+  // ChurchAppsSupport#1825: an option to keep a long announcement on one line and scroll it across the bar.
+  loggedInTest.describe("Announcement bar scrolling", () => {
+    const saveWidgets = async (page: Page) => {
+      const saved = page.waitForResponse((r) => r.url().endsWith("/settings") && r.request().method() === "POST");
+      await page.locator('[data-testid="site-widgets-save"]').click();
+      const response = await saved;
+      const body = (response.request().postDataJSON() || []) as { keyName: string; value: string }[];
+      return body.find((s) => s.keyName === "announcementBanner")?.value || "";
+    };
+
+    loggedInTest("saves the scroll option with the announcement", async ({ page }) => {
+      await page.route("**/api/revalidate/**", (route) => route.fulfill({ status: 200, body: "{}" }));
+      await page.goto("/site/appearance");
+      const enabled = page.locator('[data-testid="banner-enabled-checkbox"] input');
+      await expect(enabled).toBeVisible({ timeout: 15000 });
+      if (!(await enabled.isChecked())) await enabled.check();
+      await page.locator('[data-testid="banner-text-input"] input').fill("Christmas Eve services are at 4pm and 6pm in the main auditorium, with childcare for kids under five");
+
+      const scroll = page.locator('[data-testid="banner-scroll-checkbox"] input');
+      await expect(scroll).toBeVisible();
+      await expect(scroll).not.toBeChecked();
+      await scroll.check();
+      expect(JSON.parse(await saveWidgets(page)).scroll).toBe(true);
+
+      await page.reload();
+      await expect(scroll).toBeChecked({ timeout: 15000 });
+      await scroll.uncheck();
+      expect(JSON.parse(await saveWidgets(page)).scroll).toBe(false);
+
+      await page.reload();
+      await expect(scroll).not.toBeChecked({ timeout: 15000 });
+
+      // Leave the demo church without a banner.
+      await enabled.uncheck();
+      expect(await saveWidgets(page)).toBe("");
+    });
+  });
+
   test.describe.serial("Files", () => {
     // Files tests share data — a retry would create a duplicate "logo.png"
     // upload and break "should remove file" assertions.
