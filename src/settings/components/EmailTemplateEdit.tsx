@@ -248,19 +248,19 @@ export const EmailTemplateEdit: React.FC<Props> = ({ template, onSave, onCancel,
               overflow: "hidden",
               "& .editor-container": { overflow: "hidden" },
               "& .editor-inner": {
-                height: 200,
-                minHeight: 200,
+                height: 400,
+                minHeight: 400,
                 overflow: "hidden"
               },
               "& .editor-scroller": {
-                height: 200,
-                minHeight: 200,
-                maxHeight: 200,
+                height: 400,
+                minHeight: 400,
+                maxHeight: 400,
                 overflowY: "auto"
               },
               "& .editor-input": {
                 boxSizing: "border-box",
-                minHeight: 200
+                minHeight: 400
               },
               "& .editor-inner > .MuiBox-root": { overflow: "hidden" },
               "& .editor-inner .MuiTextField-root": { height: "100%" },
