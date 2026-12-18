@@ -3,6 +3,8 @@ import fcntl
 import json
 import os
 import re
+import shutil
+import time
 import socketserver
 import subprocess
 import threading
@@ -100,16 +102,26 @@ def status():
         services = [s for s in result.stdout.splitlines() if re.fullmatch("[a-z0-9-]+", s)]
     schedule = Path(".backup-time")
     hour = schedule.read_text().strip() if schedule.is_file() else ""
-    return {"schedule": hour if re.fullmatch(r"\d\d:\d\d", hour) else "", "version": cfg.get("B1_VERSION"), "channel": cfg.get("B1_CHANNEL", "manual"),
-            "services": services, "backups": backups(), "enabled": enabled,
+    snapshots = backups()
+    nightly = next((s for s in snapshots if s.startswith("nightly/")), None)
+    last = (Path("backups") / nightly / "SHA256SUMS").stat().st_mtime if nightly else None
+    overdue = bool(hour and time.time() - (last or schedule.stat().st_mtime) > 36 * 3600)
+    return {"freeBytes": shutil.disk_usage(".").free, "lastNightly": last,
+            "backupWarning": overdue or Path(".nightly-failed").exists(),
+            "schedule": hour if re.fullmatch(r"\d\d:\d\d", hour) else "", "version": cfg.get("B1_VERSION"), "channel": cfg.get("B1_CHANNEL", "manual"),
+            "services": services, "backups": snapshots, "enabled": enabled,
             "job": json.loads(JOB.read_text()) if JOB.exists() else None}
 
 
-def record(action, state):
+def record(action, state, operator):
+    # Only allow-listed fields. Never log request bodies, headers or integration secrets.
+    entry = {"action": action, "state": state, "operator": operator, "time": int(time.time())}
+    with Path("maintenance.jsonl").open("a") as log:
+        log.write(json.dumps(entry) + "\n")
     replace_file(JOB, json.dumps({"action": action, "state": state}).encode())
 
 
-def worker(action, args, update):
+def worker(action, args, update, operator):
     state = "failed"
     try:
         if action == "configure":
@@ -120,11 +132,13 @@ def worker(action, args, update):
     except (OSError, subprocess.SubprocessError):
         pass
     finally:
-        record(action, state)
-        LOCK.release()
+        try:
+            record(action, state, operator)
+        finally:
+            LOCK.release()
 
 
-def submit(body):
+def submit(body, operator="local"):
     action = body["action"]
     if action not in ACTIONS or body.get("confirm") != action:
         raise ValueError
@@ -133,6 +147,11 @@ def submit(body):
         if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", body["values"]["hour"]):
             raise ValueError
         args.append(body["values"]["hour"])
+    if action == "rollback":
+        latest = next((s for s in backups() if "/" not in s), None)
+        if not latest or body["snapshot"] != latest:
+            raise ValueError
+        args = ["restore", "backups/" + latest]
     if action == "restore":
         if body["snapshot"] not in backups():
             raise ValueError
@@ -141,8 +160,8 @@ def submit(body):
     if not LOCK.acquire(False):
         return False
     try:
-        record(action, "running")
-        threading.Thread(target=worker, args=(action, args, update)).start()
+        record(action, "running", operator)
+        threading.Thread(target=worker, args=(action, args, update, operator)).start()
     except Exception:
         LOCK.release()
         raise
@@ -162,6 +181,10 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(result)
 
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(15)
+
     def do_POST(self):
         try:
             if not re.fullmatch(r"[\w-]{11}", self.headers.get("X-B1-Operator", "")):
@@ -177,9 +200,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, status())
             if self.path != "/_b1/run":
                 return self.reply(404)
-            if body.get("action") == "configure" and not origin.startswith("https://") and origin not in ("http://localhost", "http://127.0.0.1"):
+            if not origin.startswith("https://") and origin not in ("http://localhost", "http://127.0.0.1"):
                 return self.reply(403)
-            accepted = submit(body)
+            accepted = submit(body, self.headers["X-B1-Operator"])
             return self.reply(202 if accepted else 409)
         except (KeyError, TypeError, ValueError, AttributeError):
             return self.reply(400)
@@ -195,7 +218,7 @@ if __name__ == "__main__":
     if JOB.exists():
         previous = json.loads(JOB.read_text())
         if previous["state"] == "running":
-            record(previous["action"], "interrupted")
+            record(previous["action"], "interrupted", "system")
     with socketserver.UnixStreamServer(str(SOCKET), Handler) as server:
         server.timeout = 3
         started = Path(__file__).stat().st_mtime_ns

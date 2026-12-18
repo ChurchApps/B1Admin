@@ -14,3 +14,8 @@ backups
 .control
 deploy/__pycache__
 .backup-time
+
+maintenance.jsonl
+.nightly-failed
+.bootstrap.lock
+.installing

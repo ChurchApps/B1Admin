@@ -16,6 +16,7 @@ const providers = {
 type Provider = keyof typeof providers;
 type Action = "schedule" | "backup" | "upgrade" | "restore" | "rollback" | "configure";
 interface Status {
+  freeBytes?: number; lastNightly?: number; backupWarning?: boolean;
   schedule: string; version: string; channel: string; services: string[]; backups: string[]; enabled: string[];
   job?: { action: Action; state: string };
 }
@@ -54,7 +55,8 @@ export default function HostPanel() {
   const [remove, setRemove] = React.useState(false);
   const [refresh, setRefresh] = React.useState(0);
   const secure = window.isSecureContext;
-  const busy = pending || status?.job?.state === "running";
+  const running = pending || status?.job?.state === "running";
+  const busy = running || !secure;
 
   React.useEffect(() => {
     let stopped = false;
@@ -106,10 +108,12 @@ export default function HostPanel() {
       <AdminPanel headerText="Installation" subtitle={"Version " + status.version + " · " + status.channel}
         aside={<Button onClick={() => setRefresh(n => n + 1)}>Refresh status</Button>}>
         <Stack spacing={2}>
-          {status.job && <Alert severity={busy ? "info" : status.job.state === "complete" ? "success" : "error"}>
-            {labels[status.job.action]} · {status.job.state}{busy && " — the server may briefly disconnect."}
+          {status.job && <Alert severity={running ? "info" : status.job.state === "complete" ? "success" : "error"}>
+            {labels[status.job.action]} · {status.job.state}{running && " — the server may briefly disconnect."}
           </Alert>}
-          {!busy && <Stack direction="row" gap={1} flexWrap="wrap">
+          {!secure && <Alert severity="warning">Open Admin over HTTPS or on localhost to run maintenance.</Alert>}
+          {typeof status.freeBytes === "number" && <Typography variant="body2">{(status.freeBytes / 2 ** 30).toFixed(1)} GiB free on the installation drive</Typography>}
+          {!running && <Stack direction="row" gap={1} flexWrap="wrap">
             {["api", "b1admin", "b1app", "caddy"].map(name => <Chip key={name} color={status.services.includes(name) ? "success" : "warning"}
               label={name + (status.services.includes(name) ? " running" : " stopped")} />)}
           </Stack>}
@@ -124,6 +128,8 @@ export default function HostPanel() {
             <Button disabled={busy || !latest} onClick={() => { setSnapshot(latest || ""); setAction("rollback"); }}>Roll back</Button>
           </Stack>
           <Typography variant="body2">{status.schedule ? "Scheduled daily at " + status.schedule + " (server time)" : "No schedule recorded on this host."}</Typography>
+          {status.backupWarning && <Alert severity="error">A nightly backup failed or is overdue. Check storage and run sudo b1 doctor on the server.</Alert>}
+          {status.lastNightly && <Typography variant="body2">Last nightly backup {new Date(status.lastNightly * 1000).toUTCString()}</Typography>}
           {status.backups.length === 0 && <Typography>No completed backups yet.</Typography>}
           {status.backups.map(s => <Stack direction="row" alignItems="center" justifyContent="space-between" key={s}>
             <Typography variant="body2">{s.replace("nightly/", "Nightly · ").replace(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-.*/, "$1-$2-$3 $4:$5:$6")}</Typography>

@@ -81,6 +81,19 @@ jobs:
           API_CONTEXT=../Api B1APP_CONTEXT=../B1App docker compose -f docker-compose.yml -f docker-compose.build.yml build
           node deploy/sqlite-smoke.mjs
 
+      - name: Export tested Linux images for isolated installation tests
+        if: inputs.verify_only
+        run: |
+          docker save b1church-api:source b1church-b1admin:source b1church-b1app:source | gzip -1 > candidate.tar.gz
+          sha256sum candidate.tar.gz > candidate.sha256
+      - uses: actions/upload-artifact@v4
+        if: inputs.verify_only
+        with:
+          name: linux-amd64-verification
+          path: candidate.*
+          compression-level: 0
+          retention-days: 1
+
   prep:
     needs: verify
     if: ${{ !inputs.verify_only }}
