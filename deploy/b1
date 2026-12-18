@@ -157,8 +157,12 @@ apply_release() {
   done
 }
 schedule() {
-  local units="$HOME/.config/systemd/user" scope=(--user) name
-  if (( EUID == 0 )); then units=/etc/systemd/system; scope=(); fi
+  # System services can run as root without HOME in their environment.
+  local units=/etc/systemd/system scope=() name
+  if (( EUID != 0 )); then
+    units="$HOME/.config/systemd/user"
+    scope=(--user)
+  fi
   systemctl "${scope[@]}" show-environment >/dev/null || return 1
   [[ "$PWD" =~ ^/[a-zA-Z0-9_./\ -]+$ ]] || return 1
   if [ "${1:-}" = manager ]; then

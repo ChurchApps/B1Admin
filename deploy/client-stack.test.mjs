@@ -137,3 +137,13 @@ test("Host service runs from the private installation without reading secrets in
   assert.match(run("schedule", "01:25"), /01:25/);
   assert.throws(() => run("schedule", "25:65"), /24-hour time/);
 });
+
+test("The system manager can schedule backups without HOME", { skip: process.getuid() !== 0 }, t => {
+  const { cwd, install } = fixture(t);
+  install();
+  // Stop before any unit files are written. A root service has no user HOME.
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+  assert.throws(() => execFileSync("bash", ["deploy/b1", "schedule", "invalid"], {
+    cwd, env: { PATH: cwd + ":" + process.env.PATH }, stdio: "pipe"
+  }), /24-hour time/);
+});
