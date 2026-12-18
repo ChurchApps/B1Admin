@@ -57,10 +57,11 @@ install_b1() {
     if [ "$source" = true ] && [ -r /proc/meminfo ] && awk '/^MemTotal:/ {exit ($2 >= 6000000)}' /proc/meminfo; then
       echo "Low memory for a source build. Prefer the published images." >&2
     fi
-    mkdir b1church
+    mkdir -m 700 b1church
     printf '%s\n' "$fingerprint" > b1church/.installing
   fi
   if [ -L b1church ] || [ ! -O b1church ] || [ -n "$(find b1church -maxdepth 0 -perm /022 -print)" ]; then
+    stat -c "Directory owner UID %u, permissions %a, current UID $EUID" b1church >&2
     echo "Use a private installation owned by this Docker operator." >&2; exit 1
   fi
   cd b1church

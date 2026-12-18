@@ -2,7 +2,7 @@
 // No daemon, network, volumes or existing .env are used.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, statSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -167,6 +167,8 @@ set -eu
 test "$2" = "https://raw.githubusercontent.com/ChurchApps/B1Admin/selfhost/host-management/$4"
 cp "../$4" "$4"
 `, { mode: 0o700 });
+  // Default POSIX ACLs on /opt can take precedence over the shell umask.
+  if (existsSync("/usr/bin/setfacl")) execFileSync("setfacl", ["-d", "-m", "g::rwx", cwd]);
   const docker = join(cwd, "docker");
   writeFileSync(docker, readFileSync(docker, "utf8").replace('case "$1 $2" in',
     `case "$1 $2" in
@@ -187,6 +189,8 @@ cp "../$4" "$4"
 
 test("retry after a failed image build preserves the original config and refuses a completed install", t => {
   const { cwd } = fixture(t);
+  // Default POSIX ACLs on /opt can take precedence over the shell umask.
+  if (existsSync("/usr/bin/setfacl")) execFileSync("setfacl", ["-d", "-m", "g::rwx", cwd]);
   const docker = join(cwd, "docker");
   const original = readFileSync(docker, "utf8");
   writeFileSync(docker, original.replace('case "$1 $2" in', 'case "$1 $2" in\n  "compose build") exit 17 ;;'));
@@ -199,6 +203,7 @@ test("retry after a failed image build preserves the original config and refuses
   });
   assert.throws(() => run(), e => e.status === 17);
   const stack = join(cwd, "b1church");
+  assert.equal(statSync(stack).mode & 0o777, 0o700);
   const config = join(stack, ".env");
   writeFileSync(config, "EXISTING_SETTING=keep\n", { flag: "a" });
   assert.throws(() => run("--domain", "different.example.org"), /different options/);
