@@ -41,6 +41,23 @@ export class ChordProHelper {
   // Keys whose signatures use flats (Db, Eb, F, Ab, Bb)
   static usesFlats = (keyIndex: number) => [1, 3, 5, 8, 10].includes(((keyIndex % 12) + 12) % 12);
 
+  // Minor key names as musicians usually write them
+  static minorKeyNames = [
+    "Cm", "C#m", "Dm", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m", "Am", "Bbm", "Bm"
+  ];
+
+  // Minor keys whose signatures use flats (Cm, Dm, Ebm, Fm, Gm, Bbm)
+  static minorUsesFlats = (keyIndex: number) => [0, 2, 3, 5, 7, 10].includes(((keyIndex % 12) + 12) % 12);
+
+  // True for a minor key ("Cm", "F# minor").
+  static isMinorKey = (key?: string) => /^\s*[A-G][#b]?\s*(?:m|min|minor)\s*$/i.test(key || "");
+
+  // Key picker names for a song in this key: minor names for a minor key.
+  static keyNamesFor = (key?: string) => (this.isMinorKey(key) ? this.minorKeyNames : this.keyNames);
+
+  // Whether a chart in this key, moved to the key at keyIndex, is spelled with flats.
+  static usesFlatsFor = (key: string | undefined, keyIndex: number) => (this.isMinorKey(key) ? this.minorUsesFlats(keyIndex) : this.usesFlats(keyIndex));
+
   // Semitone of a key's root ("G", "F#m", "Bb"), or undefined when it is not a key.
   static keyRoot = (key?: string) => {
     const m = /^\s*([A-G])([#b]?)\s*(?:m|min|minor|maj|major)?\s*$/i.exec(key || "");
