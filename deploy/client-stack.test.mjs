@@ -246,3 +246,22 @@ esac
   const cfg = JSON.parse(execFileSync("docker", ["compose", "config", "--format", "json"], { cwd: stack }));
   for (const id of ["api", "b1app", "b1admin"]) assert.ok(cfg.services[id].image.endsWith("@" + digest));
 });
+
+test("uninstall requires an explicit yes before stopping services", { skip: process.platform !== "linux" }, t => {
+  const { cwd } = fixture(t);
+  const env = { HOME: cwd, PATH: cwd + ":" + process.env.PATH, SHELL: "/bin/bash" };
+  writeFileSync(join(cwd, "systemctl"), '#!/bin/sh\necho systemctl >> calls\n', { mode: 0o700 });
+  writeFileSync(join(cwd, "docker"), '#!/bin/sh\nif [ "$1" = compose ]; then echo "$@" >> calls; fi\n', { mode: 0o700 });
+  const run = answer => execFileSync("script", ["-qec", "bash deploy/b1 uninstall", "/dev/null"], {
+    cwd, env, input: answer + "\n", encoding: "utf8", stdio: "pipe", timeout: 5000
+  });
+  for (const answer of ["", "n", "STOP"]) {
+    assert.throws(() => run(answer), error => error.status === 1 && error.stdout.includes("Cancelled"));
+    assert.ok(!existsSync(join(cwd, "calls")));
+  }
+  for (const answer of ["y", "YES"]) {
+    assert.ok(run(answer).includes("Continue with uninstall? [y/N]"));
+    assert.equal(readFileSync(join(cwd, "calls"), "utf8"), "systemctl\ncompose down\n");
+    rmSync(join(cwd, "calls"));
+  }
+});
