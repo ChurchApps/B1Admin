@@ -123,3 +123,19 @@ describe("ChordProHelper.getTransposition", () => {
     assert.equal(ChordProHelper.getTransposition("G", "Default"), null);
   });
 });
+
+// Issue #1822: a "/" that is not followed by a note (6/9) is part of the chord, not a bass note.
+describe("ChordProHelper chords with a slash in the name", () => {
+  it("transposes a 6/9 chord with the rest of the line", () => {
+    assert.equal(ChordProHelper.transposeChords("[Eb6/9]Holy [Ab]is", 1), "[E6/9]Holy [A]is");
+    assert.equal(ChordProHelper.transposeChords("[C6/9] hello", 2, false), "[D6/9] hello");
+  });
+
+  it("transposes the bass note of a 6/9 slash chord", () => {
+    assert.equal(ChordProHelper.transposeChords("[C6/9/E] hello", 2, false), "[D6/9/F#] hello");
+  });
+
+  it("still transposes ordinary slash chords", () => {
+    assert.equal(ChordProHelper.transposeChords("[G/B] hello", 2, false), "[A/C#] hello");
+  });
+});

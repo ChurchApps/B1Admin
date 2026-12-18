@@ -80,24 +80,13 @@ export class ChordProHelper {
   };
 
   static transposeChords = (line: string, halfSteps: number, useFlats?: boolean) => {
-    return line.replace(/\[[A-G][#b]?[^/\]]*(\/[A-G][#b]?)?\]/g, (chord) => "[" + this.transposeChord(chord.substring(1, chord.length - 1), halfSteps, useFlats) + "]");
+    return line.replace(/\[[A-G][#b]?[^\]]*\]/g, (chord) => "[" + this.transposeChord(chord.substring(1, chord.length - 1), halfSteps, useFlats) + "]");
   };
 
+  // A "/" starts a bass note only when a note follows it ("C/E"); otherwise it is part of the chord ("Eb6/9").
   static transposeChord = (chord: string, steps: number, useFlats?: boolean) => {
-    // Handle slash chords (e.g., "C/E")
     const parts = chord.split("/");
-    const mainChord = parts[0];
-    const bassPart = parts[1] || null;
-
-    // Transpose the main chord.
-    let newChord = this.transposeSingle(mainChord, steps, useFlats);
-
-    // If there is a bass note (in a slash chord), transpose that as well.
-    if (bassPart) {
-      newChord += "/" + this.transposeSingle(bassPart, steps, useFlats);
-    }
-
-    return newChord;
+    return parts.map((part, i) => (i === 0 || /^[A-G][#b]?$/.test(part) ? this.transposeSingle(part, steps, useFlats) : part)).join("/");
   };
 
   // Function to transpose a single note chord (like "C", "C#", "Cm", etc.)
