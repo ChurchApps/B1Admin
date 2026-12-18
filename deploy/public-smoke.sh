@@ -18,7 +18,7 @@ else
   args=(-s -- --version "$version")
 fi
 # The terminal output includes a single-use owner credential. Never print it.
-curl -fsSL https://churchapps.org/install |
+curl -fsSL https://admin.b1.church/install |
   sudo bash "${args[@]}" >"$work/install.log"
 sudo /usr/local/bin/b1 doctor
 sudo grep -Fxq "B1_VERSION=$version" /opt/b1church/.env
