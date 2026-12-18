@@ -3,6 +3,15 @@
 install_b1() {
   set -euo pipefail
   local ref=main option file source=false platform="" mode=install backup="" fingerprint storage_root free
+  # Keep plain bash installs in the caller's directory on Docker-ready hosts.
+  if (( EUID == 0 )) && [[ -n "${SUDO_USER:-}" && -r /etc/os-release && ${1:-} != --omarchy && ${1:-} != --ubuntu ]]; then
+    local os_id
+    os_id=$(unset ID; . /etc/os-release; printf '%s' "${ID:-}")
+    case "$os_id" in
+      omarchy|ubuntu) set -- "--$os_id" "$@" ;;
+      *) echo "Automatic setup supports Omarchy and Ubuntu. For other systems see the Docker instructions in the B1Admin README." >&2; exit 1 ;;
+    esac
+  fi
   case "${1:-}" in
     --omarchy|--ubuntu)
       platform=$1; shift
@@ -31,7 +40,7 @@ install_b1() {
   esac
   docker compose version >/dev/null || { echo "Install Docker with Compose v2 first." >&2; exit 1; }
   docker info >/dev/null || {
-    echo "Cannot access Docker. Check the daemon and Docker permissions. On Omarchy use sudo bash -s -- --omarchy." >&2
+    echo "Cannot access Docker. Check the daemon and Docker permissions. On Omarchy and Ubuntu use sudo bash." >&2
     exit 1
   }
   command -v flock >/dev/null || { echo "Install flock (util-linux) first." >&2; exit 1; }

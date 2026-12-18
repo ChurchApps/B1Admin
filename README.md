@@ -20,10 +20,10 @@ Run B1Admin, the member portal and the API on one host with Docker Compose. The 
 
 ### Docker
 
-On **Omarchy**, run this command in a terminal. On **Ubuntu 24.04**, substitute `--ubuntu` for `--omarchy`. Both use Docker Compose and systemd and install prerequisites through the system package manager.
+On **Omarchy** or **Ubuntu 24.04**, run this command in a terminal. The installer detects your system, sets up Docker and installs ChurchApps in `/opt/b1church`.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash -s -- --omarchy
+curl -fsSL https://churchapps.org/install | sudo bash
 ```
 
 **Network access.** Ports 80 and 443 are published on all IPv4 interfaces by default. Restrict access to trusted devices with a firewall. Use HTTPS for public access.
@@ -33,7 +33,7 @@ Open the **private setup link** printed at the end on the same computer and regi
 On other Linux systems with Bash, curl, flock, GNU coreutils, tar, Docker Engine and Compose v2.24.4 or newer, run the following in a private directory as the Docker operator. Browser maintenance requires systemd and Python 3.9 or newer. Scheduling uses systemd.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | bash
+curl -fsSL https://churchapps.org/install | bash
 ```
 
 On a system install, use `sudo b1` anywhere in place of `./deploy/b1`. If another program already owns that command, use `sudo /opt/b1church/deploy/b1`. No Docker group membership is required. An interrupted install can be retried with the same command and arguments. Resolve the reported disk, port or network issue first. A completed installation refuses a second bootstrap.
@@ -65,7 +65,7 @@ Open the printed Admin address or http://localhost/admin on the server. The defa
 4. Caddy obtains and renews certificates. Visit https://church.example.org/admin/ and check the certificate and sign-in from another device. For issuance failures check `./deploy/b1 logs caddy` and verify DNS and port forwarding.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | bash -s -- --domain church.example.org
+curl -fsSL https://churchapps.org/install | bash -s -- --domain church.example.org
 ```
 
 ### Accounts and browser maintenance
@@ -103,10 +103,10 @@ Add `--checkin`, `--transfer` or both to a source installation for separate B1Ch
 
 ### Existing SQLite installations
 
-An owner of an older standard SQLite installation in `/opt/b1church` can run the following from Omarchy. Use `--ubuntu` on Ubuntu 24.04. Keep the original deployment and an independent backup until sign-in, uploads and services have been checked. This replaces deployment files and keeps the existing network binding. MySQL and custom Compose overlays require separate migration.
+An owner of an older standard SQLite installation in `/opt/b1church` can run the following on Omarchy or Ubuntu 24.04. Keep the original deployment and an independent backup until sign-in, uploads and services have been checked. This replaces deployment files and keeps the existing network binding. MySQL and custom Compose overlays require separate migration.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash -s -- --omarchy --migrate
+curl -fsSL https://churchapps.org/install | sudo bash -s -- --migrate
 ```
 
 A rollback to the pre-migration snapshot reinstates the old CLI and web proxy. Re-run migration to restore the new management features. Verify backup scheduling after any rollback.
@@ -124,7 +124,7 @@ Check a snapshot with `sudo b1 verify /absolute/path/to/snapshot`. Checksums det
 For disaster recovery, on a new Omarchy server with empty Docker storage, mount the trusted managed snapshot and use its actual path. Keep the domain and firewall configuration consistent. This pulls the recorded images, restores the volumes and enables the host service and default nightly timer. Reapply any custom schedule or external destination. Verify login and inspect uploaded files before directing public traffic to the replacement server.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash -s -- --omarchy --recover /mnt/backup/churchapps/SNAPSHOT
+curl -fsSL https://churchapps.org/install | sudo bash -s -- --recover /mnt/backup/churchapps/SNAPSHOT
 ```
 
 The one-command installer enables a persistent systemd timer at **03:00 local time**. For existing installs, run `./deploy/b1 schedule` once. Change the time in Host management or run `./deploy/b1 schedule 02:30`. Check `systemctl --user list-timers 'b1-backup-*'` and enable `loginctl enable-linger "$USER"` to run while signed out. Root installs use the system timer without `--user`. The timer account needs Docker access without interactive elevation. If scheduling is unavailable the installer warns you. Schedule `/absolute/path/to/b1church/deploy/b1 nightly` with your host scheduler instead.
