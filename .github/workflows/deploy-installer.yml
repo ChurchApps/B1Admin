@@ -1,0 +1,55 @@
+name: Publish self-host installer
+on:
+  push:
+    branches: [main]
+    paths:
+      - deploy/install.sh
+      - .github/workflows/deploy-installer.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: publish-selfhost-installer
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check installer syntax
+        run: bash -n deploy/install.sh
+      - name: Checkout malware scanner
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: ChurchApps/.github
+          ref: main
+          path: .polinrider
+          persist-credentials: false
+
+      # Step 1: the PolinRider malware scan. The scanner runs from outside the
+      # tree and is removed from it before scanning. A finding fails this step
+      # and nothing below it runs.
+      - name: Malware scan
+        run: |
+          cp .polinrider/scripts/polinrider_scan.py "$RUNNER_TEMP/polinrider_scan.py"
+          rm -rf .polinrider
+          python3 "$RUNNER_TEMP/polinrider_scan.py" --self-test
+          python3 "$RUNNER_TEMP/polinrider_scan.py" .
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-2
+      - name: Publish only the installer and verify the public download
+        run: |
+          aws s3 cp deploy/install.sh s3://chums-app/install --content-type 'text/plain; charset=utf-8' --cache-control 'no-cache'
+          id=$(aws cloudfront create-invalidation --distribution-id E2OZ4STEUZXHZZ --paths /install --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id E2OZ4STEUZXHZZ --id "$id"
+          curl -fsS https://admin.b1.church/install | cmp deploy/install.sh -
