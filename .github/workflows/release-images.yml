@@ -17,10 +17,14 @@ on:
       b1admin_ref:
         description: "ChurchApps/B1Admin git ref"
         default: main
+      verify_only:
+        description: "Run clean Ubuntu tests without publishing images or a release"
+        type: boolean
+        default: true
       promote:
         description: "Also move the sqlite-stable tag to this version"
         type: boolean
-        default: true
+        default: false
 
 concurrency: sqlite-selfhost-release
 
@@ -29,7 +33,57 @@ permissions:
   packages: write
 
 jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    outputs:
+      api: ${{ steps.refs.outputs.api }}
+      admin: ${{ steps.refs.outputs.admin }}
+      app: ${{ steps.refs.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.b1admin_ref }}
+          path: B1Admin
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ChurchApps/Api
+          ref: ${{ inputs.api_ref }}
+          path: Api
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ChurchApps/B1App
+          ref: ${{ inputs.b1app_ref }}
+          path: B1App
+          persist-credentials: false
+      - id: refs
+        run: |
+          echo "api=$(git -C Api rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "admin=$(git -C B1Admin rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "app=$(git -C B1App rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test bootstrap, maintenance and failure recovery
+        working-directory: B1Admin
+        run: |
+          node --test deploy/client-stack.test.mjs
+          python3 -m unittest discover -s deploy -p '*_test.py'
+          docker pull nginx:alpine
+          bash deploy/maintenance-smoke.sh
+      - name: Build and test the candidate with isolated volumes
+        working-directory: B1Admin
+        run: |
+          API_CONTEXT=../Api B1APP_CONTEXT=../B1App docker compose -f docker-compose.yml -f docker-compose.build.yml build
+          node deploy/sqlite-smoke.mjs
+
   prep:
+    needs: verify
+    if: ${{ !inputs.verify_only }}
     runs-on: ubuntu-latest
     outputs:
       ns: ${{ steps.ns.outputs.ns }}
@@ -53,7 +107,7 @@ jobs:
         run: echo "ns=ghcr.io/$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z')" >> $GITHUB_OUTPUT
 
   build:
-    needs: prep
+    needs: [prep, verify]
     strategy:
       fail-fast: false
       matrix:
@@ -66,9 +120,9 @@ jobs:
       - name: Resolve source
         id: src
         env:
-          API_REF: ${{ inputs.api_ref }}
-          B1ADMIN_REF: ${{ inputs.b1admin_ref }}
-          B1APP_REF: ${{ inputs.b1app_ref }}
+          API_REF: ${{ needs.verify.outputs.api }}
+          B1ADMIN_REF: ${{ needs.verify.outputs.admin }}
+          B1APP_REF: ${{ needs.verify.outputs.app }}
         run: |
           for ref in "$API_REF" "$B1ADMIN_REF" "$B1APP_REF"; do
             [[ "$ref" =~ ^[A-Za-z0-9_./-]+$ ]] || exit 1
@@ -127,7 +181,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [prep, build]
+    needs: [prep, build, verify]
     runs-on: ubuntu-latest
     env:
       NS: ${{ needs.prep.outputs.ns }}
@@ -167,7 +221,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "selfhost-${{ inputs.version }}" bundle.txt \
-            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --repo "${{ github.repository }}" --target "${{ needs.verify.outputs.admin }}" \
             --title "Self-host ${{ inputs.version }}" \
             --notes "Images: $NS/b1-api, b1-admin, b1-app tagged sqlite-${{ inputs.version }}$([ "${{ inputs.promote }}" = "true" ] && echo ' and sqlite-stable'). Upgrade with: ./deploy/b1 upgrade ${{ inputs.version }}"
       - name: Promote the complete release for one-command installations
