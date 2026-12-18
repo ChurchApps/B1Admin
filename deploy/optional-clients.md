@@ -19,7 +19,7 @@ Keep these context settings in the generated private `.env` before any future up
 | `--checkin` | http://checkin.localhost | https://checkin.church.example.org |
 | `--transfer` | http://transfer.localhost | https://transfer.church.example.org |
 
-Omit either flag to leave that site disabled. The default stack remains unchanged. For access from another device, configure DNS for the main hostname and each selected subdomain before installation. Route them to the same Caddy server on ports 80 and 443. Caddy issues TLS certificates for public names. Limit access to trusted devices, especially during setup. Localhost URLs work only on the machine running the browser and stack.
+Omit either flag to leave that site disabled. The default stack remains unchanged. For access from another device, configure DNS for the main hostname and each selected subdomain before installation. Route them to the same Caddy server on ports 80 and 443. Caddy issues TLS certificates for public names. Limit access to trusted devices, especially during setup. The base HTTP site listens on all IPv4 interfaces. Localhost names resolve only on the server itself.
 
 The church settings page links to the enabled clients. Sign in separately on each origin. Self-hosted links do not pass an admin token. The check-in web kiosk uses the configured main site for guest registration and API calls. Set the portal's `DEFAULT_CHURCH_SLUG` to the intended church and confirm the QR destination before handing it to families. Native label printing requires separate device setup. B1Transfer calls the same API through its own `/api` path. Test a small import in a disposable church, review the count report and verify the result before using real records.
 

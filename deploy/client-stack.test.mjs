@@ -2,7 +2,7 @@
 // No daemon, network, volumes or existing .env are used.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, statSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -12,13 +12,15 @@ function fixture(t) {
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const env = { PATH: process.env.PATH, HOME: process.env.HOME };
   mkdirSync(join(cwd, "deploy"));
-  for (const item of ["deploy/b1", "deploy/Caddyfile", "docker-compose.yml", "docker-compose.build.yml", "docker-compose.checkin.yml", "docker-compose.transfer.yml"]) {
+  writeFileSync(join(cwd, "ss"), "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+  for (const item of ["deploy/b1", "deploy/manager.py", "deploy/Caddyfile", "docker-compose.yml", "docker-compose.build.yml", "docker-compose.checkin.yml", "docker-compose.transfer.yml"]) {
     copyFileSync(new URL("../" + item, import.meta.url), join(cwd, item));
   }
   writeFileSync(join(cwd, "docker"), `#!/bin/sh
 case "$1 $2" in
+  "info ") exit 0 ;;
   "volume inspect") exit 1 ;;
-  "volume ls"|"compose version"|"compose build"|"compose pull"|"compose up") exit 0 ;;
+  "volume ls"|"compose config"|"compose version"|"compose build"|"compose pull"|"compose up") exit 0 ;;
   *) echo "Unexpected operation" >&2; exit 2 ;;
 esac
 `, { mode: 0o700 });
@@ -38,6 +40,8 @@ for (const clients of [[], ["transfer"], ["checkin"], ["transfer", "checkin"]]) 
     const stack = config();
     const { caddy, api, b1checkin, b1transfer } = stack.services;
     assert.equal(caddy.ports.length, 3);
+    assert.ok(caddy.ports.every(p => p.host_ip === "0.0.0.0"));
+    assert.equal(caddy.environment.SITE_ADDRESS, domain === "localhost" ? ":80" : domain);
     assert.equal(api.environment.B1APP_ROOT, origin);
     assert.deepEqual(Object.keys(caddy.depends_on).sort(), ["api", "b1admin", "b1app", ...clients.map(name => "b1" + name)].sort());
     assert.equal((caddy.configs || []).length, clients.length);
@@ -91,6 +95,7 @@ test "$1" = -fsSL
 test "$3" = -o
 cp "../$4" "$4"
 `, { mode: 0o700 });
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
   const installer = new URL("./install.sh", import.meta.url);
   const env = { PATH: cwd + ":" + process.env.PATH, HOME: process.env.HOME };
   execFileSync("bash", [installer.pathname, "--checkin"], { cwd, env });
@@ -98,4 +103,146 @@ cp "../$4" "$4"
   assert.ok(existsSync(join(stack, "docker-compose.checkin.yml")));
   assert.ok(!existsSync(join(stack, "docker-compose.transfer.yml")));
   assert.match(readFileSync(join(stack, ".env"), "utf8"), /COMPOSE_FILE=.*:docker-compose.checkin.yml\n/);
+});
+
+test("Nightly timer uses the installation directory and never embeds configuration", { skip: process.getuid() === 0 }, t => {
+  const { cwd, install } = fixture(t);
+  install();
+  writeFileSync(join(cwd, ".env"), "SMTP_PASS=private-value\n", { flag: "a" });
+  writeFileSync(join(cwd, "systemctl"), '#!/bin/sh\necho "$@" >> calls\n', { mode: 0o700 });
+  const env = { HOME: cwd, PATH: cwd + ":" + process.env.PATH };
+  const run = () => execFileSync("bash", ["deploy/b1", "schedule"], { cwd, env, encoding: "utf8" });
+  const result = run();
+  assert.equal(run(), result);
+  const name = result.match(/b1-backup-[a-f0-9]+/)[0];
+  const path = join(cwd, ".config/systemd/user", name);
+  const service = readFileSync(path + ".service", "utf8");
+  assert.ok(service.includes("WorkingDirectory=" + cwd + "\n"));
+  assert.ok(service.includes("ExecStart=/bin/bash deploy/b1 nightly"));
+  assert.ok(!service.includes("private-value"));
+  assert.match(readFileSync(path + ".timer", "utf8"), /03:00:00\nPersistent=true/);
+  assert.ok(readFileSync(join(cwd, "calls"), "utf8").includes("--user enable --now " + name + ".timer"));
+});
+
+test("Host service runs from the private installation without reading secrets into systemd", { skip: process.getuid() === 0 }, t => {
+  const { cwd, install } = fixture(t);
+  install();
+  writeFileSync(join(cwd, ".env"), "SMTP_PASS=ignored-secret\n", { flag: "a" });
+  writeFileSync(join(cwd, "systemctl"), '#!/bin/sh\necho "$@" >> calls\n', { mode: 0o700 });
+  const env = { HOME: cwd, PATH: cwd + ":" + process.env.PATH };
+  const run = (...args) => execFileSync("bash", ["deploy/b1", ...args], { cwd, env, encoding: "utf8", stdio: "pipe" });
+  const name = run("manager").match(/b1-manager-[a-f0-9]+/)[0];
+  const service = readFileSync(join(cwd, ".config/systemd/user", name + ".service"), "utf8");
+  assert.match(service, /ExecStart=\/usr\/bin\/python3 -I deploy\/manager.py/);
+  assert.ok(!service.includes("ignored-secret"));
+  assert.match(run("schedule", "01:25"), /01:25/);
+  assert.throws(() => run("schedule", "25:65"), /24-hour time/);
+});
+
+test("The system manager can schedule backups without HOME", { skip: process.getuid() !== 0 }, t => {
+  const { cwd, install } = fixture(t);
+  install();
+  // Stop before any unit files are written. A root service has no user HOME.
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+  assert.throws(() => execFileSync("bash", ["deploy/b1", "schedule", "invalid"], {
+    cwd, env: { PATH: cwd + ":" + process.env.PATH }, stdio: "pipe"
+  }), /24-hour time/);
+});
+
+test("An inaccessible Docker daemon fails before downloading or creating an install", t => {
+  const { cwd } = fixture(t);
+  writeFileSync(join(cwd, "docker"), '#!/bin/sh\ntest "$1" = compose\n', { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  assert.throws(() => execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname], {
+    cwd, env, stdio: "pipe"
+  }), /Cannot access Docker/);
+  assert.equal(existsSync(join(cwd, "b1church")), false);
+});
+
+test("preview bootstraps matching Git contexts and prints the private link", t => {
+  const { cwd } = fixture(t);
+  const key = "a".repeat(64);
+  writeFileSync(join(cwd, "curl"), `#!/bin/sh
+set -eu
+test "$2" = "https://raw.githubusercontent.com/ChurchApps/B1Admin/selfhost/host-management/$4"
+cp "../$4" "$4"
+`, { mode: 0o700 });
+  // Default POSIX ACLs on /opt can take precedence over the shell umask.
+  if (existsSync("/usr/bin/setfacl")) execFileSync("setfacl", ["-d", "-m", "g::rwx", cwd]);
+  const docker = join(cwd, "docker");
+  writeFileSync(docker, readFileSync(docker, "utf8").replace('case "$1 $2" in',
+    `case "$1 $2" in
+  "compose exec") test "$*" = "compose exec -T api node tools/selfhost/grant-admin.mjs --setup" || exit 2; echo ${key} ;;`));
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  const output = execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname, "--preview"], {
+    cwd, env, encoding: "utf8", stdio: "pipe"
+  });
+  assert.ok(output.includes("http://localhost/admin/#setup=" + key));
+  const stack = join(cwd, "b1church");
+  assert.ok(!readFileSync(join(stack, ".env"), "utf8").includes(key));
+  const config = JSON.parse(execFileSync("docker", ["compose", "config", "--format", "json"], { cwd: stack }));
+  for (const repo of ["Api", "B1Admin", "B1App"]) {
+    assert.equal(config.services[repo.toLowerCase()].build.context, "https://github.com/ChurchApps/" + repo + ".git#selfhost/host-management");
+  }
+});
+
+test("retry after a failed image build preserves the original config and refuses a completed install", t => {
+  const { cwd } = fixture(t);
+  // Default POSIX ACLs on /opt can take precedence over the shell umask.
+  if (existsSync("/usr/bin/setfacl")) execFileSync("setfacl", ["-d", "-m", "g::rwx", cwd]);
+  const docker = join(cwd, "docker");
+  const original = readFileSync(docker, "utf8");
+  writeFileSync(docker, original.replace('case "$1 $2" in', 'case "$1 $2" in\n  "compose build") exit 17 ;;'));
+  writeFileSync(join(cwd, "curl"), '#!/bin/sh\ncp "../$4" "$4"\n', { mode: 0o700 });
+  writeFileSync(join(cwd, "ss"), "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  const run = (...args) => execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname, "--preview", ...args], {
+    cwd, env, stdio: "pipe", encoding: "utf8"
+  });
+  assert.throws(() => run(), e => e.status === 17);
+  const stack = join(cwd, "b1church");
+  assert.equal(statSync(stack).mode & 0o777, 0o700);
+  const config = join(stack, ".env");
+  writeFileSync(config, "EXISTING_SETTING=keep\n", { flag: "a" });
+  assert.throws(() => run("--domain", "different.example.org"), /different options/);
+  writeFileSync(docker, original);
+  assert.match(run(), /Resuming/);
+  assert.match(readFileSync(config, "utf8"), /EXISTING_SETTING=keep/);
+  assert.equal(existsSync(join(stack, ".installing")), false);
+  assert.throws(() => run(), /Existing installation/);
+});
+
+test("occupied web port stops bootstrap before any download", t => {
+  const { cwd } = fixture(t);
+  writeFileSync(join(cwd, "ss"), "#!/bin/sh\necho LISTEN\n", { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  assert.throws(() => execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname], { cwd, env, stdio: "pipe" }), /Ports 80 and 443/);
+  assert.equal(existsSync(join(cwd, "b1church")), false);
+});
+
+test("managed installation requires all three valid image digests before pulling", t => {
+  const { cwd } = fixture(t);
+  const digest = "sha256:" + "a".repeat(64);
+  const sha = "b".repeat(40);
+  writeFileSync(join(cwd, "curl"), `#!/bin/bash
+set -eu
+case "$2" in
+  */main/deploy/b1) cp ../deploy/b1 "$4" ;;
+  */bundle.txt) cp ../bundle "$4" ;;
+  *) cp "../\${2#*\/${sha}/}" "$4" ;;
+esac
+`, { mode: 0o700 });
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  const run = () => execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname], { cwd, env, stdio: "pipe" });
+  const manifest = `version=1.2.3\nb1admin=${sha}\nimage_api=${digest}\nimage_admin=${digest}\n`;
+  writeFileSync(join(cwd, "bundle"), manifest + "image_app=bad\n");
+  assert.throws(run, /invalid digest/);
+  writeFileSync(join(cwd, "bundle"), manifest + "image_app=" + digest + "\n");
+  run();
+  const stack = join(cwd, "b1church");
+  const cfg = JSON.parse(execFileSync("docker", ["compose", "config", "--format", "json"], { cwd: stack }));
+  for (const id of ["api", "b1app", "b1admin"]) assert.ok(cfg.services[id].image.endsWith("@" + digest));
 });

@@ -20,12 +20,12 @@ const project = "b1test" + randomBytes(8).toString("hex");
 const cwd = mkdtempSync(join(tmpdir(), "b1-smoke-"));
 const env = { PATH: process.env.PATH, HOME: process.env.HOME, DOCKER_HOST: process.env.DOCKER_HOST, COMPOSE_PROJECT_NAME: project };
 const run = (cmd, ...args) => execFileSync(cmd, args, { cwd, env, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-const compose = (...args) => run("docker", "compose", "-p", project, ...args);
+const compose = (...args) => run("docker", "compose", "-p", env.COMPOSE_PROJECT_NAME, ...args);
 const manage = (...args) => run("./deploy/b1", ...args);
 const down = () => compose("down", "--volumes");
-const post = async (url, body, jwt) => {
+const post = async (url, body, jwt, extra = {}) => {
   const response = await fetch(origin + "/api" + url, {
-    method: "POST", headers: { "Content-Type": "application/json", ...(jwt && { Authorization: "Bearer " + jwt }) },
+    method: "POST", headers: { ...extra, "Content-Type": "application/json", ...(jwt && { Authorization: "Bearer " + jwt }) },
     body: JSON.stringify(body)
   });
   assert.equal(response.status, 200, url);
@@ -65,8 +65,11 @@ try {
   // A portal request before signup must not cache an unknown church for later visitors.
   await fetch(origin + "/", { redirect: "manual" });
   const email = "sqlite@example.org";
-  const password = randomBytes(20).toString("hex");
-  const user = await post("/membership/users/register", { email, firstName: "École", lastName: "こんにちは", appName: "B1" });
+  let password = randomBytes(20).toString("hex");
+  const key = compose("exec", "-T", "api", "node", "tools/selfhost/grant-admin.mjs", "--setup").trim();
+  assert.match(key, /^[0-9a-f]{64}$/);
+  const user = await post("/membership/users/register", { email, firstName: "École", lastName: "こんにちは", appName: "B1" }, undefined,
+    { Cookie: "b1setup=" + key, "Sec-Fetch-Site": "same-origin" });
   assert((await post("/membership/users/setPasswordGuid", { authGuid: user.authGuid, newPassword: password })).success);
   const login = () => post("/membership/users/login", { email, password, appName: "B1" });
   const initial = await login();
@@ -88,15 +91,26 @@ try {
     fileType: "text/plain", fileContents: "data:text/plain;base64,dGVzdA=="
   }], selection.jwt);
   assert(file.contentPath.startsWith(origin + "/api/content/"));
-  compose("exec", "-T", "api", "node", "tools/selfhost/grant-admin.mjs", user.id, email);
+  const access = token => fetch(origin + "/api/membership/users/hostAccess", { headers: { Authorization: "Bearer " + token } });
+  assert.equal((await access(selection.jwt)).status, 200);
+  const replacement = randomBytes(20).toString("hex");
+  execFileSync("docker", ["compose", "exec", "-T", "api", "node", "tools/selfhost/grant-admin.mjs", "--reset", email],
+    { cwd, env, input: replacement });
+  assert.notEqual((await access(selection.jwt)).status, 200);
+  password = replacement;
+  const recovered = await login();
+  assert.equal((await access((await select(recovered.user.jwt)).jwt)).status, 200);
   manage("backup");
   await waitApi();
   const dir = "backups/" + readdirSync(join(cwd, "backups"))[0];
   down();
+  // A second project must be able to recover with no volumes from the original.
+  env.COMPOSE_PROJECT_NAME = project + "restore";
+  assert.equal(compose("ps", "-aq").trim(), "");
   manage("restore", dir);
   await waitApi();
   assert.equal(await (await fetch(file.contentPath)).text(), "test");
-  assert.equal((await select(initial.user.jwt)).person.id, selection.person.id);
+  assert.equal((await select(recovered.user.jwt)).person.id, selection.person.id);
   const again = await login();
   assert(again.userChurches[0].apis.some(api => api.permissions.some(p => p.contentType === "Server" && p.action === "Admin")));
   compose("exec", "-T", "api", "touch", "/app/content/extra");
@@ -106,7 +120,7 @@ try {
   appendFileSync(join(cwd, dir, "state.tgz"), "invalid");
   assert.throws(() => manage("restore", dir));
   await waitApi();
-  assert.equal((await select(initial.user.jwt)).person.id, selection.person.id);
+  assert.equal((await select(recovered.user.jwt)).person.id, selection.person.id);
   console.log("SQLite signup, church, admin, persistent credentials, content, restore, rollback and checksum validation passed.");
 } finally {
   down();
