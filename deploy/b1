@@ -11,6 +11,9 @@ Usage: ./deploy/b1 <command>
 
   install [--domain example.org] [--version X | --build [--checkin] [--transfer]]
   upgrade [version]           take a backup and restart with a SQLite bundle or local build
+  schedule [HH:MM]            enable nightly backups at a local time (default 03:00)
+  manager                     enable browser maintenance on this host
+  nightly                     run a backup with automatic retention
   backup                      stop the API briefly and save all private volumes and .env
   restore <backup-dir>        replace data, keys, uploads and configuration from a trusted snapshot
   rollback                    restore the newest complete snapshot
@@ -55,7 +58,20 @@ write_env() {
   [[ "$domain" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || fail "Expected a bare domain"
   valid_version "$version"
   if [ "$source" = true ] && [ ! -f docker-compose.build.yml ]; then fail "Use --build from a B1Admin checkout"; fi
-  if [ "$domain" = localhost ]; then site=http://localhost; url=http://localhost; bind=127.0.0.1; else site="$domain"; url="https://$domain"; bind=0.0.0.0; fi
+  bind=0.0.0.0
+  if [ "$domain" = localhost ]; then
+    site=:80
+    url=http://localhost
+    # Use the default route address for absolute upload links on a LAN.
+    if [ "${B1_DETECT_LAN:-}" = 1 ] && command -v ip >/dev/null; then
+      local lan
+      lan=$(ip -4 route show default | awk '{for(i=1;i<NF;i++) if($i=="src"){print $(i+1);exit}}' || true)
+      if [[ "$lan" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)[0-9.]+$ ]]; then url="http://$lan"; fi
+    fi
+  else
+    site="$domain"
+    url="https://$domain"
+  fi
   cat > .env <<EOF
 # Keep this file private. The API generates persistent secrets in api-keys.
 B1_VERSION=$version
@@ -113,7 +129,137 @@ checksum() {
   else shasum -a 256 "$@"
   fi
 }
+
+# Only the bootstrap directory opts in to replacing deployment files.
+release_files=(docker-compose.yml deploy/Caddyfile deploy/b1 deploy/manager.py)
+fetch_release() {
+  local requested="$1" ref="selfhost-$1" sha file
+  [ "$requested" != stable ] || ref=selfhost-channel
+  stage=$(mktemp -d .release.XXXXXXXX)
+  mkdir "$stage/deploy"
+  curl -fsSL "https://github.com/ChurchApps/B1Admin/releases/download/$ref/bundle.txt" -o "$stage/bundle"
+  version=$(env_get version "$stage/bundle")
+  sha=$(env_get b1admin "$stage/bundle")
+  [[ "$version" =~ ^[0-9]+(\.[0-9]+){2}$ && "$sha" =~ ^[a-f0-9]{40}$ ]] || fail "Invalid release manifest"
+  [[ "$requested" == stable || "$requested" == "$version" ]] || fail "Release version mismatch"
+  for file in "${release_files[@]}"; do
+    curl -fsSL "https://raw.githubusercontent.com/ChurchApps/B1Admin/$sha/$file" -o "$stage/$file"
+    test -s "$stage/$file"
+  done
+  bash -n "$stage/deploy/b1"
+  chmod 700 "$stage/deploy/b1"
+}
+apply_release() {
+  local file
+  for file in "${release_files[@]}"; do
+    cp "$1/$file" "$file.next"
+    mv "$file.next" "$file"
+  done
+}
+schedule() {
+  local units="$HOME/.config/systemd/user" scope=(--user) name
+  if (( EUID == 0 )); then units=/etc/systemd/system; scope=(); fi
+  systemctl "${scope[@]}" show-environment >/dev/null || return 1
+  [[ "$PWD" =~ ^/[a-zA-Z0-9_./\ -]+$ ]] || return 1
+  if [ "${1:-}" = manager ]; then
+    [ -x /usr/bin/python3 ] && [ -f deploy/manager.py ] || fail "Install Python 3 and the management script"
+    name="b1-manager-$(printf %s "$PWD" | sha256sum | cut -c1-16)"
+    mkdir -p "$units" .control
+    cat > "$units/$name.service" <<EOF_MANAGER
+[Unit]
+Description=ChurchApps host maintenance
+After=docker.service
+
+[Service]
+WorkingDirectory=$PWD
+ExecStart=/usr/bin/python3 -I deploy/manager.py
+Restart=always
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=$([ "$EUID" -eq 0 ] && echo multi-user.target || echo default.target)
+EOF_MANAGER
+    systemctl "${scope[@]}" daemon-reload
+    systemctl "${scope[@]}" enable --now "$name.service"
+    echo "Browser maintenance enabled ($name.service)"
+    return
+  fi
+  local hour="${2:-03:00}"
+  [[ "$hour" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || fail "Expected a 24-hour time like 03:00"
+  name="b1-backup-$(printf %s "$PWD" | sha256sum | cut -c1-16)"
+  mkdir -p "$units"
+  cat > "$units/$name.service" <<EOF_SERVICE
+[Unit]
+Description=Back up local ChurchApps installation
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=$PWD
+ExecStart=/bin/bash deploy/b1 nightly
+UMask=0077
+TimeoutStartSec=infinity
+EOF_SERVICE
+  cat > "$units/$name.timer" <<EOF_TIMER
+[Unit]
+Description=Nightly ChurchApps backup
+
+[Timer]
+OnCalendar=*-*-* ${hour}:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF_TIMER
+  systemctl "${scope[@]}" daemon-reload
+  systemctl "${scope[@]}" enable --now "$name.timer"
+  systemctl "${scope[@]}" restart "$name.timer"
+  printf '%s\n' "$hour" > .backup-time
+  echo "Nightly backups scheduled at $hour local time ($name.timer)."
+  if (( EUID != 0 )); then
+    echo "For backups while signed out, enable lingering with loginctl enable-linger $(id -un)"
+  fi
+}
+# Keep seven successful nights and the newest snapshot of four earlier ISO weeks.
+rotate_nightly() {
+  local i path stamp week previous="" daily=0 weekly=0
+  local paths=(backups/nightly/*/SHA256SUMS)
+  for ((i=${#paths[@]}-1; i>=0; i--)); do
+    path=${paths[i]%/SHA256SUMS}
+    [[ "$path" =~ ^backups/nightly/([0-9]{8})-[0-9]{6}-[a-zA-Z0-9]+$ ]] || continue
+    stamp=${BASH_REMATCH[1]}
+    week=$(date -u -d "$stamp" +%G-%V)
+    if (( daily < 7 )); then
+      daily=$((daily+1))
+    elif [[ "$week" != "$previous" ]] && (( weekly < 4 )); then
+      weekly=$((weekly+1))
+    else
+      rm -rf -- "$path"
+    fi
+    previous=$week
+  done
+}
+
+stage="" restart_id="" recover="" resume_proxy=false
+cleanup() {
+  local rc=$?
+  trap - EXIT
+  if [ -n "$stage" ]; then rm -rf -- "$stage"; fi
+  if [ -n "$recover" ]; then
+    echo "Upgrade failed. Restoring $recover" >&2
+    do_restore "$recover"
+  else
+    if [ -n "$restart_id" ]; then docker start "$restart_id" >/dev/null; fi
+    if [ "$resume_proxy" = true ]; then compose start caddy; fi
+  fi
+  exit "$rc"
+}
+trap cleanup EXIT
+
 do_backup() {
+  local root="${1:-backups}" parts=(state.tgz env version)
   local id image dir tmp version running
   [ -f .env ] || fail "Missing .env. Save your existing Compose configuration before backing up."
   id=$(api_id)
@@ -126,42 +272,55 @@ do_backup() {
   version=$(docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$id")
   version="${version:-$(env_get B1_VERSION)}"
   valid_version "${version:-stable}"
-  mkdir -p backups
-  tmp=$(mktemp -d backups/.partial.XXXXXXXX)
-  dir="backups/$(date -u +%Y%m%d-%H%M%S)-${tmp##*.}"
+  mkdir -p "$root"
+  tmp=$(mktemp -d "$root/.partial.XXXXXXXX")
+  dir="$root/$(date -u +%Y%m%d-%H%M%S)-${tmp##*.}"
   cp .env "$tmp/env"
+  if [ "$(env_get B1_MANAGED)" = true ]; then
+    mkdir "$tmp/deploy"
+    cp deploy/{Caddyfile,b1,manager.py} "$tmp/deploy/"
+    cp docker-compose.yml "$tmp/"
+    parts+=("${release_files[@]}")
+  fi
   echo "${version:-stable}" > "$tmp/version"
   running=$(docker inspect --format '{{.State.Running}}' "$id")
   if [ "$running" = true ]; then
     [[ "$id" =~ ^[a-f0-9]+$ ]] || fail "Unexpected API container ID"
-    trap "docker start '$id' >/dev/null" EXIT
+    restart_id=$id
     compose stop api
   fi
   volume_tool "$id:ro" "$image" '
     test -s /data/shared.sqlite && test -s /keys/encryption && test -s /keys/jwt || exit 1
     tar czf - -C / data keys app/content
   ' < /dev/null > "$tmp/state.tgz"
-  if [ "$running" = true ]; then
+  if [ "$running" = true ] && [ "${2:-}" != hold ]; then
     docker start "$id" >/dev/null
-    trap - EXIT
+    restart_id=""
   fi
-  (cd "$tmp" && checksum state.tgz env version > SHA256SUMS)
+  tar tzf "$tmp/state.tgz" >/dev/null
+  (cd "$tmp" && checksum "${parts[@]}" > SHA256SUMS)
   mv "$tmp" "$dir"
+  snapshot=$dir
   echo "Backup complete in $dir"
 }
 
 do_restore() {
   local dir="$1" version id image
-  for part in env version state.tgz SHA256SUMS; do
+  local parts=(state.tgz env version)
+  if [ "$(env_get B1_MANAGED "$dir/env")" = true ]; then parts+=("${release_files[@]}"); fi
+  for part in "${parts[@]}" SHA256SUMS; do
     [ -s "$dir/$part" ] || fail "Not a complete SQLite backup"
   done
-  (cd "$dir" && checksum state.tgz env version | cmp -s - SHA256SUMS) || fail "Backup checksum mismatch"
+  (cd "$dir" && checksum "${parts[@]}" | cmp -s - SHA256SUMS) || fail "Backup checksum mismatch"
+  tar tzf "$dir/state.tgz" >/dev/null
   version=$(cat "$dir/version")
   valid_version "$version"
   ! grep -q '^MYSQL_ROOT_PASSWORD=' "$dir/env" || fail "MySQL backups require a separate migration"
   echo "Restoring trusted backup from $dir"
-  if [ -f .env ]; then compose stop api; fi
+  if [ -f .env ] && [ -z "$recover" ]; then compose stop caddy api; fi
+  if [ "$(env_get B1_MANAGED "$dir/env")" = true ]; then apply_release "$dir"; fi
   cp "$dir/env" .env
+  if [ -n "$recover" ]; then compose stop caddy api; fi
   chmod 600 .env
   set_version "$version"
   compose create --no-build --force-recreate api
@@ -176,11 +335,17 @@ do_restore() {
 }
 
 cmd="${1:-help}"; shift || true
-case "$cmd" in install|upgrade|restore|backup|rollback) require_sqlite ;; esac
+case "$cmd" in
+  install|upgrade|restore|backup|nightly|rollback)
+    exec 9<.
+    flock -n 9 || fail "Another maintenance operation is running"
+    require_sqlite ;;
+esac
 case "$cmd" in
   install)
-    domain=localhost; version=stable; source=true; clients=()
+    domain=localhost; version=stable; source=true; managed=false; clients=()
     while [ $# -gt 0 ]; do case "$1" in
+      --managed) managed=true; source=false; shift;;
       --domain) domain="$2"; shift 2;;
       --checkin|--transfer)
         [[ " ${clients[*]} " == *" ${1#--} "* ]] || clients+=("${1#--}")
@@ -193,12 +358,25 @@ case "$cmd" in
     [ ! -e .env ] || fail ".env already exists"
     project="${COMPOSE_PROJECT_NAME:-b1church}"
     if docker volume inspect "${project}_api-data" >/dev/null 2>&1; then fail "Existing SQLite data. Restore the matching configuration."; fi
+    channel=$version
+    if [ "$managed" = true ]; then
+      [ ! -e docker-compose.yml ] || fail "Managed installation requires the empty bootstrap directory"
+      valid_version "$version"
+      fetch_release "$version"
+      apply_release "$stage"
+    fi
+    mkdir -p .control
     write_env "$domain" "$version" "$source"
+    if [ "$managed" = true ]; then
+      printf 'B1_MANAGED=true\nB1_CHANNEL=%s\n' "$channel" >> .env
+    fi
     prepare_images "$version"
     start
     for client in "${clients[@]}"; do
       echo "$client is available at $(env_get PUBLIC_URL | sed "s|://|://$client.|")"
     done
+    echo "Ports 80 and 443 are published on all IPv4 interfaces. Restrict access with your firewall."
+    if [ "$(env_get PUBLIC_URL)" = http://localhost ]; then echo "For LAN links, set PUBLIC_URL in .env to http://YOUR_SERVER_IP and run docker compose up -d --no-build"; fi
     echo "Open $(env_get PUBLIC_URL)/admin and register. Server access is granted separately from the host."
     ;;
   upgrade)
@@ -206,13 +384,40 @@ case "$cmd" in
     version="${1:-$(env_get B1_VERSION)}"
     valid_version "$version"
     if source_build && [ $# -gt 0 ]; then fail "Choose source revisions in your build contexts"; fi
-    # A build or pull can replace the tag backing the current container.
-    # Snapshot with the running release before changing any image references.
-    do_backup
-    prepare_images "$version"
-    set_version "$version"
-    start || fail "Upgrade failed. Run ./deploy/b1 rollback to go back."
+    if [ "$(env_get B1_MANAGED)" = true ]; then
+      channel="${1:-$(env_get B1_CHANNEL)}"
+      valid_version "$channel"
+      fetch_release "$channel"
+      if [ "$version" = "$(env_get B1_VERSION)" ] && [ "$channel" = "$(env_get B1_CHANNEL)" ]; then
+        echo "Already on $version"
+        exit 0
+      fi
+      echo "Preparing SQLite release $version"
+      B1_VERSION="$version" compose --env-file .env -f "$stage/docker-compose.yml" pull
+      # Keep the public entry point closed through the migration and health checks.
+      resume_proxy=true
+      compose stop caddy
+      do_backup backups hold
+      recover=$snapshot
+      restart_id=""
+      apply_release "$stage"
+      set_version "$version"
+      sed "s/^B1_CHANNEL=.*/B1_CHANNEL=$channel/" .env > .env.new
+      mv .env.new .env
+      compose up -d --no-build --wait --wait-timeout 300 api b1admin b1app
+      compose up -d --no-deps --force-recreate --wait caddy
+      recover=""
+      resume_proxy=false
+      echo "Upgraded to $version"
+    else
+      do_backup
+      prepare_images "$version"
+      set_version "$version"
+      start || fail "Upgrade failed. Run ./deploy/b1 rollback to go back."
+    fi
     ;;
+  manager|schedule) [ -f .env ] || fail "Install first"; schedule "$cmd" "$@" ;;
+  nightly) do_backup backups/nightly; rotate_nightly ;;
   backup) do_backup ;;
   restore) [ -n "${1:-}" ] || fail "Provide a backup directory"; do_restore "$1" ;;
   rollback)
@@ -221,7 +426,14 @@ case "$cmd" in
     [ -n "$last" ] || fail "No complete backup found"
     do_restore "$last"
     ;;
-  status) echo "Configured version $(env_get B1_VERSION) at $(env_get PUBLIC_URL)"; compose ps ;;
+  status)
+    echo "Configured version $(env_get B1_VERSION) at $(env_get PUBLIC_URL)"
+    last=none
+    for backup in backups/nightly/*/SHA256SUMS; do
+      if [ -f "$backup" ]; then last="${backup%/*}"; fi
+    done
+    echo "Last completed nightly backup: $last"
+    compose ps ;;
   logs) compose logs -f --tail 100 "$@" ;;
   *) usage ;;
 esac

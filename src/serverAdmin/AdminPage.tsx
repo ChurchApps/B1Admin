@@ -17,7 +17,9 @@ import { SettingsLayout, SettingsPage } from "../settings/components/SettingsPag
 import { useRequirePermission } from "../hooks";
 import { CommonsApi, type CommonsAdminStatus } from "./commonsApi";
 
+const HostPanel = process.env.REACT_APP_STAGE === "selfhost" ? React.lazy(() => import("./components/HostPanel")) : null;
 const SECTION_KEYS = [
+  ...(HostPanel ? ["host"] : []),
   "churches",
   "users",
   "impersonate",
@@ -71,6 +73,7 @@ export const AdminPage = () => {
 
   const getCurrentTab = () => {
     switch (selectedTab) {
+      case "host": return HostPanel && <React.Suspense fallback={null}><HostPanel /></React.Suspense>;
       case "churches": return <ChurchesTab key="churches" />;
       case "users": return <UsersTab key="users" />;
       case "impersonate": return <ImpersonateTab key="impersonate" />;
@@ -96,10 +99,11 @@ export const AdminPage = () => {
     { key: "migrations", title: Locale.label("serverAdmin.adminPage.migrations"), subtitle: Locale.label("serverAdmin.adminPage.migrationsSubtitle"), icon: <MigrationsIcon />, color: "warning" }
   ];
 
+  if (HostPanel) sections.push({ key: "host", title: "Host management", subtitle: "Backups, upgrades and integrations", icon: <MigrationsIcon />, color: "primary" });
   const groups = [
     { label: Locale.label("serverAdmin.adminPage.groupDirectory", "Directory"), keys: ["churches", "users", "impersonate"] },
     { label: Locale.label("serverAdmin.adminPage.groupOperations", "Operations"), keys: ["jobs", "commons", "usage"] },
-    { label: Locale.label("serverAdmin.adminPage.groupSystem", "System"), keys: ["translation", "serverHealth", "migrations"] }
+    { label: Locale.label("serverAdmin.adminPage.groupSystem", "System"), keys: ["translation", "serverHealth", "migrations", ...(HostPanel ? ["host"] : [])] }
   ];
 
   return (

@@ -265,7 +265,7 @@ export function PageLinkEdit(props: Props) {
               name="metaDescription"
             />
             {metaError && <Typography variant="body2" color="error" sx={{ mt: 0.5 }}>{metaError}</Typography>}
-            {props.page?.id && (
+            {process.env.REACT_APP_STAGE !== "selfhost" && props.page?.id && (
               <Button
                 size="small"
                 startIcon={metaGenerating ? <CircularProgress size={14} /> : <AutoAwesomeIcon />}

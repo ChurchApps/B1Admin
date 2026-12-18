@@ -556,7 +556,7 @@ export function ContentEditor(props: Props) {
             onSectionDuplicate={elementOnlyMode ? undefined : handleSectionDuplicate}
             onSectionDelete={elementOnlyMode ? undefined : (s) => setPendingDeleteSection(s)}
             onSectionSwitchLayout={elementOnlyMode ? undefined : (s) => setSwitchSection(s)}
-            onSectionAiRewrite={elementOnlyMode ? undefined : openAiRewrite}
+            onSectionAiRewrite={elementOnlyMode || process.env.REACT_APP_STAGE === "selfhost" ? undefined : openAiRewrite}
             isFirstSection={index === 0}
             isLastSection={index === sections.length - 1}
             isSectionEditing={!!editSection && editSection.id === section.id}

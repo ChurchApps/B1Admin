@@ -78,8 +78,7 @@ export function PeopleSearch(props: Props) {
     <Box id="peopleSearch">
       <SearchField id="searchText" value={searchText} onChange={handleChange} label={Locale.label("people.directory.searchLabel")} data-testid="people-search-input" />
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1.5 }}>
-        {modeLink("ask", Locale.label("people.directory.ask"), <AskIcon aria-hidden />)}
-        {dot}
+        {process.env.REACT_APP_STAGE !== "selfhost" && <>{modeLink("ask", Locale.label("people.directory.ask"), <AskIcon aria-hidden />)}{dot}</>}
         {modeLink("advanced", Locale.label("people.peopleSearch.adv"), <AdvancedIcon aria-hidden />)}
         {dot}
         <Link component="button" type="button" variant="body2" underline="hover" onClick={handleClear} sx={{ fontWeight: 600 }} data-testid="people-search-clear">

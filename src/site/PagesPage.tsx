@@ -292,7 +292,7 @@ export const PagesPage = () => {
         <SiteSwitcher siteId={siteId} onChange={setSiteId} sites={sites} onManage={() => setShowSites(true)} />
         <HeaderTextButton startIcon={<TemplateIcon />} onClick={() => setShowSiteTemplates(true)} data-testid="start-from-template-button">{Locale.label("site.pagesPage.startFromTemplate")}</HeaderTextButton>
         {/* ponytail: AI website builder temporarily disabled — restore this button to re-enable
-        <HeaderTextButton onClick={() => setShowGenerateSite(true)} data-testid="generate-site-button">{Locale.label("site.generateSite.button")}</HeaderTextButton>
+        {process.env.REACT_APP_STAGE !== "selfhost" && <HeaderTextButton onClick={() => setShowGenerateSite(true)} data-testid="generate-site-button">{Locale.label("site.generateSite.button")}</HeaderTextButton>}
         */}
         <HeaderPrimaryButton startIcon={<AddIcon />} onClick={() => setAddMode("unlinked")} data-testid="add-page-button">{Locale.label("site.pagesPage.addPage")}</HeaderPrimaryButton>
       </PageHeader>

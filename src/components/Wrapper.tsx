@@ -24,7 +24,7 @@ export const Wrapper: React.FC<Props> = (props) => {
         {showHeader && <div id="appBarSpacer"></div>}
         {props.children}
       </Box>
-      {showHeader && (
+      {showHeader && process.env.REACT_APP_STAGE !== "selfhost" && (
         process.env.REACT_APP_CHAT_MODE === "superbee" ? <SuperBeeChatWidget />
           : process.env.REACT_APP_CHAT_MODE === "bez" ? <BezChatWidget />
             : process.env.REACT_APP_CHAT_MODE === "standard" ? <DocChatWidget />

@@ -1,3 +1,4 @@
+import { useHostFeatures } from "./helpers/useHostFeatures";
 import * as React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useCookies } from "react-cookie";
@@ -9,6 +10,7 @@ import { Alert } from "@mui/material";
 import { LoginHeroPanel } from "./components/LoginHeroPanel";
 
 export const Login: React.FC = () => {
+  const { noMail } = useHostFeatures();
   const [errors] = React.useState<string[]>([]);
   const location = useLocation();
   const navigate = useNavigate();
@@ -76,6 +78,12 @@ export const Login: React.FC = () => {
             <span dangerouslySetInnerHTML={{ __html: Locale.label("app.login.demoCredentials").replace("{email}", "<b>demo@b1.church</b>").replace("{password}", "<b>password</b>") }} />
           </Alert>
         )}
+        {noMail && <style>{"#login-links #email-code-link, #login-links #forgot-password-link { display: none; }"}</style>}
+        {noMail && <Alert severity="info" sx={{ m: 2 }}>
+          This server does not send email. Create an account and set a password directly.
+          Without a mailbox, use a unique local sign-in name such as alex@local.invalid in the email field.
+          Save it along with your password. Email codes and password reset emails are unavailable.
+        </Alert>}
         <LoginPage
           auth={auth}
           context={context!}

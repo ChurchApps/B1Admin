@@ -22,6 +22,8 @@ on:
         type: boolean
         default: true
 
+concurrency: sqlite-selfhost-release
+
 permissions:
   contents: write
   packages: write
@@ -36,6 +38,17 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: '[[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){2}$ ]]'
+      - name: Protect previously released rollback images
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/selfhost-$VERSION" --jq '.[].ref')
+          if grep -Fxq "refs/tags/selfhost-$VERSION" <<< "$tags"; then
+            echo "Choose a new version for each release."
+            exit 1
+          fi
       - id: ns
         run: echo "ns=ghcr.io/$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z')" >> $GITHUB_OUTPUT
 
@@ -76,6 +89,13 @@ jobs:
               test -f tools/selfhost/storage.mjs
               test -f src/shared/infrastructure/hostedBible.ts
               grep -Fq 'tools/selfhost/start.mjs' Dockerfile ;;
+            b1-admin)
+              bash -n deploy/b1
+              grep -Fq 'B1_MANAGED=true' deploy/b1
+              test -s deploy/manager.py
+              python3 -m py_compile deploy/manager.py
+              test -s deploy/Caddyfile
+              test -s docker-compose.yml ;;
             b1-app)
               if test -e public/votd/verses.json; then
                 echo "Legacy bundled verses are excluded from SQLite releases"
@@ -150,3 +170,13 @@ jobs:
             --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --title "Self-host ${{ inputs.version }}" \
             --notes "Images: $NS/b1-api, b1-admin, b1-app tagged sqlite-${{ inputs.version }}$([ "${{ inputs.promote }}" = "true" ] && echo ' and sqlite-stable'). Upgrade with: ./deploy/b1 upgrade ${{ inputs.version }}"
+      - name: Promote the complete release for one-command installations
+        if: inputs.promote
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view selfhost-channel >/dev/null 2>&1 ||
+            gh release create selfhost-channel --target "$GITHUB_SHA" --latest=false \
+              --title "Self-host stable channel" --notes "Current promoted SQLite bundle."
+          gh release upload selfhost-channel bundle.txt --clobber

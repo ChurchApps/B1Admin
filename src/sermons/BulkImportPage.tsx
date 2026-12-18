@@ -1,3 +1,4 @@
+import { useHostFeatures } from "../helpers/useHostFeatures";
 import React, { memo } from "react";
 import { Permissions, Locale } from "@churchapps/apphelper";
 import { Box, Stack, Typography } from "@mui/material";
@@ -11,6 +12,7 @@ type ImportType = "youtube" | "vimeo" | "podcast" | "";
 export const BulkImportPage = memo(() => {
   const [importType, setImportType] = React.useState<ImportType>("");
 
+  const features = useHostFeatures();
   const denied = useRequirePermission(Permissions.contentApi.streamingServices.edit);
   if (denied) return denied;
 
@@ -18,7 +20,7 @@ export const BulkImportPage = memo(() => {
     { key: "youtube" as const, title: Locale.label("sermons.bulkImport.youtube"), description: Locale.label("sermons.bulkImport.youtubeDescription"), action: Locale.label("sermons.bulkImport.importFromYouTube"), testId: "import-youtube-button" },
     { key: "vimeo" as const, title: Locale.label("sermons.bulkImport.vimeo"), description: Locale.label("sermons.bulkImport.vimeoDescription"), action: Locale.label("sermons.bulkImport.importFromVimeo"), testId: "import-vimeo-button" },
     { key: "podcast" as const, title: Locale.label("sermons.bulkImport.podcast"), description: Locale.label("sermons.bulkImport.podcastDescription"), action: Locale.label("sermons.bulkImport.importFromPodcast"), testId: "import-podcast-button" }
-  ];
+  ].filter(source => source.key === "podcast" || features[source.key]);
 
   const renderImport = () => {
     const handleDone = () => setImportType("");

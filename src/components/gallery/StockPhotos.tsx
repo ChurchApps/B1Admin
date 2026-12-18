@@ -1,4 +1,5 @@
 "use client";
+import { useHostFeatures } from "../../helpers/useHostFeatures";
 import { ButtonBase, Grid, TextField, Typography } from "@mui/material";
 import { Search as SearchIcon } from "@mui/icons-material";
 import React, { useState } from "react";
@@ -23,6 +24,7 @@ interface Props {
 interface SearchResult { description: string, url: string, photographer: string, photographerUrl: string, large: string, thumbnail: string }
 
 export const StockPhotos: React.FC<Props> = (props: Props) => {
+  const { photos } = useHostFeatures();
   const [images, setImages] = useState<string[]>([]);
   const [searchText, setSearchText] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResult[] | null>(null);
@@ -97,7 +99,7 @@ export const StockPhotos: React.FC<Props> = (props: Props) => {
 
   return (<>
     <TextField fullWidth name="personAddText" label="Search Term" value={searchText} onChange={handleChange}
-      InputProps={{ endAdornment: <AppIconButton label={Locale.label("common.search")} icon={<SearchIcon />} id="searchButton" data-testid="search-button" onClick={handleSearch} /> }}
+      InputProps={{ endAdornment: photos && <AppIconButton label={Locale.label("common.search")} icon={<SearchIcon />} id="searchButton" data-testid="search-button" onClick={handleSearch} /> }}
     />
     {matches.length > 0 && <>
       <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>{Locale.label("stockPhotos.templates")}</Typography>

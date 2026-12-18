@@ -12,11 +12,12 @@ function fixture(t) {
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const env = { PATH: process.env.PATH, HOME: process.env.HOME };
   mkdirSync(join(cwd, "deploy"));
-  for (const item of ["deploy/b1", "deploy/Caddyfile", "docker-compose.yml", "docker-compose.build.yml", "docker-compose.checkin.yml", "docker-compose.transfer.yml"]) {
+  for (const item of ["deploy/b1", "deploy/manager.py", "deploy/Caddyfile", "docker-compose.yml", "docker-compose.build.yml", "docker-compose.checkin.yml", "docker-compose.transfer.yml"]) {
     copyFileSync(new URL("../" + item, import.meta.url), join(cwd, item));
   }
   writeFileSync(join(cwd, "docker"), `#!/bin/sh
 case "$1 $2" in
+  "info ") exit 0 ;;
   "volume inspect") exit 1 ;;
   "volume ls"|"compose version"|"compose build"|"compose pull"|"compose up") exit 0 ;;
   *) echo "Unexpected operation" >&2; exit 2 ;;
@@ -38,6 +39,8 @@ for (const clients of [[], ["transfer"], ["checkin"], ["transfer", "checkin"]]) 
     const stack = config();
     const { caddy, api, b1checkin, b1transfer } = stack.services;
     assert.equal(caddy.ports.length, 3);
+    assert.ok(caddy.ports.every(p => p.host_ip === "0.0.0.0"));
+    assert.equal(caddy.environment.SITE_ADDRESS, domain === "localhost" ? ":80" : domain);
     assert.equal(api.environment.B1APP_ROOT, origin);
     assert.deepEqual(Object.keys(caddy.depends_on).sort(), ["api", "b1admin", "b1app", ...clients.map(name => "b1" + name)].sort());
     assert.equal((caddy.configs || []).length, clients.length);
@@ -91,6 +94,7 @@ test "$1" = -fsSL
 test "$3" = -o
 cp "../$4" "$4"
 `, { mode: 0o700 });
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
   const installer = new URL("./install.sh", import.meta.url);
   const env = { PATH: cwd + ":" + process.env.PATH, HOME: process.env.HOME };
   execFileSync("bash", [installer.pathname, "--checkin"], { cwd, env });
@@ -98,4 +102,38 @@ cp "../$4" "$4"
   assert.ok(existsSync(join(stack, "docker-compose.checkin.yml")));
   assert.ok(!existsSync(join(stack, "docker-compose.transfer.yml")));
   assert.match(readFileSync(join(stack, ".env"), "utf8"), /COMPOSE_FILE=.*:docker-compose.checkin.yml\n/);
+});
+
+test("Nightly timer uses the installation directory and never embeds configuration", { skip: process.getuid() === 0 }, t => {
+  const { cwd, install } = fixture(t);
+  install();
+  writeFileSync(join(cwd, ".env"), "SMTP_PASS=private-value\n", { flag: "a" });
+  writeFileSync(join(cwd, "systemctl"), '#!/bin/sh\necho "$@" >> calls\n', { mode: 0o700 });
+  const env = { HOME: cwd, PATH: cwd + ":" + process.env.PATH };
+  const run = () => execFileSync("bash", ["deploy/b1", "schedule"], { cwd, env, encoding: "utf8" });
+  const result = run();
+  assert.equal(run(), result);
+  const name = result.match(/b1-backup-[a-f0-9]+/)[0];
+  const path = join(cwd, ".config/systemd/user", name);
+  const service = readFileSync(path + ".service", "utf8");
+  assert.ok(service.includes("WorkingDirectory=" + cwd + "\n"));
+  assert.ok(service.includes("ExecStart=/bin/bash deploy/b1 nightly"));
+  assert.ok(!service.includes("private-value"));
+  assert.match(readFileSync(path + ".timer", "utf8"), /03:00:00\nPersistent=true/);
+  assert.ok(readFileSync(join(cwd, "calls"), "utf8").includes("--user enable --now " + name + ".timer"));
+});
+
+test("Host service runs from the private installation without reading secrets into systemd", { skip: process.getuid() === 0 }, t => {
+  const { cwd, install } = fixture(t);
+  install();
+  writeFileSync(join(cwd, ".env"), "SMTP_PASS=ignored-secret\n", { flag: "a" });
+  writeFileSync(join(cwd, "systemctl"), '#!/bin/sh\necho "$@" >> calls\n', { mode: 0o700 });
+  const env = { HOME: cwd, PATH: cwd + ":" + process.env.PATH };
+  const run = (...args) => execFileSync("bash", ["deploy/b1", ...args], { cwd, env, encoding: "utf8", stdio: "pipe" });
+  const name = run("manager").match(/b1-manager-[a-f0-9]+/)[0];
+  const service = readFileSync(join(cwd, ".config/systemd/user", name + ".service"), "utf8");
+  assert.match(service, /ExecStart=\/usr\/bin\/python3 -I deploy\/manager.py/);
+  assert.ok(!service.includes("ignored-secret"));
+  assert.match(run("schedule", "01:25"), /01:25/);
+  assert.throws(() => run("schedule", "25:65"), /24-hour time/);
 });

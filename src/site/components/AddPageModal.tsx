@@ -243,7 +243,7 @@ export function AddPageModal(props: Props) {
             {getTemplateButton("about", "quiz", Locale.label("site.addPageModal.aboutUs"))}
             {getTemplateButton("donate", "volunteer_activism", Locale.label("site.addPageModal.donate"))}
             {getTemplateButton("location", "location_on", Locale.label("site.addPageModal.location"))}
-            {getTemplateButton("ai", "auto_awesome", "AI")}
+            {process.env.REACT_APP_STAGE !== "selfhost" && getTemplateButton("ai", "auto_awesome", "AI")}
             {(props.mode === "navigation") && getTemplateButton("link", "link", Locale.label("site.addPageModal.linkType"))}
           </Grid>
 

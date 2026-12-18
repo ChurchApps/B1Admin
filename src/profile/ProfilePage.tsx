@@ -156,6 +156,7 @@ export const ProfilePage = () => {
   const identity = (
     <Box component="aside" data-testid="profile-identity">
       <Typography id="page-header-title" variant="h1" component="h1" sx={{ overflowWrap: "anywhere" }}>{displayName}</Typography>
+      {process.env.REACT_APP_STAGE === "selfhost" && <Typography variant="body2">Account ID · {UserHelper.user?.id}</Typography>}
       {UserHelper.user?.email && <Typography color="text.secondary" sx={{ mt: 0.5, overflowWrap: "anywhere" }}>{UserHelper.user.email}</Typography>}
       <RecordActions sx={{ mt: 2 }} buttons={!editing && <Button variant="contained" onClick={() => { setSaveMessage(""); setView("edit"); }} data-testid="profile-edit-button">{Locale.label("common.edit")}</Button>} />
     </Box>

@@ -10,3 +10,7 @@ public/apphelper
 backups
 **/*.sqlite*
 **/*.db
+
+.control
+deploy/__pycache__
+.backup-time

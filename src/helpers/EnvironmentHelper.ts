@@ -56,7 +56,7 @@ export class EnvironmentHelper {
     common.B1Root = origin;
     common.B1AdminRoot = origin + "/admin";
     common.LessonsRoot = "https://lessons.church";
-    common.AskApi = "https://askapi.churchapps.org";
+    common.AskApi = origin + "/api/ask";
     common.GoogleAnalyticsTag = "";
     EnvironmentHelper.LessonsApi = "https://api.lessons.church";
     EnvironmentHelper.B1Url = origin;
