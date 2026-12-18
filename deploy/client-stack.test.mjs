@@ -147,3 +147,13 @@ test("The system manager can schedule backups without HOME", { skip: process.get
     cwd, env: { PATH: cwd + ":" + process.env.PATH }, stdio: "pipe"
   }), /24-hour time/);
 });
+
+test("An inaccessible Docker daemon fails before downloading or creating an install", t => {
+  const { cwd } = fixture(t);
+  writeFileSync(join(cwd, "docker"), '#!/bin/sh\ntest "$1" = compose\n', { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  assert.throws(() => execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname], {
+    cwd, env, stdio: "pipe"
+  }), /Cannot access Docker/);
+  assert.equal(existsSync(join(cwd, "b1church")), false);
+});

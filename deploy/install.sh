@@ -3,8 +3,15 @@
 install_b1() {
   set -euo pipefail
   umask 077
-  docker compose version >/dev/null && docker info >/dev/null || {
-    echo "Install Docker with Compose and start the daemon first." >&2
+  docker compose version >/dev/null || {
+    echo "Install Docker with Compose first." >&2
+    exit 1
+  }
+  docker info >/dev/null || {
+    echo "Cannot access Docker. Check that the daemon is running and this account can use it." >&2
+    if (( EUID != 0 )); then
+      echo "On Omarchy, run the installer from /opt with sudo bash. See the self-hosting guide." >&2
+    fi
     exit 1
   }
   command -v flock >/dev/null || { echo "Install flock (util-linux) first." >&2; exit 1; }

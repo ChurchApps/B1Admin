@@ -28,6 +28,14 @@ curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/inst
 
 **Before installing**, restrict ports 80 and 443 to trusted devices with the host or network firewall. The installer publishes HTTP and HTTPS ports on all IPv4 interfaces by default. Check reachability from another network. HTTP traffic is unencrypted. Use HTTPS for public access.
 
+Omarchy normally requires sudo for Docker. After reviewing the installer, use this command from a terminal. It creates `/opt/b1church` and installs system-wide units that run even when signed out.
+
+```bash
+cd /opt && curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash
+```
+
+For maintenance on that installation, run `sudo -i` and then `cd /opt/b1church` before using the CLI commands below. The default Omarchy account can keep its existing permissions.
+
 The installer creates `b1church/`, downloads the stable release manifest from GitHub, and installs the API, Admin and member portal at the same numeric version. It gets the Compose file, Caddyfile and management script from the matching Admin commit. Run all maintenance commands inside `b1church/`. Keep local settings in the private `.env`. Upgrades replace the deployment files. No account, SMTP credentials, domain or API keys are needed to start locally.
 
 Append `-s -- --version X.Y.Z` after `bash` to pin a release, or `-s -- --build` to build from GitHub source. From an existing B1Admin source checkout, run `./deploy/b1 install --build` instead. To build three sibling checkouts, set `API_CONTEXT=../Api` and `B1APP_CONTEXT=../B1App` before the command and save these settings in the generated `.env` before future upgrades. Use the same Docker project name for all commands.
