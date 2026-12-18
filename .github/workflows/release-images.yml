@@ -17,17 +17,95 @@ on:
       b1admin_ref:
         description: "ChurchApps/B1Admin git ref"
         default: main
-      promote:
-        description: "Also move the sqlite-stable tag to this version"
+      verify_only:
+        description: "Run clean Ubuntu tests without publishing images or a release"
         type: boolean
         default: true
+      published:
+        description: "Test an already published version without rebuilding. Choose numbered to allow promotion."
+        type: choice
+        options: [none, numbered, stable]
+        default: none
+      promote:
+        description: "Promote only after both public architectures pass (requires verify_only off)"
+        type: boolean
+        default: false
+
+concurrency: sqlite-selfhost-release
 
 permissions:
   contents: write
   packages: write
 
 jobs:
+  verify:
+    if: inputs.published == 'none'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 45
+    outputs:
+      api: ${{ steps.refs.outputs.api }}
+      admin: ${{ steps.refs.outputs.admin }}
+      app: ${{ steps.refs.outputs.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.b1admin_ref }}
+          path: B1Admin
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ChurchApps/Api
+          ref: ${{ inputs.api_ref }}
+          path: Api
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ChurchApps/B1App
+          ref: ${{ inputs.b1app_ref }}
+          path: B1App
+          persist-credentials: false
+      - id: refs
+        run: |
+          echo "api=$(git -C Api rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "admin=$(git -C B1Admin rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "app=$(git -C B1App rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test bootstrap, maintenance and failure recovery
+        working-directory: B1Admin
+        run: |
+          node --test deploy/client-stack.test.mjs deploy/promote.test.mjs
+          python3 -m unittest discover -s deploy -p '*_test.py'
+          docker pull nginx:alpine
+          bash deploy/maintenance-smoke.sh
+      - name: Build and test the candidate with isolated volumes
+        working-directory: B1Admin
+        run: |
+          API_CONTEXT=../Api B1APP_CONTEXT=../B1App docker compose -f docker-compose.yml -f docker-compose.build.yml build
+          node deploy/sqlite-smoke.mjs
+      - name: Exercise the Ubuntu system installer and global CLI with the candidate
+        working-directory: B1Admin
+        run: bash deploy/ubuntu-smoke.sh
+
+      - name: Export tested Linux images for isolated installation tests
+        if: inputs.verify_only
+        run: |
+          docker save b1church-api:source b1church-b1admin:source b1church-b1app:source | gzip -1 > candidate.tar.gz
+          sha256sum candidate.tar.gz > candidate.sha256
+      - uses: actions/upload-artifact@v4
+        if: inputs.verify_only
+        with:
+          name: linux-amd64-verification
+          path: candidate.*
+          compression-level: 0
+          retention-days: 1
+
   prep:
+    needs: verify
+    if: ${{ !inputs.verify_only }}
     runs-on: ubuntu-latest
     outputs:
       ns: ${{ steps.ns.outputs.ns }}
@@ -36,11 +114,22 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: '[[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){2}$ ]]'
+      - name: Protect previously released rollback images
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          tags=$(gh api "repos/$GH_REPO/git/matching-refs/tags/selfhost-$VERSION" --jq '.[].ref')
+          if grep -Fxq "refs/tags/selfhost-$VERSION" <<< "$tags"; then
+            echo "Choose a new version for each release."
+            exit 1
+          fi
       - id: ns
         run: echo "ns=ghcr.io/$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z')" >> $GITHUB_OUTPUT
 
   build:
-    needs: prep
+    needs: [prep, verify]
     strategy:
       fail-fast: false
       matrix:
@@ -53,9 +142,9 @@ jobs:
       - name: Resolve source
         id: src
         env:
-          API_REF: ${{ inputs.api_ref }}
-          B1ADMIN_REF: ${{ inputs.b1admin_ref }}
-          B1APP_REF: ${{ inputs.b1app_ref }}
+          API_REF: ${{ needs.verify.outputs.api }}
+          B1ADMIN_REF: ${{ needs.verify.outputs.admin }}
+          B1APP_REF: ${{ needs.verify.outputs.app }}
         run: |
           for ref in "$API_REF" "$B1ADMIN_REF" "$B1APP_REF"; do
             [[ "$ref" =~ ^[A-Za-z0-9_./-]+$ ]] || exit 1
@@ -76,6 +165,13 @@ jobs:
               test -f tools/selfhost/storage.mjs
               test -f src/shared/infrastructure/hostedBible.ts
               grep -Fq 'tools/selfhost/start.mjs' Dockerfile ;;
+            b1-admin)
+              bash -n deploy/b1
+              grep -Fq 'B1_MANAGED=true' deploy/b1
+              test -s deploy/manager.py
+              python3 -m py_compile deploy/manager.py
+              test -s deploy/Caddyfile
+              test -s docker-compose.yml ;;
             b1-app)
               if test -e public/votd/verses.json; then
                 echo "Legacy bundled verses are excluded from SQLite releases"
@@ -107,7 +203,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [prep, build]
+    needs: [prep, build, verify]
     runs-on: ubuntu-latest
     env:
       NS: ${{ needs.prep.outputs.ns }}
@@ -128,7 +224,6 @@ jobs:
           set -e
           for image in b1-api b1-admin b1-app; do
             tags="-t $NS/$image:sqlite-${{ inputs.version }}"
-            [ "${{ inputs.promote }}" = "true" ] && tags="$tags -t $NS/$image:sqlite-stable"
             docker buildx imagetools create $tags \
               "$NS/$image@$(cat /tmp/meta/$image.amd64.digest)" \
               "$NS/$image@$(cat /tmp/meta/$image.arm64.digest)"
@@ -140,6 +235,11 @@ jobs:
             echo "api=$(cat /tmp/meta/b1-api.sha)"
             echo "b1admin=$(cat /tmp/meta/b1-admin.sha)"
             echo "b1app=$(cat /tmp/meta/b1-app.sha)"
+            for image in api admin app; do
+              digest=$(docker buildx imagetools inspect "$NS/b1-$image:sqlite-${{ inputs.version }}" | awk '/^Digest:/ {print $2}')
+              [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]] || exit 1
+              echo "image_$image=$digest"
+            done
           } > bundle.txt
           cat bundle.txt
       - name: GitHub release
@@ -147,6 +247,68 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "selfhost-${{ inputs.version }}" bundle.txt \
-            --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --repo "${{ github.repository }}" --target "${{ needs.verify.outputs.admin }}" \
             --title "Self-host ${{ inputs.version }}" \
-            --notes "Images: $NS/b1-api, b1-admin, b1-app tagged sqlite-${{ inputs.version }}$([ "${{ inputs.promote }}" = "true" ] && echo ' and sqlite-stable'). Upgrade with: ./deploy/b1 upgrade ${{ inputs.version }}"
+            --notes "Images: $NS/b1-api, b1-admin, b1-app tagged sqlite-${{ inputs.version }}. Upgrade with: ./deploy/b1 upgrade ${{ inputs.version }}"
+
+  public-install:
+    needs: publish
+    if: >-
+      always() && !cancelled() && (inputs.published == 'numbered' ||
+      inputs.published == 'stable' || needs.publish.result == 'success')
+    permissions:
+      contents: read
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate unauthenticated release downloads and run the public installer
+        env:
+          VERSION: ${{ inputs.version }}
+          CHANNEL: ${{ inputs.published == 'stable' && 'stable' || 'numbered' }}
+        run: bash deploy/public-smoke.sh "$VERSION" "$CHANNEL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-${{ matrix.os }}
+          path: tested-manifest.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+  promote-tested:
+    needs: public-install
+    if: >-
+      always() && !cancelled() && needs.public-install.result == 'success' &&
+      inputs.promote && !inputs.verify_only && inputs.published != 'stable' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tested-*
+          path: /tmp/tested
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Promote the exact manifest tested on both architectures
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          cmp /tmp/tested/tested-ubuntu-24.04{,-arm}/tested-manifest.sha256
+          export B1_TESTED_MANIFEST=$(cat /tmp/tested/tested-ubuntu-24.04/tested-manifest.sha256)
+          [[ "$B1_TESTED_MANIFEST" =~ ^[0-9a-f]{64}$ ]]
+          bash deploy/promote.sh "$VERSION" --promote

@@ -2,6 +2,21 @@
 {$SITE_ADDRESS} {
 	encode gzip
 
+	# The operator header is created only by the API after fresh server authorization.
+	handle /_b1/* {
+		route {
+			request_header -X-B1-Operator
+			forward_auth api:8084 {
+				uri /membership/users/hostAccess
+				copy_headers X-B1-Operator
+			}
+			reverse_proxy unix//run/b1/manager.sock {
+				header_up -Authorization
+				header_up -Cookie
+			}
+		}
+	}
+
 	# B1App's own cache-busting endpoint, called by B1Admin after a site edit.
 	handle /api/revalidate/* {
 		reverse_proxy b1app:3000
