@@ -19,3 +19,4 @@ maintenance.jsonl
 .nightly-failed
 .bootstrap.lock
 .installing
+.backup-target

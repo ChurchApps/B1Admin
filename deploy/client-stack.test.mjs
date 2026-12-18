@@ -12,6 +12,7 @@ function fixture(t) {
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const env = { PATH: process.env.PATH, HOME: process.env.HOME };
   mkdirSync(join(cwd, "deploy"));
+  writeFileSync(join(cwd, "ss"), "#!/bin/sh\nexit 0\n", { mode: 0o700 });
   for (const item of ["deploy/b1", "deploy/manager.py", "deploy/Caddyfile", "docker-compose.yml", "docker-compose.build.yml", "docker-compose.checkin.yml", "docker-compose.transfer.yml"]) {
     copyFileSync(new URL("../" + item, import.meta.url), join(cwd, item));
   }
@@ -19,7 +20,7 @@ function fixture(t) {
 case "$1 $2" in
   "info ") exit 0 ;;
   "volume inspect") exit 1 ;;
-  "volume ls"|"compose version"|"compose build"|"compose pull"|"compose up") exit 0 ;;
+  "volume ls"|"compose config"|"compose version"|"compose build"|"compose pull"|"compose up") exit 0 ;;
   *) echo "Unexpected operation" >&2; exit 2 ;;
 esac
 `, { mode: 0o700 });
@@ -182,4 +183,61 @@ cp "../$4" "$4"
   for (const repo of ["Api", "B1Admin", "B1App"]) {
     assert.equal(config.services[repo.toLowerCase()].build.context, "https://github.com/ChurchApps/" + repo + ".git#selfhost/host-management");
   }
+});
+
+test("retry after a failed image build preserves the original config and refuses a completed install", t => {
+  const { cwd } = fixture(t);
+  const docker = join(cwd, "docker");
+  const original = readFileSync(docker, "utf8");
+  writeFileSync(docker, original.replace('case "$1 $2" in', 'case "$1 $2" in\n  "compose build") exit 17 ;;'));
+  writeFileSync(join(cwd, "curl"), '#!/bin/sh\ncp "../$4" "$4"\n', { mode: 0o700 });
+  writeFileSync(join(cwd, "ss"), "#!/bin/sh\nexit 0\n", { mode: 0o700 });
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  const run = (...args) => execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname, "--preview", ...args], {
+    cwd, env, stdio: "pipe", encoding: "utf8"
+  });
+  assert.throws(() => run(), e => e.status === 17);
+  const stack = join(cwd, "b1church");
+  const config = join(stack, ".env");
+  writeFileSync(config, "EXISTING_SETTING=keep\n", { flag: "a" });
+  assert.throws(() => run("--domain", "different.example.org"), /different options/);
+  writeFileSync(docker, original);
+  assert.match(run(), /Resuming/);
+  assert.match(readFileSync(config, "utf8"), /EXISTING_SETTING=keep/);
+  assert.equal(existsSync(join(stack, ".installing")), false);
+  assert.throws(() => run(), /Existing installation/);
+});
+
+test("occupied web port stops bootstrap before any download", t => {
+  const { cwd } = fixture(t);
+  writeFileSync(join(cwd, "ss"), "#!/bin/sh\necho LISTEN\n", { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  assert.throws(() => execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname], { cwd, env, stdio: "pipe" }), /Ports 80 and 443/);
+  assert.equal(existsSync(join(cwd, "b1church")), false);
+});
+
+test("managed installation requires all three valid image digests before pulling", t => {
+  const { cwd } = fixture(t);
+  const digest = "sha256:" + "a".repeat(64);
+  const sha = "b".repeat(40);
+  writeFileSync(join(cwd, "curl"), `#!/bin/bash
+set -eu
+case "$2" in
+  */main/deploy/b1) cp ../deploy/b1 "$4" ;;
+  */bundle.txt) cp ../bundle "$4" ;;
+  *) cp "../\${2#*\/${sha}/}" "$4" ;;
+esac
+`, { mode: 0o700 });
+  writeFileSync(join(cwd, "systemctl"), "#!/bin/sh\nexit 1\n", { mode: 0o700 });
+  const env = { PATH: cwd + ":" + process.env.PATH, HOME: cwd };
+  const run = () => execFileSync("bash", [new URL("./install.sh", import.meta.url).pathname], { cwd, env, stdio: "pipe" });
+  const manifest = `version=1.2.3\nb1admin=${sha}\nimage_api=${digest}\nimage_admin=${digest}\n`;
+  writeFileSync(join(cwd, "bundle"), manifest + "image_app=bad\n");
+  assert.throws(run, /invalid digest/);
+  writeFileSync(join(cwd, "bundle"), manifest + "image_app=" + digest + "\n");
+  run();
+  const stack = join(cwd, "b1church");
+  const cfg = JSON.parse(execFileSync("docker", ["compose", "config", "--format", "json"], { cwd: stack }));
+  for (const id of ["api", "b1app", "b1admin"]) assert.ok(cfg.services[id].image.endsWith("@" + digest));
 });

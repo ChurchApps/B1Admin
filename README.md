@@ -20,6 +20,8 @@ Run B1Admin, the member portal and the API on one host with Docker Compose. The 
 
 ### Docker
 
+**Release status.** The managed installer commands below require the matching installer on main and a promoted SQLite bundle. Until then use the explicitly marked development preview for testing.
+
 For a **new installation** on Linux, use Bash, curl, flock, GNU coreutils, tar and a running Docker Engine with Compose v2.24.4 or newer. Browser maintenance requires systemd and Python 3.9 or newer. Nightly scheduling uses systemd. Run as the account that will manage Docker, from a private directory. The default installer requires a promoted SQLite release and public GHCR images.
 
 ```bash
@@ -34,15 +36,28 @@ curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/inst
 curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/selfhost/host-management/deploy/install.sh | sudo bash -s -- --omarchy --preview
 ```
 
-Open the **private setup link** printed at the end on the same computer and register within 30 minutes. Keep the entire link, including the fragment after `#`, private. The new account receives server admin automatically. Set a password and create your church. See **Server Admin → Host management**. If setup expired or you registered through the ordinary URL, use the manual grant below.
+Open the **private setup link** printed at the end on the same computer and register within 30 minutes. Keep the entire link, including the fragment after `#`, private. The new account receives server admin automatically. Set a password and create your church. See **Server Admin → Host management**. If the link expires before anyone registers, run `sudo b1 setup-link`. If you registered through the ordinary URL, use the manual grant below.
 
-For the stable channel on Omarchy with prerequisites already installed, use the following command once a release with these features has been promoted.
+For a managed install after release, use this command on Omarchy. On Ubuntu 24.04 substitute `--ubuntu` for `--omarchy`. Both modes use systemd and install packages through the operating system package manager.
 
 ```bash
-cd /opt && curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash -s -- --omarchy
 ```
 
-For maintenance on that installation, run `sudo -i` and then `cd /opt/b1church` before using the CLI commands below. The default Omarchy account can keep its existing permissions.
+On a system install, use `sudo b1` anywhere in place of `./deploy/b1`. If another program already owns that command, use `sudo /opt/b1church/deploy/b1`. No Docker group membership is required. An interrupted install can be retried with the same command and arguments. Resolve the reported disk, port or network issue first. A completed installation refuses a second bootstrap.
+
+| Task | Command |
+| --- | --- |
+| Check service health, disk, memory and backup status | `sudo b1 doctor` |
+| Check version and containers | `sudo b1 status` |
+| Restart the stack | `sudo b1 restart` |
+| Upgrade | `sudo b1 update` |
+| Reset a password locally, retaining MFA | `sudo b1 reset-password` |
+| Create an initial setup link on an empty installation | `sudo b1 setup-link` |
+| Choose a local snapshot to restore | `sudo b1 restore` |
+| Remove containers and systemd units, keeping volumes, settings and backups | `sudo b1 uninstall` |
+
+A local password reset prompts privately. Use 12 or more characters within 72 UTF-8 bytes. Changing the password revokes that account’s local web sessions and OAuth grants. Other accounts retain their sessions. Protect host shell access and the private setup link. The local `maintenance.jsonl` records CLI starts and browser jobs, including the browser operator and result. Remote maintenance requires HTTPS. Localhost also works.
 
 The installer creates `b1church/`, downloads the stable release manifest from GitHub, and installs the API, Admin and member portal at the same numeric version. It gets the Compose file, Caddyfile and management script from the matching Admin commit. Run all maintenance commands inside `b1church/`. Keep local settings in the private `.env`. Upgrades replace the deployment files. No account, SMTP credentials, domain or API keys are needed to start locally.
 
@@ -90,11 +105,29 @@ Add `--checkin`, `--transfer` or both to a source installation for separate B1Ch
 
 ### Existing SQLite installations
 
+After the first managed release is promoted, an owner of an older standard SQLite installation in `/opt/b1church` can run the following from Omarchy. Use `--ubuntu` on Ubuntu 24.04. Keep the original deployment and an independent backup until sign-in, uploads and services have been checked. This replaces deployment files and keeps the existing network binding. MySQL and custom Compose overlays require separate migration.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash -s -- --omarchy --migrate
+```
+
+A rollback to the pre-migration snapshot reinstates the old CLI and web proxy. Re-run migration to restore the new management features. Verify backup scheduling after any rollback.
+
 Run `./deploy/b1 upgrade` in the original deployment folder. New release installations follow the stable channel by default. The command downloads the next bundle before downtime, closes public access, takes a snapshot, updates deployment files and waits for the API and both web apps to pass their container checks. On failure it attempts to restore the previous snapshot and release. If power or Docker fails during the upgrade, check `./deploy/b1 status` and use `./deploy/b1 rollback` if necessary. Keep previous images available. Use `./deploy/b1 upgrade stable` to resume tracking stable after pinning.
 
 Older installations and source checkouts keep their existing workflow with manual rollback. Source builds rebuild the configured contexts. Older image installs keep the configured image version. Choose a new published bundle with `./deploy/b1 upgrade X.Y.Z`. Keep the same Compose project and volumes. The API upgrades the shared directory during startup, checks idle churches in the background and applies required changes before serving an older church. This includes release-defined index changes and explicit column conversions. Health checks can pass while background upgrades continue. A separate database command is unnecessary.
 
 ### Backups and recovery
+
+For a second copy, mount an encrypted drive or private network share and create a dedicated directory owned by the Docker operator with mode 700. Run `sudo b1 backup-target /mnt/backup/churchapps`, then `sudo b1 backup`. The destination marker must be present on subsequent runs. If the destination disappears, the local copy stays available and the job reports failure. Run `sudo b1 backup-target off` to stop external copies. Manage retention on the destination separately. Host management warns about failed nightly jobs and schedules overdue by 36 hours.
+
+Check a snapshot with `sudo b1 verify /absolute/path/to/snapshot`. Checksums detect damage. Only restore from trusted storage because snapshots contain executable deployment files, secrets and private records. A restore also reinstates passwords and session state from the snapshot. Reset any compromised credentials again before reopening public access.
+
+For disaster recovery after release, on a new Omarchy server with empty Docker storage, mount the trusted managed snapshot and use its actual path. Keep the domain and firewall configuration consistent. This pulls the recorded images, restores the volumes and enables the host service and default nightly timer. Reapply any custom schedule or external destination. Verify login and inspect uploaded files before directing public traffic to the replacement server.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | sudo bash -s -- --omarchy --recover /mnt/backup/churchapps/SNAPSHOT
+```
 
 The one-command installer enables a persistent systemd timer at **03:00 local time**. For existing installs, run `./deploy/b1 schedule` once. Change the time in Host management or run `./deploy/b1 schedule 02:30`. Check `systemctl --user list-timers 'b1-backup-*'` and enable `loginctl enable-linger "$USER"` to run while signed out. Root installs use the system timer without `--user`. The timer account needs Docker access without interactive elevation. If scheduling is unavailable the installer warns you. Schedule `/absolute/path/to/b1church/deploy/b1 nightly` with your host scheduler instead.
 

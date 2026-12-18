@@ -28,6 +28,21 @@ class ManagerTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 manager.submit({"action": action, "confirm": action, "snapshot": "../.env"})
 
+    def test_audit_and_nightly_warning(self):
+        Path(".nightly-failed").touch()
+        with patch("manager.run", return_value=subprocess.CompletedProcess([], 0, "api\n")):
+            self.assertTrue(manager.status()["backupWarning"])
+        with patch("manager.configure"):
+            manager.submit({"action": "configure", "confirm": "configure", "group": "photos",
+                            "values": {"PEXELS_KEY": "keep-private"}}, "ExampleUser")
+            with manager.LOCK:
+                entries = Path("maintenance.jsonl").read_text()
+                self.assertNotIn("keep-private", entries)
+                self.assertEqual([json.loads(line)["state"] for line in entries.splitlines()], ["running", "complete"])
+                self.assertIn("ExampleUser", entries)
+        with self.assertRaises(ValueError):
+            manager.submit({"action": "rollback", "confirm": "rollback", "snapshot": "stale"})
+
     def test_environment_recovery(self):
         update = manager.changes({"group": "photos", "values": {"PEXELS_KEY": "sample $value #1"}})
         original = Path(".env").read_bytes()

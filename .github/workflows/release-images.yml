@@ -80,6 +80,9 @@ jobs:
         run: |
           API_CONTEXT=../Api B1APP_CONTEXT=../B1App docker compose -f docker-compose.yml -f docker-compose.build.yml build
           node deploy/sqlite-smoke.mjs
+      - name: Exercise the Ubuntu system installer and global CLI with the candidate
+        working-directory: B1Admin
+        run: bash deploy/ubuntu-smoke.sh
 
       - name: Export tested Linux images for isolated installation tests
         if: inputs.verify_only
@@ -215,7 +218,6 @@ jobs:
           set -e
           for image in b1-api b1-admin b1-app; do
             tags="-t $NS/$image:sqlite-${{ inputs.version }}"
-            [ "${{ inputs.promote }}" = "true" ] && tags="$tags -t $NS/$image:sqlite-stable"
             docker buildx imagetools create $tags \
               "$NS/$image@$(cat /tmp/meta/$image.amd64.digest)" \
               "$NS/$image@$(cat /tmp/meta/$image.arm64.digest)"
@@ -227,6 +229,11 @@ jobs:
             echo "api=$(cat /tmp/meta/b1-api.sha)"
             echo "b1admin=$(cat /tmp/meta/b1-admin.sha)"
             echo "b1app=$(cat /tmp/meta/b1-app.sha)"
+            for image in api admin app; do
+              digest=$(docker buildx imagetools inspect "$NS/b1-$image:sqlite-${{ inputs.version }}" | awk '/^Digest:/ {print $2}')
+              [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]] || exit 1
+              echo "image_$image=$digest"
+            done
           } > bundle.txt
           cat bundle.txt
       - name: GitHub release
@@ -243,6 +250,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
+          for image in api admin app; do
+            digest=$(sed -n "s/^image_$image=//p" bundle.txt)
+            docker buildx imagetools create -t "$NS/b1-$image:sqlite-stable" "$NS/b1-$image@$digest"
+          done
           gh release view selfhost-channel >/dev/null 2>&1 ||
             gh release create selfhost-channel --target "$GITHUB_SHA" --latest=false \
               --title "Self-host stable channel" --notes "Current promoted SQLite bundle."
