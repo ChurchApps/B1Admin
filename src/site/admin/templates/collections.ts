@@ -1,3 +1,4 @@
+import { templatePhotos } from "../../../helpers/templatePhotos";
 import { collectionCss } from "./collectionStyles";
 import { STOCK, button, row, text, type SectionContentDef, type TemplateElementDef } from "./sectionTemplates";
 import type { SiteTemplateDef, SiteTemplatePageDef } from "./siteTemplates";
@@ -7,11 +8,9 @@ type Element = TemplateElementDef;
 type Story = [string, string, string];
 type Event = [string, string, string];
 interface Edition {
-  key: string;
+  key: keyof typeof templatePhotos;
   colors: [string, string, string, string, string];
   fonts: [string, string];
-  alt: string;
-  feature: [string, string];
   story: Story;
   visit: string;
   connect: Story;
@@ -24,8 +23,6 @@ const editions: Edition[] = [
     key: "harbor",
     colors: ["#f9fcfa", "#dceeea", "#00605f", "#104948", "#092f35"],
     fonts: ["DM Sans", "DM Sans"],
-    feature: ["harbor-walk", "Friends walking along a rocky beach at sunset"],
-    alt: "Waves breaking along the coast at sunset",
     story: ["Sunday worship   /   10 am", "Room to<br> breathe.", "A church by the water for people finding their way back to faith."],
     visit: "Your first Sunday by the water",
     connect: ["Beyond Sunday", "A walk along the shore", "On Saturday mornings we meet by the church steps for a slow walk, a cup of coffee and a chance to pray together."],
@@ -36,8 +33,6 @@ const editions: Edition[] = [
     key: "hearth",
     colors: ["#fffbf2", "#f7e7d4", "#913b25", "#74311d", "#3c2119"],
     fonts: ["Playfair Display", "Lato"],
-    feature: ["hearth-kitchen", "Two volunteers making bread in the church kitchen"],
-    alt: "Neighbors sharing bread around a long table in a sunlit hall",
     story: ["Faith around the table", "There’s room<br> at our table.", "We gather for worship on Sundays and share a meal with our neighbors every Wednesday."],
     visit: "From the pew to the table",
     connect: ["Community kitchen", "Cook with us", "Come early on Wednesday to chop vegetables, set out plates or bake bread. Our kitchen team will find you an apron."],
@@ -48,8 +43,6 @@ const editions: Edition[] = [
     key: "grove",
     colors: ["#fffef6", "#e1f1d1", "#255a3c", "#234f39", "#153c2e"],
     fonts: ["DM Sans", "Open Sans"],
-    feature: ["grove-garden", "A mother and daughter planting a seedling"],
-    alt: "Children and a teacher making crafts at a picnic table under a tree",
     story: ["Sundays at 10 am", "Faith grows<br> together.", "A place for curious kids, their grown-ups and everyone in between."],
     visit: "Bring the whole family",
     connect: ["Family ministries", "From little seeds to tall trees", "Our youngest kids explore Bible stories through play. Older students meet in small groups and help care for our community garden."],
@@ -60,8 +53,6 @@ const editions: Edition[] = [
     key: "signal",
     colors: ["#ffffff", "#ede8fe", "#5829b1", "#302155", "#100e1b"],
     fonts: ["Oswald", "Inter"],
-    feature: ["signal-mixer", "An audio engineer at the mixing console"],
-    alt: "Hands raised in worship beneath violet stage lights",
     story: ["Sunday sessions  /  10 am", "Faith in<br> motion", "Join the room on Sunday or take a message into your week."],
     visit: "In the room",
     connect: ["Creative teams", "Behind the sound", "Visit a rehearsal to see how our musicians, sound engineers and camera operators put a Sunday service together."],
@@ -72,8 +63,6 @@ const editions: Edition[] = [
     key: "commons",
     colors: ["#fffdf5", "#ffdf76", "#1837a2", "#193995", "#102456"],
     fonts: ["Montserrat", "Inter"],
-    feature: ["commons-pantry", "Volunteers handing out groceries at a produce stand"],
-    alt: "Volunteers packing oranges together outside a neighborhood food pantry",
     story: ["Our neighborhood • Our church", "Love lives<br> here.", "Put faith to work on your block. Pack a box, serve a meal or join us for worship."],
     visit: "Meet us on the corner",
     connect: ["Serve locally", "One Saturday can feed a family", "Join our pantry team to sort produce, fill bags and deliver groceries to neighbors who can’t make the trip."],
@@ -84,8 +73,6 @@ const editions: Edition[] = [
     key: "chapel",
     colors: ["#fcfaf3", "#efebdd", "#445038", "#384332", "#202b24"],
     fonts: ["Cormorant Garamond", "Lato"],
-    feature: ["chapel-choir", "The parish choir singing together"],
-    alt: "Sunlight filtering through the stained glass of a stone chapel",
     story: ["Sunday • 10 o’clock", "A house of prayer", "Scripture, hymns and quiet reflection in the heart of the parish."],
     visit: "Worship in the chapel",
     connect: ["Parish life", "Sing with the choir", "We rehearse in the choir stalls on Thursday evenings. Come and sit beside a regular singer to learn the music for Sunday."],
@@ -121,8 +108,9 @@ const section = (key: string, role: string, tone: Color, elements: Element[], ba
 function collection(e: Edition): SiteTemplateDef {
   const { key, colors: [light, lightAccent, accent, darkAccent, dark], fonts: [heading, body] } = e;
   const band = (role: string, tone: Color, items: Element[], bg = false) => section(key, role, tone, items, bg);
-  const portrait = photo(image(key), e.alt);
-  const feature = photo(image(e.feature[0]), e.feature[1]);
+  const photos = templatePhotos[key];
+  const portrait = photo(image(key), photos.alt);
+  const feature = photo(image(photos.feature), photos.featureAlt);
   const visit = cta("Plan your visit", "/visit");
   const listen = cta("Browse messages", "/messages");
   const join = cta("Find a group", "/connect");
@@ -203,7 +191,7 @@ function collection(e: Edition): SiteTemplateDef {
     const copy = [label(caption, centered), text("<h1>" + title + "</h1><p>" + description + "</p>", centered ? "center" : "left")];
     if (centered || key === "signal") {
       const introBand = band("inside", "dark", copy, true);
-      if (useFeature) introBand.section.background = image(e.feature[0]);
+      if (useFeature) introBand.section.background = image(photos.feature);
       return introBand;
     }
     return band("inside", key === "hearth" ? "light" : "lightAccent", [row([7, 5], [copy, [useFeature ? feature : portrait]])]);
