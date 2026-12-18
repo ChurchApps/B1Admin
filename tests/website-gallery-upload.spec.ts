@@ -103,3 +103,20 @@ test("uploads several photos at once through the gallery", async ({ page }) => {
     await api.dispose();
   }
 });
+
+test("shared template photos are searchable and open in the gallery cropper", async ({ page }) => {
+  await openSeedGroup(page);
+  await page.getByTestId("edit-group-button").click();
+  await page.getByTestId("change-photo-button").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("tab", { name: "Stock Photos" }).click();
+  const photos = dialog.getByTestId("template-stock-photos");
+  await expect(photos.getByRole("button")).toHaveCount(12);
+  await photos.locator("img").evaluateAll(images => Promise.all(images.map(img => (img as HTMLImageElement).decode())));
+  await dialog.getByRole("textbox").fill("choir");
+  await expect(photos.getByRole("button")).toHaveCount(1);
+  await photos.getByRole("button", { name: /parish choir/ }).click();
+  await expect(dialog.getByRole("tab", { name: "Upload" })).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.locator(".cropper-container")).toBeVisible();
+  await expect(dialog.locator(".cropper-canvas img")).toHaveAttribute("src", /chapel-choir\.webp/);
+});
