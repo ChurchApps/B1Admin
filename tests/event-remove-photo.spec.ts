@@ -27,7 +27,9 @@ test.afterAll(async () => {
 test("Remove Photo clears the event photo on save", async ({ page }) => {
   const title = "Remove Photo " + Date.now();
   const start = new Date();
-  start.setDate(20);
+  // Avoid crowded Sundays where the month view collapses the new event under “more”.
+  start.setDate(12);
+  start.setDate(start.getDate() + (8 - start.getDay()) % 7);
   start.setHours(10, 0, 0, 0);
   const end = new Date(start);
   end.setHours(11, 0, 0, 0);

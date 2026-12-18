@@ -9,7 +9,7 @@ usage() {
   cat <<EOF
 Usage: ./deploy/b1 <command>
 
-  install [--domain example.org] [--version X | --build]
+  install [--domain example.org] [--version X | --build [--checkin] [--transfer]]
   upgrade [version]           take a backup and restart with a SQLite bundle or local build
   backup                      stop the API briefly and save all private volumes and .env
   restore <backup-dir>        replace data, keys, uploads and configuration from a trusted snapshot
@@ -46,6 +46,12 @@ require_sqlite() {
 
 write_env() {
   local domain="$1" version="$2" source="$3" site url bind
+  local files=docker-compose.yml:docker-compose.build.yml client
+  for client in "${clients[@]}"; do
+    [ "$source" = true ] || fail "Optional clients require a source build"
+    [ -f "docker-compose.$client.yml" ] || fail "Missing docker-compose.$client.yml"
+    files="$files:docker-compose.$client.yml"
+  done
   [[ "$domain" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || fail "Expected a bare domain"
   valid_version "$version"
   if [ "$source" = true ] && [ ! -f docker-compose.build.yml ]; then fail "Use --build from a B1Admin checkout"; fi
@@ -67,7 +73,12 @@ SMTP_SECURE=false
 SUPPORT_EMAIL=noreply@$domain
 EOF
   if [ "$source" = true ]; then
-    printf 'COMPOSE_PATH_SEPARATOR=:\nCOMPOSE_FILE=docker-compose.yml:docker-compose.build.yml\n' >> .env
+    printf 'COMPOSE_PATH_SEPARATOR=:\nCOMPOSE_FILE=%s\n' "$files" >> .env
+    for client in "${clients[@]}"; do
+      local address="$client.$domain"
+      if [ "$domain" = localhost ]; then address="http://$address"; fi
+      printf '%s_SITE=%s\n' "$(echo "$client" | tr '[:lower:]' '[:upper:]')" "$address" >> .env
+    done
     # The one-line installer only downloads deployment scripts.
     if [ ! -f Dockerfile ]; then
       echo 'B1ADMIN_CONTEXT=https://github.com/ChurchApps/B1Admin.git' >> .env
@@ -168,9 +179,12 @@ cmd="${1:-help}"; shift || true
 case "$cmd" in install|upgrade|restore|backup|rollback) require_sqlite ;; esac
 case "$cmd" in
   install)
-    domain=localhost; version=stable; source=true
+    domain=localhost; version=stable; source=true; clients=()
     while [ $# -gt 0 ]; do case "$1" in
       --domain) domain="$2"; shift 2;;
+      --checkin|--transfer)
+        [[ " ${clients[*]} " == *" ${1#--} "* ]] || clients+=("${1#--}")
+        shift;;
       --version) version="$2"; source=false; shift 2;;
       --build) source=true; shift;;
       *) fail "Unknown option $1";;
@@ -182,6 +196,9 @@ case "$cmd" in
     write_env "$domain" "$version" "$source"
     prepare_images "$version"
     start
+    for client in "${clients[@]}"; do
+      echo "$client is available at $(env_get PUBLIC_URL | sed "s|://|://$client.|")"
+    done
     echo "Open $(env_get PUBLIC_URL)/admin and register. Server access is granted separately from the host."
     ;;
   upgrade)

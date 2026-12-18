@@ -7,6 +7,8 @@ RUN yarn install --immutable && yarn postinstall
 COPY . .
 # Self-host image: served under /admin, every URL derived from the browser origin at runtime.
 ENV REACT_APP_STAGE=selfhost VITE_BASE_PATH=/admin/
+ARG VITE_SELFHOST_TRANSFER
+ARG VITE_SELFHOST_CHECKIN
 RUN yarn build
 
 FROM node:24-slim

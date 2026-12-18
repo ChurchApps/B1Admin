@@ -1,3 +1,4 @@
+import { collections } from "./collections";
 import { sectionTemplates, button, card, row, text, STOCK, type SectionContentDef } from "./sectionTemplates";
 
 export interface SiteTemplatePageDef {
@@ -107,6 +108,7 @@ const heritageHeroBand: SectionContentDef = {
 };
 
 export const siteTemplates: SiteTemplateDef[] = [
+  ...collections,
   {
     key: "classic",
     theme: themes.classic,
