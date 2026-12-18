@@ -246,3 +246,30 @@ esac
   const cfg = JSON.parse(execFileSync("docker", ["compose", "config", "--format", "json"], { cwd: stack }));
   for (const id of ["api", "b1app", "b1admin"]) assert.ok(cfg.services[id].image.endsWith("@" + digest));
 });
+
+test("sudo bootstrap detects the platform and preserves installer arguments", t => {
+  const { cwd } = fixture(t);
+  const script = readFileSync(new URL("./install.sh", import.meta.url), "utf8");
+  const selection = script.slice(script.indexOf("  local ref="), script.indexOf("  if [ \"${1:-}\" = --preview"))
+    .replaceAll("/etc/os-release", "./os-release").replaceAll("EUID", "0").replace("cd /opt", "echo /opt");
+  const input = `set -eu
+pacman() { echo pacman; }
+docker() { return 1; }
+apt-get() { echo apt-get; }
+systemctl() { echo systemctl; }
+run() {
+${selection}
+echo "$@"
+}
+run "$@"`;
+  const run = (id, ...args) => {
+    writeFileSync(join(cwd, "os-release"), 'ID="' + id + '"\n');
+    return execFileSync("/bin/bash", ["-s", "--", ...args], {
+      cwd, input, encoding: "utf8", env: { SUDO_USER: "operator", PATH: cwd }, stdio: "pipe"
+    }).trim();
+  };
+  assert.equal(run("ubuntu"), "/opt\napt-get\napt-get\nsystemctl");
+  assert.equal(run("omarchy", "--version", "1.2.3"), "/opt\npacman\nsystemctl\n--version 1.2.3");
+  assert.equal(run("ubuntu", "--omarchy"), "/opt\npacman\nsystemctl");
+  assert.throws(() => run("other"), /Automatic setup supports/);
+});

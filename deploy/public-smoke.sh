@@ -15,11 +15,11 @@ if [ "$channel" = stable ]; then
   cmp "$work/bundle" "$work/stable"
   args=()
 else
-  args=(--version "$version")
+  args=(-s -- --version "$version")
 fi
 # The terminal output includes a single-use owner credential. Never print it.
-curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh |
-  sudo bash -s -- --ubuntu "${args[@]}" >"$work/install.log"
+curl -fsSL https://churchapps.org/install |
+  sudo bash "${args[@]}" >"$work/install.log"
 sudo /usr/local/bin/b1 doctor
 sudo grep -Fxq "B1_VERSION=$version" /opt/b1church/.env
 for name in api admin app; do
