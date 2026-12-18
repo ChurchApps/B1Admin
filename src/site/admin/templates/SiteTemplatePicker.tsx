@@ -124,8 +124,12 @@ export const SiteTemplatePicker: React.FC<Props> = (props) => {
         }
       }
       // Theme the site to the chosen template, but never overwrite a church's own palette.
-      if (selected.theme && existingStyle && !existingStyle.palette) {
-        const gs: GlobalStyleInterface = { ...existingStyle, palette: JSON.stringify(selected.theme.palette), fonts: existingStyle.fonts || JSON.stringify(selected.theme.fonts) };
+      const designCss = selected.theme.customCss;
+      const addDesign = designCss && customPages(selected).some(p => !pageExists(p)) && !existingStyle?.customCss?.includes(designCss);
+      if (existingStyle && (!existingStyle.palette || addDesign)) {
+        const gs: GlobalStyleInterface = { ...existingStyle, palette: existingStyle.palette || JSON.stringify(selected.theme.palette) };
+        if (!existingStyle.palette && !gs.fonts) gs.fonts = JSON.stringify(selected.theme.fonts);
+        if (addDesign) gs.customCss = [gs.customCss, designCss].filter(Boolean).join("\n");
         // Copy-on-write: if the loaded row isn't this site's, fork it so we never overwrite the primary.
         if ((existingStyle.siteId || "") !== siteId) { delete gs.id; gs.siteId = siteId; }
         await ApiHelper.post("/globalStyles", [gs], "ContentApi");
@@ -146,6 +150,8 @@ export const SiteTemplatePicker: React.FC<Props> = (props) => {
     borderRadius: "var(--b1-radius-panel)",
     padding: "12px",
     cursor: "pointer",
+    display: "flex",
+    flexDirection: "column",
     textAlign: "left",
     color: "text.primary",
     width: "100%",
