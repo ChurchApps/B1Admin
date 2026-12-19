@@ -383,7 +383,7 @@ export const B1MobilePage: React.FC = () => {
                   notched
                   renderValue={(selected) => (selected.length === 0 ? Locale.label("mobile.b1MobilePage.newsCategoryAll") : selected.join(", "))}
                   onChange={(e) => {
-                    const next = typeof e.target.value === "string" ? e.target.value.split(",") : e.target.value;
+                    const next = Array.isArray(e.target.value) ? e.target.value : [e.target.value];
                     setNewsCategories(next.includes(ALL_NEWS) ? [] : next);
                   }}
                   data-testid="mobile-home-news-category">
