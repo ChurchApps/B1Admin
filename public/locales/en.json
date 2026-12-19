@@ -2034,6 +2034,8 @@
       "title": "Portal settings",
       "votdChurchName": "Add church name to shared Verse of the Day images",
       "votdChurchNameHelp": "When someone shares or downloads the picture from the app or your website, your church's name is added along the bottom.",
+      "votdImageOnHome": "Show the Verse of the Day over a picture on Home",
+      "votdImageOnHomeHelp": "Puts a new picture behind the verse each day on the app's Home screen. Members only see it if your app has a Verse of the Day tab.",
       "votdTitle": "Verse of the Day"
     },
     "checkInPage": {
