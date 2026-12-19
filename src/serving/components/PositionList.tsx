@@ -83,7 +83,7 @@ export const PositionList = (props: Props) => {
       .sort((a, b) => (rank.get(a.personId) ?? Infinity) - (rank.get(b.personId) ?? Infinity));
     const result: JSX.Element[] = [];
     assignments.forEach((assignment) => result.push(<div key={assignment.id} style={{ margin: "2px 0" }}>{getPersonLink(assignment, position)}</div>));
-    const remaining = (position.count ?? 0) - assignments.length;
+    const remaining = (position.count ?? 0) - assignments.filter(a => a.status !== "Declined" && a.personId).length;
     if (remaining > 0 && canEdit) {
       const label = remaining === 1 ? Locale.label("plans.positionList.persNeed") : remaining.toString() + Locale.label("plans.positionList.pplNeed");
       result.push(
@@ -102,6 +102,7 @@ export const PositionList = (props: Props) => {
   const getPositionRow = (position: PositionInterface, first: boolean) => {
     const assignments = ArrayHelper.getAll(props.assignments || [], "positionId", position.id);
     const hasPeople = assignments.length > 0;
+    const filled = assignments.filter(a => a.status !== "Declined" && a.personId).length;
     const group = position.groupId && Array.isArray(props.groups) ? ArrayHelper.getOne(props.groups, "id", position.groupId) : null;
     return (
       <TableRow key={position.id} sx={first ? { "& td": { borderTop: "1px solid var(--b1-border)" } } : undefined}>
@@ -121,7 +122,7 @@ export const PositionList = (props: Props) => {
               {group && <span style={{ color: "var(--b1-muted)", marginLeft: "8px" }}>({group.name})</span>}
             </span>
           )}
-          <Box component="span" sx={{ ml: 1 }}><StatusBadge tone={assignments.length >= (position.count || 0) ? "success" : "neutral"}>{assignments.length + "/" + (position.count || 0) + (position.allowSelfSignup ? " " + Locale.label("plans.positionList.signupSuffix") : "")}</StatusBadge></Box>
+          <Box component="span" sx={{ ml: 1 }}><StatusBadge tone={filled >= (position.count || 0) ? "success" : "neutral"}>{filled + "/" + (position.count || 0) + (position.allowSelfSignup ? " " + Locale.label("plans.positionList.signupSuffix") : "")}</StatusBadge></Box>
         </TableCell>
         <TableCell style={{ paddingTop: hasPeople ? 2 : 10, paddingBottom: hasPeople ? 2 : 10, verticalAlign: "top" }}>{getPeopleLinks(position)}</TableCell>
       </TableRow>

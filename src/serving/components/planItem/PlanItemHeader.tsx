@@ -8,6 +8,7 @@ import { formatTime, formatClockTime, getSectionDuration } from "../PlanUtils";
 interface Props {
   planItem: PlanItemInterface;
   startTime?: number;
+  duration?: number;
   serviceStartTime?: Date;
   readOnly?: boolean;
   excluded?: boolean;
@@ -31,6 +32,7 @@ interface Props {
 export const PlanItemHeader: React.FC<Props> = ({
   planItem,
   startTime = 0,
+  duration,
   serviceStartTime,
   readOnly,
   excluded,
@@ -47,7 +49,7 @@ export const PlanItemHeader: React.FC<Props> = ({
   onSelectAll,
   onDeleteSelected
 }) => {
-  const sectionDuration = getSectionDuration(planItem);
+  const sectionDuration = duration ?? getSectionDuration(planItem);
   const canSelect = !readOnly && !!onSelectModeChange && selectableCount > 0;
   const selecting = canSelect && !!selectMode;
   const allSelected = selectableCount > 0 && selectedCount >= selectableCount;

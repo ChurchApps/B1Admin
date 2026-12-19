@@ -1,3 +1,5 @@
+import { OrderActions } from "./QuickEdit";
+import { serviceException } from "../../plans/serviceSchedule";
 import React from "react";
 import { Box, Checkbox, Chip } from "@mui/material";
 import { ExpandMore as ExpandMoreIcon, ExpandLess as ExpandLessIcon, DragIndicator as DragIndicatorIcon, Edit as EditIcon, Schedule as ScheduleIcon, ContentCopy as ContentCopyIcon, Delete as DeleteIcon, MusicNote as MusicNoteIcon, RestartAlt as RestartAltIcon } from "@mui/icons-material";
@@ -17,6 +19,7 @@ interface Props {
   readOnly?: boolean;
   onLabelClick?: () => void;
   onEditClick: () => void;
+  onQuickEdit?: () => void;
   onDuplicateClick?: () => void;
   onDeleteClick?: () => void;
   onSaveDescription?: (text: string) => void;
@@ -43,6 +46,7 @@ export const PlanItemRow: React.FC<Props> = ({
   onLabelClick,
   onEditClick,
   onDuplicateClick,
+  onQuickEdit,
   onDeleteClick,
   onSaveDescription,
   onRestoreOriginal,
@@ -53,6 +57,8 @@ export const PlanItemRow: React.FC<Props> = ({
   selected,
   onToggleSelect
 }) => {
+  const actions = React.useContext(OrderActions);
+  const services = actions && serviceException(actions.exceptions, planItem.id);
   const railLabel = excluded ? "—" : (serviceStartTime ? formatClockTime(serviceStartTime, startTime) : formatTime(startTime));
   const providerMedia = planItem.thumbnailUrl ? undefined : matchProviderMedia(planItem, mediaLookup);
   const showVideoThumb = !!providerMedia && isVideoMedia(planItem.label, providerMedia);
@@ -182,6 +188,7 @@ export const PlanItemRow: React.FC<Props> = ({
         {!(isTextLine && planItem.description) && (
           <div>
             {planItem.label}
+            {services != null && <Chip size="small" variant="outlined" sx={{ ml: 1 }} label={services ? Locale.label("plans.serviceOrder.only").replace("{time}", services) : Locale.label("plans.serviceOrder.excludedAll")} />}
             {showFoldChip && <Chip size="small" variant="outlined" color="primary" label={foldChip} sx={{ ml: 1 }} data-testid="customized-chip" />}
           </div>
         )}
@@ -287,11 +294,15 @@ export const PlanItemRow: React.FC<Props> = ({
         )}
         <ScheduleIcon sx={{ fontSize: 18, color: storedSeconds === 0 && !isEstimate ? "error.main" : "text.secondary" }} />
         <Box
-          component="span"
+          component={onQuickEdit ? "button" : "span"}
+          type={onQuickEdit ? "button" : undefined}
+          aria-label={onQuickEdit ? Locale.label("plans.serviceOrder.quickEdit") + " · " + planItem.label : undefined}
+          onClick={onQuickEdit ? (e: React.MouseEvent) => { e.stopPropagation(); onQuickEdit(); } : undefined}
           title={isEstimate
             ? (Locale.label("plans.planItem.estimatedDuration") || "Estimated — advances manually during class")
             : Locale.label("plans.planItem.duration")}
           sx={{
+            ...(onQuickEdit && { border: 0, background: "transparent", cursor: "pointer", textDecoration: "underline dotted", textUnderlineOffset: 4, py: 1 }),
             color: storedSeconds === 0 && !isEstimate ? "error.main" : "text.secondary",
             fontStyle: isEstimate ? "italic" : "normal",
             fontSize: "0.85rem",

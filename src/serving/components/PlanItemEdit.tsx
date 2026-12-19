@@ -130,6 +130,9 @@ export const PlanItemEdit = (props: Props) => {
       const savedId = (Array.isArray(saved) ? saved[0]?.id : saved?.id) || item?.id;
       if (savedId) {
         await persistExclusions(savedId);
+        if (item && !item.id && item.sort && !Number.isInteger(item.sort)) {
+          await ApiHelper.post("/planItems/sort", { ...item, id: savedId, parentId: item.parentId || null }, "DoingApi");
+        }
       }
       props.onDone();
     } finally {
@@ -206,6 +209,8 @@ export const PlanItemEdit = (props: Props) => {
     try {
       await duplicatePlanItem(planItem);
       props.onDone();
+    } catch {
+      setErrors([Locale.label("common.saveError")]);
     } finally {
       setIsSaving(false);
     }
@@ -434,7 +439,7 @@ export const PlanItemEdit = (props: Props) => {
             <Button onClick={() => setShowDeleteConfirm(true)} disabled={isSaving} sx={{ mr: "auto" }}>
               {Locale.label("common.delete") || "Delete"}
             </Button>
-            {planItem.itemType !== "header" && (
+            {(planItem.itemType !== "header" || timesStatus === "ready") && (
               <Button onClick={handleDuplicate} disabled={isSaving}>
                 {Locale.label("common.duplicate") || "Duplicate"}
               </Button>

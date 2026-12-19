@@ -1,3 +1,4 @@
+import { serviceSchedule } from "./serviceSchedule";
 import { ApiHelper, ArrayHelper, DateHelper, type PersonInterface, Locale, Loading, SmallButton } from "@churchapps/apphelper";
 import { Box, Checkbox, FormControlLabel, Grid } from "@mui/material";
 import React, { useContext, useEffect } from "react";
@@ -154,11 +155,14 @@ export const PrintPlan = () => {
       return null;
     }
   };
+  const [failed, setFailed] = React.useState(false);
   const loadData = async () => {
+    setFailed(false);
     setIsLoading(true);
     try {
       await fetchPrintData();
     } catch (error) {
+      setFailed(true);
       console.error("Failed to load print plan:", error);
     } finally {
       setIsLoading(false);
@@ -171,8 +175,7 @@ export const PrintPlan = () => {
       ApiHelper.get("/positions/plan/" + params.id, "DoingApi"),
       ApiHelper.get("/planItems/plan/" + params.id?.toString(), "DoingApi"),
       ApiHelper.get("/times/plan/" + params.id, "DoingApi"),
-      // Per-service exclusions are optional; a failed lookup should not blank the printout.
-      ApiHelper.get("/planItemTimes/plan/" + params.id, "DoingApi").catch((error: unknown) => { console.error("Failed to load plan item exclusions:", error); return []; }),
+      ApiHelper.get("/planItemTimes/plan/" + params.id, "DoingApi"),
       ApiHelper.get("/assignments/plan/" + params.id, "DoingApi")
     ];
 
@@ -187,7 +190,7 @@ export const PrintPlan = () => {
     setServiceTimes(services);
 
     setExclusions(exclusionsData || []);
-    setAssignments(assignmentsData);
+    setAssignments((assignmentsData || []).filter((a: AssignmentInterface) => a.status !== "Declined"));
 
     const peopleIds = ArrayHelper.getUniqueValues(assignmentsData, "personId");
     if (peopleIds.length > 0) {
@@ -247,11 +250,11 @@ export const PrintPlan = () => {
   const chartsReady = !includeCharts || !hasSongs || !!charts;
 
   useEffect(() => {
-    if (autoprint && !isLoading && !feed && printLogo.ready && chartsReady && !hasPrinted.current) {
+    if (autoprint && !failed && !isLoading && !feed && printLogo.ready && chartsReady && !hasPrinted.current) {
       hasPrinted.current = true;
       window.print();
     }
-  }, [autoprint, isLoading, feed, printLogo.ready, chartsReady]);
+  }, [autoprint, failed, isLoading, feed, printLogo.ready, chartsReady]);
 
   useEffect(() => {
     const handleAfterPrint = () => navigate("/serving/plans/" + params.id);
@@ -259,8 +262,9 @@ export const PrintPlan = () => {
     return () => window.removeEventListener("afterprint", handleAfterPrint);
   }, [navigate, params.id]);
 
-  const isExcluded = (planItemId: string, timeId: string): boolean =>
-    exclusions.some((ex) => ex.planItemId === planItemId && ex.timeId === timeId && ex.excluded);
+  const schedules = React.useMemo(() => new Map(serviceTimes.map(t => [t.id, serviceSchedule(planItems, exclusions, t.id)])),
+    [serviceTimes, planItems, exclusions]);
+  const isExcluded = (planItemId: string, timeId: string) => schedules.get(timeId)?.excluded.has(planItemId);
 
   const getPositionCategories = () => {
     const cats: string[] = [];
@@ -348,7 +352,7 @@ export const PrintPlan = () => {
             accumulators[0] += pi.seconds || 0;
           } else {
             serviceTimes.forEach((st, i) => {
-              const excluded = isExcluded(pi.id || "", st.id || "") || (pi.parentId ? isExcluded(pi.parentId, st.id || "") : false);
+              const excluded = isExcluded(pi.id || "", st.id || "");
               if (excluded) {
                 timeCells.push(<td key={st.id} style={{ ...Styles.tableCell, color: PRINT_FAINT }}>—</td>);
               } else {
@@ -514,6 +518,7 @@ export const PrintPlan = () => {
     </div>
   );
 
+  if (failed) return <div role="alert">{Locale.label("common.loadError")} <button onClick={loadData}>{Locale.label("common.retry")}</button></div>;
   if (isLoading) {
     return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh" }}><Loading /></div>;
   }

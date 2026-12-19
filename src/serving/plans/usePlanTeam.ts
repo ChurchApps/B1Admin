@@ -15,6 +15,7 @@ export interface PlanTeamData {
   times: TimeInterface[];
   blockoutDates: BlockoutDateInterface[];
   loaded: boolean;
+  failed: boolean;
   reload: () => Promise<void>;
 }
 
@@ -25,6 +26,7 @@ export function usePlanTeam(planId?: string): PlanTeamData {
   const [people, setPeople] = React.useState<PersonInterface[]>([]);
   const [times, setTimes] = React.useState<TimeInterface[]>([]);
   const [blockoutDates, setBlockoutDates] = React.useState<BlockoutDateInterface[]>([]);
+  const [failed, setFailed] = React.useState(false);
   const [loaded, setLoaded] = React.useState(false);
 
   const reload = React.useCallback(async () => {
@@ -42,6 +44,9 @@ export function usePlanTeam(planId?: string): PlanTeamData {
       setBlockoutDates(blockoutData || []);
       const peopleIds = ArrayHelper.getUniqueValues(assignmentsData || [], "personId").filter((id: string) => id);
       setPeople(peopleIds.length > 0 ? (await ApiHelper.get("/people/ids?ids=" + peopleIds.join(","), "MembershipApi")) || [] : []);
+      setFailed(false);
+    } catch {
+      setFailed(true);
     } finally {
       setLoaded(true);
     }
@@ -49,5 +54,5 @@ export function usePlanTeam(planId?: string): PlanTeamData {
 
   React.useEffect(() => { reload(); }, [reload]);
 
-  return { positions, assignments, people, times, blockoutDates, loaded, reload };
+  return { positions, assignments, people, times, blockoutDates, loaded, failed, reload };
 }
