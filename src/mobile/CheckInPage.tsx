@@ -1,6 +1,7 @@
+import { ScrollableTable } from "../components/ui/ScrollableTable";
 import React from "react";
 import { Link } from "react-router-dom";
-import { Box, Button, FormControl, Icon, InputLabel, MenuItem, Select, Snackbar, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
+import { Box, Button, FormControl, Icon, InputLabel, MenuItem, Select, Snackbar, Stack, Switch, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
 import { ApiHelper, Locale, UniqueIdHelper, UserHelper, Permissions } from "@churchapps/apphelper";
 import type { GenericSettingInterface, GroupInterface } from "@churchapps/helpers";
 import { QRCodeCanvas } from "qrcode.react";
@@ -145,7 +146,7 @@ export const CheckInPage: React.FC = () => {
       <FormCard title={Locale.label("mobile.checkInPage.qrGuestRegistration")} icon="qr_code_2" onSave={handleSave} isSubmitting={saving} saveTestId="qr-guest-registration-save">
         <Typography variant="body2" color="text.secondary">{Locale.label("mobile.checkInPage.qrTooltip")}</Typography>
         <Stack direction="row" alignItems="center">
-          <Switch checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+          <Switch slotProps={{ input: { "aria-label": Locale.label("mobile.checkInPage.qrGuestRegistration") } }} checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
           <Typography variant="body2" sx={{ ml: 1, color: "text.secondary" }}>
             {enabled ? Locale.label("mobile.checkInPage.enabled") : Locale.label("mobile.checkInPage.disabled")}
           </Typography>
@@ -155,7 +156,7 @@ export const CheckInPage: React.FC = () => {
           <Box data-testid="guest-registration-fields">
             <Typography variant="h3" sx={{ mb: 0.5 }}>{Locale.label("mobile.checkInPage.fields.title")}</Typography>
             <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>{Locale.label("mobile.checkInPage.fields.description")}</Typography>
-            <Table size="small" sx={{ maxWidth: 520 }}>
+            <ScrollableTable label={Locale.label("mobile.checkInPage.fields.title")} size="small" sx={{ maxWidth: 520 }}>
               <TableHead>
                 <TableRow>
                   <TableCell>{Locale.label("mobile.checkInPage.fields.field")}</TableCell>
@@ -179,7 +180,7 @@ export const CheckInPage: React.FC = () => {
                   );
                 })}
               </TableBody>
-            </Table>
+            </ScrollableTable>
             {fields.comments !== "off" && (
               <Box sx={{ mt: 2, maxWidth: 520 }}>
                 <TextField
@@ -234,7 +235,7 @@ export const CheckInPage: React.FC = () => {
             <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>{Locale.label("mobile.checkInPage.qrShareDescription")}</Typography>
             <Stack direction={{ xs: "column", sm: "row" }} spacing={3} alignItems={{ xs: "center", sm: "flex-start" }}>
               <Box sx={{ p: 1.5, backgroundColor: "common.white", border: 1, borderColor: "divider", borderRadius: "var(--b1-radius-control)" }}>
-                <QRCodeCanvas ref={canvasRef} value={registrationUrl} size={1024} marginSize={2} style={{ width: 170, height: 170, display: "block" }} />
+                <QRCodeCanvas aria-label={Locale.label("mobile.checkInPage.qrGuestRegistration")} ref={canvasRef} value={registrationUrl} size={1024} marginSize={2} style={{ width: 170, height: 170, display: "block" }} />
               </Box>
               <Stack spacing={1.5} sx={{ flex: 1, minWidth: 0, width: "100%" }}>
                 <TextField

@@ -79,7 +79,7 @@ export const DirectoryHouseholds = (props: Props) => {
       rows.push(
         <TableRow key={`letter-${letter}`} sx={{ "&:hover": { bgcolor: "transparent" } }}>
           <TableCell colSpan={colSpan} sx={{ pt: 3, pb: 1, height: "auto", borderBottom: 1, borderColor: "divider" }}>
-            <Typography variant="h3" component="h3" color="primary">{letter}</Typography>
+            <Typography variant="h3" component="h2" color="primary">{letter}</Typography>
           </TableCell>
         </TableRow>
       );
@@ -103,12 +103,12 @@ export const DirectoryHouseholds = (props: Props) => {
             />
           </TableCell>
         )}
-        <TableCell sx={{ width: 168, borderBottom: 0, py: 1.5 }}>
+        <TableCell sx={{ width: 168, display: { xs: "none", sm: "table-cell" }, borderBottom: 0, py: 1.5 }}>
           <AvatarGroup max={4} aria-hidden sx={{ justifyContent: "flex-end", "& .MuiAvatar-root": { width: 40, height: 40, borderColor: "background.paper", bgcolor: "var(--b1-selected)", color: "var(--b1-on-selected)" } }}>
             {h.members.map((m) => <Avatar key={m.id} src={photoUrl(m)} alt="">{initial(m)}</Avatar>)}
           </AvatarGroup>
         </TableCell>
-        <TableCell sx={{ borderBottom: 0, py: 1.5 }}>
+        <TableCell sx={{ borderBottom: 0, py: 1.5, overflowWrap: "anywhere" }}>
           <Link component={RouterLink} to={"/people/" + h.head.id} onClick={(e: React.MouseEvent) => e.stopPropagation()} underline="hover" sx={{ fontWeight: 600, typography: "body1" }}>
             {h.name}
           </Link>
@@ -135,7 +135,7 @@ export const DirectoryHouseholds = (props: Props) => {
         <TableHead sx={srOnly}>
           <TableRow>
             {props.canSelect && <TableCell>{Locale.label("people.directory.selectAll")}</TableCell>}
-            <TableCell>{Locale.label("people.peoplePage.photo")}</TableCell>
+            <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{Locale.label("people.peoplePage.photo")}</TableCell>
             <TableCell>{Locale.label("people.directory.households")}</TableCell>
           </TableRow>
         </TableHead>

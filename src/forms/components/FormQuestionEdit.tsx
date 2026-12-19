@@ -186,7 +186,7 @@ export function FormQuestionEdit(props: Props) {
       {getConditionEdit()}
       {fieldType !== "Payment" && fieldType !== "Heading" && (
         <Controller name="required" control={control} render={({ field }) => (
-          <FormControlLabel control={<Checkbox checked={!!field.value} onChange={(ev) => field.onChange(ev.target.checked)} data-testid="question-required-checkbox" aria-label={Locale.label("forms.formQuestionEdit.questionRequiredAria")} />} label={Locale.label("forms.formQuestionEdit.ansReq")} />
+          <FormControlLabel control={<Checkbox checked={!!field.value} onChange={(ev) => field.onChange(ev.target.checked)} data-testid="question-required-checkbox" slotProps={{ input: { "aria-label": Locale.label("forms.formQuestionEdit.questionRequiredAria") } }} />} label={Locale.label("forms.formQuestionEdit.ansReq")} />
         )} />
       )}
     </FormCard>

@@ -14,7 +14,7 @@ import { buildRulesFromCriteria, type ListRuleGroup } from "./components/listRul
 import { criteriaNameStatus, isActivePerson } from "./components/activePeople";
 import { type ActiveFilter } from "./components/AdvancedPeopleSearch";
 import { Add as AddIcon, HomeOutlined as HouseholdsIcon, PersonSearch as PersonSearchIcon, TableRowsOutlined as TableIcon } from "@mui/icons-material";
-import { EmptyState, ExportButton, FilterChip, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, Surface, ViewToggle } from "../components/ui";
+import { ErrorState, EmptyState, ExportButton, FilterChip, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, Surface, ViewToggle } from "../components/ui";
 import { CreatePerson } from "../components";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DirectoryHouseholds, groupHouseholds } from "./components/DirectoryHouseholds";
@@ -533,6 +533,7 @@ export const PeoplePage = memo(() => {
   const someVisibleSelected = visibleSelectableIds.some((id) => selectedPersonIds.includes(id));
 
   const getResults = () => {
+    if (!isSearchPerformed && peopleQuery.isLoadingError) return <ErrorState bordered={false} onRetry={() => peopleQuery.refetch()} />;
     if (isLoading || !searchResults) {
       return (
         <Stack spacing={2} sx={{ py: 3 }} aria-busy="true" aria-label={Locale.label("people.peoplePage.loading")}>
@@ -672,7 +673,7 @@ export const PeoplePage = memo(() => {
                       />
                     )}
                     <Typography variant="body2" color="text.secondary">
-                      {!isLoading && countLabel}
+                      {!isLoading && (!peopleQuery.isLoadingError || isSearchPerformed) && countLabel}
                     </Typography>
                   </Stack>
                 )}
@@ -731,21 +732,21 @@ export const PeoplePage = memo(() => {
             <TextField fullWidth label={Locale.label("people.lists.category")} placeholder={Locale.label("people.lists.categoryPlaceholder")} value={saveListDialog.category} onChange={(e) => setSaveListDialog((d) => ({ ...d, category: e.target.value }))} />
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("people.lists.sharing")}</InputLabel>
-              <Select label={Locale.label("people.lists.sharing")} value={saveListDialog.scope} onChange={(e) => setSaveListDialog((d) => ({ ...d, scope: e.target.value }))} data-testid="save-list-sharing">
+              <Select inputProps={{ "aria-label": Locale.label("people.lists.sharing") }} label={Locale.label("people.lists.sharing")} value={saveListDialog.scope} onChange={(e) => setSaveListDialog((d) => ({ ...d, scope: e.target.value }))} data-testid="save-list-sharing">
                 <MenuItem value="org">{Locale.label("people.lists.sharingOrg")}</MenuItem>
                 <MenuItem value="private">{Locale.label("people.lists.sharingPrivate")}</MenuItem>
               </Select>
             </FormControl>
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("people.lists.match")}</InputLabel>
-              <Select label={Locale.label("people.lists.match")} value={saveListDialog.match} onChange={(e) => setSaveListDialog((d) => ({ ...d, match: e.target.value as "all" | "any" }))} data-testid="save-list-match">
+              <Select inputProps={{ "aria-label": Locale.label("people.lists.match") }} label={Locale.label("people.lists.match")} value={saveListDialog.match} onChange={(e) => setSaveListDialog((d) => ({ ...d, match: e.target.value as "all" | "any" }))} data-testid="save-list-match">
                 <MenuItem value="all">{Locale.label("people.lists.matchAll")}</MenuItem>
                 <MenuItem value="any">{Locale.label("people.lists.matchAny")}</MenuItem>
               </Select>
             </FormControl>
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("people.lists.household")}</InputLabel>
-              <Select label={Locale.label("people.lists.household")} value={saveListDialog.householdInclusion} onChange={(e) => setSaveListDialog((d) => ({ ...d, householdInclusion: e.target.value }))} data-testid="save-list-household">
+              <Select inputProps={{ "aria-label": Locale.label("people.lists.household") }} label={Locale.label("people.lists.household")} value={saveListDialog.householdInclusion} onChange={(e) => setSaveListDialog((d) => ({ ...d, householdInclusion: e.target.value }))} data-testid="save-list-household">
                 <MenuItem value="none">{Locale.label("people.lists.householdNone")}</MenuItem>
                 <MenuItem value="children">{Locale.label("people.lists.householdChildren")}</MenuItem>
                 <MenuItem value="household">{Locale.label("people.lists.householdAll")}</MenuItem>

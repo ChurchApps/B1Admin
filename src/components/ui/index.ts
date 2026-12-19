@@ -29,7 +29,7 @@ export { HeaderPrimaryButton, HeaderSecondaryButton, HeaderTextButton } from "./
 export { ResultsBar, ViewToggle, type ViewOption } from "./SearchLayout";
 export { ConfirmDialog } from "./ConfirmDialog";
 export { AppIconButton } from "./AppIconButton";
-export { hoverRowSx, clickableRowSx, numericCellSx, tableScrollSx } from "./tableStyles";
+export { hoverRowSx, clickableRowSx, numericCellSx, stackedListSx, tableScrollSx } from "./tableStyles";
 export { GRID_SIZES, profileLayoutSx, formWidthSx } from "./layoutPresets";
 export { RecordActions, RecordHeading, TextAction, VerbRow, Pill, eyebrowSx, srOnlySx } from "./RecordParts";
 export { RecordLayout } from "./RecordLayout";

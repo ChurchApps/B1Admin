@@ -1,9 +1,10 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { type GroupInterface } from "@churchapps/helpers";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
-import { Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Table, TableBody, TableCell, TableRow, Typography } from "@mui/material";
+import { Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, TableBody, TableCell, TableRow, Typography } from "@mui/material";
 
 interface Props {
   serviceTimeId: string;
@@ -48,7 +49,7 @@ export const SessionStatusDialog: React.FC<Props> = ({ serviceTimeId, sessionDat
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} data-testid="session-status-summary">
               {Locale.label("groups.groupSessions.statusSummary").replace("{entered}", String(entered)).replace("{total}", String(rows.length))}
             </Typography>
-            <Table size="small">
+            <ScrollableTable label={Locale.label("groups.groupSessions.statusTitle")} size="small">
               <TableBody>
                 {rows.map(({ group, count, sessionId }) => (
                   <TableRow key={group.id} data-testid="session-status-row">
@@ -63,7 +64,7 @@ export const SessionStatusDialog: React.FC<Props> = ({ serviceTimeId, sessionDat
                   </TableRow>
                 ))}
               </TableBody>
-            </Table>
+            </ScrollableTable>
           </>
         )}
       </DialogContent>

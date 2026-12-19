@@ -166,10 +166,10 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
             {tc.columns.map((c) => {
               if (!c.builtIn) return <TableCell key={c.id} align={c.align} sx={{ minWidth: c.width }}>{c.label}</TableCell>;
               if (c.id === "amount") return <TableCell key={c.id} align="right" sx={numericCellSx}>{label(c.id)}</TableCell>;
-              if (c.id === "edit") return <TableCell key={c.id} align="right" />;
+              if (c.id === "edit") return <TableCell key={c.id} align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>;
               return <TableCell key={c.id}>{label(c.id)}</TableCell>;
             })}
-            {tc.rowActions.length > 0 && <TableCell key={ROW_ACTIONS_COLUMN} align="right" />}
+            {tc.rowActions.length > 0 && <TableCell key={ROW_ACTIONS_COLUMN} align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
           </TableRow>
         </TableHead>
       );
@@ -184,7 +184,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
           <TableCell>{Locale.label("donations.donations.memo")}</TableCell>
           <TableCell>{Locale.label("donations.donations.notes")}</TableCell>
           <TableCell align="right" sx={numericCellSx}>{Locale.label("donations.donations.amt")}</TableCell>
-          <TableCell align="right" />
+          <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
         </TableRow>
       </TableHead>
     );

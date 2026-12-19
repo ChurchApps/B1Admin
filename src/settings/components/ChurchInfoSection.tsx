@@ -64,7 +64,7 @@ export const ChurchInfoSection: React.FC<Props> = ({ church, onSaved }) => {
           </Grid>
         </Grid>
 
-        <Typography variant="subtitle2" sx={{ mt: 3, mb: 2, fontWeight: 600, color: "text.secondary" }}>
+        <Typography variant="subtitle2" component="h3" sx={{ mt: 3, mb: 2, fontWeight: 600, color: "text.secondary" }}>
           {Locale.label("person.address")}
         </Typography>
         <Grid container spacing={2}>

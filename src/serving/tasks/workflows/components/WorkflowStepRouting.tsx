@@ -90,7 +90,7 @@ export const WorkflowStepRouting = (props: Props) => {
   const targetSelect = (route: WorkflowStepRouteInterface, allowComplete: boolean) => (
     <FormControl fullWidth size="small">
       <InputLabel>{Locale.label("tasks.workflowRouting.targetStep")}</InputLabel>
-      <Select label={Locale.label("tasks.workflowRouting.targetStep")} value={targetValue(route)} data-testid={"route-target-" + route.id} onChange={(e) => setTarget(route, e.target.value)}>
+      <Select inputProps={{ "aria-label": Locale.label("tasks.workflowRouting.targetStep") }} label={Locale.label("tasks.workflowRouting.targetStep")} value={targetValue(route)} data-testid={"route-target-" + route.id} onChange={(e) => setTarget(route, e.target.value)}>
         {allowComplete && <MenuItem value="">{Locale.label("tasks.workflowRouting.completeCard")}</MenuItem>}
         {otherSteps.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
       </Select>
@@ -100,7 +100,7 @@ export const WorkflowStepRouting = (props: Props) => {
   const outcomeTargetSelect = (route: WorkflowStepRouteInterface) => (
     <FormControl fullWidth size="small">
       <InputLabel>{Locale.label("tasks.workflowRouting.targetStep")}</InputLabel>
-      <Select label={Locale.label("tasks.workflowRouting.targetStep")} value={outcomeTargetValue(route)} data-testid={"route-target-" + route.id} onChange={(e) => setOutcomeTarget(route, e.target.value)}>
+      <Select inputProps={{ "aria-label": Locale.label("tasks.workflowRouting.targetStep") }} label={Locale.label("tasks.workflowRouting.targetStep")} value={outcomeTargetValue(route)} data-testid={"route-target-" + route.id} onChange={(e) => setOutcomeTarget(route, e.target.value)}>
         <MenuItem value="">{Locale.label("tasks.workflowRouting.completeCard")}</MenuItem>
         {otherSteps.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
         {workflows.length > 0 && <ListSubheader>{Locale.label("tasks.workflowRouting.sendToWorkflow")}</ListSubheader>}

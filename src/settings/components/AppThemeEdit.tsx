@@ -1,4 +1,5 @@
 import React from "react";
+import { getContrastRatio } from "@mui/material/styles";
 import { TextField, Grid, Typography, Box, Stack, Button, Snackbar, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import { ExpandMore } from "@mui/icons-material";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
@@ -24,7 +25,7 @@ const DEFAULT_LIGHT: AppThemeModeColors = {
   surface: "#FFFFFF",
   primary: "#0D47A1",
   primaryContrast: "#FFFFFF",
-  secondary: "#568BDA",
+  secondary: "#346AB8",
   textColor: "#3c3c3c"
 };
 
@@ -106,13 +107,13 @@ export const AppThemeEdit: React.FC = () => {
 
   const colorField = (mode: "light" | "dark", label: string, key: keyof AppThemeModeColors) => (
     <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-      <Stack direction="row" spacing={1.5} alignItems="center">
+      <Stack direction="row" spacing={1.5} alignItems="center" useFlexGap flexWrap="wrap">
         <TextField
           type="color"
           label={label}
           value={themeConfig[mode][key]}
           onChange={e => updateColor(mode, key, e.target.value)}
-          sx={{ width: 120, "& .MuiInputBase-input": { height: 36 } }}
+          sx={{ flex: "1 0 132px", maxWidth: "100%", "& .MuiInputBase-input": { height: 36 } }}
           size="small"
         />
         <TextField
@@ -120,9 +121,9 @@ export const AppThemeEdit: React.FC = () => {
           value={hexDrafts[`${mode}.${key}`] ?? themeConfig[mode][key]}
           onChange={e => handleHexChange(mode, key, e.target.value)}
           onBlur={() => handleHexBlur(mode, key)}
-          sx={{ width: 120, "& input": { fontFamily: "monospace" } }}
+          sx={{ flex: "1 0 108px", maxWidth: "100%", "& input": { fontFamily: "monospace" } }}
           size="small"
-          slotProps={{ htmlInput: { maxLength: 7, "data-testid": `app-theme-hex-${mode}-${key}` } }}
+          slotProps={{ htmlInput: { "aria-label": label + " " + Locale.label("settings.appThemeEdit.hex"), maxLength: 7, "data-testid": `app-theme-hex-${mode}-${key}` } }}
         />
       </Stack>
     </Grid>
@@ -130,8 +131,18 @@ export const AppThemeEdit: React.FC = () => {
 
   const modePreview = (mode: "light" | "dark") => {
     const colors = themeConfig[mode];
+    const lowContrast = [
+      [colors.primaryContrast, colors.primary, Locale.label("settings.appThemeEdit.primaryContrast")],
+      [colors.textColor, colors.surface, Locale.label("settings.appThemeEdit.textColor")],
+      [colors.secondary, colors.surface, Locale.label("settings.appThemeEdit.secondary")]
+    ].filter(([text, bg]) => /^#[0-9a-f]{6}$/i.test(text) && /^#[0-9a-f]{6}$/i.test(bg) && getContrastRatio(text, bg) < 4.5);
     return (
       <Box sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2, overflow: "hidden", maxWidth: 360 }}>
+        {lowContrast.length > 0 && (
+          <Typography role="status" data-testid={`app-theme-contrast-${mode}`} variant="body2" sx={{ p: 1.5, color: "text.primary", bgcolor: "background.paper" }}>
+            {Locale.label("settings.appThemeEdit.lowContrast").replace("{fields}", lowContrast.map(([, , label]) => label).join(", "))}
+          </Typography>
+        )}
         <Box sx={{ backgroundColor: colors.primary, color: colors.primaryContrast, p: 1.5, fontSize: "0.875rem", fontWeight: 500 }}>
           {Locale.label("settings.appThemeEdit.headerPreview")}
         </Box>
@@ -162,7 +173,7 @@ export const AppThemeEdit: React.FC = () => {
           {colorField(mode, Locale.label("settings.appThemeEdit.secondary"), "secondary")}
           {colorField(mode, Locale.label("settings.appThemeEdit.textColor"), "textColor")}
         </Grid>
-        <Typography variant="subtitle2" sx={{ mb: 1, color: "text.secondary" }}>{Locale.label("settings.appThemeEdit.preview")}</Typography>
+        <Typography variant="subtitle2" component="h3" sx={{ mb: 1, color: "text.secondary" }}>{Locale.label("settings.appThemeEdit.preview")}</Typography>
         {modePreview(mode)}
       </AccordionDetails>
     </Accordion>

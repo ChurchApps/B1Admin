@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Chart } from "react-google-charts";
+import { ResponsiveChart } from "../../components/ui/ResponsiveChart";
 import { Box, Grid, Stack, Typography, useTheme } from "@mui/material";
 import { DateHelper, Loading, Locale, UserHelper, Permissions } from "@churchapps/apphelper";
 import { type GroupInterface } from "@churchapps/helpers";
@@ -90,7 +90,7 @@ export const GroupHealthTab = (props: Props) => {
           <Box component="section">
             <RecordHeading label={Locale.label("groups.groupHealth.membershipChanges")} />
             {hasChanges ? (
-              <Chart chartType="ColumnChart" data={monthlyData} width="100%" height="320px" options={{ ...chartOptions, colors: [CHART_PALETTE[2], CHART_PALETTE[1]] }} />
+              <ResponsiveChart chartType="ColumnChart" data={monthlyData} height="320px" options={{ ...chartOptions, colors: [CHART_PALETTE[2], CHART_PALETTE[1]] }} />
             ) : (
               <Typography color="text.secondary">{Locale.label("people.demographics.noData")}</Typography>
             )}
@@ -102,7 +102,7 @@ export const GroupHealthTab = (props: Props) => {
             <Box component="section">
               <RecordHeading label={Locale.label("groups.groupHealth.attendanceTrend")} />
               {trendData.length > 1 ? (
-                <Chart chartType="LineChart" data={trendData} width="100%" height="320px" options={{ ...chartOptions, legend: { position: "none" } }} />
+                <ResponsiveChart chartType="LineChart" data={trendData} height="320px" options={{ ...chartOptions, legend: { position: "none" } }} />
               ) : (
                 <Typography color="text.secondary">{Locale.label("people.demographics.noData")}</Typography>
               )}

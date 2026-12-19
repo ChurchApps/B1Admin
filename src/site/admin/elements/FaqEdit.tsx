@@ -2,7 +2,7 @@ import { TextField, Box, FormControl, InputLabel, MenuItem, Select } from "@mui/
 import type { SelectChangeEvent } from "@mui/material";
 
 import { ColorPicker } from "../ColorPicker";
-import { HtmlEditor } from "@churchapps/apphelper/markdown";
+import { HtmlEditor } from "../../../components/ui/RichTextEditors";
 import { Locale } from "@churchapps/apphelper";
 
 type FaqAnswers = {
@@ -23,7 +23,7 @@ export const FaqEdit = ({ parsedData, handleChange, handleHtmlChange, handleEdit
   <>
     <FormControl fullWidth>
       <InputLabel>{Locale.label("site.faqEdit.headingType")}</InputLabel>
-      <Select fullWidth label={Locale.label("site.faqEdit.headingType")} name="headingType" value={parsedData.headingType} onChange={handleChange}>
+      <Select inputProps={{ "aria-label": Locale.label("site.faqEdit.headingType") }} fullWidth label={Locale.label("site.faqEdit.headingType")} name="headingType" value={parsedData.headingType} onChange={handleChange}>
         <MenuItem value="h6">{Locale.label("site.faqEdit.heading")}</MenuItem>
         <MenuItem value="link">{Locale.label("site.faqEdit.link")}</MenuItem>
       </Select>

@@ -95,7 +95,7 @@ export const ApiKeyEdit: React.FC<Props> = ({ onSave, onCancel }) => {
         <DialogTitle>{Locale.label("settings.apiKeyEdit.keyTitle")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 1 }}>{Locale.label("settings.apiKeyEdit.keyIntro")}</Typography>
-          <TextField fullWidth value={rawKey || ""} InputProps={{ readOnly: true }} />
+          <TextField fullWidth slotProps={{ htmlInput: { "aria-label": Locale.label("settings.apiKeyEdit.keyTitle") } }} value={rawKey || ""} InputProps={{ readOnly: true }} />
         </DialogContent>
         <DialogActions>
           <Button onClick={copyKey}>{copied ? Locale.label("settings.apiKeyEdit.copied") : Locale.label("settings.apiKeyEdit.copy")}</Button>

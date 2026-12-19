@@ -111,7 +111,7 @@ export const DeveloperSection: React.FC<{ initialTab?: DeveloperTab }> = ({ init
                     <TableCell>{Locale.label("settings.developer.scopes")}</TableCell>
                     <TableCell>{Locale.label("settings.developer.lastUsed")}</TableCell>
                     <TableCell>{Locale.label("settings.developer.expires")}</TableCell>
-                    <TableCell align="right"></TableCell>
+                    <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>

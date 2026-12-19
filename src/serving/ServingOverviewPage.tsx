@@ -3,7 +3,7 @@ import { ApiHelper, ArrayHelper, DateHelper, Loading, Locale, Permissions, UserH
 import { type AssignmentInterface, type BlockoutDateInterface, type GroupMemberInterface, type PositionInterface } from "@churchapps/helpers";
 import { Alert, Box, Dialog, DialogContent, DialogTitle, FormControl, IconButton, InputLabel, MenuItem, Select, Snackbar, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import { ArrowBack as BackIcon, AutoFixHigh as AutoIcon, Block as DeclinedIcon, Close as CloseIcon, Clear as ClearIcon, HourglassEmpty as PendingIcon, MailOutline as EmailIcon, Sms as SmsIcon } from "@mui/icons-material";
-import { EmptyState, ExportButton, HeaderPrimaryButton, HeaderSecondaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, StatusBadge, Surface } from "../components/ui";
+import { ErrorState, EmptyState, ExportButton, HeaderPrimaryButton, HeaderSecondaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, StatusBadge, Surface } from "../components/ui";
 import { hasPlansEditAccess } from "../helpers";
 import { useConfirmDelete, useTextingEnabled } from "../hooks";
 import { AssignmentEdit } from "./components/AssignmentEdit";
@@ -120,7 +120,6 @@ export const ServingOverviewPage = () => {
   const overviewData = useQuery<OverviewRow[]>({
     queryKey: ["/plans/overview", "DoingApi", startDate, endDate, ministryId, planTypeId],
     enabled: !!startDate && !!endDate,
-    placeholderData: [],
     queryFn: async () => {
       let url = `/plans/overview?startDate=${startDate}&endDate=${endDate}`;
       if (ministryId) url += `&ministryId=${ministryId}`;
@@ -313,6 +312,7 @@ export const ServingOverviewPage = () => {
     }
   };
 
+  if (overviewData.isLoadingError) return <ErrorState onRetry={() => overviewData.refetch()} />;
   if (overviewData.isLoading) return <Loading />;
 
   return (
@@ -355,7 +355,7 @@ export const ServingOverviewPage = () => {
               <AppDatePicker label={Locale.label("plans.servingOverviewPage.endDate")} value={endDate} onChange={(e) => setEndDate(e.target.value)} size="small" InputLabelProps={{ shrink: true }} />
               <FormControl size="small" sx={{ minWidth: 160 }}>
                 <InputLabel>{Locale.label("plans.servingOverviewPage.highlightPerson")}</InputLabel>
-                <Select displayEmpty label={Locale.label("plans.servingOverviewPage.highlightPerson")} value={highlightPersonId} onChange={(e) => setHighlightPersonId(e.target.value)} data-testid="highlight-person-select">
+                <Select inputProps={{ "aria-label": Locale.label("plans.servingOverviewPage.highlightPerson") }} displayEmpty label={Locale.label("plans.servingOverviewPage.highlightPerson")} value={highlightPersonId} onChange={(e) => setHighlightPersonId(e.target.value)} data-testid="highlight-person-select">
                   <MenuItem value="">{Locale.label("plans.servingOverviewPage.highlightAll")}</MenuItem>
                   {[...personIds].sort(byName).map(id => <MenuItem key={id} value={id}>{getDisplayName(id)}</MenuItem>)}
                 </Select>
@@ -429,7 +429,7 @@ export const ServingOverviewPage = () => {
       <Dialog open={!!editingCell} onClose={() => setEditingKey(null)} maxWidth="xs" fullWidth>
         <DialogTitle>
           {editingRow ? `${editingRow.positionName} — ${editingKey ? formatShortDate(editingKey.date) : ""}` : ""}
-          <IconButton onClick={() => setEditingKey(null)} sx={{ position: "absolute", right: 8, top: 8 }} data-testid="matrix-cell-close"><CloseIcon /></IconButton>
+          <IconButton aria-label={Locale.label("common.close")} onClick={() => setEditingKey(null)} sx={{ position: "absolute", right: 8, top: 8 }} data-testid="matrix-cell-close"><CloseIcon /></IconButton>
         </DialogTitle>
         <DialogContent dividers>
           {editingCell?.slots.map(slot => (
@@ -442,7 +442,7 @@ export const ServingOverviewPage = () => {
                     {blockoutBadge(a.personId, editingKey?.date)}
                   </Stack>
                   <Tooltip title={Locale.label("plans.servingOverviewPage.remove")}>
-                    <IconButton size="small" onClick={() => removeAssignment(a.assignmentId, getDisplayName(a.personId))} data-testid={"matrix-remove-" + a.personId}><ClearIcon fontSize="small" /></IconButton>
+                    <IconButton aria-label={Locale.label("common.close")} size="small" onClick={() => removeAssignment(a.assignmentId, getDisplayName(a.personId))} data-testid={"matrix-remove-" + a.personId}><ClearIcon fontSize="small" /></IconButton>
                   </Tooltip>
                 </Stack>
               ))}

@@ -105,7 +105,7 @@ export const ConditionEdit = (props: Props) => {
               name="field"
               onChange={handleChange}
               data-testid="condition-type-select"
-              aria-label={Locale.label("tasks.conditionEdit.conditionTypeAria")}
+              inputProps={{ "aria-label": Locale.label("tasks.conditionEdit.conditionTypeAria") }}
             >
               <ListSubheader>{Locale.label("tasks.conditionEdit.gen")}</ListSubheader>
               <MenuItem value="today">{Locale.label("tasks.conditionEdit.today")}</MenuItem>

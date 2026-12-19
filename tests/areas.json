@@ -5,6 +5,7 @@
   "locales": {
     "source": "public/locales/en.json",
     "namespaces": {
+      "common": "responsiveLists",
       "createPerson": "people",
       "person": "people",
       "device": "oauth",
@@ -20,13 +21,17 @@
     }
   },
   "areas": {
+    "responsiveLists": {
+      "src": ["src/components/ui/**", "src/components/Wrapper.tsx", "src/helpers/Themes.ts", "src/site/PagesPage.tsx", "src/site/components/**", "src/mobile/**", "src/serving/tasks/workflows/**", "src/forms/FormsPage.tsx", "src/settings/**", "src/people/components/DirectoryHouseholds.tsx", "src/calendars/CalendarsPage.tsx", "src/site/BlocksPage.tsx", "src/serving/songs/SongsPage.tsx", "src/sermons/components/Services.tsx"],
+      "specs": ["responsive-lists.spec.ts"]
+    },
     "dashboard": {
       "src": ["src/dashboard/**"],
       "specs": ["dashboard.spec.ts"]
     },
     "people": {
       "src": ["src/people/**"],
-      "specs": ["people*.spec.ts", "person-data-export.spec.ts", "attendance-checkout-details.spec.ts", "bulk-custom-field.spec.ts", "custom-fields.spec.ts", "realtime-person-notes.spec.ts", "campus.spec.ts", "serving-workflow-custom-field.spec.ts"]
+      "specs": ["people*.spec.ts", "person-data-export.spec.ts", "person-tasks-summary.spec.ts", "membership-statuses.spec.ts", "attendance-checkout-details.spec.ts", "bulk-custom-field.spec.ts", "custom-fields.spec.ts", "realtime-person-notes.spec.ts", "campus.spec.ts", "serving-workflow-custom-field.spec.ts"]
     },
     "groups": {
       "src": ["src/groups/**", "src/helpers/emailMergeFields.ts"],
@@ -34,11 +39,11 @@
     },
     "attendance": {
       "src": ["src/attendance/**"],
-      "specs": ["attendance.spec.ts", "attendance-checkout-details.spec.ts", "attendance-room-roster.spec.ts", "campus.spec.ts"]
+      "specs": ["attendance*.spec.ts", "engagement.spec.ts", "campus.spec.ts"]
     },
     "donations": {
       "src": ["src/donations/**", "src/donationComponents/**"],
-      "specs": ["donation*.spec.ts", "lapsed-givers.spec.ts", "failed-recurring-gifts.spec.ts", "giving-paystack.spec.ts", "campaigns.spec.ts", "code-review-settings-donations.spec.ts"]
+      "specs": ["*donation*.spec.ts", "lapsed-givers.spec.ts", "failed-recurring-gifts.spec.ts", "giving-paystack.spec.ts", "campaigns.spec.ts"]
     },
     "forms": {
       "src": ["src/forms/**"],
@@ -70,7 +75,7 @@
     },
     "settings": {
       "src": ["src/settings/**", "src/helpers/emailMergeFields.ts"],
-      "specs": ["settings*.spec.ts", "webhooks.spec.ts", "audit-log.spec.ts", "developer.spec.ts", "campus.spec.ts", "custom-fields.spec.ts", "ministrystuff-settings.spec.ts", "everyone-role.spec.ts", "import-export.spec.ts", "code-review-settings-donations.spec.ts", "donation-statement-settings.spec.ts", "texting-stop-replies.spec.ts", "text-templates.spec.ts", "checkin-safety.spec.ts"]
+      "specs": ["settings*.spec.ts", "membership-statuses.spec.ts", "register-church-refresh.spec.ts", "webhooks.spec.ts", "audit-log.spec.ts", "developer.spec.ts", "campus.spec.ts", "custom-fields.spec.ts", "ministrystuff-settings.spec.ts", "everyone-role.spec.ts", "import-export.spec.ts", "code-review-settings-donations.spec.ts", "donation-statement-settings.spec.ts", "texting-stop-replies.spec.ts", "text-templates.spec.ts", "checkin-safety.spec.ts"]
     },
     "profile": {
       "src": ["src/profile/**"],

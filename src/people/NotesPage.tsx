@@ -4,7 +4,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Link, Stack, Typography } from "@mui/material";
 import { StickyNote2Outlined as NoteIcon } from "@mui/icons-material";
 import { ApiHelper, DateHelper, Loading, Locale } from "@churchapps/apphelper";
-import { EmptyState, NavigationTabs, PageContainer, PageHeader, StatusBadge, Surface } from "../components/ui";
+import { ErrorState, EmptyState, NavigationTabs, PageContainer, PageHeader, StatusBadge, Surface } from "../components/ui";
 
 type Section = "people" | "groups" | "events" | "workflows";
 
@@ -66,6 +66,7 @@ const NotesFeed = ({ section, empty }: { section: Section; empty: string }) => {
     initialPageParam: "",
     getNextPageParam: (last) => last?.cursor || undefined
   });
+  if (feed.isLoadingError) return <ErrorState onRetry={() => feed.refetch()} />;
   if (feed.isLoading) return <Loading />;
   const notes = feed.data?.pages.flatMap((p) => p?.notes || []) || [];
   if (notes.length === 0) return <EmptyState icon={<NoteIcon />} title={Locale.label("people.notesPage." + empty)} />;

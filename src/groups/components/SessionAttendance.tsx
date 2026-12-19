@@ -376,8 +376,8 @@ export const SessionAttendance: React.FC<Props> = memo((props) => {
             <Table id="groupMemberTable" size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell padding="checkbox" />
-                  <TableCell />
+                  <TableCell padding="checkbox"><span className="sr-only">{Locale.label("common.select")}</span></TableCell>
+                  <TableCell><span className="sr-only">{Locale.label("people.peoplePage.photo")}</span></TableCell>
                   <TableCell>{Locale.label("common.name")}</TableCell>
                   <TableCell>{Locale.label("attendance.checkinType.header")}</TableCell>
                   {checkinColumns.map((c) => <TableCell key={c.key}>{c.label()}</TableCell>)}

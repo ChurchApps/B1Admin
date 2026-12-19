@@ -10,7 +10,7 @@ import { Button, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select
 import { PhotoCamera as PhotoCameraIcon } from "@mui/icons-material";
 import { type GroupInterface } from "@churchapps/helpers";
 import { useMountedState } from "@churchapps/apphelper";
-import { MarkdownEditor } from "@churchapps/apphelper/markdown";
+import { MarkdownEditor } from "../../components/ui/RichTextEditors";
 import { GroupLabelsEdit } from "./GroupLabelsEdit";
 import { CampusSelect } from "../../components/CampusSelect";
 import { GRADE_OPTIONS } from "../../helpers/GradeOptions";
@@ -253,7 +253,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
               <FormControl fullWidth>
                 <InputLabel>{Locale.label("groups.groupDetailsEdit.attTrack")}</InputLabel>
                 <Controller name="trackAttendance" control={control} render={({ field }) => (
-                  <Select {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.attTrack")} id="trackAttendance" data-cy="select-attendance-type">
+                  <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.attTrack") }} {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.attTrack")} id="trackAttendance" data-cy="select-attendance-type">
                     <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                     <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                   </Select>
@@ -262,7 +262,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
               <FormControl fullWidth sx={{ marginLeft: { md: 2 } }}>
                 <InputLabel>{Locale.label("groups.groupDetailsEdit.attendanceReminders")}</InputLabel>
                 <Controller name="attendanceReminders" control={control} render={({ field }) => (
-                  <Select {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.attendanceReminders")} data-testid="attendance-reminders-select">
+                  <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.attendanceReminders") }} {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.attendanceReminders")} data-testid="attendance-reminders-select">
                     <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                     <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                   </Select>
@@ -275,7 +275,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
               <FormControl fullWidth>
                 <InputLabel>{Locale.label("groups.groupDetailsEdit.parPick")}</InputLabel>
                 <Controller name="parentPickup" control={control} render={({ field }) => (
-                  <Select {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.parPick")}>
+                  <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.parPick") }} {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.parPick")}>
                     <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                     <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                   </Select>
@@ -284,7 +284,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
               <FormControl fullWidth sx={{ marginLeft: { md: 2 } }}>
                 <InputLabel>{Locale.label("groups.groupDetailsEdit.prinName")}</InputLabel>
                 <Controller name="printNametag" control={control} render={({ field }) => (
-                  <Select {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.prinName")}>
+                  <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.prinName") }} {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.prinName")}>
                     <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                     <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                   </Select>
@@ -397,7 +397,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                       </Stack>
                     )}
                   </Box>
-                  <Button variant="outlined" onClick={(ev) => { ev.preventDefault(); toggleGalleryModal(true); }} data-testid="change-photo-button" aria-label={Locale.label("groups.groupDetailsEdit.changePhotoAria")} size="small">
+                  <Button variant="outlined" onClick={(ev) => { ev.preventDefault(); toggleGalleryModal(true); }} data-testid="change-photo-button" size="small">
                     {photoUrl ? Locale.label("common.changePhoto") : Locale.label("groups.groupDetailsEdit.addPhoto")}
                   </Button>
                 </Box>
@@ -416,7 +416,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                 <FormControl fullWidth>
                   <InputLabel>{Locale.label("groups.groupDetailsEdit.enrollment")}</InputLabel>
                   <Controller name="joinPolicy" control={control} render={({ field }) => (
-                    <Select {...field} value={field.value ?? "open"} label={Locale.label("groups.groupDetailsEdit.enrollment")} data-testid="join-policy-select">
+                    <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.enrollment") }} {...field} value={field.value ?? "open"} label={Locale.label("groups.groupDetailsEdit.enrollment")} data-testid="join-policy-select">
                       <MenuItem value="open">{Locale.label("groups.groupDetailsEdit.joinOpen")}</MenuItem>
                       <MenuItem value="request">{Locale.label("groups.groupDetailsEdit.joinRequest")}</MenuItem>
                       <MenuItem value="closed">{Locale.label("groups.groupDetailsEdit.joinClosed")}</MenuItem>
@@ -428,7 +428,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                 <FormControl fullWidth>
                   <InputLabel>{Locale.label("groups.groupDetailsEdit.discussionsEnabled", "Discussions")}</InputLabel>
                   <Controller name="discussionsEnabled" control={control} render={({ field }) => (
-                    <Select {...field} value={field.value ?? "true"} label={Locale.label("groups.groupDetailsEdit.discussionsEnabled", "Discussions")} data-testid="discussions-enabled-select">
+                    <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.discussionsEnabled", "Discussions") }} {...field} value={field.value ?? "true"} label={Locale.label("groups.groupDetailsEdit.discussionsEnabled", "Discussions")} data-testid="discussions-enabled-select">
                       <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                       <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                     </Select>
@@ -440,7 +440,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                 <FormControl fullWidth>
                   <InputLabel>{Locale.label("groups.groupDetailsEdit.announcementsEnabled", "Announcements")}</InputLabel>
                   <Controller name="announcementsEnabled" control={control} render={({ field }) => (
-                    <Select {...field} value={field.value ?? "true"} label={Locale.label("groups.groupDetailsEdit.announcementsEnabled", "Announcements")} data-testid="announcements-enabled-select">
+                    <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.announcementsEnabled", "Announcements") }} {...field} value={field.value ?? "true"} label={Locale.label("groups.groupDetailsEdit.announcementsEnabled", "Announcements")} data-testid="announcements-enabled-select">
                       <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                       <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                     </Select>
@@ -452,7 +452,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                 <FormControl fullWidth>
                   <InputLabel>{Locale.label("groups.groupDetailsEdit.publicRoster")}</InputLabel>
                   <Controller name="publicRoster" control={control} render={({ field }) => (
-                    <Select {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.publicRoster")} data-testid="public-roster-select">
+                    <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.publicRoster") }} {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.publicRoster")} data-testid="public-roster-select">
                       <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                       <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                     </Select>
@@ -463,7 +463,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                 <FormControl fullWidth>
                   <InputLabel>{Locale.label("groups.groupDetailsEdit.confidential")}</InputLabel>
                   <Controller name="confidential" control={control} render={({ field }) => (
-                    <Select {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.confidential")} data-testid="confidential-select">
+                    <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.confidential") }} {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.confidential")} data-testid="confidential-select">
                       <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                       <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                     </Select>
@@ -534,7 +534,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                 <FormControl fullWidth>
                   <InputLabel>{Locale.label("groups.groupDetailsEdit.checkinClosed")}</InputLabel>
                   <Controller name="checkinClosed" control={control} render={({ field }) => (
-                    <Select {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.checkinClosed")} data-testid="checkin-closed-select">
+                    <Select inputProps={{ "aria-label": Locale.label("groups.groupDetailsEdit.checkinClosed") }} {...field} value={field.value ?? "false"} label={Locale.label("groups.groupDetailsEdit.checkinClosed")} data-testid="checkin-closed-select">
                       <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                       <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
                     </Select>

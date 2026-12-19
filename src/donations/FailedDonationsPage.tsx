@@ -3,9 +3,9 @@ import { ApiHelper, CurrencyHelper, DateHelper, Loading, Locale, Permissions, Us
 import { type PersonInterface } from "@churchapps/helpers";
 import { Link } from "react-router-dom";
 import { Alert, Box, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
-import { Refresh as RetryIcon } from "@mui/icons-material";
+import { CheckCircleOutline, Refresh as RetryIcon } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
-import { PageHeader, PageContainer, Surface, EmptyState, LoadingButton, hoverRowSx, numericCellSx, tableScrollSx } from "../components/ui";
+import { ErrorState, PageHeader, PageContainer, Surface, EmptyState, LoadingButton, hoverRowSx, numericCellSx, tableScrollSx } from "../components/ui";
 import { useRequirePermission } from "../hooks";
 import { loadPeopleNames } from "./loadPeopleNames";
 
@@ -24,7 +24,7 @@ export const FailedDonationsPage = () => {
   const [retryingId, setRetryingId] = React.useState<string>("");
   const [error, setError] = React.useState<string>("");
 
-  const donations = useQuery<FailedDonationInterface[]>({ queryKey: ["/donations/failed", "GivingApi"], placeholderData: [] });
+  const donations = useQuery<FailedDonationInterface[]>({ queryKey: ["/donations/failed", "GivingApi"] });
   const rateTable = useQuery<{ rates?: Record<string, number> }>({ queryKey: ["/donations/exchange-rates", "GivingApi"], placeholderData: {} });
 
   const personIds = React.useMemo(() => [...new Set((donations.data || []).map((d) => d.personId).filter((id): id is string => !!id))], [donations.data]);
@@ -102,8 +102,10 @@ export const FailedDonationsPage = () => {
 
       <PageContainer>
         {error && <Alert severity="error" sx={{ mb: 2 }} data-testid="retry-error">{error}</Alert>}
-        {!donations.isLoading && !donations.data?.length ? (
-          <Surface><EmptyState variant="plain" title={Locale.label("donations.failedDonations.none")} /></Surface>
+        {donations.isLoadingError ? (
+          <ErrorState onRetry={() => donations.refetch()} />
+        ) : !donations.isLoading && !donations.data?.length ? (
+          <EmptyState icon={<CheckCircleOutline />} title={Locale.label("donations.failedDonations.none")} />
         ) : (
           <Surface disablePadding>
             {donations.isLoading ? <Loading /> : (
@@ -115,7 +117,7 @@ export const FailedDonationsPage = () => {
                       <TableCell align="right" sx={numericCellSx}>{Locale.label("donations.donations.amt")}</TableCell>
                       <TableCell>{Locale.label("donations.donations.date")}</TableCell>
                       <TableCell>{Locale.label("donations.failedDonations.message")}</TableCell>
-                      <TableCell align="right"></TableCell>
+                      <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>{getRows()}</TableBody>

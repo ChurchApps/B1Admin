@@ -39,7 +39,7 @@ const PageHeaderContent: React.FC<PageHeaderProps & { banner: boolean }> = ({ ic
           </Box>
         </Stack>
         {children && (
-          <Stack id="page-header-actions" direction="row" spacing={1.5} useFlexGap flexWrap="wrap" alignItems="center" sx={{ flexShrink: 0 }}>
+          <Stack id="page-header-actions" direction="row" spacing={1.5} useFlexGap flexWrap="wrap" alignItems="center" sx={{ minWidth: 0, maxWidth: "100%", flexShrink: 1, justifyContent: { md: "flex-end" } }}>
             {children}
           </Stack>
         )}

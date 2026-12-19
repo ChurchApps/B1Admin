@@ -1,3 +1,4 @@
+import { Locale } from "@churchapps/apphelper";
 import React, { type ReactNode } from "react";
 import { TableHead, TableRow, TableCell, TableSortLabel } from "@mui/material";
 
@@ -26,7 +27,7 @@ export const SortableTableHead: React.FC<SortableTableHeadProps> = ({ columns, s
       {leading}
       {columns.map((c) => {
         const active = sortBy === c.key;
-        const label = c.label;
+        const label = c.label === "" ? <span className="sr-only">{Locale.label("common.actions")}</span> : c.label;
         return (
           <TableCell key={c.key} align={c.align} sx={{ minWidth: c.minWidth }} sortDirection={active ? sortDirection : false}>
             {c.sortable && onSort ? (

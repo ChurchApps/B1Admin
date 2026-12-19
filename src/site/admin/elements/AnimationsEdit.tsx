@@ -42,7 +42,7 @@ export const AnimationsEdit: React.FC<Props> = (props) => {
       <Grid size={{ xs: 6 }}>
         <FormControl size="small" fullWidth style={{ marginTop: 10 }}>
           <InputLabel>{Locale.label("site.animations.onShowAnimation")}</InputLabel>
-          <Select size="small" fullWidth label={Locale.label("site.animations.onShowAnimation")} name="onShow" value={animations?.onShow || ""} onChange={handleChange}>
+          <Select inputProps={{ "aria-label": Locale.label("site.animations.onShowAnimation") }} size="small" fullWidth label={Locale.label("site.animations.onShowAnimation")} name="onShow" value={animations?.onShow || ""} onChange={handleChange}>
             <MenuItem value="">{Locale.label("site.animations.none")}</MenuItem>
             <MenuItem value="slideLeft">{Locale.label("site.animations.slideLeft")}</MenuItem>
             <MenuItem value="slideRight">{Locale.label("site.animations.slideRight")}</MenuItem>
@@ -60,7 +60,7 @@ export const AnimationsEdit: React.FC<Props> = (props) => {
       <Grid size={{ xs: 6 }}>
         <FormControl size="small" fullWidth style={{ marginTop: 10 }}>
           <InputLabel>{Locale.label("site.animations.onShowSpeed")}</InputLabel>
-          <Select size="small" fullWidth label={Locale.label("site.animations.onShowSpeed")} name="onShowSpeed" value={animations?.onShowSpeed || "normal"} onChange={handleChange}>
+          <Select inputProps={{ "aria-label": Locale.label("site.animations.onShowSpeed") }} size="small" fullWidth label={Locale.label("site.animations.onShowSpeed")} name="onShowSpeed" value={animations?.onShowSpeed || "normal"} onChange={handleChange}>
             <MenuItem value="slow">{Locale.label("site.animations.slow")}</MenuItem>
             <MenuItem value="normal">{Locale.label("site.animations.normal")}</MenuItem>
             <MenuItem value="fast">{Locale.label("site.animations.fast")}</MenuItem>

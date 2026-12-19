@@ -3,7 +3,7 @@ import { Checkbox, FormControlLabel, FormControl, InputLabel, MenuItem, Select, 
 import { MarkEmailRead as MarkEmailReadIcon, VerifiedUser as VerifiedUserIcon } from "@mui/icons-material";
 import type { SelectChangeEvent } from "@mui/material";
 import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
-import { HtmlEditor } from "@churchapps/apphelper/markdown";
+import { HtmlEditor } from "../../components/ui/RichTextEditors";
 import { useSendDialog, type SendDialogError } from "./useSendDialog";
 import { SendDialogShell } from "./SendDialogShell";
 import { withBase } from "../../helpers/basePath";
@@ -288,7 +288,7 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
               {templates.length > 0 && (
                 <FormControl sx={{ flex: 1 }}>
                   <InputLabel>{Locale.label("groups.sendEmailDialog.loadTemplate")}</InputLabel>
-                  <Select
+                  <Select inputProps={{ "aria-label": Locale.label("groups.sendEmailDialog.loadTemplate") }}
                     label={Locale.label("groups.sendEmailDialog.loadTemplate")}
                     value={selectedTemplateId}
                     onChange={(e: SelectChangeEvent) => handleTemplateSelect(e.target.value)}

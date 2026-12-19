@@ -1,7 +1,8 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Box, Button, Typography, Stack, FormControl, InputLabel,
-  Select, MenuItem, Table, TableHead, TableRow, TableCell, TableBody,
+  Select, MenuItem, TableHead, TableRow, TableCell, TableBody,
   Checkbox, LinearProgress, Alert
 } from "@mui/material";
 import { MenuBook as MenuBookIcon } from "@mui/icons-material";
@@ -284,7 +285,7 @@ export const BulkLessonSchedule: React.FC<Props> = (props) => {
 
           <FormControl fullWidth>
             <InputLabel>{Locale.label("plans.bulkLessonSchedule.interval") || "Interval"}</InputLabel>
-            <Select
+            <Select inputProps={{ "aria-label": Locale.label("plans.bulkLessonSchedule.interval") || "Interval" }}
               label={Locale.label("plans.bulkLessonSchedule.interval") || "Interval"}
               value={intervalDays}
               onChange={(e) => setIntervalDays(Number(e.target.value))}
@@ -298,7 +299,7 @@ export const BulkLessonSchedule: React.FC<Props> = (props) => {
           {previousPlan && (
             <FormControl fullWidth>
               <InputLabel>{Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}</InputLabel>
-              <Select
+              <Select inputProps={{ "aria-label": Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan" }}
                 label={Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}
                 value={copyMode}
                 onChange={(e) => setCopyMode(e.target.value)}
@@ -330,10 +331,10 @@ export const BulkLessonSchedule: React.FC<Props> = (props) => {
                 </Alert>
               )}
 
-              <Table size="small">
+              <ScrollableTable label={Locale.label("plans.bulkLessonSchedule.title")} size="small">
                 <TableHead>
                   <TableRow>
-                    <TableCell padding="checkbox" />
+                    <TableCell padding="checkbox"><span className="sr-only">{Locale.label("common.select")}</span></TableCell>
                     <TableCell>{Locale.label("plans.bulkLessonSchedule.date") || "Date"}</TableCell>
                     <TableCell>{Locale.label("plans.bulkLessonSchedule.lesson") || "Lesson"}</TableCell>
                     {hasVenueLevel && <TableCell>{Locale.label("plans.bulkLessonSchedule.venue") || "Venue"}</TableCell>}
@@ -364,7 +365,7 @@ export const BulkLessonSchedule: React.FC<Props> = (props) => {
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+              </ScrollableTable>
             </>
           )}
         </Stack>

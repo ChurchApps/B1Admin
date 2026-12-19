@@ -31,7 +31,7 @@ export const StyleEdit: React.FC<Props> = (props) => {
       case "select":
         result = <FormControl size="small" fullWidth style={{ marginTop: 10 }}>
           <InputLabel>{field?.label}</InputLabel>
-          <Select size="small" fullWidth label={field?.label} name="value" value={value} onChange={(e) => { setValue(e.target.value); }}>
+          <Select inputProps={{ "aria-label": field?.label }} size="small" fullWidth label={field?.label} name="value" value={value} onChange={(e) => { setValue(e.target.value); }}>
             {field?.options?.map(o => <MenuItem value={o}>{o}</MenuItem>)}
           </Select>
         </FormControl>;
@@ -63,7 +63,7 @@ export const StyleEdit: React.FC<Props> = (props) => {
   return <FormCard onSave={handleSave} saveText={Locale.label("common.update")} title={Locale.label("site.style.editStyle")} onCancel={() => { props.onSave("", "", ""); }} onDelete={(props.style.name) ? () => { props.onSave(props.style.platform, props.style.name, null ); } : undefined}>
     <FormControl size="small" fullWidth>
       <InputLabel>{Locale.label("site.styleEdit.property")}</InputLabel>
-      <Select size="small" fullWidth label={Locale.label("site.styleEdit.property")} name="name" value={name} onChange={(e) => { setName(e.target.value); }}>
+      <Select inputProps={{ "aria-label": Locale.label("site.styleEdit.property") }} size="small" fullWidth label={Locale.label("site.styleEdit.property")} name="name" value={name} onChange={(e) => { setName(e.target.value); }}>
         {props.fieldOptions.map(o => <MenuItem value={o.key}>{o.label}</MenuItem>)}
       </Select>
     </FormControl>

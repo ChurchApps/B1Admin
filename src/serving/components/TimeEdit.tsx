@@ -91,7 +91,7 @@ export const TimeEdit = (props: Props) => {
       const checked = teamList.includes(c);
       result.push(
         <div key={c}>
-          <Checkbox name="team" checked={checked} onChange={handleTeamCheck} value={c} data-testid={`team-checkbox-${c.toLowerCase().replace(/\s+/g, "-")}`} aria-label={`${Locale.label("plans.timeEdit.teamPrefix")} ${c}`} />
+          <Checkbox name="team" checked={checked} onChange={handleTeamCheck} value={c} data-testid={`team-checkbox-${c.toLowerCase().replace(/\s+/g, "-")}`} slotProps={{ input: { "aria-label": `${Locale.label("plans.timeEdit.teamPrefix")} ${c}` } }} />
           <label>{c}</label>
         </div>
       );

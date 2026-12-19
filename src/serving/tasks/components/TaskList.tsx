@@ -143,7 +143,7 @@ export const TaskList = memo((props: Props) => {
                   </TableCell>
                 );
               })}
-              {tc.rowActions.length > 0 && <TableCell align="right" />}
+              {tc.rowActions.length > 0 && <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>

@@ -111,7 +111,7 @@ export function PickColors(props: Props) {
     const result: React.ReactElement[] = [
       <FormControl key="backgroundType" fullWidth>
         <InputLabel>{Locale.label("site.pickColors.backgroundType")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.pickColors.backgroundType")} name="backgroundType" value={backgroundType} onChange={handleChange} data-testid="background-type-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.pickColors.backgroundType") }} fullWidth size="small" label={Locale.label("site.pickColors.backgroundType")} name="backgroundType" value={backgroundType} onChange={handleChange} data-testid="background-type-select">
           <MenuItem value="color">{Locale.label("site.pickColors.color")}</MenuItem>
           <MenuItem value="image">{Locale.label("site.pickColors.image")}</MenuItem>
           <MenuItem value="youtube">{Locale.label("site.pickColors.youtubeVideo")}</MenuItem>

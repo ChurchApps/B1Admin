@@ -7,7 +7,7 @@ import { Add as AddIcon, Flag as CampaignIcon } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
 import { type CampaignInterface, type CampaignProgressInterface } from "../helpers";
 import { CampaignEdit } from "./components";
-import { PageHeader, PageContainer, Surface, EmptyState, HeaderPrimaryButton, ResultsBar, SortableTableHead, TextAction, hoverRowSx, numericCellSx, tableScrollSx, type SortDirection } from "../components/ui";
+import { ErrorState, PageHeader, PageContainer, Surface, EmptyState, HeaderPrimaryButton, ResultsBar, SortableTableHead, TextAction, hoverRowSx, numericCellSx, tableScrollSx, type SortDirection } from "../components/ui";
 import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization } from "../customizations";
 
 // A campaigns-table row as the customization sees it: the campaign plus its progress totals.
@@ -21,7 +21,7 @@ export const CampaignsPage = () => {
   const [sortDirection, setSortDirection] = React.useState<SortDirection>("asc");
   const [currency, setCurrency] = React.useState<string>("usd");
 
-  const progress = useQuery<CampaignProgressInterface[]>({ queryKey: ["/campaigns/progress", "GivingApi"], placeholderData: [] });
+  const progress = useQuery<CampaignProgressInterface[]>({ queryKey: ["/campaigns/progress", "GivingApi"] });
   const funds = useQuery<FundInterface[]>({ queryKey: ["/funds", "GivingApi"], placeholderData: [] });
 
   React.useEffect(() => {
@@ -121,15 +121,6 @@ export const CampaignsPage = () => {
 
   const getRows = () => {
     const result: JSX.Element[] = [];
-    if (sortedCampaigns.length === 0) {
-      result.push(
-        <TableRow key="0">
-          <EmptyState variant="table" colSpan={tc.active ? tc.columns.length + (tc.rowActions.length ? 1 : 0) : 7} icon={<CampaignIcon />} title={Locale.label("donations.campaignsPage.noCampaigns")} />
-        </TableRow>
-      );
-      return result;
-    }
-
     const canEdit = UserHelper.checkAccess(Permissions.givingApi.donations.edit);
 
     sortedCampaigns.forEach((cp, i) => {
@@ -180,18 +171,18 @@ export const CampaignsPage = () => {
   };
 
   const getTable = () => {
+    if (progress.isLoadingError) return <ErrorState bordered={false} onRetry={() => progress.refetch()} />;
     if (progress.isLoading) return <Loading />;
+    if (!sortedCampaigns.length) return <EmptyState variant="centered" icon={<CampaignIcon />} title={Locale.label("donations.campaignsPage.noCampaigns")} />;
     return (
       <Box sx={tableScrollSx} role="region" aria-label={Locale.label("donations.campaignsPage.campaigns")} tabIndex={0}>
         <Table sx={{ minWidth: 650 }}>
-          {sortedCampaigns.length > 0 && (
-            <SortableTableHead
-              columns={tc.active ? toSortableColumns(tc, nativeColumns) : Object.values(nativeColumns)}
-              sortBy={sortBy}
-              sortDirection={sortDirection}
-              onSort={handleSort}
-            />
-          )}
+          <SortableTableHead
+            columns={tc.active ? toSortableColumns(tc, nativeColumns) : Object.values(nativeColumns)}
+            sortBy={sortBy}
+            sortDirection={sortDirection}
+            onSort={handleSort}
+          />
           <TableBody>{getRows()}</TableBody>
         </Table>
       </Box>

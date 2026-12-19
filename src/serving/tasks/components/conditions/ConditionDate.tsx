@@ -74,7 +74,7 @@ export const ConditionDate = (props: Props) => {
   const getDayOfWeek = () => (
     <FormControl fullWidth variant="outlined">
       <InputLabel>{Locale.label("tasks.conditionDate.dayOf")}</InputLabel>
-      <Select label={Locale.label("tasks.conditionDate.dayOf")} value={props.condition.value || "1"} name="value" onChange={handleChange} data-testid="day-of-week-select" aria-label={Locale.label("tasks.conditionDate.dayOfWeekAria")}>
+      <Select label={Locale.label("tasks.conditionDate.dayOf")} value={props.condition.value || "1"} name="value" onChange={handleChange} data-testid="day-of-week-select" inputProps={{ "aria-label": Locale.label("tasks.conditionDate.dayOfWeekAria") }}>
         <MenuItem value="1">{Locale.label("tasks.conditionDate.sun")}</MenuItem>
         <MenuItem value="2">{Locale.label("tasks.conditionDate.mon")}</MenuItem>
         <MenuItem value="3">{Locale.label("tasks.conditionDate.tues")}</MenuItem>
@@ -90,7 +90,7 @@ export const ConditionDate = (props: Props) => {
   const getDayOfMonth = () => (
     <FormControl fullWidth variant="outlined">
       <InputLabel>{Locale.label("tasks.conditionDate.monthDay")}</InputLabel>
-      <Select
+      <Select inputProps={{ "aria-label": Locale.label("tasks.conditionDate.monthDay") }}
         label={Locale.label("tasks.conditionDate.monthDay")}
         value={props.condition.value || "1"}
         name="value"
@@ -108,7 +108,7 @@ export const ConditionDate = (props: Props) => {
   const getMonth = () => (
     <FormControl fullWidth variant="outlined">
       <InputLabel>{Locale.label("tasks.conditionDate.month")}</InputLabel>
-      <Select
+      <Select inputProps={{ "aria-label": Locale.label("tasks.conditionDate.month") }}
         label={Locale.label("tasks.conditionDate.month")}
         value={props.condition.value || "1"}
         name="value"
@@ -153,7 +153,7 @@ export const ConditionDate = (props: Props) => {
     <Stack spacing={2}>
       <FormControl fullWidth variant="outlined">
         <InputLabel>{Locale.label("tasks.conditionDate.datePart")}</InputLabel>
-        <Select label={Locale.label("tasks.conditionDate.datePart")} value={fieldData.datePart || "full"} name="datePart" onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("tasks.conditionDate.datePart") }} label={Locale.label("tasks.conditionDate.datePart")} value={fieldData.datePart || "full"} name="datePart" onChange={handleChange}>
           <MenuItem value="full">{Locale.label("tasks.conditionDate.dateFull")}</MenuItem>
           <MenuItem value="dayOfWeek">{Locale.label("tasks.conditionDate.weekDay")}</MenuItem>
           <MenuItem value="dayOfMonth">{Locale.label("tasks.conditionDate.monthDay")}</MenuItem>
@@ -163,7 +163,7 @@ export const ConditionDate = (props: Props) => {
       </FormControl>
       <FormControl fullWidth variant="outlined">
         <InputLabel>{Locale.label("tasks.conditionDate.op")}</InputLabel>
-        <Select label={Locale.label("tasks.conditionDate.op")} value={props.condition.operator || "="} name="operator" onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("tasks.conditionDate.op") }} label={Locale.label("tasks.conditionDate.op")} value={props.condition.operator || "="} name="operator" onChange={handleChange}>
           <MenuItem value="=">=</MenuItem>
           <MenuItem value=">">&gt;</MenuItem>
           <MenuItem value=">=">&gt;=</MenuItem>

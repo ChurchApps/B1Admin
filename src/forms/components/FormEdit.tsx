@@ -189,7 +189,7 @@ export function FormEdit(props: Props) {
             <FormControl fullWidth>
               <InputLabel>{Locale.label("forms.formEdit.access")}</InputLabel>
               <Controller name="restricted" control={control} render={({ field }) => (
-                <Select {...field} value={field.value?.toString() ?? "false"} label={Locale.label("forms.formEdit.access")} data-testid="access-level-select" aria-label={Locale.label("forms.formEdit.accessLevelAria")} onChange={(e) => field.onChange(e.target.value === "true")}>
+                <Select {...field} value={field.value?.toString() ?? "false"} label={Locale.label("forms.formEdit.access")} data-testid="access-level-select" inputProps={{ "aria-label": Locale.label("forms.formEdit.accessLevelAria") }} onChange={(e) => field.onChange(e.target.value === "true")}>
                   <MenuItem value="false">{Locale.label("forms.formEdit.public")}</MenuItem>
                   <MenuItem value="true">{Locale.label("forms.formEdit.restrict")}</MenuItem>
                 </Select>
@@ -199,7 +199,7 @@ export function FormEdit(props: Props) {
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
               <InputLabel>{Locale.label("forms.formEdit.available")}</InputLabel>
-              <Select label={Locale.label("forms.formEdit.available")} name="limit" value={showDates.toString()} onChange={(e) => { setShowDates(e.target.value === "true"); }}>
+              <Select inputProps={{ "aria-label": Locale.label("forms.formEdit.available") }} label={Locale.label("forms.formEdit.available")} name="limit" value={showDates.toString()} onChange={(e) => { setShowDates(e.target.value === "true"); }}>
                 <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
                 <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
               </Select>

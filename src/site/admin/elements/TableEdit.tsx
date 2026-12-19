@@ -1,7 +1,7 @@
 
 import type { SelectChangeEvent } from "@mui/material";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
-import { HtmlEditor } from "@churchapps/apphelper/markdown";
+import { HtmlEditor } from "../../../components/ui/RichTextEditors";
 import { Locale } from "@churchapps/apphelper";
 import { Button, FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableRow, TextField } from "@mui/material";
 import React from "react";
@@ -121,7 +121,7 @@ export function TableEdit(props: Props) {
         <Grid size={{ md: 6, xs: 12 }}>
           <FormControl fullWidth size="small">
             <InputLabel>{Locale.label("site.tableEdit.firstRowHeader")}</InputLabel>
-            <Select fullWidth label={Locale.label("site.tableEdit.firstRowHeader")} size="small" name="head" value={props.parsedData.head?.toString() || "false"} onChange={handleChange}>
+            <Select inputProps={{ "aria-label": Locale.label("site.tableEdit.firstRowHeader") }} fullWidth label={Locale.label("site.tableEdit.firstRowHeader")} size="small" name="head" value={props.parsedData.head?.toString() || "false"} onChange={handleChange}>
               <MenuItem value="true">{Locale.label("site.tableEdit.yes")}</MenuItem>
               <MenuItem value="false">{Locale.label("site.tableEdit.no")}</MenuItem>
             </Select>
@@ -131,7 +131,7 @@ export function TableEdit(props: Props) {
         <Grid size={{ md: 6, xs: 12 }}>
           <FormControl fullWidth size="small">
             <InputLabel>{Locale.label("site.tableEdit.textFormatting")}</InputLabel>
-            <Select fullWidth label={Locale.label("site.tableEdit.textFormatting")} size="small" name="markdown" value={props.parsedData.markdown?.toString() || "false"} onChange={handleChange}>
+            <Select inputProps={{ "aria-label": Locale.label("site.tableEdit.textFormatting") }} fullWidth label={Locale.label("site.tableEdit.textFormatting")} size="small" name="markdown" value={props.parsedData.markdown?.toString() || "false"} onChange={handleChange}>
               <MenuItem value="true">{Locale.label("site.tableEdit.yes")}</MenuItem>
               <MenuItem value="false">{Locale.label("site.tableEdit.no")}</MenuItem>
             </Select>
@@ -143,7 +143,7 @@ export function TableEdit(props: Props) {
 
       <FormControl fullWidth size="small">
         <InputLabel>{Locale.label("site.tableEdit.size")}</InputLabel>
-        <Select fullWidth label={Locale.label("site.tableEdit.size")} size="small" name="size" value={props.parsedData.size?.toString() || "medium"} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("site.tableEdit.size") }} fullWidth label={Locale.label("site.tableEdit.size")} size="small" name="size" value={props.parsedData.size?.toString() || "medium"} onChange={handleChange}>
           <MenuItem value="medium">{Locale.label("site.tableEdit.medium")}</MenuItem>
           <MenuItem value="small">{Locale.label("site.tableEdit.sizeSmall")}</MenuItem>
         </Select>

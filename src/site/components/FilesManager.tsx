@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { FileInterface } from "../../helpers/Interfaces";
 import { Box, Grid, Table, TableBody, TableCell, TableHead, TableRow, Typography, Stack, LinearProgress } from "@mui/material";
-import { ApiHelper, Locale } from "@churchapps/apphelper";
+import { ApiHelper, Loading, Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import { CloudUpload as UploadIcon, InsertDriveFile as FileIcon } from "@mui/icons-material";
-import { HeaderPrimaryButton, PageContainer, PageHeader, Surface, TextAction, VerbRow, tableScrollSx } from "../../components/ui";
+import { HeaderPrimaryButton, PageContainer, PageHeader, Surface, TextAction, VerbRow, stackedListSx, ErrorState, tableScrollSx } from "../../components/ui";
 import { useConfirmDelete } from "../../hooks";
 import { CustomFileUpload } from "./CustomFileUpload";
 
@@ -12,7 +12,7 @@ import { CustomFileUpload } from "./CustomFileUpload";
 export function FilesManager() {
   const [pendingFileSave, setPendingFileSave] = useState(false);
   const [copiedId, setCopiedId] = useState<string>("");
-  const filesQuery = useQuery<FileInterface[]>({ queryKey: ["/files", "ContentApi"], placeholderData: [] });
+  const filesQuery = useQuery<FileInterface[]>({ queryKey: ["/files", "ContentApi"] });
   const storageStatus = useQuery<{ provider?: string; usedBytes?: number; quotaBytes?: number }>({ queryKey: ["/storage/status", "ContentApi"] });
   const files = filesQuery.data || [];
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
@@ -84,7 +84,7 @@ export function FilesManager() {
         </Typography>
         <Box sx={{ display: "flex", alignItems: "center" }}>
           <Box sx={{ width: "100%", mr: 1 }}>
-            <LinearProgress variant="determinate" value={percent} sx={{ height: 8, borderRadius: 4 }} />
+            <LinearProgress aria-label={Locale.label("site.filesManager.storage")} variant="determinate" value={percent} sx={{ height: 8, borderRadius: 4 }} />
           </Box>
           <Box sx={{ minWidth: 35 }}>
             <Typography variant="body2" color="text.secondary">
@@ -143,21 +143,25 @@ export function FilesManager() {
       <PageContainer>
         <Grid container spacing={3} alignItems="flex-start">
           <Grid size={{ xs: 12, lg: 8 }}>
-            <Surface disablePadding>
-              <Box sx={tableScrollSx} role="region" aria-label={Locale.label("site.filesManager.files")} tabIndex={0}>
-                <Table sx={{ minWidth: 560 }}>
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>{Locale.label("site.filesManager.name")}</TableCell>
-                      <TableCell align="right">{Locale.label("site.filesManager.size")}</TableCell>
-                      <TableCell align="right"></TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody data-testid="files-table-body">
-                    {fileRows}
-                  </TableBody>
-                </Table>
-              </Box>
+            <Surface disablePadding sx={{ px: { xs: 2, sm: 0 } }}>
+              {filesQuery.isLoading ? <Loading /> : filesQuery.isLoadingError ? (
+                <ErrorState bordered={false} onRetry={() => filesQuery.refetch()} />
+              ) : (
+                <Box sx={tableScrollSx} role="region" aria-label={Locale.label("site.filesManager.files")} tabIndex={0}>
+                  <Table sx={stackedListSx}>
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>{Locale.label("site.filesManager.name")}</TableCell>
+                        <TableCell align="right">{Locale.label("site.filesManager.size")}</TableCell>
+                        <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody data-testid="files-table-body">
+                      {fileRows}
+                    </TableBody>
+                  </Table>
+                </Box>
+              )}
             </Surface>
           </Grid>
           <Grid size={{ xs: 12, lg: 4 }}>

@@ -134,7 +134,7 @@ export const SiteWidgetsEdit: React.FC = () => {
                     <Button size="small" variant="outlined" startIcon={<Icon>{action.icon || "add"}</Icon>} onClick={() => setIconPickerIndex(index)} fullWidth>{Locale.label("site.siteWidgets.icon")}</Button>
                   </Grid>
                   <Grid size={{ xs: 1 }}>
-                    <IconButton size="small" onClick={() => removeAction(index)}><Icon>delete</Icon></IconButton>
+                    <IconButton aria-label={Locale.label("common.delete")} size="small" onClick={() => removeAction(index)}><Icon>delete</Icon></IconButton>
                   </Grid>
                 </Grid>
               ))}
@@ -143,7 +143,7 @@ export const SiteWidgetsEdit: React.FC = () => {
                 <Grid size={{ xs: 12, md: 6 }}>
                   <FormControl fullWidth size="small">
                     <InputLabel>{Locale.label("site.siteWidgets.position")}</InputLabel>
-                    <Select label={Locale.label("site.siteWidgets.position")} value={launcher.position || "bottomRight"} onChange={(e) => setLauncher((l) => ({ ...l, position: e.target.value }))} data-testid="launcher-position-select">
+                    <Select inputProps={{ "aria-label": Locale.label("site.siteWidgets.position") }} label={Locale.label("site.siteWidgets.position")} value={launcher.position || "bottomRight"} onChange={(e) => setLauncher((l) => ({ ...l, position: e.target.value }))} data-testid="launcher-position-select">
                       <MenuItem value="bottomRight">{Locale.label("site.siteWidgets.bottomRight")}</MenuItem>
                       <MenuItem value="bottomLeft">{Locale.label("site.siteWidgets.bottomLeft")}</MenuItem>
                     </Select>

@@ -104,7 +104,7 @@ export function DonateLinkEdit({ parsedData, onRealtimeChange }: Props) {
         : (
           <FormControl fullWidth>
             <InputLabel>{Locale.label("site.donateLink.funds")}</InputLabel>
-            <Select fullWidth label={Locale.label("site.donateLink.funds")} name="fundId" value={parsedData.fundId} onChange={handleChange} data-testid="donate-link-fund-select" aria-label={Locale.label("site.donateLink.selectFund")}>
+            <Select fullWidth label={Locale.label("site.donateLink.funds")} name="fundId" value={parsedData.fundId} onChange={handleChange} data-testid="donate-link-fund-select" inputProps={{ "aria-label": Locale.label("site.donateLink.selectFund") }}>
               {funds.map((f) => (
                 <MenuItem key={f.id} value={f.id} data-testid={`fund-option-${f.id}`} aria-label={f.name}>{f.name}</MenuItem>
               ))}

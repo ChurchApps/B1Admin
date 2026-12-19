@@ -1,6 +1,7 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip, Typography } from "@mui/material";
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Stack, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { Delete as DeleteIcon, EventBusy as EventBusyIcon } from "@mui/icons-material";
 import { type BlockoutDateInterface, type GroupInterface, type GroupMemberInterface } from "@churchapps/helpers";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
@@ -75,13 +76,13 @@ export const TeamBlockoutsCard = (props: Props) => {
         {rows.length === 0 ? (
           <Typography variant="body2" color="text.secondary">{Locale.label("plans.blockouts.none", "No upcoming block-out dates.")}</Typography>
         ) : (
-          <Table size="small">
+          <ScrollableTable label={Locale.label("plans.blockouts.title")} size="small">
             <TableHead>
               <TableRow>
                 <TableCell>{Locale.label("plans.blockouts.member", "Team member")}</TableCell>
                 <TableCell>{Locale.label("plans.blockouts.from", "From")}</TableCell>
                 <TableCell>{Locale.label("plans.blockouts.to", "To")}</TableCell>
-                {canEdit && <TableCell />}
+                {canEdit && <TableCell><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -100,7 +101,7 @@ export const TeamBlockoutsCard = (props: Props) => {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </ScrollableTable>
         )}
       </CardWithHeader>
 

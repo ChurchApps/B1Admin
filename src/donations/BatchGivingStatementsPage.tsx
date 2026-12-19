@@ -169,7 +169,7 @@ export const BatchGivingStatementsPage = () => {
                 </Typography>
                 <FormControl fullWidth sx={{ mt: 1 }}>
                   <InputLabel>{Locale.label("donations.batchStatements.year")}</InputLabel>
-                  <Select
+                  <Select inputProps={{ "aria-label": Locale.label("donations.batchStatements.year") }}
                     value={selectedYear}
                     label={Locale.label("donations.batchStatements.year")}
                     onChange={(e) => setChosenYear(Number(e.target.value))}

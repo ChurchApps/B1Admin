@@ -271,7 +271,7 @@ export const SermonEdit: React.FC<Props> = (props) => {
               <FormControl fullWidth>
                 <InputLabel>{Locale.label("sermons.playlist")}</InputLabel>
                 <Controller name="playlistId" control={control} render={({ field }) => (
-                  <Select {...field} value={field.value ?? ""} label={Locale.label("sermons.playlist")} data-testid="sermon-playlist-select" aria-label={Locale.label("sermons.sermonEdit.selectPlaylistAria")}>
+                  <Select {...field} value={field.value ?? ""} label={Locale.label("sermons.playlist")} data-testid="sermon-playlist-select" inputProps={{ "aria-label": Locale.label("sermons.sermonEdit.selectPlaylistAria") }}>
                     <MenuItem value="">{Locale.label("sermons.sermonEdit.none")}</MenuItem>
                     {getPlaylists()}
                   </Select>
@@ -284,7 +284,7 @@ export const SermonEdit: React.FC<Props> = (props) => {
                 <FormControl fullWidth>
                   <InputLabel>{Locale.label("sermons.sermonEdit.videoProvider")}</InputLabel>
                   <Controller name="videoType" control={control} render={({ field }) => (
-                    <Select {...field} value={field.value ?? ""} label={Locale.label("sermons.sermonEdit.videoProvider")} data-testid="video-provider-select" aria-label={Locale.label("sermons.sermonEdit.selectVideoProviderAria")}>
+                    <Select {...field} value={field.value ?? ""} label={Locale.label("sermons.sermonEdit.videoProvider")} data-testid="video-provider-select" inputProps={{ "aria-label": Locale.label("sermons.sermonEdit.selectVideoProviderAria") }}>
                       {props.currentSermon?.permanentUrl && (<MenuItem value="youtube_channel">{Locale.label("sermons.sermonEdit.currentYouTubeLiveStream")}</MenuItem>)}
                       <MenuItem value="youtube">{Locale.label("sermons.sermonEdit.youtube")}</MenuItem>
                       <MenuItem value="vimeo">{Locale.label("sermons.sermonEdit.vimeo")}</MenuItem>
@@ -350,7 +350,7 @@ export const SermonEdit: React.FC<Props> = (props) => {
                   <Select label={Locale.label("sermons.playlist")} name="additionalPlaylistId" value={additionalPlaylistId} onChange={(e) => { e.preventDefault(); setAdditionalPlaylistId(e.target.value as string); }}
                     endAdornment={<Button variant="contained" size="small" disabled={!additionalPlaylistId || additionalPlaylistId === ""} onClick={handleSubmit(handleAdd)} data-testid="add-to-playlist-button" aria-label={Locale.label("sermons.sermonEdit.addToSelectedPlaylistAria")}>{Locale.label("sermons.sermonEdit.add")}</Button>}
                     data-testid="additional-playlist-select"
-                    aria-label={Locale.label("sermons.sermonEdit.selectAdditionalPlaylistAria")}
+                    inputProps={{ "aria-label": Locale.label("sermons.sermonEdit.selectAdditionalPlaylistAria") }}
                   >
                     {getAdditionalPlaylists()}
                   </Select>

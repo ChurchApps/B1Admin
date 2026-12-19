@@ -324,15 +324,15 @@ export const PersonEdit = memo((props: Props) => {
         <ErrorMessages errors={summaryErrors} />
         <ErrorMessages errors={saveErrors} />
         <Grid container spacing={3}>
-          <Grid size={{ sm: 3 }} className="my-auto">
+          <Grid size={{ xs: 12, sm: 3 }} className="my-auto">
             <Box sx={{ textAlign: "center" }}>
               <div style={{ display: "inline-block" }}>
                 <PersonAvatar person={props.person} size="xxlarge" onClick={() => props.togglePhotoEditor(true, buildPerson(getValues()))} />
               </div>
             </Box>
           </Grid>
-          <Grid size={{ sm: 1 }}></Grid>
-          <Grid size={{ sm: 8 }}>
+          <Grid size={{ sm: 1 }} sx={{ display: { xs: "none", sm: "block" } }} />
+          <Grid size={{ xs: 12, sm: 8 }}>
             <CustomSlot screenId="person.edit" slot="before.name" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={3} sx={{ mb: 3 }}>{c}</Grid>} />
             <Grid container spacing={3}>
               {!hid("person.name.prefix") && (
@@ -473,7 +473,7 @@ export const PersonEdit = memo((props: Props) => {
         <CustomSlot screenId="person.edit" slot="after.demographics" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={3}>{c}</Grid>} />
 
         <Grid container spacing={3}>
-          <Grid size={{ md: 8 }}>
+          <Grid size={{ xs: 12, lg: 8 }}>
             <div className="section">{Locale.label("person.address")}</div>
             {!hid("person.contactInfo.address1") && <TextField fullWidth id="address1" label={lbl("person.contactInfo.address1", Locale.label("person.line1"))} placeholder={Locale.label("placeholders.person.address1")} data-testid="address1-input" aria-label="Address line 1" {...fp("person.contactInfo.address1")} {...register("contactInfo.address1", req("person.contactInfo.address1"))} />}
             {!hid("person.contactInfo.address2") && <TextField fullWidth id="address2" label={lbl("person.contactInfo.address2", Locale.label("person.line2"))} placeholder={Locale.label("placeholders.person.address2")} data-testid="address2-input" aria-label="Address line 2" {...fp("person.contactInfo.address2")} {...register("contactInfo.address2", req("person.contactInfo.address2"))} />}
@@ -496,7 +496,7 @@ export const PersonEdit = memo((props: Props) => {
             </Grid>
           </Grid>
 
-          <Grid size={{ md: 3 }}>
+          <Grid size={{ xs: 8, lg: 3 }}>
             <div className="section">{Locale.label("person.phone")}</div>
             {phoneSettingsLoading ? <Loading size="sm" /> : (["homePhone", "workPhone", "mobilePhone"] as const).map((field) => {
               const labelKey = field === "homePhone" ? "people.personView.home" : field === "workPhone" ? "people.personView.work" : "people.personView.mobile";
@@ -509,7 +509,7 @@ export const PersonEdit = memo((props: Props) => {
             })}
           </Grid>
 
-          <Grid size={{ md: 1 }}>
+          <Grid size={{ xs: 4, lg: 1 }}>
             <div className="section">{Locale.label("people.personEdit.exten")}</div>
             {(["homePhone", "workPhone", "mobilePhone"] as const).map((field) => {
               const labelKey = field === "homePhone" ? "people.personView.home" : field === "workPhone" ? "people.personView.work" : "people.personView.mobile";

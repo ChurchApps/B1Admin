@@ -86,8 +86,8 @@ export const GivingLinkDialog: React.FC<Props> = ({ fund, onClose }) => {
             htmlInput: { "data-testid": "giving-link-url" }
           }}
         />
-        <Box sx={{ mt: 2, mx: "auto", p: 1.5, width: "fit-content", backgroundColor: "common.white", border: 1, borderColor: "divider", borderRadius: "var(--b1-radius-control)" }}>
-          <QRCodeCanvas ref={canvasRef} value={url} size={1024} marginSize={2} style={{ width: 220, height: 220, display: "block" }} data-testid="giving-link-qr" />
+        <Box sx={{ mt: 2, mx: "auto", p: 1.5, maxWidth: "100%", width: "fit-content", backgroundColor: "common.white", border: 1, borderColor: "divider", borderRadius: "var(--b1-radius-control)" }}>
+          <QRCodeCanvas aria-label={Locale.label("donations.givingLink.downloadQr")} ref={canvasRef} value={url} size={1024} marginSize={2} style={{ width: 220, maxWidth: "100%", height: "auto", aspectRatio: "1", display: "block" }} data-testid="giving-link-qr" />
         </Box>
       </DialogContent>
       <DialogActions>

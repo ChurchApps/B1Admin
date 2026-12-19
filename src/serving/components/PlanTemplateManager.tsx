@@ -1,5 +1,6 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React from "react";
-import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, FormGroup, MenuItem, Paper, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, FormGroup, MenuItem, Paper, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
 import { Delete as DeleteIcon, Edit as EditIcon, ContentCopy as ApplyIcon, Sync as SyncIcon } from "@mui/icons-material";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
@@ -55,11 +56,11 @@ export const PlanTemplateManager: React.FC<Props> = ({ ministryId, plans, upcomi
             </Box>
           ) : (
             <Paper variant="outlined" sx={{ mt: 1 }}>
-              <Table size="small">
+              <ScrollableTable label={Locale.label("plans.templates.title")} size="small">
                 <TableHead>
                   <TableRow>
                     <TableCell sx={{ fontWeight: 600 }}>{Locale.label("common.name")}</TableCell>
-                    <TableCell align="right" sx={{ width: 170 }}></TableCell>
+                    <TableCell align="right" sx={{ width: 170 }}><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -75,7 +76,7 @@ export const PlanTemplateManager: React.FC<Props> = ({ ministryId, plans, upcomi
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+              </ScrollableTable>
             </Paper>
           )}
         </DialogContent>

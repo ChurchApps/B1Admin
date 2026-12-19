@@ -5,7 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, FormHelperText, MenuItem, Snackbar, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip, Typography } from "@mui/material";
 import { PermissionDenied } from "../components";
-import { AppIconButton, CountChip, PillTabs, StatusBadge, Surface, TextAction, VerbRow, tableScrollSx } from "../components/ui";
+import { ErrorState, AppIconButton, CountChip, PillTabs, StatusBadge, Surface, TextAction, VerbRow, tableScrollSx } from "../components/ui";
 import { SwapHoriz as SwapHorizIcon } from "@mui/icons-material";
 import { useConfirmDelete } from "../hooks";
 import { CalendarChrome } from "./components/CalendarChrome";
@@ -22,6 +22,7 @@ interface DiscussionCountInterface { eventId: string; postCount: number }
 export const ApprovalsPage = () => {
   const [bookings, setBookings] = useState<EventBookingInterface[]>([]);
   const [events, setEvents] = useState<ApprovalEventInterface[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
   const [people, setPeople] = useState<Record<string, PersonInterface>>({});
@@ -44,6 +45,7 @@ export const ApprovalsPage = () => {
 
   const loadData = useCallback(() => {
     setLoading(true);
+    setLoadFailed(false);
     const list = showHistory ? "resolved" : "pending";
     const requests: Promise<EventBookingInterface[] | ApprovalEventInterface[] | undefined>[] = [ApiHelper.get("/eventBookings/" + list, "ContentApi")];
     if (canResolve) requests.push(ApiHelper.get("/events/" + list, "ContentApi"));
@@ -57,8 +59,7 @@ export const ApprovalsPage = () => {
       setPeople(map);
       setBookings(rows);
       setEvents(eventRows);
-      setLoading(false);
-    }).catch(() => setLoading(false));
+    }).catch(() => setLoadFailed(true)).finally(() => setLoading(false));
   }, [canResolve, showHistory]);
 
   useEffect(() => {
@@ -234,7 +235,7 @@ export const ApprovalsPage = () => {
                   <TableCell>{Locale.label("calendars.approvals.requestedBy")}</TableCell>
                   <TableCell>{Locale.label("calendars.approvals.status")}</TableCell>
                   <TableCell>{Locale.label("calendars.approvals.decided")}</TableCell>
-                  <TableCell align="right" />
+                  <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -273,7 +274,7 @@ export const ApprovalsPage = () => {
                   <TableCell>{Locale.label("calendars.approvals.requestedBy")}</TableCell>
                   <TableCell>{Locale.label("calendars.approvals.status")}</TableCell>
                   <TableCell>{Locale.label("calendars.approvals.decided")}</TableCell>
-                  <TableCell align="right" />
+                  <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -317,7 +318,7 @@ export const ApprovalsPage = () => {
           ]}
           sx={{ mb: 2 }}
         />
-        {loading ? <Loading /> : showHistory ? history : (
+        {loadFailed ? <ErrorState onRetry={loadData} /> : loading ? <Loading /> : showHistory ? history : (
           <Stack spacing={3}>
             <Surface disablePadding>
               {sectionHead(Locale.label("calendars.approvals.bookingRequests"), bookings.length)}
@@ -330,7 +331,7 @@ export const ApprovalsPage = () => {
                         <TableCell>{Locale.label("calendars.approvals.roomResource")}</TableCell>
                         <TableCell>{Locale.label("calendars.approvals.requestedBy")}</TableCell>
                         <TableCell>{Locale.label("calendars.approvals.status")}</TableCell>
-                        <TableCell align="right" />
+                        <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -375,7 +376,7 @@ export const ApprovalsPage = () => {
                         <TableCell>{Locale.label("calendars.approvals.event")}</TableCell>
                         <TableCell>{Locale.label("calendars.approvals.description")}</TableCell>
                         <TableCell>{Locale.label("calendars.approvals.requestedBy")}</TableCell>
-                        <TableCell align="right" />
+                        <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>

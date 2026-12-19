@@ -35,7 +35,7 @@ export function RowMobileSizes(props: Props) {
       result.push(<TableRow key={idx}>
         <TableCell>{c}</TableCell>
         <TableCell>
-          <Select name="width" fullWidth size="small" value={mobileSize} onChange={(e) => handleColumnChange(e, index)} data-testid={`mobile-width-select-${index}`} aria-label={`Select mobile width for column ${index + 1}`}>
+          <Select name="width" fullWidth size="small" value={mobileSize} onChange={(e) => handleColumnChange(e, index)} data-testid={`mobile-width-select-${index}`} inputProps={{ "aria-label": `Select mobile width for column ${index + 1}` }}>
             <MenuItem value="1" data-testid="mobile-width-1" aria-label="1/12th width">{Locale.label("site.rowMobileSizes.size1")}</MenuItem>
             <MenuItem value="2" data-testid="mobile-width-2" aria-label="1/6th width">{Locale.label("site.rowMobileSizes.size2")}</MenuItem>
             <MenuItem value="3" data-testid="mobile-width-3" aria-label="1/4th width">{Locale.label("site.rowMobileSizes.size3")}</MenuItem>

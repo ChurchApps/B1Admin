@@ -452,7 +452,7 @@ export const RegistrationDetailsPage = () => {
           {peopleCount}{event.capacity ? ` / ${event.capacity}` : ""}
         </Typography>
         <Typography variant="body2" color="text.secondary">{Locale.label("registrations.registrationsPage.registered")}</Typography>
-        {event.capacity ? <LinearProgress variant="determinate" value={capacityPct} color={capacityPct >= 100 ? "error" : "primary"} sx={{ mt: 1 }} /> : null}
+        {event.capacity ? <LinearProgress aria-label={Locale.label("registrations.registrationsPage.registrations")} variant="determinate" value={capacityPct} color={capacityPct >= 100 ? "error" : "primary"} sx={{ mt: 1 }} /> : null}
         {waitlistCount > 0 && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{Locale.label("registrations.registrationDetailsPage.waitlisted", "{count} waitlisted").replace("{count}", String(waitlistCount))}</Typography>}
       </Box>
 
@@ -527,9 +527,9 @@ export const RegistrationDetailsPage = () => {
             <TableHead>
               <TableRow>
                 {tc.columns.map((c) => (c.builtIn
-                  ? <TableCell key={c.id} align={c.id === "actions" ? "right" : undefined} sx={rosterHeaderSx[c.id]}>{c.label}</TableCell>
+                  ? <TableCell key={c.id} align={c.id === "actions" ? "right" : undefined} sx={rosterHeaderSx[c.id]}>{c.id === "actions" ? <span className="sr-only">{Locale.label("common.actions")}</span> : c.label}</TableCell>
                   : <TableCell key={c.id} align={c.align} sx={{ minWidth: c.width }}>{c.label}</TableCell>))}
-                {tc.rowActions.length > 0 && <TableCell />}
+                {tc.rowActions.length > 0 && <TableCell><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
               </TableRow>
             </TableHead>
             <TableBody>{getRows()}</TableBody>

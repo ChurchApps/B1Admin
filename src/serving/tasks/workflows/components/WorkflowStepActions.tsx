@@ -185,7 +185,7 @@ export const WorkflowStepActions = (props: Props) => {
       case "Multiple Choice": {
         const choices = parseFieldChoices(customField.choices) || [];
         return (
-          <Select size="small" displayEmpty value={value} data-testid={testId} onChange={onChange} sx={{ minWidth: 140 }}>
+          <Select inputProps={{ "aria-label": label }} size="small" displayEmpty value={value} data-testid={testId} onChange={onChange} sx={{ minWidth: 140 }}>
             <MenuItem value="" disabled>{label}</MenuItem>
             {choices.map((choice) => <MenuItem key={choice.value} value={choice.value}>{choice.text}</MenuItem>)}
             {!!value && !choices.some((choice) => choice.value === value) && <MenuItem value={value} disabled>{value}</MenuItem>}
@@ -194,7 +194,7 @@ export const WorkflowStepActions = (props: Props) => {
       }
       case "Yes/No":
         return (
-          <Select size="small" displayEmpty value={value} data-testid={testId} onChange={onChange} sx={{ minWidth: 140 }}>
+          <Select inputProps={{ "aria-label": label }} size="small" displayEmpty value={value} data-testid={testId} onChange={onChange} sx={{ minWidth: 140 }}>
             <MenuItem value="" disabled>{label}</MenuItem>
             <MenuItem value="True">{Locale.label("common.yes")}</MenuItem>
             <MenuItem value="False">{Locale.label("common.no")}</MenuItem>
@@ -216,7 +216,7 @@ export const WorkflowStepActions = (props: Props) => {
       case "sendAssignmentRequest":
         return (
           <Stack spacing={1}>
-            <Select size="small" value={c.channel || "email"} data-testid={"action-serving-channel-" + index} onChange={(e) => setConfig(index, { channel: e.target.value })}>
+            <Select inputProps={{ "aria-label": Locale.label("common.channel") }} size="small" value={c.channel || "email"} data-testid={"action-serving-channel-" + index} onChange={(e) => setConfig(index, { channel: e.target.value })}>
               <MenuItem value="email">{Locale.label("plans.confirmation.email", "Email")}</MenuItem>
               <MenuItem value="sms">{Locale.label("plans.confirmation.text", "Text message")}</MenuItem>
             </Select>
@@ -231,7 +231,7 @@ export const WorkflowStepActions = (props: Props) => {
       case "sendEmail":
         return (
           <Stack spacing={1}>
-            <Select size="small" displayEmpty value={c.templateId || ""} data-testid={"action-template-" + index} onChange={(e) => setConfig(index, { templateId: e.target.value })}>
+            <Select inputProps={{ "aria-label": Locale.label("tasks.workflowActions.selectTemplate") }} size="small" displayEmpty value={c.templateId || ""} data-testid={"action-template-" + index} onChange={(e) => setConfig(index, { templateId: e.target.value })}>
               <MenuItem value="" disabled>{Locale.label("tasks.workflowActions.selectTemplate")}</MenuItem>
               {emailTemplates.map((t) => <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>)}
             </Select>
@@ -246,7 +246,7 @@ export const WorkflowStepActions = (props: Props) => {
         return (
           <Stack spacing={1}>
             {textTemplates.length > 0 && (
-              <Select size="small" displayEmpty value="" data-testid={"action-text-template-" + index} onChange={(e) => applyTextTemplate(index, e.target.value as string)}>
+              <Select inputProps={{ "aria-label": Locale.label("tasks.workflowActions.textTemplate") }} size="small" displayEmpty value="" data-testid={"action-text-template-" + index} onChange={(e) => applyTextTemplate(index, e.target.value as string)}>
                 <MenuItem value="" disabled>{Locale.label("tasks.workflowActions.textTemplate")}</MenuItem>
                 {textTemplates.map((t) => <MenuItem key={t.id} value={t.id}>{t.name}</MenuItem>)}
               </Select>
@@ -306,7 +306,7 @@ export const WorkflowStepActions = (props: Props) => {
         );
       case "addToWorkflow":
         return (
-          <Select size="small" displayEmpty value={c.workflowId || ""} data-testid={"action-workflow-" + index} onChange={(e) => setConfig(index, { workflowId: e.target.value, workflowLabel: props.workflows.find((w) => w.id === e.target.value)?.name })}>
+          <Select inputProps={{ "aria-label": Locale.label("tasks.workflowActions.selectWorkflow") }} size="small" displayEmpty value={c.workflowId || ""} data-testid={"action-workflow-" + index} onChange={(e) => setConfig(index, { workflowId: e.target.value, workflowLabel: props.workflows.find((w) => w.id === e.target.value)?.name })}>
             <MenuItem value="" disabled>{Locale.label("tasks.workflowActions.selectWorkflow")}</MenuItem>
             {props.workflows.map((w) => <MenuItem key={w.id} value={w.id}>{w.name}</MenuItem>)}
           </Select>
@@ -320,7 +320,7 @@ export const WorkflowStepActions = (props: Props) => {
         return (
           <Stack spacing={1}>
             <Stack direction="row" spacing={1}>
-              <Select size="small" displayEmpty value={c.field || ""} data-testid={"action-field-" + index} onChange={(e) => setField(index, c, e.target.value)} sx={{ minWidth: 140 }}>
+              <Select inputProps={{ "aria-label": Locale.label("tasks.workflowActions.selectField") }} size="small" displayEmpty value={c.field || ""} data-testid={"action-field-" + index} onChange={(e) => setField(index, c, e.target.value)} sx={{ minWidth: 140 }}>
                 <MenuItem value="" disabled>{Locale.label("tasks.workflowActions.selectField")}</MenuItem>
                 {!!customFields?.length && <ListSubheader>{Locale.label("tasks.workflowActions.builtInFields")}</ListSubheader>}
                 {SETTABLE_PERSON_FIELDS.map((f) => <MenuItem key={f} value={f}>{f}</MenuItem>)}
@@ -350,11 +350,11 @@ export const WorkflowStepActions = (props: Props) => {
           <Paper key={a.id || index} variant="outlined" sx={{ p: 1.5 }} data-testid={"action-row-" + index}>
             <Stack spacing={1}>
               <Stack direction="row" spacing={1} alignItems="center">
-                <Select size="small" value={a.actionType || "delay"} data-testid={"action-type-" + index} onChange={(e) => setType(index, e.target.value)} sx={{ minWidth: 150 }}>
+                <Select inputProps={{ "aria-label": Locale.label("common.actionType") }} size="small" value={a.actionType || "delay"} data-testid={"action-type-" + index} onChange={(e) => setType(index, e.target.value)} sx={{ minWidth: 150 }}>
                   {ACTION_TYPES.filter((t) => props.assignmentConfirmation ? !["sendEmail", "sendText", "addToWorkflow"].includes(t) : t !== "sendAssignmentRequest").map((t) => <MenuItem key={t} value={t}>{Locale.label("tasks.workflowActions.type." + t)}</MenuItem>)}
                 </Select>
                 <Box sx={{ flexGrow: 1 }} />
-                <IconButton size="small" data-testid={"action-delete-" + index} onClick={() => deleteAction(index)}><DeleteIcon fontSize="small" /></IconButton>
+                <IconButton aria-label={Locale.label("common.delete")} size="small" data-testid={"action-delete-" + index} onClick={() => deleteAction(index)}><DeleteIcon fontSize="small" /></IconButton>
               </Stack>
               {renderConfig(a, index)}
             </Stack>

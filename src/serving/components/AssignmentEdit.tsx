@@ -139,6 +139,7 @@ export const AssignmentEdit = (props: Props) => {
               <IconButton
                 size="small"
                 onClick={() => setPreferencePerson({ id: gm.personId, name: personName })}
+                aria-label={Locale.label("plans.schedulingPreference.title")}
                 data-testid={"preferences-button-" + gm.personId}>
                 <TuneIcon fontSize="small" />
               </IconButton>

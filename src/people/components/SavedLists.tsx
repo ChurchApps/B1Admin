@@ -129,7 +129,7 @@ export const SavedLists = (props: Props) => {
             <TextField fullWidth label={Locale.label("people.lists.category")} placeholder={Locale.label("people.lists.categoryPlaceholder")} value={settingsTarget?.category || ""} onChange={(e) => setSettingsTarget((t) => ({ ...t, category: e.target.value }))} />
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("people.lists.sharing")}</InputLabel>
-              <Select label={Locale.label("people.lists.sharing")} value={settingsTarget?.scope || "org"} onChange={(e) => setSettingsTarget((t) => ({ ...t, scope: e.target.value }))} data-testid="list-settings-sharing">
+              <Select inputProps={{ "aria-label": Locale.label("people.lists.sharing") }} label={Locale.label("people.lists.sharing")} value={settingsTarget?.scope || "org"} onChange={(e) => setSettingsTarget((t) => ({ ...t, scope: e.target.value }))} data-testid="list-settings-sharing">
                 <MenuItem value="org">{Locale.label("people.lists.sharingOrg")}</MenuItem>
                 <MenuItem value="private">{Locale.label("people.lists.sharingPrivate")}</MenuItem>
               </Select>
@@ -137,7 +137,7 @@ export const SavedLists = (props: Props) => {
             {settingsTarget?.rules && (
               <FormControl fullWidth size="small">
                 <InputLabel>{Locale.label("people.lists.household")}</InputLabel>
-                <Select label={Locale.label("people.lists.household")} value={settingsTarget?.householdInclusion || "none"} onChange={(e) => setSettingsTarget((t) => ({ ...t, householdInclusion: e.target.value }))}>
+                <Select inputProps={{ "aria-label": Locale.label("people.lists.household") }} label={Locale.label("people.lists.household")} value={settingsTarget?.householdInclusion || "none"} onChange={(e) => setSettingsTarget((t) => ({ ...t, householdInclusion: e.target.value }))}>
                   <MenuItem value="none">{Locale.label("people.lists.householdNone")}</MenuItem>
                   <MenuItem value="children">{Locale.label("people.lists.householdChildren")}</MenuItem>
                   <MenuItem value="household">{Locale.label("people.lists.householdAll")}</MenuItem>

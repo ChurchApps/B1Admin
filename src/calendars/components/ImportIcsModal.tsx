@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { type EventInterface, type GroupInterface } from "@churchapps/helpers";
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField } from "@mui/material";
@@ -9,6 +9,7 @@ interface Props {
 }
 
 export function ImportIcsModal(props: Props) {
+  const fileInput = useRef<HTMLInputElement>(null);
   const [groups, setGroups] = useState<GroupInterface[]>([]);
   const [groupId, setGroupId] = useState("");
   const [icsText, setIcsText] = useState("");
@@ -58,10 +59,10 @@ export function ImportIcsModal(props: Props) {
           <TextField fullWidth select label={Locale.label("calendars.importIcs.group")} value={groupId} onChange={(e) => setGroupId(e.target.value)} data-testid="import-ics-group-select">
             {groups.map((g) => <MenuItem key={g.id} value={g.id}>{g.name}</MenuItem>)}
           </TextField>
-          <Button variant="outlined" component="label" data-testid="import-ics-file-button">
+          <Button variant="outlined" onClick={() => fileInput.current?.click()} data-testid="import-ics-file-button">
             {Locale.label("calendars.importIcs.chooseFile")}
-            <input type="file" accept=".ics,text/calendar" hidden onChange={handleFile} data-testid="import-ics-file-input" />
           </Button>
+          <input ref={fileInput} type="file" accept=".ics,text/calendar" hidden onChange={handleFile} data-testid="import-ics-file-input" />
           <TextField
             fullWidth
             multiline

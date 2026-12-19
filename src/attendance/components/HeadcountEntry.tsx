@@ -1,5 +1,6 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { FormControl, Grid, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
+import { FormControl, Grid, InputLabel, MenuItem, Select, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
 import { type GroupInterface, type ServiceInterface, type ServiceTimeInterface } from "@churchapps/helpers";
 import { ApiHelper, DateHelper, DisplayBox, ErrorMessages, Loading, Locale, useMountedState } from "@churchapps/apphelper";
 import { AppDatePicker } from "../../components";
@@ -166,7 +167,7 @@ export const HeadcountEntry: React.FC = () => {
             {headcounts === null ? <Loading /> : rows.length === 0 ? (
               <Typography variant="body1" color="text.secondary">{Locale.label("attendance.headcountEntry.none")}</Typography>
             ) : (
-              <Table size="small" data-testid="headcount-table">
+              <ScrollableTable label={Locale.label("attendance.headcountEntry.title")} size="small" data-testid="headcount-table">
                 <TableHead>
                   <TableRow>
                     <TableCell>{Locale.label("attendance.headcountEntry.date")}</TableCell>
@@ -177,7 +178,7 @@ export const HeadcountEntry: React.FC = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>{rows}</TableBody>
-              </Table>
+              </ScrollableTable>
             )}
           </DisplayBox>
         </Grid>

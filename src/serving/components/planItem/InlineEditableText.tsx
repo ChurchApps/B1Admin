@@ -1,4 +1,5 @@
 import React from "react";
+import { Locale } from "@churchapps/apphelper";
 import { TextField } from "@mui/material";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 
@@ -25,6 +26,7 @@ export const InlineEditableText: React.FC<Props> = (props) => {
     return (
       <TextField
         fullWidth
+        slotProps={{ htmlInput: { "aria-label": props.placeholder || Locale.label("plans.planItem.editItem") } }}
         multiline
         autoFocus
         size="small"
@@ -43,6 +45,15 @@ export const InlineEditableText: React.FC<Props> = (props) => {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-label={props.value ? undefined : props.placeholder || Locale.label("plans.planItem.editItem")}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setEditing(true);
+      }}
       onClick={(e) => { e.stopPropagation(); setEditing(true); }}
       style={{ cursor: "text", minHeight: "1.5em" }}
       data-testid={props["data-testid"]}

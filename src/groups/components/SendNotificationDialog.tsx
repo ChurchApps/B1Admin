@@ -227,7 +227,7 @@ export const SendNotificationDialog: React.FC<Props> = (props) => {
       <Stack spacing={2}>
         {!existing && (
           <FormControl disabled={sending}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{Locale.label("groups.sendNotificationDialog.when", "When")}</Typography>
+            <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 600 }}>{Locale.label("groups.sendNotificationDialog.when", "When")}</Typography>
             <RadioGroup row value={when} onChange={(e) => setWhen(e.target.value as "now" | "later")}>
               <FormControlLabel value="now" control={<Radio />} label={Locale.label("groups.sendNotificationDialog.sendNow", "Send now")} />
               <FormControlLabel value="later" control={<Radio />} label={Locale.label("groups.sendNotificationDialog.scheduleForLater", "Schedule for later")} />
@@ -301,7 +301,7 @@ export const SendNotificationDialog: React.FC<Props> = (props) => {
           <Stack direction="row" spacing={1.5} alignItems="flex-start">
             <NotificationsActiveIcon sx={{ color: "primary.main", mt: 0.25 }} />
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 600, wordBreak: "break-word" }}>
+              <Typography variant="subtitle2" component="h3" sx={{ fontWeight: 600, wordBreak: "break-word" }}>
                 {title.trim() || Locale.label("groups.sendNotificationDialog.previewTitle", "Notification title")}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>

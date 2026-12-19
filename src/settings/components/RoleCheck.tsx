@@ -63,7 +63,7 @@ export const RoleCheck: React.FC<Props> = (props) => {
       <ErrorMessages errors={errors} />
       <FormControlLabel
         control={
-          <Checkbox checked={rolePermission !== null} onChange={handleChange} data-testid={`role-permission-checkbox-${props.contentType}-${props.action}`} aria-label={Locale.label("settings.roleCheck.permissionAria").replace("{label}", props.label)} />
+          <Checkbox checked={rolePermission !== null} onChange={handleChange} data-testid={`role-permission-checkbox-${props.contentType}-${props.action}`} slotProps={{ input: { "aria-label": Locale.label("settings.roleCheck.permissionAria").replace("{label}", props.label) } }} />
         }
         label={props.label}
       />

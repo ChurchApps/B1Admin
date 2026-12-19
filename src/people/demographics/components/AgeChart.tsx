@@ -1,4 +1,5 @@
-import { Chart, type GoogleChartWrapper } from "react-google-charts";
+import type { GoogleChartWrapper } from "react-google-charts";
+import { ResponsiveChart } from "../../../components/ui/ResponsiveChart";
 import { Card, CardContent, Typography, useTheme } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import { CHART_PALETTE, getChartTheme, getSelectableChart } from "./chartTheme";
@@ -68,7 +69,7 @@ export const AgeChart = ({ title, data, onSelect }: Props) => {
       <CardContent>
         <Typography variant="h3" component="h2" sx={{ mb: 2 }}>{title}</Typography>
         {total > 0 ? (
-          <Chart chartType="ColumnChart" data={chartData} width="100%" height="320px" options={options} chartEvents={chartEvents} />
+          <ResponsiveChart chartType="ColumnChart" data={chartData} height="320px" options={options} chartEvents={chartEvents} />
         ) : (
           <Typography color="text.secondary">{Locale.label("people.demographics.noData")}</Typography>
         )}

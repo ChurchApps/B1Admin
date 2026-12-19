@@ -208,20 +208,8 @@ export const PagesPage = () => {
 
   if (denied) return denied;
 
-  if (windowWidth < 882) {
-    return (
-      <Box data-testid="pages-small-screen" sx={{ minHeight: "calc(100vh - 64px)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", px: 3, gap: 1.5 }}>
-        <Icon sx={{ fontSize: 48, color: "text.secondary" }}>devices</Icon>
-        <Typography variant="h3" component="h1">{Locale.label("site.contentEditor.smallScreenTitle")}</Typography>
-        <Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 360 }}>{Locale.label("site.pagesPage.desktopOnly")}</Typography>
-        <Button variant="contained" onClick={() => navigate("/")} sx={{ mt: 1 }}>
-          {Locale.label("common.back")}
-        </Button>
-      </Box>
-    );
-  }
-
-  return (
+  // Keep open forms mounted when rotation or zoom crosses the editor breakpoint.
+  const dialogs = (
     <>
       {ConfirmDialogElement}
       <SiteTemplatePicker
@@ -288,6 +276,28 @@ export const PagesPage = () => {
           siteId={siteId}
         />
       )}
+    </>
+  );
+
+  if (windowWidth < 882) {
+    return (
+      <>
+        {dialogs}
+        <Box data-testid="pages-small-screen" sx={{ minHeight: "calc(100vh - 64px)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", px: 3, gap: 1.5 }}>
+          <Icon sx={{ fontSize: 48, color: "text.secondary" }}>devices</Icon>
+          <Typography variant="h3" component="h1">{Locale.label("site.contentEditor.smallScreenTitle")}</Typography>
+          <Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 360 }}>{Locale.label("site.pagesPage.desktopOnly")}</Typography>
+          <Button variant="contained" onClick={() => navigate("/")} sx={{ mt: 1 }}>
+            {Locale.label("common.back")}
+          </Button>
+        </Box>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {dialogs}
       <PageHeader title={Locale.label("site.pagesPage.websitePages")} subtitle={Locale.label("site.pagesPage.subtitle")}>
         <SiteSwitcher siteId={siteId} onChange={setSiteId} sites={sites} onManage={() => setShowSites(true)} />
         <HeaderTextButton startIcon={<TemplateIcon />} onClick={() => setShowSiteTemplates(true)} data-testid="start-from-template-button">{Locale.label("site.pagesPage.startFromTemplate")}</HeaderTextButton>

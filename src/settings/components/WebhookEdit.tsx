@@ -178,7 +178,7 @@ export const WebhookEdit: React.FC<Props> = ({ webhook, onSave, onCancel, onDele
                     <TableCell sx={numericCellSx}>{Locale.label("settings.webhookEdit.attempts")}</TableCell>
                     <TableCell>{Locale.label("settings.webhookEdit.response")}</TableCell>
                     <TableCell>{Locale.label("settings.webhookEdit.date")}</TableCell>
-                    <TableCell align="right" />
+                    <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -205,7 +205,7 @@ export const WebhookEdit: React.FC<Props> = ({ webhook, onSave, onCancel, onDele
         <DialogTitle>{Locale.label("settings.webhookEdit.secretTitle")}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 1 }}>{Locale.label("settings.webhookEdit.secretIntro")}</Typography>
-          <TextField fullWidth value={secret || ""} InputProps={{ readOnly: true }} />
+          <TextField fullWidth slotProps={{ htmlInput: { "aria-label": Locale.label("settings.webhookEdit.secretTitle") } }} value={secret || ""} InputProps={{ readOnly: true }} />
           <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: "block" }}>{Locale.label("settings.webhookEdit.secretSignNote")}</Typography>
         </DialogContent>
         <DialogActions>

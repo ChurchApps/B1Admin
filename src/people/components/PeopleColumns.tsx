@@ -44,7 +44,7 @@ export const PeopleColumns = memo(function PeopleColumns(props: Props) {
                 }}
                 name={option.key}
                 data-testid={`column-checkbox-${option.key}`}
-                aria-label={`Column ${option.label}`}
+                slotProps={{ input: { "aria-label": `Column ${option.label}` } }}
               />
             }
             label={option.label}
@@ -72,7 +72,7 @@ export const PeopleColumns = memo(function PeopleColumns(props: Props) {
                 }}
                 name={optionalColumn.id}
                 data-testid={`optional-column-checkbox-${optionalColumn.id}`}
-                aria-label={`Optional column ${optionalColumn.title}`}
+                slotProps={{ input: { "aria-label": `Optional column ${optionalColumn.title}` } }}
               />
             }
             label={optionalColumn.title}

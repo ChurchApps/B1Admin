@@ -103,7 +103,7 @@ export const FundEdit: React.FC<Props> = (props) => {
             <FormControlLabel
               control={
                 <Controller name="taxDeductible" control={control} render={({ field }) => (
-                  <Checkbox {...field} checked={!!field.value} disabled={taxO.readOnly ?? field.disabled} sx={{ marginLeft: "5px" }} data-testid="tax-deductible-checkbox" aria-label={Locale.label("donations.fundEdit.ariaTaxDeductible")} name="taxDeductible" />
+                  <Checkbox {...field} checked={!!field.value} disabled={taxO.readOnly ?? field.disabled} sx={{ marginLeft: "5px" }} data-testid="tax-deductible-checkbox" slotProps={{ input: { "aria-label": Locale.label("donations.fundEdit.ariaTaxDeductible") } }} name="taxDeductible" />
                 )} />
               }
               label={taxO.label ?? Locale.label("donations.fundEdit.taxDeductible")}
@@ -117,7 +117,7 @@ export const FundEdit: React.FC<Props> = (props) => {
           <FormControlLabel
             control={
               <Controller name="visible" control={control} render={({ field }) => (
-                <Checkbox {...field} checked={!!field.value} disabled={visibleO.readOnly ?? field.disabled} sx={{ marginLeft: "5px" }} data-testid="fund-visible-checkbox" aria-label={Locale.label("donations.fundEdit.ariaVisible")} name="visible" />
+                <Checkbox {...field} checked={!!field.value} disabled={visibleO.readOnly ?? field.disabled} sx={{ marginLeft: "5px" }} data-testid="fund-visible-checkbox" slotProps={{ input: { "aria-label": Locale.label("donations.fundEdit.ariaVisible") } }} name="visible" />
               )} />
             }
             label={visibleO.label ?? Locale.label("donations.fundEdit.visible")}

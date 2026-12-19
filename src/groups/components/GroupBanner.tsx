@@ -195,7 +195,7 @@ export const GroupBanner = memo((props: Props) => {
             {hasHeaderActions && <CustomSlot screenId="group.overview" slot="header.actions" layout="row" context={slotContext} />}
           </>}>
           {canSendNotifications && (
-            <TextAction small onClick={() => setShowNotificationDialog(true)} aria-label={Locale.label("groups.groupBanner.notifyTooltip", "Send push notification")} data-testid="notify-group-button">
+            <TextAction small onClick={() => setShowNotificationDialog(true)} aria-label={Locale.label("groups.groupBanner.notify", "Notify") + " — " + Locale.label("groups.groupBanner.notifyTooltip", "Send push notification")} data-testid="notify-group-button">
               {Locale.label("groups.groupBanner.notify", "Notify")}
             </TextAction>
           )}

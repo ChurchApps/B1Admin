@@ -215,7 +215,7 @@ export const CustomizationsSection: React.FC = () => {
         )}>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {Locale.label("settings.customizations.description", "A pack is one JSON file that defines custom fields on any record (people, groups, funds, donations and more) and exactly where they show up: record screens, edit forms, tables and action buttons. Fields never appear on their own; the JSON places each one. Write a pack by hand, start from a starter pack, or ask an AI assistant to write one using the documentation. Later packs in the list win when two packs change the same thing.")}{" "}
-          <MuiLink href={CUSTOMIZATIONS_DOCS_URL} target="_blank" rel="noopener noreferrer" data-testid="customizations-docs-link">
+          <MuiLink underline="always" href={CUSTOMIZATIONS_DOCS_URL} target="_blank" rel="noopener noreferrer" data-testid="customizations-docs-link">
             {Locale.label("settings.customizations.docs", "Documentation")}
           </MuiLink>
         </Typography>
