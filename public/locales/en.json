@@ -521,6 +521,7 @@
     }
   },
   "common": {
+    "loadError": "Unable to load the plan. Please try again.",
     "actions": "Actions",
     "add": "Add",
     "all": "All",
@@ -2921,6 +2922,7 @@
       "done": "Done",
       "editAssign": "Edit Assignment",
       "lastServed": "Last served {date}",
+      "monthCount": "{count} this month",
       "neverServed": "Hasn't served yet",
       "noMem": "No group members found.",
       "searchAnyone": "Search for anyone in your church",
@@ -3369,6 +3371,21 @@
       "title": "Scheduling Preferences"
     },
     "serviceOrder": {
+      "only": "{time} only",
+      "autoHelp": "How Auto Assign chooses volunteers",
+      "autoExplanation": "Positions with fewer available candidates go first. Auto Assign skips blockouts, declines, same-day assignments and monthly limits. It considers household and time preferences, then favors people who have waited longest since serving.",
+      "defaultRole": "Default position",
+      "insertBelow": "Insert below",
+      "quickEdit": "Quick edit",
+      "undo": "Undo",
+      "changed": "This item changed. Review the refreshed order before editing.",
+      "excludedAll": "Excluded from all services",
+      "fill": "Fill position",
+      "endsAt": "Ends at {time}",
+      "over": "{duration} over",
+      "remaining": "{duration} remaining",
+      "copyReview": "Review roles and service times. Only unique names that match this plan will transfer.",
+      "unmatched": "Unmatched",
       "addFromLesson": "Add From Lesson",
       "addSection": "Add Section",
       "associateError": "Associate Error",

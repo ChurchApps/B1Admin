@@ -1,3 +1,5 @@
+import { coverage } from "../plans/serviceSchedule";
+import { useSearchParams } from "react-router-dom";
 import React, { useCallback } from "react";
 import { Box, Typography, Stack, Snackbar, Alert, Menu, MenuItem, Dialog, useMediaQuery, useTheme } from "@mui/material";
 import { ArrowDropDown as ArrowDropDownIcon } from "@mui/icons-material";
@@ -60,7 +62,21 @@ export const Assignment = (props: Props) => {
   const [copyMenuAnchor, setCopyMenuAnchor] = React.useState<null | HTMLElement>(null);
   // Hoisted: the compiler emits non-optional guard reads (position.count/position.id) for
   // the AssignmentEdit JSX deps, which crash while position is still null.
-  const peopleNeededForPosition = position ? (position.count || 0) - ArrayHelper.getAll(assignments, "positionId", position.id).length : 0;
+  const { active, assigned, totalFilled } = React.useMemo(() => coverage(positions, assignments), [positions, assignments]);
+  const peopleNeededForPosition = position ? Math.max(0, (position.count || 0) - assigned(position.id).length) : 0;
+  const [params, setParams] = useSearchParams();
+  React.useEffect(() => {
+    const id = params.get("fill");
+    if (!id || !loaded || !canEdit) return;
+    const target = positions.find(p => p.id === id);
+    if (target && assigned(id).length < (target.count || 0)) {
+      setPosition(target);
+      setAssignment({ positionId: id });
+    }
+    const next = new URLSearchParams(params);
+    next.delete("fill");
+    setParams(next, { replace: true });
+  }, [params, setParams, positions, loaded, assigned, canEdit]);
 
   const previousPlan = React.useMemo(() => {
     if (allPlans.length === 0 || !props.plan?.serviceDate) return null;
@@ -223,7 +239,6 @@ export const Assignment = (props: Props) => {
   ];
 
   const totalNeeded = positions.reduce((s, p) => s + (p.count || 0), 0);
-  const totalFilled = positions.reduce((s, p) => s + Math.min(assignments.filter((a) => a.positionId === p.id).length, p.count || 0), 0);
   const remaining = Math.max(0, totalNeeded - totalFilled);
 
   return (
@@ -242,6 +257,10 @@ export const Assignment = (props: Props) => {
         {plan?.prepared && <Pill tone="warning" data-testid="penciled-in-chip">{Locale.label("plans.assignment.penciledIn") || "Penciled In"}</Pill>}
         <VerbRow sx={{ ml: { md: "auto" } }}>{verbs}</VerbRow>
       </Stack>
+      {canEdit && positions.some(p => p.groupId) && <Box component="details" sx={{ mb: 2, fontSize: 14, color: "text.secondary" }}>
+        <Box component="summary" sx={{ cursor: "pointer" }}>{Locale.label("plans.serviceOrder.autoHelp")}</Box>
+        {Locale.label("plans.serviceOrder.autoExplanation")}
+      </Box>}
       <Menu anchorEl={copyMenuAnchor} open={Boolean(copyMenuAnchor)} onClose={() => setCopyMenuAnchor(null)}>
         <MenuItem onClick={() => handleCopyClick("positions")}>
           {Locale.label("plans.planEdit.copyPositions") || "Positions Only"}
@@ -269,7 +288,7 @@ export const Assignment = (props: Props) => {
           </Box>}
         </Stack>
         {loaded && <Box sx={flatCardSx}>
-          <PlanValidation plan={plan as PlanInterface} positions={positions} assignments={assignments} people={people} times={times} blockoutDates={blockoutDates} canEdit={canEdit} onUpdate={loadData} />
+          <PlanValidation plan={plan as PlanInterface} positions={positions} assignments={active} people={people} times={times} blockoutDates={blockoutDates} canEdit={canEdit} onUpdate={loadData} />
         </Box>}
       </Box>
 

@@ -114,9 +114,9 @@ export const PlanPage = () => {
 
   let body: React.ReactNode;
   if (section === "order") {
-    body = <Surface data-testid="plan-order-page"><ServiceOrder plan={plan} onPlanUpdate={loadData} /></Surface>;
+    body = <Surface data-testid="plan-order-page"><ServiceOrder key={plan.id} plan={plan} onPlanUpdate={loadData} /></Surface>;
   } else if (section === "team") {
-    body = <Surface data-testid="plan-team-page"><Assignment plan={plan} /></Surface>;
+    body = <Surface data-testid="plan-team-page"><Assignment key={plan.id} plan={plan} /></Surface>;
   } else if (editing) {
     body = (
       <Surface data-testid="plan-record">
@@ -128,7 +128,7 @@ export const PlanPage = () => {
     body = (
       <Box data-testid="plan-record">
         <CustomSlot screenId="plan.overview" slot="overview.top" context={slotContext} sx={{ mb: { xs: 2, md: 2.5 } }} />
-        <PlanOverview plan={plan} canEdit={canEdit} onPlanChanged={loadData} />
+        <PlanOverview key={plan.id} plan={plan} canEdit={canEdit} onPlanChanged={loadData} />
         <CustomSlot screenId="plan.overview" slot="overview.bottom" context={slotContext} sx={{ mt: { xs: 2, md: 2.5 } }} />
       </Box>
     );

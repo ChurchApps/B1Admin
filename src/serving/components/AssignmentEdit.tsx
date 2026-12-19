@@ -50,11 +50,12 @@ export const AssignmentEdit = (props: Props) => {
     gcTime: 0,
     refetchOnWindowFocus: false,
     queryFn: async () => {
-      const [members, context]: [GroupMemberInterface[], PickerContext | null] = await Promise.all([
+      const [members, context, counts]: [GroupMemberInterface[], PickerContext | null, { personId: string; count: number }[] | null] = await Promise.all([
         ApiHelper.get("/groupmembers?groupId=" + groupId, "MembershipApi"),
-        positionId ? ApiHelper.get("/assignments/picker/" + positionId, "DoingApi").catch(() => null) : null
+        positionId ? ApiHelper.get("/assignments/picker/" + positionId, "DoingApi").catch(() => null) : null,
+        props.serviceDate ? ApiHelper.get("/assignments/monthCounts?date=" + new Date(props.serviceDate).toISOString().slice(0, 10), "DoingApi").catch(() => null) : null
       ]);
-      return { members, lastServed: context?.lastServed || [], sameDay: context?.sameDay || [] };
+      return { members, counts, lastServed: context?.lastServed || [], sameDay: context?.sameDay || [] };
     }
   });
 
@@ -130,6 +131,7 @@ export const AssignmentEdit = (props: Props) => {
               {served
                 ? Locale.label("plans.assignmentEdit.lastServed", "Last served {date}").replace("{date}", DateHelper.prettyDate(served))
                 : Locale.label("plans.assignmentEdit.neverServed", "Hasn't served yet")}
+              {pickerContext.counts && " · " + Locale.label("plans.assignmentEdit.monthCount").replace("{count}", String(pickerContext.counts.find(c => c.personId === gm.personId)?.count || 0))}
             </Typography>
           </TableCell>
           <TableCell align="right" className="rowActions">
