@@ -1,6 +1,6 @@
 import React, { memo, useMemo, useCallback, useRef } from "react";
 import { ApiHelper, Loading, Locale, UserHelper, Permissions } from "@churchapps/apphelper";
-import { Link as RouterLink, Navigate } from "react-router-dom";
+import { Link as RouterLink, Navigate, useSearchParams } from "react-router-dom";
 import { Button, Box, Stack, Avatar, Link, Table, TableBody, TableCell, TableHead, TableRow, Checkbox, TablePagination, Typography, Menu, MenuItem } from "@mui/material";
 import { MusicNote as MusicIcon, LibraryMusic as LibraryIcon, Add as AddIcon, Search as SearchIcon, QueryStats as UsageIcon, ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
 import { SongSearchDialog } from "./SongSearchDialog";
@@ -17,6 +17,18 @@ type SongListRow = SongDetailInterface & { id: string; songId: string; categoryN
 const SHOWN_CATEGORIES = 5;
 
 export const SongsPage = memo(() => {
+  const [params, setParams] = useSearchParams();
+  const commonsId = params.get("commons") || "";
+  const incoming = /^[A-Za-z0-9_-]{11}$/.test(commonsId);
+  const closeSearch = () => {
+    setShowSearch(false);
+    if (incoming) {
+      const next = new URLSearchParams(params);
+      next.delete("commons");
+      next.delete("key");
+      setParams(next, { replace: true });
+    }
+  };
   const [showSearch, setShowSearch] = React.useState(false);
   const [showUsageExport, setShowUsageExport] = React.useState(false);
   const canEdit = UserHelper.checkAccess(Permissions.contentApi.content.edit);
@@ -359,7 +371,7 @@ export const SongsPage = memo(() => {
       </PageContainer>
 
       {showUsageExport && canEdit && <SongUsageExportDialog onClose={() => setShowUsageExport(false)} />}
-      {showSearch && canEdit && <SongSearchDialog onClose={() => setShowSearch(false)} onSelect={handleAdd} />}
+      {(showSearch || incoming) && canEdit && <SongSearchDialog commonsId={incoming ? commonsId : undefined} commonsKey={params.get("key") || ""} onClose={closeSearch} onSelect={handleAdd} />}
     </>
   );
 });
