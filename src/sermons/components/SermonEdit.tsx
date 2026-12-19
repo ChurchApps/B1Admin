@@ -58,6 +58,11 @@ export const SermonEdit: React.FC<Props> = (props) => {
   const [thumbnail, setThumbnail] = React.useState<string>(props.currentSermon?.thumbnail ?? "");
   const [duration, setDuration] = React.useState<number>(props.currentSermon?.duration ?? 0);
   const [pendingAudioUpload, setPendingAudioUpload] = React.useState(false);
+  // A new sermon has no id to file its audio under: Save stores the sermon first, then uploads the chosen file to it.
+  const [audioFileChosen, setAudioFileChosen] = React.useState(false);
+  const [savedSermon, setSavedSermon] = React.useState<PodcastSermon | null>(null);
+  const isNewSermon = UniqueIdHelper.isMissing(props.currentSermon?.id);
+  const audioContentId = (isNewSermon ? savedSermon?.id : props.currentSermon?.id) ?? "";
 
   const { control, register, handleSubmit, watch, setValue, reset } = useForm<SermonFormValues>({
     defaultValues: {
@@ -76,6 +81,12 @@ export const SermonEdit: React.FC<Props> = (props) => {
 
   const handleAudioUploaded = (file: FileInterface) => {
     setPendingAudioUpload(false);
+    if (isNewSermon && savedSermon) {
+      setAudioFileChosen(false);
+      if (!file?.contentPath) { props.updatedFunction?.(); return; }
+      ApiHelper.post("/sermons", [{ ...savedSermon, audioUrl: file.contentPath }], "ContentApi").then(props.updatedFunction);
+      return;
+    }
     if (file?.contentPath) setValue("audioUrl", file.contentPath);
   };
 
@@ -133,6 +144,14 @@ export const SermonEdit: React.FC<Props> = (props) => {
       audioUrl: values.audioUrl,
       videoUrl: buildVideoUrl(values.videoType, values.videoData)
     };
+    if (isNewSermon && savedSermon?.id) sermon.id = savedSermon.id;
+    if (isNewSermon && audioFileChosen) {
+      ApiHelper.post("/sermons", [sermon], "ContentApi").then((data: PodcastSermon[]) => {
+        setSavedSermon(data[0]);
+        setPendingAudioUpload(true);
+      });
+      return;
+    }
     ApiHelper.post("/sermons", [sermon], "ContentApi").then(props.updatedFunction);
   };
 
@@ -210,6 +229,8 @@ export const SermonEdit: React.FC<Props> = (props) => {
     });
     setThumbnail(props.currentSermon?.thumbnail ?? "");
     setDuration(props.currentSermon?.duration ?? 0);
+    setSavedSermon(null);
+    setAudioFileChosen(false);
   }, [props.currentSermon]);
 
   let keyLabel: React.ReactNode = <>{Locale.label("sermons.sermonEdit.sermonEmbedUrl")}</>;
@@ -312,10 +333,10 @@ export const SermonEdit: React.FC<Props> = (props) => {
 
             <Box sx={{ mt: 2 }}>
               <TextField fullWidth label={Locale.label("sermons.sermonEdit.audioUrl")} helperText={Locale.label("sermons.sermonEdit.audioUrlHelp")} data-testid="sermon-audio-url-input" {...register("audioUrl")} />
-              {props.currentSermon?.id && !UniqueIdHelper.isMissing(props.currentSermon.id) && (
+              {(!isNewSermon || !props.currentSermon?.permanentUrl) && (
                 <Box sx={{ mt: 1 }}>
-                  <CustomFileUpload contentType="sermon" contentId={props.currentSermon.id} accept={AUDIO_ACCEPT} pendingSave={pendingAudioUpload} saveCallback={handleAudioUploaded} errorCallback={() => setPendingAudioUpload(false)} />
-                  <Button variant="outlined" size="small" sx={{ mt: 1 }} onClick={() => setPendingAudioUpload(true)} data-testid="upload-sermon-audio-button">{Locale.label("sermons.sermonEdit.uploadAudio")}</Button>
+                  <CustomFileUpload contentType="sermon" contentId={audioContentId} accept={AUDIO_ACCEPT} pendingSave={pendingAudioUpload} saveCallback={handleAudioUploaded} errorCallback={() => setPendingAudioUpload(false)} onFileSelected={() => setAudioFileChosen(true)} />
+                  {!isNewSermon && <Button variant="outlined" size="small" sx={{ mt: 1 }} onClick={() => setPendingAudioUpload(true)} data-testid="upload-sermon-audio-button">{Locale.label("sermons.sermonEdit.uploadAudio")}</Button>}
                 </Box>
               )}
             </Box>
