@@ -247,7 +247,7 @@ export const GroupMembers: React.FC<Props> = memo((props) => {
             );
           case "name":
             return (
-              <TableCell key={id}>
+              <TableCell key={id} sx={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {canOpenProfile ? (
                   <Link component={RouterLink} to={"/people/" + gm.personId} underline="hover" sx={{ fontWeight: 600 }}>
                     {personName}
@@ -437,7 +437,7 @@ export const GroupMembers: React.FC<Props> = memo((props) => {
 
   const renderTable = () => (
     <Box sx={{ border: 1, borderColor: "divider", borderRadius: "var(--b1-radius-panel)", overflowX: "auto" }}>
-      <Table id="groupMemberTable">
+      <Table id="groupMemberTable" sx={{ width: "100%", tableLayout: "fixed" }}>
         <TableHead>{tableHeader}</TableHead>
         <TableBody>{tableRows}</TableBody>
       </Table>
