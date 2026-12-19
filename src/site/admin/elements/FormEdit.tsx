@@ -37,7 +37,7 @@ export const FormEdit = ({ parsedData, handleChange }: Props) => {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.formEdit.select")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.formEdit.select")} name="formId" onChange={handleChange} value={parsedData.formId || ""}>
+        <Select inputProps={{ "aria-label": Locale.label("site.formEdit.select") }} fullWidth size="small" label={Locale.label("site.formEdit.select")} name="formId" onChange={handleChange} value={parsedData.formId || ""}>
           {standaloneForms?.map((form: FormInterface) => (<MenuItem value={form.id}>{form.name}</MenuItem>))}
         </Select>
       </FormControl>

@@ -7,7 +7,7 @@ import { Add as AddIcon, ExpandMore as ExpandMoreIcon, Share as ShareIcon } from
 import { type GroupInterface, type GroupJoinRequestInterface } from "@churchapps/helpers";
 import { Permissions } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
-import { ExportButton, FilterChip, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, ResultsBar, SearchField, SortableTableHead, Surface, TextAction, filterChipSx, numericCellSx, tableScrollSx } from "../components/ui";
+import { ErrorState, ExportButton, FilterChip, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, ResultsBar, SearchField, SortableTableHead, Surface, TextAction, filterChipSx, numericCellSx, tableScrollSx } from "../components/ui";
 import { useConfirmDelete, useSortableData } from "../hooks";
 import { canSeeConfidentialGroups, getPublicGroupsUrl } from "../helpers";
 import { useCampuses } from "../hooks/useCampuses";
@@ -46,10 +46,7 @@ const GroupsPage = () => {
   const canEditGroups = UserHelper.checkAccess(Permissions.membershipApi.groups.edit);
   const canViewHealth = UserHelper.checkAccess(Permissions.membershipApi.groupMembers.view);
 
-  const groupsQuery = useQuery<GroupInterface[]>({
-    queryKey: [showArchived ? "/groups?archived=1" : "/groups/tag/standard", "MembershipApi"],
-    placeholderData: []
-  });
+  const groupsQuery = useQuery<GroupInterface[]>({ queryKey: [showArchived ? "/groups?archived=1" : "/groups/tag/standard", "MembershipApi"] });
   const groups = (groupsQuery.data || []).filter((g) => canSeeConfidentialGroups() || !g.confidential);
 
   const query = searchText.trim().toLowerCase();
@@ -213,6 +210,7 @@ const GroupsPage = () => {
   );
 
   const getTable = () => {
+    if (groupsQuery.isLoadingError) return <ErrorState bordered={false} onRetry={() => groupsQuery.refetch()} />;
     if (groupsQuery.isLoading) return <Loading />;
     return (
       <Stack spacing={3}>

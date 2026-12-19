@@ -308,7 +308,7 @@ export const PlanEdit = (props: Props) => {
             <Controller name="confirmationWorkflowId" control={control} render={({ field }) => (
               <FormControl fullWidth sx={{ mb: 2 }}>
                 <InputLabel>{Locale.label("plans.confirmation.workflow", "Confirmation workflow")}</InputLabel>
-                <Select {...field} label={Locale.label("plans.confirmation.workflow", "Confirmation workflow")} data-testid="plan-confirmation-workflow">
+                <Select inputProps={{ "aria-label": Locale.label("plans.confirmation.workflow", "Confirmation workflow") }} {...field} label={Locale.label("plans.confirmation.workflow", "Confirmation workflow")} data-testid="plan-confirmation-workflow">
                   <MenuItem value="">{Locale.label("plans.confirmation.none", "Use existing assignment notifications")}</MenuItem>
                   {(confirmationWorkflows.data || []).map((w) => <MenuItem key={w.id} value={w.id}>{w.name}</MenuItem>)}
                   {props.plan?.confirmationWorkflowId && !(confirmationWorkflows.data || []).some((w) => w.id === props.plan.confirmationWorkflowId) && <MenuItem value={props.plan.confirmationWorkflowId}>{Locale.label("plans.confirmation.unavailable", "Selected workflow is unavailable")}</MenuItem>}

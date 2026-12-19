@@ -92,7 +92,7 @@ export const PlanTypeGroups = React.memo(({ planTypeId, ministryId }: Props) => 
         </TableCell>
         <TableCell sx={{ width: 200 }}>
           {canEdit ? (
-            <Select
+            <Select inputProps={{ "aria-label": Locale.label("plans.planTypeGroups.showsLabel") }}
               size="small"
               value={filter}
               onChange={(e) => handleTimeFilterChange(assoc, e.target.value as TimeFilter)}
@@ -152,7 +152,7 @@ export const PlanTypeGroups = React.memo(({ planTypeId, ministryId }: Props) => 
               <TableRow>
                 <TableCell>{Locale.label("common.name")}</TableCell>
                 <TableCell>{Locale.label("plans.planTypeGroups.showsLabel")}</TableCell>
-                {canEdit && <TableCell align="right" sx={{ width: 50 }} />}
+                {canEdit && <TableCell align="right" sx={{ width: 50 }}><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
               </TableRow>
             </TableHead>
             <TableBody>

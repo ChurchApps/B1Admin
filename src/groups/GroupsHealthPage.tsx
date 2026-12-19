@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Link, Table, TableBody, TableCell, TableRow } from "@mui/material";
 import { Loading, Locale } from "@churchapps/apphelper";
-import { ArrowBack as BackIcon } from "@mui/icons-material";
-import { HeaderTextButton, PageContainer, PageHeader, SortableTableHead, Surface, numericCellSx, tableScrollSx } from "../components/ui";
+import { GroupsOutlined, ArrowBack as BackIcon } from "@mui/icons-material";
+import { ErrorState, EmptyState, HeaderTextButton, PageContainer, PageHeader, SortableTableHead, Surface, numericCellSx, tableScrollSx } from "../components/ui";
 import { useSortableData } from "../hooks";
 
 interface GroupHealthRow {
@@ -26,8 +26,8 @@ interface AttendanceSummaryRow {
 }
 
 const GroupsHealthPage = () => {
-  const health = useQuery<GroupHealthRow[]>({ queryKey: ["/groups/health/summary", "MembershipApi"], placeholderData: [] });
-  const attendance = useQuery<AttendanceSummaryRow[]>({ queryKey: ["/attendancerecords/groupsummary", "AttendanceApi"], placeholderData: [] });
+  const health = useQuery<GroupHealthRow[]>({ queryKey: ["/groups/health/summary", "MembershipApi"] });
+  const attendance = useQuery<AttendanceSummaryRow[]>({ queryKey: ["/attendancerecords/groupsummary", "AttendanceApi"] });
 
   const mergedRows = (health.data || []).map((g) => {
     const att = (attendance.data || []).find((a) => a.groupId === g.groupId);
@@ -55,19 +55,18 @@ const GroupsHealthPage = () => {
         <HeaderTextButton component={RouterLink} to="/groups" startIcon={<BackIcon />} data-testid="groups-back">{Locale.label("groups.groupsPage.groups")}</HeaderTextButton>
       </PageHeader>
       <PageContainer>
-        {health.isLoading ? (
+        {health.isLoadingError || attendance.isLoadingError ? (
+          <ErrorState onRetry={() => (health.isLoadingError ? health : attendance).refetch()} />
+        ) : health.isLoading || attendance.isLoading ? (
           <Loading />
+        ) : rows.length === 0 ? (
+          <EmptyState icon={<GroupsOutlined />} title={Locale.label("groups.groupsPage.noGroupMsg")} />
         ) : (
           <Surface disablePadding>
             <Box sx={tableScrollSx} role="region" aria-label={Locale.label("groups.groupHealth.title")} tabIndex={0}>
               <Table data-testid="groups-health-table">
                 <SortableTableHead columns={columns} sortBy={sortBy} sortDirection={sortDirection} onSort={handleSort} />
                 <TableBody>
-                  {rows.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={columns.length}>{Locale.label("groups.groupsPage.noGroupMsg")}</TableCell>
-                    </TableRow>
-                  )}
                   {rows.map((r) => (
                     <TableRow key={r.groupId} sx={{ whiteSpace: "nowrap" }}>
                       <TableCell>

@@ -84,7 +84,7 @@ export function DonationEdit({ parsedData, onRealtimeChange }: Props) {
           <>
             <FormControl fullWidth size="small" sx={{ marginTop: 1 }}>
               <InputLabel>{Locale.label("site.donationEdit.allowedFunds")}</InputLabel>
-              <Select
+              <Select inputProps={{ "aria-label": Locale.label("site.donationEdit.allowedFunds") }}
                 multiple
                 value={allowedFundIds}
                 onChange={handleAllowedFundsChange}
@@ -103,7 +103,7 @@ export function DonationEdit({ parsedData, onRealtimeChange }: Props) {
 
             <FormControl fullWidth size="small" sx={{ marginTop: 2 }}>
               <InputLabel>{Locale.label("site.donationEdit.defaultFund")}</InputLabel>
-              <Select
+              <Select inputProps={{ "aria-label": Locale.label("site.donationEdit.defaultFund") }}
                 value={defaultFundId}
                 label={Locale.label("site.donationEdit.defaultFund")}
                 onChange={handleDefaultFundChange}

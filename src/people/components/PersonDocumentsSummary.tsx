@@ -124,7 +124,7 @@ export const PersonDocumentsSummary: React.FC<Props> = ({ personId, canEdit, tit
               <TableCell>{Locale.label("people.documents.name", "Name")}</TableCell>
               <TableCell>{Locale.label("people.documents.size", "Size")}</TableCell>
               <TableCell>{Locale.label("people.documents.added", "Added")}</TableCell>
-              <TableCell />
+              <TableCell><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

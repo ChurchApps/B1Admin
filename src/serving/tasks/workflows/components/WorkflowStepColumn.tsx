@@ -93,7 +93,7 @@ export const WorkflowStepColumn = (props: Props) => {
               sx={{ p: 0.25, mr: -0.5 }}
             />
           )}
-          <Typography variant="h3" component="h3">{step.name}</Typography>
+          <Typography variant="h3" component="h2">{step.name}</Typography>
           <StatusBadge tone="neutral" data-testid={"step-count-" + step.id}>{cards.length}</StatusBadge>
         </Stack>
         {props.canManage && (

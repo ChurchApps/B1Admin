@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableRow, TableHead, Box, Button, Stack, T
 import { Add as AddIcon } from "@mui/icons-material";
 import { PermissionDenied } from "../components";
 import { useQuery } from "@tanstack/react-query";
-import { HeaderPrimaryButton, PageHeader, PageContainer, PillTabs, ResultsBar, SearchField, Surface, TextAction, VerbRow, tableScrollSx } from "../components/ui";
+import { HeaderPrimaryButton, PageHeader, PageContainer, PillTabs, ResultsBar, SearchField, Surface, TextAction, VerbRow, stackedListSx, ErrorState, tableScrollSx } from "../components/ui";
 import { useConfirmDelete } from "../hooks";
 
 export const FormsPage = () => {
@@ -20,15 +20,9 @@ export const FormsPage = () => {
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
   const formPermission = UserHelper.checkAccess(Permissions.membershipApi.forms.admin) || UserHelper.checkAccess(Permissions.membershipApi.forms.edit);
 
-  const forms = useQuery<FormInterface[]>({
-    queryKey: ["/forms", "MembershipApi"],
-    placeholderData: []
-  });
+  const forms = useQuery<FormInterface[]>({ queryKey: ["/forms", "MembershipApi"] });
 
-  const archivedForms = useQuery<FormInterface[]>({
-    queryKey: ["/forms/archived", "MembershipApi"],
-    placeholderData: []
-  });
+  const archivedForms = useQuery<FormInterface[]>({ queryKey: ["/forms/archived", "MembershipApi"] });
 
   const listFor = (isArchived: boolean) => {
     const rawData = isArchived ? archivedForms.data : forms.data;
@@ -112,7 +106,7 @@ export const FormsPage = () => {
       <TableRow>
         <TableCell>{Locale.label("common.name")}</TableCell>
         <TableCell>{Locale.label("forms.formsPage.url")}</TableCell>
-        <TableCell></TableCell>
+        <TableCell><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
       </TableRow>
     );
   };
@@ -131,7 +125,7 @@ export const FormsPage = () => {
   }, [selectedTab, archivedCount]);
 
   if (!formPermission) return <PermissionDenied permissions={[Permissions.membershipApi.forms.admin, Permissions.membershipApi.forms.edit]} />;
-  if (forms.isLoading || archivedForms.isLoading) return <Loading />;
+  if (forms.isLoading) return <Loading />;
 
   const isArchived = selectedTab === "archived" && archivedCount > 0;
   const editing = selectedFormId !== "notset" && !isArchived;
@@ -156,36 +150,41 @@ export const FormsPage = () => {
         <HeaderPrimaryButton startIcon={<AddIcon />} onClick={openAdd} data-testid="add-form-button">{Locale.label("forms.formsPage.addForm")}</HeaderPrimaryButton>
       </PageHeader>
       <PageContainer>
+        {archivedForms.isLoadingError && (
+          <ErrorState title={Locale.label("forms.formsPage.archiveLoadError")} onRetry={() => archivedForms.refetch()} />
+        )}
         {editing && !adding && (
           <Box sx={{ mb: 3 }}>
             <FormEdit formId={selectedFormId} updatedFunction={handleUpdate} />
           </Box>
         )}
         <Surface>
-          <Stack spacing={3}>
-            <SearchField value={query} onChange={setQuery} label={Locale.label("forms.formsPage.find", "Find a form")} data-testid="forms-find" />
-            {pills.length > 1 && (
-              <PillTabs
-                tabs
-                options={pills}
-                value={isArchived ? "archived" : "forms"}
-                onChange={(v) => { setSelectedTab(v); setSelectedFormId("notset"); }}
-                aria-label={Locale.label("forms.formsPage.forms")}
-              />
-            )}
-            <ResultsBar>
-              <Typography variant="body2" color="text.secondary" data-testid="forms-count">
-                {(isArchived ? archivedCount : formsCount) + " " + listLabel.toLowerCase()}
-              </Typography>
-              {query.trim() && <Button size="small" onClick={() => setQuery("")}>{Locale.label("common.clear", "Clear")}</Button>}
-            </ResultsBar>
-            <Box sx={tableScrollSx} role="region" aria-label={listLabel} tabIndex={0}>
-              <Table>
-                <TableHead>{getTableHeader(isArchived)}</TableHead>
-                <TableBody>{getRows(isArchived)}</TableBody>
-              </Table>
-            </Box>
-          </Stack>
+          {forms.isLoadingError ? <ErrorState bordered={false} onRetry={() => forms.refetch()} /> : (
+            <Stack spacing={3}>
+              <SearchField value={query} onChange={setQuery} label={Locale.label("forms.formsPage.find", "Find a form")} data-testid="forms-find" />
+              {pills.length > 1 && (
+                <PillTabs
+                  tabs
+                  options={pills}
+                  value={isArchived ? "archived" : "forms"}
+                  onChange={(v) => { setSelectedTab(v); setSelectedFormId("notset"); }}
+                  aria-label={Locale.label("forms.formsPage.forms")}
+                />
+              )}
+              <ResultsBar>
+                <Typography variant="body2" color="text.secondary" data-testid="forms-count">
+                  {(isArchived ? archivedCount : formsCount) + " " + listLabel.toLowerCase()}
+                </Typography>
+                {query.trim() && <Button size="small" onClick={() => setQuery("")}>{Locale.label("common.clear", "Clear")}</Button>}
+              </ResultsBar>
+              <Box sx={tableScrollSx} role="region" aria-label={listLabel} tabIndex={0}>
+                <Table sx={stackedListSx}>
+                  <TableHead>{getTableHeader(isArchived)}</TableHead>
+                  <TableBody>{getRows(isArchived)}</TableBody>
+                </Table>
+              </Box>
+            </Stack>
+          )}
           {adding && (
             <Box id="add-form-bar" data-testid="add-form-bar" sx={{ borderTop: 1, borderColor: "divider", pt: 3, mt: 3 }}>
               <FormEdit formId="" updatedFunction={handleUpdate} />

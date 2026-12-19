@@ -167,7 +167,7 @@ export const BulkDonationEntry = memo((props: Props) => {
           />
           <FormControl fullWidth size="small">
             <InputLabel>{Locale.label("donations.donationEdit.method")}</InputLabel>
-            <Select
+            <Select inputProps={{ "aria-label": Locale.label("donations.donationEdit.method") }}
               value={defaultValues.method}
               label={Locale.label("donations.donationEdit.method")}
               onChange={(e: SelectChangeEvent) => handleDefaultChange("method", e.target.value)}
@@ -182,7 +182,7 @@ export const BulkDonationEntry = memo((props: Props) => {
           {props.funds?.length > 1 && (
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("donations.donationEdit.fund")}</InputLabel>
-              <Select
+              <Select inputProps={{ "aria-label": Locale.label("donations.donationEdit.fund") }}
                 value={defaultValues.fundId}
                 label={Locale.label("donations.donationEdit.fund")}
                 onChange={(e: SelectChangeEvent) => handleDefaultChange("fundId", e.target.value)}

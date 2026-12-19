@@ -1,7 +1,8 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React from "react";
 import { type DomainInterface } from "@churchapps/helpers";
 import { ArrayHelper, ApiHelper, Locale } from "@churchapps/apphelper";
-import { TextField, TableCell, TableBody, TableRow, Table, TableHead, Alert, Box, Typography, FormControl, MenuItem, Select, type SelectChangeEvent } from "@mui/material";
+import { TextField, TableCell, TableBody, TableRow, TableHead, Alert, Box, Typography, FormControl, MenuItem, Select, type SelectChangeEvent } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
 import LinkIcon from "@mui/icons-material/Link";
@@ -169,7 +170,7 @@ export const DomainSettingsEdit: React.FC<Props> = (props) => {
           {sites.length > 0 && (
             <TableCell sx={{ py: 1.5 }}>
               <FormControl size="small" fullWidth>
-                <Select value={d.siteId || ""} onChange={(e) => handleSiteChange(index, e)} displayEmpty data-testid={`domain-site-select-${d.domainName}`} aria-label={Locale.label("settings.domainSettingsEdit.site")}>
+                <Select value={d.siteId || ""} onChange={(e) => handleSiteChange(index, e)} displayEmpty data-testid={`domain-site-select-${d.domainName}`} inputProps={{ "aria-label": Locale.label("settings.domainSettingsEdit.site") }}>
                   <MenuItem value="">{Locale.label("settings.domainSettingsEdit.mainWebsite")}</MenuItem>
                   {sites.map((s) => (<MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>))}
                 </Select>
@@ -209,19 +210,19 @@ export const DomainSettingsEdit: React.FC<Props> = (props) => {
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      <Table size="small">
+      <ScrollableTable label={Locale.label("settings.domainSettingsEdit.domain")} size="small">
         <TableHead>
           <TableRow>
             <TableCell sx={{ py: 1.5 }}>{Locale.label("settings.domainSettingsEdit.domain")}</TableCell>
             {sites.length > 0 && <TableCell sx={{ py: 1.5 }}>{Locale.label("settings.domainSettingsEdit.site")}</TableCell>}
-            <TableCell sx={{ py: 1.5, width: 50 }}></TableCell>
+            <TableCell sx={{ py: 1.5, width: 50 }}><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
           {getRows()}
           <TableRow>
             <TableCell sx={{ py: 1 }}>
-              <TextField
+              <TextField slotProps={{ htmlInput: { "aria-label": Locale.label("settings.domain.domainPlaceholder") } }}
                 fullWidth
                 name="domainName"
                 size="small"
@@ -238,7 +239,7 @@ export const DomainSettingsEdit: React.FC<Props> = (props) => {
             </TableCell>
           </TableRow>
         </TableBody>
-      </Table>
+      </ScrollableTable>
     </Box>
   );
 };

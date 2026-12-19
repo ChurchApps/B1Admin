@@ -1,7 +1,7 @@
 import { Typography, Box, Link as MuiLink, Menu, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
 import React from "react";
 import { ApiHelper, Locale, Loading } from "@churchapps/apphelper";
-import { EmptyState, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, ResultsBar, StatusBadge, Surface, TextAction, tableScrollSx } from "../../../components/ui";
+import { ErrorState, EmptyState, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, ResultsBar, StatusBadge, Surface, TextAction, tableScrollSx } from "../../../components/ui";
 import { WorkflowEdit } from "./components/WorkflowEdit";
 import { type WorkflowInterface, type WorkflowCategoryInterface } from "@churchapps/helpers";
 import { useQuery } from "@tanstack/react-query";
@@ -22,7 +22,7 @@ export const WorkflowsPage = () => {
   const canView = canViewWorkflows();
   const canManage = canManageWorkflows();
 
-  const workflows = useQuery<WorkflowInterface[]>({ queryKey: ["/workflows", "DoingApi"], placeholderData: [], enabled: canView });
+  const workflows = useQuery<WorkflowInterface[]>({ queryKey: ["/workflows", "DoingApi"], enabled: canView });
   const categories = useQuery<WorkflowCategoryInterface[]>({ queryKey: ["/workflowCategories", "DoingApi"], placeholderData: [], enabled: canView });
   const templates = useQuery<TemplateInterface[]>({ queryKey: ["/workflows/templates", "DoingApi"], placeholderData: [], enabled: canManage });
 
@@ -68,8 +68,9 @@ export const WorkflowsPage = () => {
   const list = (workflows.data || []).filter((w) => category === "all" || w.categoryId === category);
 
   const getList = () => {
+    if (workflows.isLoadingError) return <ErrorState bordered={false} onRetry={() => workflows.refetch()} />;
     if (workflows.isLoading) return <Loading />;
-    if (list.length === 0) return <EmptyState variant="plain" icon={<WorkflowsIcon />} title={Locale.label("tasks.workflowsPage.noWorkflows")} />;
+    if (list.length === 0) return <EmptyState variant={category === "all" ? "centered" : "plain"} icon={<WorkflowsIcon />} title={Locale.label("tasks.workflowsPage.noWorkflows")} />;
     return (
       <Box sx={tableScrollSx} role="region" aria-label={Locale.label("tasks.workflowsPage.title")} tabIndex={0}>
         <Table>
@@ -78,7 +79,7 @@ export const WorkflowsPage = () => {
               <TableCell>{Locale.label("common.name")}</TableCell>
               <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{Locale.label("tasks.workflowsPage.category", "Category")}</TableCell>
               <TableCell>{Locale.label("tasks.workflowsPage.status", "Status")}</TableCell>
-              {canManage && <TableCell />}
+              {canManage && <TableCell><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>

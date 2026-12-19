@@ -169,7 +169,7 @@ export const MergeModal: React.FC<Props> = (props) => {
     conflicts.map((outer) => (
       <FormControl key={outer.value} fullWidth>
         <InputLabel>{getDisplayValue(outer.value)}</InputLabel>
-        <Select
+        <Select inputProps={{ "aria-label": getDisplayValue(outer.value) }}
           name={outer.value}
           label={getDisplayValue(outer.value)}
           id={outer.value}

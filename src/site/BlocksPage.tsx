@@ -4,10 +4,10 @@ import { Loading, Permissions, Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import type { BlockInterface } from "../helpers";
 import { TableRow, TableCell, Table, TableBody, TableHead, Box, Stack, Typography } from "@mui/material";
-import { Add as AddIcon } from "@mui/icons-material";
+import { WidgetsOutlined, Add as AddIcon } from "@mui/icons-material";
 import { Link } from "react-router-dom";
 import { BlockEdit, SiteSwitcher, SitesDialog, useSiteSelection } from "./components";
-import { HeaderPrimaryButton, PageContainer, PageHeader, ResultsBar, Surface, TextAction, VerbRow, tableScrollSx } from "../components/ui";
+import { EmptyState, HeaderPrimaryButton, PageContainer, PageHeader, ResultsBar, Surface, TextAction, VerbRow, stackedListSx, ErrorState, tableScrollSx } from "../components/ui";
 import { useRequirePermission } from "../hooks";
 
 export const BlocksPage = () => {
@@ -18,7 +18,6 @@ export const BlocksPage = () => {
 
   const blocksQuery = useQuery<BlockInterface[]>({
     queryKey: ["/blocks" + (siteId ? "?siteId=" + siteId : ""), "ContentApi"],
-    placeholderData: [],
     select: (data) => (data || []).filter((block: BlockInterface) => block.blockType !== "footerBlock")
   });
   const blocks = blocksQuery.data || [];
@@ -58,14 +57,15 @@ export const BlocksPage = () => {
 
   const getTable = () => {
     if (loading) return <Loading />;
+    if (blocksQuery.isLoadingError) return <ErrorState bordered={false} onRetry={() => blocksQuery.refetch()} />;
     if (blocks.length === 0) {
       return (
-        <Typography variant="body2" color="text.secondary">{Locale.label("site.blocksPage.noBlocksFound")} {Locale.label("site.blocksPage.getStarted")}</Typography>
+        <EmptyState variant="centered" icon={<WidgetsOutlined />} title={Locale.label("site.blocksPage.noBlocksFound")} description={Locale.label("site.blocksPage.getStarted")} />
       );
     }
     return (
       <Box sx={tableScrollSx} role="region" aria-label={Locale.label("site.blocksPage.blocks")} tabIndex={0}>
-        <Table sx={{ minWidth: 560 }}>
+        <Table sx={stackedListSx}>
           <TableHead>
             <TableRow>
               <TableCell>{Locale.label("common.name")}</TableCell>

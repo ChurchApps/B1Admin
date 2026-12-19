@@ -43,7 +43,7 @@ export const AddToWorkflowDialog: React.FC<Props> = (props) => {
             {error && <Alert severity="error" sx={{ mt: 1, mb: 1 }}>{error}</Alert>}
             <FormControl fullWidth sx={{ mt: 1 }}>
               <InputLabel>{Locale.label("tasks.workflowsPage.title")}</InputLabel>
-              <Select label={Locale.label("tasks.workflowsPage.title")} value={workflowId} data-testid="add-to-workflow-select" onChange={(e) => setWorkflowId(e.target.value)}>
+              <Select inputProps={{ "aria-label": Locale.label("tasks.workflowsPage.title") }} label={Locale.label("tasks.workflowsPage.title")} value={workflowId} data-testid="add-to-workflow-select" onChange={(e) => setWorkflowId(e.target.value)}>
                 {activeWorkflows.map((w) => <MenuItem key={w.id} value={w.id}>{w.name}</MenuItem>)}
               </Select>
             </FormControl>

@@ -35,7 +35,7 @@ export const ConditionSelect = (props: Props) => {
   const getGender = () => (
     <FormControl fullWidth variant="outlined">
       <InputLabel>{Locale.label("person.gender")}</InputLabel>
-      <Select label={Locale.label("person.gender")} value={props.condition.value || "Unspecified"} name="value" onChange={handleChange}>
+      <Select inputProps={{ "aria-label": Locale.label("person.gender") }} label={Locale.label("person.gender")} value={props.condition.value || "Unspecified"} name="value" onChange={handleChange}>
         <MenuItem value="Unspecified">{Locale.label("person.unspecified")}</MenuItem>
         <MenuItem value="Male">{Locale.label("person.male")}</MenuItem>
         <MenuItem value="Female">{Locale.label("person.female")}</MenuItem>
@@ -46,7 +46,7 @@ export const ConditionSelect = (props: Props) => {
   const getMaritalStatus = () => (
     <FormControl fullWidth variant="outlined">
       <InputLabel>{Locale.label("person.maritalStatus")}</InputLabel>
-      <Select label={Locale.label("person.maritalStatus")} value={props.condition.value || "Unknown"} name="value" onChange={handleChange}>
+      <Select inputProps={{ "aria-label": Locale.label("person.maritalStatus") }} label={Locale.label("person.maritalStatus")} value={props.condition.value || "Unknown"} name="value" onChange={handleChange}>
         <MenuItem value="Unknown">{Locale.label("person.unknown")}</MenuItem>
         <MenuItem value="Single">{Locale.label("person.single")}</MenuItem>
         <MenuItem value="Married">{Locale.label("person.married")}</MenuItem>
@@ -59,7 +59,7 @@ export const ConditionSelect = (props: Props) => {
   const getMembershipStatus = () => (
     <FormControl fullWidth variant="outlined">
       <InputLabel>{Locale.label("person.membershipStatus")}</InputLabel>
-      <Select label={Locale.label("person.membershipStatus")} value={props.condition.value || "Visitor"} name="value" onChange={handleChange}>
+      <Select inputProps={{ "aria-label": Locale.label("person.membershipStatus") }} label={Locale.label("person.membershipStatus")} value={props.condition.value || "Visitor"} name="value" onChange={handleChange}>
         {membershipStatusOptions.map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
       </Select>
     </FormControl>
@@ -79,7 +79,7 @@ export const ConditionSelect = (props: Props) => {
     <Stack spacing={2}>
       <FormControl fullWidth variant="outlined">
         <InputLabel>{Locale.label("tasks.conditionSelect.op")}</InputLabel>
-        <Select label={Locale.label("tasks.conditionSelect.op")} value={props.condition.operator || "="} name="operator" onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("tasks.conditionSelect.op") }} label={Locale.label("tasks.conditionSelect.op")} value={props.condition.operator || "="} name="operator" onChange={handleChange}>
           <MenuItem value="=">{Locale.label("tasks.conditionSelect.is")}</MenuItem>
           <MenuItem value="!=">{Locale.label("tasks.conditionSelect.isNot")}</MenuItem>
         </Select>

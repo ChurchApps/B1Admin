@@ -209,8 +209,8 @@ export const CommandPalette: React.FC<{ menu: PaletteMenuItem[]; label: string; 
   const field = slot && createPortal(
     <div className="om-nav">
       <RouterLink to="/" className="om-logo" aria-label="Dashboard"><img src="/images/logo-icon.png" alt="" /></RouterLink>
-      <button type="button" className="om-search" onClick={openPalette} data-testid="command-palette-open" aria-label={"Search or jump, current section " + label} title={"Search or jump (" + (isMac ? "⌘" : "Ctrl") + " K)"}>
-        <Icon fontSize="small">search</Icon>
+      <button type="button" className="om-search" onClick={openPalette} data-testid="command-palette-open" title={"Search or jump (" + (isMac ? "⌘" : "Ctrl") + " K)"}>
+        <span className="sr-only">Search or jump </span><Icon fontSize="small">search</Icon>
         <span className="om-search-label">
           <span data-testid="command-palette-section">{label}</span>
           {page && page !== label && <><span className="om-search-sep">›</span><span className="om-search-page" data-testid="command-palette-page">{page}</span></>}

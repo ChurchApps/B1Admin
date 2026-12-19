@@ -203,7 +203,7 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
           render={({ field }) => (
             <FormControl fullWidth>
               <InputLabel>{Locale.label("settings.givingSettingsEdit.currency")}</InputLabel>
-              <Select
+              <Select inputProps={{ "aria-label": Locale.label("settings.givingSettingsEdit.currency") }}
                 data-testid="church-currency-select"
                 {...field}
                 value={currencyOptions.includes(String(field.value || "").toLowerCase()) ? String(field.value).toLowerCase() : (currencyOptions[0] || "")}
@@ -231,7 +231,7 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
             render={({ field }) => (
               <FormControl fullWidth>
                 <InputLabel>{Locale.label("settings.givingSettingsEdit.prov")}</InputLabel>
-                <Select {...field} label={Locale.label("settings.givingSettingsEdit.prov")}>
+                <Select inputProps={{ "aria-label": Locale.label("settings.givingSettingsEdit.prov") }} {...field} label={Locale.label("settings.givingSettingsEdit.prov")}>
                   <MenuItem value="">{Locale.label("settings.givingSettingsEdit.none")}</MenuItem>
                   {providerOptions.map((p) => (
                     <MenuItem key={p.key} value={p.descriptor.adminValue}>{p.descriptor.label}</MenuItem>

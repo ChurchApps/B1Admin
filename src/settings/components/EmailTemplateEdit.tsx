@@ -5,7 +5,7 @@ import { TextField, FormControl, Grid, InputLabel, MenuItem, Select, Box, Chip, 
 import type { SelectChangeEvent } from "@mui/material";
 import { ApiHelper, ErrorMessages, UserHelper, Locale } from "@churchapps/apphelper";
 import { FormCard } from "../../components/ui";
-import { HtmlEditor } from "@churchapps/apphelper/markdown";
+import { HtmlEditor } from "../../components/ui/RichTextEditors";
 import { appendMergeFieldToHtml, insertIntoFocusedEditor, keepFocus } from "../../helpers/emailMergeFields";
 import type { EmailTemplateInterface } from "../EmailTemplatesPage";
 
@@ -163,7 +163,7 @@ export const EmailTemplateEdit: React.FC<Props> = ({ template, onSave, onCancel,
             <FormControl fullWidth>
               <InputLabel>{Locale.label("settings.emailTemplateEdit.category")}</InputLabel>
               <Controller name="category" control={control} render={({ field }) => (
-                <Select {...field} label={Locale.label("settings.emailTemplateEdit.category")} onChange={(ev: SelectChangeEvent) => field.onChange(ev.target.value)}>
+                <Select inputProps={{ "aria-label": Locale.label("settings.emailTemplateEdit.category") }} {...field} label={Locale.label("settings.emailTemplateEdit.category")} onChange={(ev: SelectChangeEvent) => field.onChange(ev.target.value)}>
                   {CATEGORIES.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
                 </Select>
               )} />

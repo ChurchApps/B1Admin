@@ -155,7 +155,7 @@ export const PositionEdit = (props: Props) => {
         <FormControl fullWidth>
           <InputLabel>{Locale.label("plans.positionEdit.volGroup")}</InputLabel>
           <Controller name="groupId" control={control} render={({ field }) => (
-            <Select {...field} value={field.value ?? ""} label={Locale.label("plans.positionEdit.volGroup")}>
+            <Select inputProps={{ "aria-label": Locale.label("plans.positionEdit.volGroup") }} {...field} value={field.value ?? ""} label={Locale.label("plans.positionEdit.volGroup")}>
               {getGroupOptions()}
             </Select>
           )} />

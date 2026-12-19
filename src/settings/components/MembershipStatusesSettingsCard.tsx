@@ -132,7 +132,7 @@ export const MembershipStatusesSettingsCard: React.FC = () => {
       saveTestId="save-membership-statuses-button">
       <Typography variant="body2" color="text.secondary">{Locale.label("settings.membershipStatuses.description")}</Typography>
 
-      <Typography variant="subtitle2">{Locale.label("settings.membershipStatuses.builtIn")}</Typography>
+      <Typography variant="subtitle2" component="h3">{Locale.label("settings.membershipStatuses.builtIn")}</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, columnGap: 2 }}>
         {getMembershipStatusOptions().map((o) => {
           const locked = NEVER_HIDDEN_STATUSES.includes(o.value);
@@ -148,12 +148,12 @@ export const MembershipStatusesSettingsCard: React.FC = () => {
       </Box>
       <Typography variant="caption" color="text.secondary">{Locale.label("settings.membershipStatuses.hiddenHelp")}</Typography>
 
-      <Typography variant="subtitle2">{Locale.label("settings.membershipStatuses.yourStatuses")}</Typography>
+      <Typography variant="subtitle2" component="h3">{Locale.label("settings.membershipStatuses.yourStatuses")}</Typography>
       {rows.length === 0 && <Typography variant="body2" color="text.secondary">{Locale.label("settings.membershipStatuses.none")}</Typography>}
       {rows.map((r, i) => {
         const count = countFor(r.savedName);
         return (
-          <Stack key={i} direction="row" spacing={1} alignItems="flex-start" data-testid={"custom-status-row-" + i}>
+          <Stack key={i} direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ xs: "stretch", sm: "flex-start" }} data-testid={"custom-status-row-" + i}>
             <TextField
               size="small"
               label={Locale.label("settings.membershipStatuses.name")}
@@ -173,7 +173,7 @@ export const MembershipStatusesSettingsCard: React.FC = () => {
         );
       })}
 
-      <Stack direction="row" spacing={1} alignItems="flex-start">
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ xs: "stretch", sm: "flex-start" }}>
         <TextField
           size="small"
           label={Locale.label("settings.membershipStatuses.newStatus")}

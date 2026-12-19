@@ -1,5 +1,6 @@
+import { ScrollableTable } from "../components/ui/ScrollableTable";
 import React from "react";
-import { Alert, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
+import { Alert, Button, Stack, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
 import { NotificationsActive as NotificationsActiveIcon, History as HistoryIcon } from "@mui/icons-material";
 import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import type { GroupInterface } from "@churchapps/helpers";
@@ -102,13 +103,13 @@ export const PushNotificationsPage: React.FC = () => {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
             {Locale.label("mobile.pushNotifications.timeZone", "Times are in {zone}.").replace("{zone}", zone)}
           </Typography>
-          <Table size="small" data-testid="scheduled-table">
+          <ScrollableTable label={Locale.label("mobile.pushNotifications.scheduled")} size="small" data-testid="scheduled-table">
             <TableHead>
               <TableRow>
                 <TableCell>{Locale.label("mobile.pushNotifications.sendAt", "Send at")}</TableCell>
                 <TableCell>{Locale.label("mobile.pushNotifications.audience", "Audience")}</TableCell>
                 <TableCell>{Locale.label("mobile.pushNotifications.notification", "Notification")}</TableCell>
-                <TableCell align="right" />
+                <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -135,7 +136,7 @@ export const PushNotificationsPage: React.FC = () => {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </ScrollableTable>
         </CardWithHeader>
 
         <CardWithHeader
@@ -143,14 +144,14 @@ export const PushNotificationsPage: React.FC = () => {
           icon={<HistoryIcon />}
           actions={recent.some(canManage) && <Button size="small" color="error" data-testid="clear-recent" onClick={handleClearAll}>{Locale.label("mobile.pushNotifications.clearAll", "Clear all")}</Button>}
         >
-          <Table size="small" data-testid="recent-table">
+          <ScrollableTable label={Locale.label("mobile.pushNotifications.recent")} size="small" data-testid="recent-table">
             <TableHead>
               <TableRow>
                 <TableCell>{Locale.label("mobile.pushNotifications.sentAt", "Sent at")}</TableCell>
                 <TableCell>{Locale.label("mobile.pushNotifications.audience", "Audience")}</TableCell>
                 <TableCell>{Locale.label("mobile.pushNotifications.notification", "Notification")}</TableCell>
                 <TableCell>{Locale.label("mobile.pushNotifications.status", "Status")}</TableCell>
-                <TableCell align="right" />
+                <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -175,7 +176,7 @@ export const PushNotificationsPage: React.FC = () => {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </ScrollableTable>
         </CardWithHeader>
       </Stack>
 

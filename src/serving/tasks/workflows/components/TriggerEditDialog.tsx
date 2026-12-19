@@ -146,7 +146,7 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
       return (
         <FormControl size="small" sx={{ minWidth: 140 }}>
           <InputLabel>{Locale.label("tasks.eventTriggers.value")}</InputLabel>
-          <Select label={Locale.label("tasks.eventTriggers.value")} value={row.value} data-testid={"condition-value-" + i} onChange={(e) => updateRow(i, { value: e.target.value })}>
+          <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.value") }} label={Locale.label("tasks.eventTriggers.value")} value={row.value} data-testid={"condition-value-" + i} onChange={(e) => updateRow(i, { value: e.target.value })}>
             {opts.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
           </Select>
         </FormControl>
@@ -170,7 +170,7 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
   const stepSelect = (
     <FormControl fullWidth size="small">
       <InputLabel shrink>{Locale.label("tasks.eventTriggers.step")}</InputLabel>
-      <Select displayEmpty label={Locale.label("tasks.eventTriggers.step")} value={stepId} data-testid="trigger-step-select" onChange={(e) => setStepId(e.target.value)}>
+      <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.step") }} displayEmpty label={Locale.label("tasks.eventTriggers.step")} value={stepId} data-testid="trigger-step-select" onChange={(e) => setStepId(e.target.value)}>
         <MenuItem value="">{Locale.label("tasks.eventTriggers.firstStep")}</MenuItem>
         {steps.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
       </Select>
@@ -192,14 +192,14 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
           {kind === "event" ? (
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("tasks.eventTriggers.event")}</InputLabel>
-              <Select label={Locale.label("tasks.eventTriggers.event")} value={eventType} data-testid="trigger-event-select" onChange={(e) => { setEventType(e.target.value); setRows([]); }}>
+              <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.event") }} label={Locale.label("tasks.eventTriggers.event")} value={eventType} data-testid="trigger-event-select" onChange={(e) => { setEventType(e.target.value); setRows([]); }}>
                 {props.events.map((ev) => <MenuItem key={ev.eventType} value={ev.eventType}>{ev.label}</MenuItem>)}
               </Select>
             </FormControl>
           ) : (
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("tasks.eventTriggers.recurs")}</InputLabel>
-              <Select label={Locale.label("tasks.eventTriggers.recurs")} value={recurs} data-testid="trigger-recurs-select" onChange={(e) => setRecurs(e.target.value)}>
+              <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.recurs") }} label={Locale.label("tasks.eventTriggers.recurs")} value={recurs} data-testid="trigger-recurs-select" onChange={(e) => setRecurs(e.target.value)}>
                 {RECUR_OPTIONS.map((r) => <MenuItem key={r} value={r}>{Locale.label("tasks.eventTriggers.recur_" + r)}</MenuItem>)}
               </Select>
             </FormControl>
@@ -224,18 +224,18 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
                   <Stack key={i} direction="row" spacing={1} alignItems="center">
                     <FormControl size="small" sx={{ minWidth: 180 }}>
                       <InputLabel>{Locale.label("tasks.eventTriggers.field")}</InputLabel>
-                      <Select label={Locale.label("tasks.eventTriggers.field")} value={row.field} data-testid={"condition-field-" + i} onChange={(e) => updateRow(i, { field: e.target.value })}>
+                      <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.field") }} label={Locale.label("tasks.eventTriggers.field")} value={row.field} data-testid={"condition-field-" + i} onChange={(e) => updateRow(i, { field: e.target.value })}>
                         {(eventDef?.fields || []).map((f) => <MenuItem key={f.key} value={f.key}>{f.label}</MenuItem>)}
                       </Select>
                     </FormControl>
                     <FormControl size="small" sx={{ minWidth: 130 }}>
                       <InputLabel>{Locale.label("tasks.eventTriggers.operator")}</InputLabel>
-                      <Select label={Locale.label("tasks.eventTriggers.operator")} value={row.operator} data-testid={"condition-operator-" + i} onChange={(e) => updateRow(i, { operator: e.target.value })}>
+                      <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.operator") }} label={Locale.label("tasks.eventTriggers.operator")} value={row.operator} data-testid={"condition-operator-" + i} onChange={(e) => updateRow(i, { operator: e.target.value })}>
                         {operatorsFor(fieldDef(row.field)?.type).map((op) => <MenuItem key={op} value={op}>{OPERATOR_LABELS[op] || op}</MenuItem>)}
                       </Select>
                     </FormControl>
                     {renderValueInput(row, i)}
-                    <IconButton size="small" onClick={() => removeRow(i)} data-testid={"remove-condition-" + i}><DeleteIcon fontSize="small" /></IconButton>
+                    <IconButton aria-label={Locale.label("common.delete")} size="small" onClick={() => removeRow(i)} data-testid={"remove-condition-" + i}><DeleteIcon fontSize="small" /></IconButton>
                   </Stack>
                 ))}
               </Stack>

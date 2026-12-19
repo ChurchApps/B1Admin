@@ -37,17 +37,17 @@ export const CalendarElementEdit = ({ parsedData, handleChange }: Props) => {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.calendarElementEdit.select")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.calendarElementEdit.select")} name="calendarType" onChange={handleChange} value={parsedData.calendarType || ""}>
+        <Select inputProps={{ "aria-label": Locale.label("site.calendarElementEdit.select") }} fullWidth size="small" label={Locale.label("site.calendarElementEdit.select")} name="calendarType" onChange={handleChange} value={parsedData.calendarType || ""}>
           <MenuItem value="group">{Locale.label("site.calendarElementEdit.groupCalendar")}</MenuItem>
           <MenuItem value="curated">{Locale.label("site.calendarElementEdit.curatedCalendar")}</MenuItem>
         </Select>
       </FormControl>
       <div style={{ marginTop: 15 }}>
-        {parsedData.calendarType && (<>{calendars && calendars.length > 0 ? (<><FormControl fullWidth><InputLabel>{Locale.label("site.calendarElementEdit.selectCalendar")}</InputLabel><Select fullWidth size="small" label={Locale.label("site.calendarElementEdit.selectCalendar")} name="calendarId" onChange={handleChange} value={parsedData.calendarId || ""}>{calendars.map((calendar) => <MenuItem value={calendar.id}>{calendar.name}</MenuItem>)}</Select></FormControl></>) : (<Loading />)}</>)}
+        {parsedData.calendarType && (<>{calendars && calendars.length > 0 ? (<><FormControl fullWidth><InputLabel>{Locale.label("site.calendarElementEdit.selectCalendar")}</InputLabel><Select inputProps={{ "aria-label": Locale.label("site.calendarElementEdit.selectCalendar") }} fullWidth size="small" label={Locale.label("site.calendarElementEdit.selectCalendar")} name="calendarId" onChange={handleChange} value={parsedData.calendarId || ""}>{calendars.map((calendar) => <MenuItem value={calendar.id}>{calendar.name}</MenuItem>)}</Select></FormControl></>) : (<Loading />)}</>)}
       </div>
       <FormControl fullWidth sx={{ mt: 2 }}>
         <InputLabel>{Locale.label("site.calendarElementEdit.display")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.calendarElementEdit.display")} name="display" onChange={handleChange} value={parsedData.display || "month"} data-testid="calendar-display-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.calendarElementEdit.display") }} fullWidth size="small" label={Locale.label("site.calendarElementEdit.display")} name="display" onChange={handleChange} value={parsedData.display || "month"} data-testid="calendar-display-select">
           <MenuItem value="month">{Locale.label("site.calendarElementEdit.displayMonth")}</MenuItem>
           <MenuItem value="upcoming">{Locale.label("site.calendarElementEdit.displayUpcoming")}</MenuItem>
         </Select>
@@ -55,7 +55,7 @@ export const CalendarElementEdit = ({ parsedData, handleChange }: Props) => {
       {parsedData.display === "upcoming" && (
         <FormControl fullWidth sx={{ mt: 2 }}>
           <InputLabel>{Locale.label("site.calendarElementEdit.layout")}</InputLabel>
-          <Select fullWidth size="small" label={Locale.label("site.calendarElementEdit.layout")} name="layout" onChange={handleChange} value={parsedData.layout || "grid"} data-testid="calendar-layout-select">
+          <Select inputProps={{ "aria-label": Locale.label("site.calendarElementEdit.layout") }} fullWidth size="small" label={Locale.label("site.calendarElementEdit.layout")} name="layout" onChange={handleChange} value={parsedData.layout || "grid"} data-testid="calendar-layout-select">
             <MenuItem value="grid">{Locale.label("site.calendarElementEdit.layoutGrid")}</MenuItem>
             <MenuItem value="autoscroll">{Locale.label("site.calendarElementEdit.layoutAutoscroll")}</MenuItem>
           </Select>
@@ -67,7 +67,7 @@ export const CalendarElementEdit = ({ parsedData, handleChange }: Props) => {
       {parsedData.display === "upcoming" && parsedData.calendarType === "curated" && (
         <FormControl fullWidth sx={{ mt: 2 }}>
           <InputLabel>{Locale.label("site.calendarElementEdit.groupBadge")}</InputLabel>
-          <Select fullWidth size="small" label={Locale.label("site.calendarElementEdit.groupBadge")} name="groupBadge" onChange={handleChange} value={parsedData.groupBadge || "hide"} data-testid="calendar-group-badge-select">
+          <Select inputProps={{ "aria-label": Locale.label("site.calendarElementEdit.groupBadge") }} fullWidth size="small" label={Locale.label("site.calendarElementEdit.groupBadge")} name="groupBadge" onChange={handleChange} value={parsedData.groupBadge || "hide"} data-testid="calendar-group-badge-select">
             <MenuItem value="hide">{Locale.label("site.calendarElementEdit.groupBadgeHide")}</MenuItem>
             <MenuItem value="show">{Locale.label("site.calendarElementEdit.groupBadgeShow")}</MenuItem>
           </Select>

@@ -6,7 +6,7 @@ import { MusicNote as MusicIcon, LibraryMusic as LibraryIcon, Add as AddIcon, Se
 import { SongSearchDialog } from "./SongSearchDialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { SongLibraryExport, SongUsageExportDialog } from "./components/SongExports";
-import { BulkBar, FilterChip, HeaderPrimaryButton, HeaderSecondaryButton, PageContainer, PageHeader, ResultsBar, SearchField, Surface, TextAction, tableScrollSx } from "../../components/ui";
+import { ErrorState, BulkBar, FilterChip, HeaderPrimaryButton, HeaderSecondaryButton, PageContainer, PageHeader, ResultsBar, SearchField, Surface, TextAction, tableScrollSx } from "../../components/ui";
 import { type ArrangementInterface, type ArrangementKeyInterface, type SongDetailInterface, type SongInterface } from "../../helpers";
 import { useQuery } from "@tanstack/react-query";
 import { useConfirmDelete } from "../../hooks";
@@ -44,10 +44,7 @@ export const SongsPage = memo(() => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
-  const songs = useQuery<{ songDetails: SongListRow[], count: number }>({
-    queryKey: [`/songDetails?limit=${rowsPerPage}&offset=${page * rowsPerPage}&search=${encodeURIComponent(searchFilter)}${category ? "&category=" + encodeURIComponent(category) : ""}`, "ContentApi"],
-    placeholderData: { songDetails: [], count: 0 }
-  });
+  const songs = useQuery<{ songDetails: SongListRow[], count: number }>({ queryKey: [`/songDetails?limit=${rowsPerPage}&offset=${page * rowsPerPage}&search=${encodeURIComponent(searchFilter)}${category ? "&category=" + encodeURIComponent(category) : ""}`, "ContentApi"] });
 
   // Most used first; the first few show as chips and the rest sit under "More categories".
   const categories = useQuery<string[]>({ queryKey: ["/songs/categories", "ContentApi"], placeholderData: [] });
@@ -176,6 +173,7 @@ export const SongsPage = memo(() => {
   }, [visibleSongIds]);
 
   const songsContent = useMemo(() => {
+    if (songs.isLoadingError) return <ErrorState bordered={false} onRetry={() => songs.refetch()} />;
     if (songs.isLoading) return <Loading size="sm" />;
 
     if ((songs.data?.songDetails?.length ?? 0) === 0) {
@@ -226,7 +224,7 @@ export const SongsPage = memo(() => {
                         <Checkbox
                           checked={selected.has(songId)}
                           onChange={() => toggleSelected(songId)}
-                          aria-label={Locale.label("common.select") || "Select"}
+                          slotProps={{ input: { "aria-label": Locale.label("common.select") + " " + songDetail.title } }}
                           data-testid="song-select-checkbox"
                         />
                       </TableCell>
@@ -270,6 +268,8 @@ export const SongsPage = memo(() => {
       </>
     );
   }, [
+    songs.isLoadingError,
+    songs.refetch,
     songs.isLoading,
     songs.data,
     searchFilter,

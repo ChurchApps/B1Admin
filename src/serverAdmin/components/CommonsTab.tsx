@@ -1,8 +1,9 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React from "react";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import {
   Alert, Avatar, Box, Button, Checkbox, Chip, CircularProgress, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormControlLabel, Icon, InputLabel, MenuItem, Paper, Select, Snackbar, Stack,
-  Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip, Typography
+  TableBody, TableCell, TableHead, TableRow, TextField, Tooltip, Typography
 } from "@mui/material";
 import { CountChip, FilterChip, PillTabs, numericCellSx, type PillOption } from "../../components/ui";
 import { AdminPanel } from "./AdminPanel";
@@ -284,7 +285,7 @@ const ReportsView = () => {
                   </Button>
                 )}
                 <FormControl size="small" sx={{ minWidth: 140 }}>
-                  <Select
+                  <Select inputProps={{ "aria-label": Locale.label("serverAdmin.commonsTab.chooseOutcome") }}
                     displayEmpty
                     value={resolution[r.id] || ""}
                     onChange={(e) => setResolution((p) => ({ ...p, [r.id]: e.target.value as ReportResolution }))}
@@ -295,7 +296,7 @@ const ReportsView = () => {
                   </Select>
                 </FormControl>
                 <FormControl size="small" sx={{ minWidth: 140 }}>
-                  <Select
+                  <Select inputProps={{ "aria-label": Locale.label("common.actions") }}
                     value={resolveAction[r.id] || "none"}
                     onChange={(e) => setResolveAction((p) => ({ ...p, [r.id]: e.target.value as ReportAction }))}
                     data-testid={`commons-resolve-action-${r.id}`}
@@ -303,7 +304,7 @@ const ReportsView = () => {
                     {RESOLVE_ACTIONS.map((a) => <MenuItem key={a} value={a}>{resolveActionLabel(a)}</MenuItem>)}
                   </Select>
                 </FormControl>
-                <TextField
+                <TextField slotProps={{ htmlInput: { "aria-label": Locale.label("serverAdmin.commonsTab.note") } }}
                   size="small"
                   placeholder={Locale.label("serverAdmin.commonsTab.note")}
                   value={resolveNote[r.id] || ""}
@@ -323,7 +324,7 @@ const ReportsView = () => {
 
   const reportsTable = (list: CommonsReport[]) => (
     list.length === 0 ? <Typography variant="body2">{Locale.label("serverAdmin.commonsTab.noReports")}</Typography> : (
-      <Table size="small">
+      <ScrollableTable label={Locale.label("serverAdmin.adminPage.commons")} size="small">
         <TableHead>
           <TableRow>
             <TableCell>{Locale.label("serverAdmin.commonsTab.colAsset")}</TableCell>
@@ -333,7 +334,7 @@ const ReportsView = () => {
           </TableRow>
         </TableHead>
         <TableBody>{list.map(renderRow)}</TableBody>
-      </Table>
+      </ScrollableTable>
     )
   );
 
@@ -347,7 +348,7 @@ const ReportsView = () => {
       </SettingsPanel>
       {resolved.length > 0 && (
         <SettingsPanel headerIcon="history" headerText={Locale.label("serverAdmin.commonsTab.recentlyResolved")}>
-          <Table size="small">
+          <ScrollableTable label={Locale.label("serverAdmin.adminPage.commons")} size="small">
             <TableBody>
               {resolved.map((r) => (
                 <TableRow key={r.id} data-testid={`commons-report-resolved-${r.id}`}>
@@ -357,7 +358,7 @@ const ReportsView = () => {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </ScrollableTable>
         </SettingsPanel>
       )}
     </>
@@ -610,7 +611,7 @@ const AssetsView = () => {
       {assets.length === 0 ? (
         <Typography variant="body2">{Locale.label("serverAdmin.commonsTab.noAssets")}</Typography>
       ) : (
-        <Table size="small">
+        <ScrollableTable label={Locale.label("serverAdmin.adminPage.commons")} size="small">
           <TableHead>
             <TableRow>
               <TableCell>{Locale.label("serverAdmin.commonsTab.name")}</TableCell>
@@ -679,7 +680,7 @@ const AssetsView = () => {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </ScrollableTable>
       )}
 
       <ListenDialog

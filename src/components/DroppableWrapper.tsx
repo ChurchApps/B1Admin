@@ -74,7 +74,7 @@ export function DroppableWrapper<T = unknown>(props: Props<T>) {
   } : { ...baseStyle, ...(hidden ? { opacity: 0 } : {}) };
 
   return (
-    <div ref={dropRef} style={dropZoneStyle} data-testid="droppable-wrapper" aria-label={Locale.label("components.droppableWrapper.ariaLabel")}>
+    <div ref={dropRef} style={dropZoneStyle} role="group" data-testid="droppable-wrapper" aria-label={Locale.label("components.droppableWrapper.ariaLabel")}>
       {children}
     </div>
   );

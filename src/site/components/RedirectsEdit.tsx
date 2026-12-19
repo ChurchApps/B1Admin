@@ -1,5 +1,6 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import { useEffect, useState } from "react";
-import { Alert, Box, Button, Icon, IconButton, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Icon, IconButton, Stack, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import type { GenericSettingInterface } from "@churchapps/helpers";
 import { CardWithHeader } from "../../components/ui";
@@ -66,12 +67,12 @@ export const RedirectsEdit: React.FC = () => {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{Locale.label("site.redirects.description")}</Typography>
         {error && <Alert severity="error" sx={{ mb: 2 }} data-testid="redirect-error">{error}</Alert>}
         {redirects.length > 0 && (
-          <Table size="small" sx={{ mb: 2 }}>
+          <ScrollableTable label={Locale.label("site.redirects.title")} size="small" sx={{ mb: 2 }}>
             <TableHead>
               <TableRow>
                 <TableCell>{Locale.label("site.redirects.fromPath")}</TableCell>
                 <TableCell>{Locale.label("site.redirects.toPath")}</TableCell>
-                <TableCell sx={{ width: 48 }} />
+                <TableCell sx={{ width: 48 }}><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -79,11 +80,11 @@ export const RedirectsEdit: React.FC = () => {
                 <TableRow key={r.id} data-testid="redirect-row">
                   <TableCell><Typography variant="body2" sx={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{r.fromPath}</Typography></TableCell>
                   <TableCell><Typography variant="body2" sx={{ fontFamily: "monospace", overflowWrap: "anywhere" }}>{r.toPath}</Typography></TableCell>
-                  <TableCell className="rowActions" sx={{ whiteSpace: "nowrap" }}><IconButton size="small" onClick={() => handleDelete(r.id!)} data-testid="redirect-delete"><Icon fontSize="small">delete</Icon></IconButton></TableCell>
+                  <TableCell className="rowActions" sx={{ whiteSpace: "nowrap" }}><IconButton aria-label={Locale.label("common.delete")} size="small" onClick={() => handleDelete(r.id!)} data-testid="redirect-delete"><Icon fontSize="small">delete</Icon></IconButton></TableCell>
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </ScrollableTable>
         )}
         <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ md: "center" }}>
           <TextField size="small" label={Locale.label("site.redirects.fromPath")} placeholder="/old-page" value={fromPath} onChange={(e) => setFromPath(e.target.value)} data-testid="redirect-from-input" />

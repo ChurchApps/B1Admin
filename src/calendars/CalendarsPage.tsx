@@ -8,10 +8,10 @@ import { Add as AddIcon, CalendarMonth as CalendarIcon } from "@mui/icons-materi
 import { CalendarEdit } from "./components";
 import { CalendarChrome } from "./components/CalendarChrome";
 import { useRequirePermission, usePendingApprovalsCount } from "../hooks";
-import { EmptyState, HeaderPrimaryButton, HeaderTextButton, ResultsBar, SearchField, StatusBadge, Surface, TextAction, VerbRow, hoverRowSx, tableScrollSx } from "../components/ui";
+import { EmptyState, HeaderPrimaryButton, HeaderTextButton, ResultsBar, SearchField, StatusBadge, Surface, TextAction, VerbRow, hoverRowSx, stackedListSx, ErrorState, tableScrollSx } from "../components/ui";
 
 export const CalendarsPage = () => {
-  const calendarsQuery = useQuery<CuratedCalendarInterface[]>({ queryKey: ["/curatedCalendars", "ContentApi"], placeholderData: [] });
+  const calendarsQuery = useQuery<CuratedCalendarInterface[]>({ queryKey: ["/curatedCalendars", "ContentApi"] });
   const [currentCalendar, setCurrentCalendar] = useState<CuratedCalendarInterface | null>(null);
   const [find, setFind] = useState("");
   const denied = useRequirePermission(Permissions.contentApi.content.edit);
@@ -64,9 +64,11 @@ export const CalendarsPage = () => {
       <Surface>
         {calendarsQuery.isLoading ? (
           <Loading data-testid="calendars-loading" />
+        ) : calendarsQuery.isLoadingError ? (
+          <ErrorState bordered={false} onRetry={() => calendarsQuery.refetch()} />
         ) : all.length === 0 ? (
           <EmptyState
-            variant="plain"
+            variant="centered"
             icon={<CalendarIcon />}
             title={Locale.label("calendars.calendarList.noCalendars")}
             description={Locale.label("calendars.calendarList.createFirstCalendar")}
@@ -81,12 +83,12 @@ export const CalendarsPage = () => {
               {term && <Button size="small" onClick={() => setFind("")}>{Locale.label("common.clear", "Clear")}</Button>}
             </ResultsBar>
             <Box sx={tableScrollSx} role="region" aria-label={Locale.label("calendars.calendarList.title")} tabIndex={0}>
-              <Table>
+              <Table sx={stackedListSx}>
                 <TableHead>
                   <TableRow>
                     <TableCell>{Locale.label("calendars.calendarList.calendar")}</TableCell>
                     <TableCell>{Locale.label("calendars.calendarList.status")}</TableCell>
-                    <TableCell align="right" />
+                    <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>

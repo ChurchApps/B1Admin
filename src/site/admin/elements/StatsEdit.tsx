@@ -34,7 +34,7 @@ export function StatsEdit({ parsedData, handleChange, handleHtmlChange }: Props)
     <>
       <FormControl fullWidth size="small">
         <InputLabel>{Locale.label("site.statsEdit.columns")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.statsEdit.columns")} name="columns" value={(parsedData.columns ?? 3).toString()} onChange={handleChange} data-testid="stats-columns-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.statsEdit.columns") }} fullWidth size="small" label={Locale.label("site.statsEdit.columns")} name="columns" value={(parsedData.columns ?? 3).toString()} onChange={handleChange} data-testid="stats-columns-select">
           <MenuItem value="2">2</MenuItem>
           <MenuItem value="3">3</MenuItem>
           <MenuItem value="4">4</MenuItem>

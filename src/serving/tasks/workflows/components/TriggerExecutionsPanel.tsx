@@ -1,7 +1,8 @@
+import { ScrollableTable } from "../../../../components/ui/ScrollableTable";
 import React from "react";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { StatusBadge, Surface, type StatusTone } from "../../../../components/ui";
-import { Stack, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
+import { Stack, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
 import { Refresh as RefreshIcon, Replay as RetryIcon, Pause as PauseIcon, PlayArrow as ResumeIcon } from "@mui/icons-material";
 import { AppIconButton } from "../../../../components/ui/AppIconButton";
 import { type WorkflowTriggerInterface } from "./TriggerEditDialog";
@@ -62,7 +63,7 @@ export const TriggerExecutionsPanel: React.FC<Props> = (props) => {
       {executions.length === 0 ? (
         <Typography variant="body2" color="text.secondary">{Locale.label("tasks.executions.noExecutions")}</Typography>
       ) : (
-        <Table>
+        <ScrollableTable label={Locale.label("tasks.executions.title")}>
           <TableHead>
             <TableRow>
               <TableCell>{Locale.label("tasks.executions.when")}</TableCell>
@@ -70,7 +71,7 @@ export const TriggerExecutionsPanel: React.FC<Props> = (props) => {
               <TableCell>{Locale.label("tasks.executions.subject")}</TableCell>
               <TableCell>{Locale.label("tasks.executions.statusHeader")}</TableCell>
               <TableCell align="right">{Locale.label("tasks.executions.attempts")}</TableCell>
-              {props.canManage && <TableCell align="right"></TableCell>}
+              {props.canManage && <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -93,7 +94,7 @@ export const TriggerExecutionsPanel: React.FC<Props> = (props) => {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </ScrollableTable>
       )}
     </Surface>
   );

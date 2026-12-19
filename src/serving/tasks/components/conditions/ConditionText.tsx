@@ -54,7 +54,7 @@ export const ConditionText = (props: Props) => {
           name="operator"
           onChange={handleChange}
           data-testid="condition-operator-select"
-          aria-label={Locale.label("tasks.conditionText.conditionOperatorAria")}>
+          inputProps={{ "aria-label": Locale.label("tasks.conditionText.conditionOperatorAria") }}>
           <MenuItem value="=">=</MenuItem>
           <MenuItem value="contains">{Locale.label("tasks.conditionText.contains")}</MenuItem>
           <MenuItem value="startsWith">{Locale.label("tasks.conditionText.startW")}</MenuItem>

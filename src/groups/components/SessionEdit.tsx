@@ -2,7 +2,7 @@ import React from "react";
 import { useForm, Controller, useFormState } from "react-hook-form";
 import { type GroupInterface, type GroupServiceTimeInterface, type SessionInterface } from "@churchapps/helpers";
 import { ApiHelper, ErrorMessages, DateHelper, UniqueIdHelper, Locale, Loading } from "@churchapps/apphelper";
-import { MarkdownEditor } from "@churchapps/apphelper/markdown";
+import { MarkdownEditor } from "../../components/ui/RichTextEditors";
 import { FormControl, Grid, Select, InputLabel, MenuItem, Box, FormControlLabel, Checkbox } from "@mui/material";
 import { FormCard } from "../../components/ui";
 import { useConfirmDelete, useErrorSummary } from "../../hooks";

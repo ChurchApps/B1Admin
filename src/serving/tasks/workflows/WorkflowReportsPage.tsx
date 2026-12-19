@@ -1,7 +1,7 @@
 import React from "react";
 import { Grid, Typography } from "@mui/material";
 import { ArrowBack as BackIcon } from "@mui/icons-material";
-import { Chart } from "react-google-charts";
+import { ResponsiveChart } from "../../../components/ui/ResponsiveChart";
 import { Locale, Loading } from "@churchapps/apphelper";
 import { Link as RouterLink, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -58,10 +58,10 @@ export const WorkflowReportsPage = () => {
             </Surface>
           </Grid>
           <Grid size={{ xs: 12, md: 8, lg: 9 }}>
-            {chartPanel(Locale.label("tasks.workflowReports.perStep"), (report.data?.stepCounts?.length || 0) > 0, () => <Chart chartType="ColumnChart" data={perStepData()} width="100%" height="300px" />)}
+            {chartPanel(Locale.label("tasks.workflowReports.perStep"), (report.data?.stepCounts?.length || 0) > 0, () => <ResponsiveChart chartType="ColumnChart" data={perStepData()} height="300px" />)}
           </Grid>
           <Grid size={12}>
-            {chartPanel(Locale.label("tasks.workflowReports.throughput"), (report.data?.throughput?.length || 0) > 0, () => <Chart chartType="LineChart" data={throughputData()} width="100%" height="300px" />)}
+            {chartPanel(Locale.label("tasks.workflowReports.throughput"), (report.data?.throughput?.length || 0) > 0, () => <ResponsiveChart chartType="LineChart" data={throughputData()} height="300px" />)}
           </Grid>
         </Grid>
       </PageContainer>

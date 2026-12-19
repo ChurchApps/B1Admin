@@ -7,7 +7,7 @@ import { type FundInterface } from "@churchapps/helpers";
 import { Table, TableBody, TableCell, TableRow, Box, Link as MuiLink, Typography, Stack } from "@mui/material";
 import { Add as AddIcon, QrCode2 as QrCodeIcon, VolunteerActivism as FundIcon } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
-import { PageHeader, PageContainer, Surface, EmptyState, ExportButton, HeaderPrimaryButton, HeaderSecondaryButton, ResultsBar, StatusBadge, SortableTableHead, TextAction, VerbRow, hoverRowSx, tableScrollSx } from "../components/ui";
+import { ErrorState, PageHeader, PageContainer, Surface, EmptyState, ExportButton, HeaderPrimaryButton, HeaderSecondaryButton, ResultsBar, StatusBadge, SortableTableHead, TextAction, VerbRow, hoverRowSx, tableScrollSx } from "../components/ui";
 import { useSortableData } from "../hooks";
 import { useRequirePermission } from "../hooks";
 import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization, exportHeadersWithCustom } from "../customizations";
@@ -19,10 +19,7 @@ export const FundsPage = () => {
   // A fund opens its own link; "page" opens the plain giving-page link.
   const [linkFund, setLinkFund] = React.useState<FundInterface | "page" | null>(null);
 
-  const funds = useQuery<FundInterface[]>({
-    queryKey: ["/funds", "GivingApi"],
-    placeholderData: []
-  });
+  const funds = useQuery<FundInterface[]>({ queryKey: ["/funds", "GivingApi"] });
 
   const nativeColumns = {
     name: { key: "name", label: Locale.label("common.name"), sortable: true },
@@ -63,15 +60,6 @@ export const FundsPage = () => {
 
   const getRows = () => {
     const result: JSX.Element[] = [];
-
-    if (sortedFunds.length === 0) {
-      result.push(
-        <TableRow key="0">
-          <EmptyState variant="table" colSpan={tc.active ? tc.columns.length + (tc.rowActions.length ? 1 : 0) : 3} icon={<FundIcon />} title={Locale.label("donations.funds.noFund")} />
-        </TableRow>
-      );
-      return result;
-    }
 
     const canEdit = UserHelper.checkAccess(Permissions.givingApi.donations.edit);
     const canViewFund = UserHelper.checkAccess(Permissions.givingApi.donations.view);
@@ -129,24 +117,22 @@ export const FundsPage = () => {
   };
 
   const getTable = () => {
+    if (funds.isLoadingError) return <ErrorState bordered={false} onRetry={() => funds.refetch()} />;
     if (funds.isLoading) return <Loading />;
-    else {
-      return (
-        <Box sx={tableScrollSx} role="region" aria-label={Locale.label("donations.funds.fund")} tabIndex={0}>
-          <Table sx={{ minWidth: 650 }}>
-            {sortedFunds.length > 0 && (
-              <SortableTableHead
-                columns={tc.active ? toSortableColumns(tc, nativeColumns) : [nativeColumns.name, nativeColumns.taxDeductible, nativeColumns.edit]}
-                sortBy={sortBy}
-                sortDirection={sortDirection}
-                onSort={handleSort}
-              />
-            )}
-            <TableBody>{getRows()}</TableBody>
-          </Table>
-        </Box>
-      );
-    }
+    if (!sortedFunds.length) return <EmptyState variant="centered" icon={<FundIcon />} title={Locale.label("donations.funds.noFund")} />;
+    return (
+      <Box sx={tableScrollSx} role="region" aria-label={Locale.label("donations.funds.fund")} tabIndex={0}>
+        <Table sx={{ minWidth: 650 }}>
+          <SortableTableHead
+            columns={tc.active ? toSortableColumns(tc, nativeColumns) : [nativeColumns.name, nativeColumns.taxDeductible, nativeColumns.edit]}
+            sortBy={sortBy}
+            sortDirection={sortDirection}
+            onSort={handleSort}
+          />
+          <TableBody>{getRows()}</TableBody>
+        </Table>
+      </Box>
+    );
   };
 
   const denied = useRequirePermission(Permissions.givingApi.donations.viewSummary);
@@ -167,7 +153,7 @@ export const FundsPage = () => {
       <PageContainer>
         <Surface>
           <Stack spacing={3}>
-            {!funds.isLoading && (
+            {sortedFunds.length > 0 && (
               <ResultsBar end={tc.active ? <TableColumnsButton tableId="funds.list" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} lockedIds={["name"]} /> : undefined}>
                 <Typography variant="body2" color="text.secondary">{Locale.label("donations.fundsPage.fundCount", "{count} funds").replace("{count}", sortedFunds.length.toString())}</Typography>
               </ResultsBar>

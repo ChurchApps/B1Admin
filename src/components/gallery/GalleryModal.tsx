@@ -244,7 +244,7 @@ export const GalleryModal: React.FC<Props> = (props: Props) => {
         {(props.aspectRatio === 0) && (
           <FormControl fullWidth>
             <InputLabel>{Locale.label("gallery.aspectRatio")}</InputLabel>
-            <Select size="small" label={Locale.label("gallery.aspectRatio")} name="aspectRatio" value={aspectRatio} onChange={(e) => setAspectRatio(parseFloat(e.target.value.toString()))}>
+            <Select inputProps={{ "aria-label": Locale.label("gallery.aspectRatio") }} size="small" label={Locale.label("gallery.aspectRatio")} name="aspectRatio" value={aspectRatio} onChange={(e) => setAspectRatio(parseFloat(e.target.value.toString()))}>
               <MenuItem value="0">{Locale.label("gallery.freeForm")}</MenuItem>
               <MenuItem value="1">1:1</MenuItem>
               <MenuItem value="2">2:1</MenuItem>

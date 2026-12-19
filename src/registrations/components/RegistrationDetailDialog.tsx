@@ -1,5 +1,6 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React, { useEffect, useState } from "react";
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box, Divider, Table, TableBody, TableRow, TableCell, TableHead, TextField, MenuItem, Alert } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box, Divider, TableBody, TableRow, TableCell, TableHead, TextField, MenuItem, Alert } from "@mui/material";
 import { Delete as DeleteIcon, PersonAdd as PersonAddIcon } from "@mui/icons-material";
 import { ApiHelper, Loading, Locale, CurrencyHelper, PersonHelper, UserHelper } from "@churchapps/apphelper";
 import { type PersonInterface } from "@churchapps/helpers";
@@ -200,7 +201,7 @@ export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, type
           <Stack spacing={2} sx={{ mt: 1 }}>
             <Box>
               <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{Locale.label("registrations.registrationDetailsPage.members")}</Typography>
-              <Table size="small">
+              <ScrollableTable label={Locale.label("registrations.registrationDetailsPage.members")} size="small">
                 <TableBody>
                   {registrantName && (
                     <TableRow>
@@ -215,14 +216,14 @@ export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, type
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+              </ScrollableTable>
             </Box>
 
             {(reg?.selectionChoices || []).length > 0 && (
               <Box>
                 <Divider sx={{ mb: 1 }} />
                 <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{Locale.label("registrations.commerce.selections")}</Typography>
-                <Table size="small" data-testid="detail-selections">
+                <ScrollableTable label={Locale.label("registrations.commerce.selections")} size="small" data-testid="detail-selections">
                   <TableBody>
                     {(reg?.selectionChoices || []).map((c, i: number) => {
                       const sel = selMap.get(c.selectionId);
@@ -234,7 +235,7 @@ export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, type
                       );
                     })}
                   </TableBody>
-                </Table>
+                </ScrollableTable>
               </Box>
             )}
 
@@ -259,14 +260,14 @@ export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, type
               {payments.length === 0 ? (
                 <Typography variant="body2" color="text.secondary">{Locale.label("registrations.commerce.noPayments")}</Typography>
               ) : (
-                <Table size="small" data-testid="detail-payments">
+                <ScrollableTable label={Locale.label("registrations.commerce.payments")} size="small" data-testid="detail-payments">
                   <TableHead>
                     <TableRow>
                       <TableCell align="right">{Locale.label("registrations.commerce.amount")}</TableCell>
                       <TableCell>{Locale.label("registrations.commerce.method")}</TableCell>
                       <TableCell>{Locale.label("registrations.commerce.kind")}</TableCell>
                       <TableCell>{Locale.label("registrations.registrationDetailsPage.date")}</TableCell>
-                      {canPay && <TableCell />}
+                      {canPay && <TableCell><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -289,7 +290,7 @@ export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, type
                       );
                     })}
                   </TableBody>
-                </Table>
+                </ScrollableTable>
               )}
             </Box>
 

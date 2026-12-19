@@ -219,7 +219,7 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Stack direction="row" spacing={2} alignItems="center">
             <SearchIcon sx={{ color: "primary.main" }} />
-            <Typography variant="h6">{Locale.label("songs.search.title") || "Search for a Song"}</Typography>
+            <Typography variant="h6" component="span">{Locale.label("songs.search.title") || "Search for a Song"}</Typography>
           </Stack>
           <AppIconButton label={Locale.label("common.close")} icon={<CloseIcon />} onClick={props.onClose} />
         </Stack>

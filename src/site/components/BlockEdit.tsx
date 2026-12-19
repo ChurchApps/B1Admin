@@ -60,7 +60,7 @@ export function BlockEdit(props: Props) {
             <FormControl fullWidth>
               <InputLabel>{Locale.label("site.blockEdit.blockType")}</InputLabel>
               <Controller name="blockType" control={control} render={({ field }) => (
-                <Select {...field} fullWidth label={Locale.label("site.blockEdit.blockType")} data-testid="block-type-select" aria-label="Select block type">
+                <Select {...field} fullWidth label={Locale.label("site.blockEdit.blockType")} data-testid="block-type-select" inputProps={{ "aria-label": "Select block type" }}>
                   <MenuItem value="elementBlock" data-testid="block-type-element" aria-label="Element block type">{Locale.label("site.blockEdit.elementBlock")}</MenuItem>
                   <MenuItem value="sectionBlock" data-testid="block-type-section" aria-label="Section block type">{Locale.label("site.blockEdit.sectionBlock")}</MenuItem>
                 </Select>

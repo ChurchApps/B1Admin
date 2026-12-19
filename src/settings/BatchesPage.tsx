@@ -4,7 +4,7 @@ import {
   Box, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Button, Typography, Dialog, DialogTitle, DialogContent, DialogActions, Alert
 } from "@mui/material";
-import { PageContainer, Surface, StatusBadge, TextAction, VerbRow, tableScrollSx, numericCellSx, type StatusTone } from "../components/ui";
+import { ErrorState, PageContainer, Surface, StatusBadge, TextAction, VerbRow, tableScrollSx, numericCellSx, type StatusTone } from "../components/ui";
 import { SettingsHeader } from "./components/SettingsHeader";
 import { PermissionDenied } from "../components";
 
@@ -53,7 +53,8 @@ const statusTone = (status?: string): StatusTone => {
 
 export const BatchesPage: React.FC = () => {
   const [batches, setBatches] = useState<Batch[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const [resultsBatch, setResultsBatch] = useState<Batch | null>(null);
   const [resultsRows, setResultsRows] = useState<AuditRow[]>([]);
@@ -67,11 +68,13 @@ export const BatchesPage: React.FC = () => {
 
   const fetchBatches = useCallback(async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const data: Batch[] = await ApiHelper.get("/batches", "MembershipApi");
       setBatches(data || []);
     } catch (e) {
       console.error("Failed to load batches:", e);
+      setLoadFailed(true);
       setBatches([]);
     } finally {
       setLoading(false);
@@ -122,7 +125,7 @@ export const BatchesPage: React.FC = () => {
 
       <PageContainer py={3}>
         <Surface disablePadding>
-          {loading ? <Loading /> : (
+          {loadFailed ? <ErrorState bordered={false} onRetry={fetchBatches} /> : loading ? <Loading /> : (
             <TableContainer sx={tableScrollSx} role="region" aria-label={Locale.label("settings.batches.title")} tabIndex={0}>
               <Table size="small">
                 <TableHead>

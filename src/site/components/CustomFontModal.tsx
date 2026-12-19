@@ -1,5 +1,6 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import { ArrayHelper, Locale } from "@churchapps/apphelper";
-import { DialogContent, FormControl, Grid, InputLabel, MenuItem, Pagination, Select, type SelectChangeEvent, TextField, Table, TableBody, TableCell, TableHead, TableRow, Typography, Box } from "@mui/material";
+import { DialogContent, FormControl, Grid, InputLabel, MenuItem, Pagination, Select, type SelectChangeEvent, TextField, TableBody, TableCell, TableHead, TableRow, Typography, Box } from "@mui/material";
 import { clickableRowSx } from "../../components/ui";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -67,7 +68,7 @@ export function CustomFontModal(props: Props) {
       loadFonts(pageResults);
 
       return (
-        <Table sx={{ minWidth: 650, minHeight: 400 }}>
+        <ScrollableTable label={Locale.label("site.customFontModal.selectFont")} sx={{ minWidth: 650, minHeight: 400 }}>
           <TableHead>
             <TableRow>
               <TableCell><Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{Locale.label("site.customFontModal.name")}</Typography></TableCell>
@@ -82,7 +83,7 @@ export function CustomFontModal(props: Props) {
               </TableRow>
             ))}
           </TableBody>
-        </Table>
+        </ScrollableTable>
       );
     }
   };
@@ -100,7 +101,7 @@ export function CustomFontModal(props: Props) {
             <Grid size={{ xs: 12, md: 8 }}>
               <FormControl fullWidth>
                 <InputLabel shrink>{Locale.label("site.customFontModal.categoryFilter")}</InputLabel>
-                <Select fullWidth displayEmpty notched label={Locale.label("site.customFontModal.categoryFilter")} name="category" value={category} onChange={handleChange}>
+                <Select inputProps={{ "aria-label": Locale.label("site.customFontModal.categoryFilter") }} fullWidth displayEmpty notched label={Locale.label("site.customFontModal.categoryFilter")} name="category" value={category} onChange={handleChange}>
                   <MenuItem value="">{Locale.label("site.customFontModal.all")}</MenuItem>
                   <MenuItem value="serif">{Locale.label("site.customFontModal.serif")}</MenuItem>
                   <MenuItem value="sans-serif">{Locale.label("site.customFontModal.sansSerif")}</MenuItem>

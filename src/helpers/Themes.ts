@@ -447,6 +447,9 @@ const classicCss = (cardShadow: string) => ({
   "td a, td .MuiLink-root, td .MuiTypography-root a": { fontWeight: 400 }
 });
 
+// Keep tooltip portals in the active landmark without clipping them to a scrolling table.
+const tooltipContainer = () => document.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"]') || document.getElementById("main-content") || document.body;
+
 const getBaseThemeOptions = (mode: PaletteMode, themeId: ThemeId, brand: string): ThemeOptions => {
   const t: B1Tokens = themeId === "custom" ? customTokens(brand, mode) : b1Tokens[themeId][mode];
   const shape = themeShape[themeId];
@@ -493,6 +496,7 @@ const getBaseThemeOptions = (mode: PaletteMode, themeId: ThemeId, brand: string)
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          ".sr-only": { position: "absolute", top: 0, left: 0, width: "1px", height: "1px", padding: 0, margin: "-1px", overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap", border: 0 },
           ":root:root, body.dark-theme.dark-theme": cssVars(t, shape),
           body: { backgroundColor: t.canvas, color: t.text },
           ":root :is(a, button, [tabindex]):focus-visible": { outline: `3px solid ${t.focus}`, outlineOffset: 3 },
@@ -503,7 +507,19 @@ const getBaseThemeOptions = (mode: PaletteMode, themeId: ThemeId, brand: string)
           "@media (min-width: 900px)": { ".MuiPaper-root:has(> #display-box-header), .MuiPaper-root:has(> #input-box-header)": { padding: 24 } },
           "body.dark-theme #banner": { backgroundColor: t.surface, borderBottom: `1px solid ${t.border}` },
           ".google-visualization-tooltip, .google-visualization-tooltip *": { pointerEvents: "none" },
-          ".rowActions .MuiIconButton-root": { opacity: 0.45, transition: "opacity 0.12s" },
+          "@media (hover: hover) and (pointer: fine)": { ".rowActions .MuiIconButton-root": { opacity: 0.72, transition: "opacity 0.12s" } },
+          "@media (any-pointer: coarse)": { ".rowActions": { opacity: 1 } },
+          ".rbc-calendar .rbc-off-range": { color: t.muted },
+          ".rbc-calendar .rbc-off-range-bg": { backgroundColor: t.hover },
+          ".rbc-calendar .rbc-today": { backgroundColor: t.selected },
+          ".rbc-calendar .rbc-toolbar": { gap: 6 },
+          ".rbc-calendar .rbc-toolbar .rbc-btn-group": { display: "flex", flexWrap: "wrap", justifyContent: "center" },
+          // Lexical adds empty menu portals to the document before there are any suggestions.
+          'body > [role="listbox"][aria-label="Typeahead menu"]:empty': { visibility: "hidden" },
+          ".editor-container .editor-placeholder": { color: t.muted },
+          ".editor-container .editor-input": { caretColor: "currentColor" },
+          ".editor-container .toolbar": { flexWrap: "wrap", height: "auto" },
+          ".editor-container .toolbar .toolbar-item .text": { color: "#646464" },
           "tr:hover .rowActions .MuiIconButton-root, .rowActions .MuiIconButton-root:focus-visible": { opacity: 1 },
           "@media (prefers-reduced-motion: reduce)": { ".rowActions .MuiIconButton-root, .MuiButton-root, .MuiTableRow-root": { transition: "none" } },
           ...(classic ? classicCss(cardShadow) : {})
@@ -512,7 +528,7 @@ const getBaseThemeOptions = (mode: PaletteMode, themeId: ThemeId, brand: string)
       MuiButton: {
         defaultProps: { disableElevation: true },
         styleOverrides: {
-          root: { borderRadius: 6, minHeight: 44, padding: "9px 16px", transition: "background-color 140ms, border-color 140ms" },
+          root: { borderRadius: 6, minHeight: 44, padding: "9px 16px", transition: "background-color 140ms, border-color 140ms, color 140ms" },
           sizeSmall: { minHeight: 32, padding: "4px 10px" },
           sizeLarge: { minHeight: 48, padding: "11px 20px", fontSize: "1rem" },
           contained: { "&.Mui-disabled": { backgroundColor: t.disabledBg, color: t.disabledText } },
@@ -558,8 +574,26 @@ const getBaseThemeOptions = (mode: PaletteMode, themeId: ThemeId, brand: string)
       },
       MuiAccordion: { styleOverrides: { root: { "&.MuiPaper-rounded": { borderRadius: 6 }, "&::before": { display: "none" } } } },
       MuiAutocomplete: { styleOverrides: { paper: { boxShadow: popoverShadow, border: `1px solid ${t.border}` } } },
-      MuiDialog: { styleOverrides: { paper: { borderRadius: 10 } } },
-      MuiDialogTitle: { styleOverrides: { root: { fontSize: "1.375rem", lineHeight: "29px", fontWeight: 650 } } },
+      MuiAvatar: { styleOverrides: { colorDefault: { color: t.onSelected, backgroundColor: t.selected } } },
+      MuiToggleButton: { styleOverrides: { root: { color: t.muted } } },
+      MuiTooltip: { defaultProps: { slotProps: { popper: { container: tooltipContainer } } } },
+      MuiDialog: {
+        styleOverrides: {
+          paper: {
+            borderRadius: 10,
+            "@media (max-width:599px)": {
+              "&:not(.MuiDialog-paperFullScreen)": { margin: 12, maxWidth: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" },
+              "&.MuiDialog-paperFullWidth:not(.MuiDialog-paperFullScreen)": { width: "calc(100% - 24px)" }
+            }
+          }
+        }
+      },
+      MuiDialogContent: { styleOverrides: { root: { "@media (max-width:599px)": { paddingInline: 16 } } } },
+      MuiDialogActions: {
+        defaultProps: { disableSpacing: true },
+        styleOverrides: { root: { gap: 8, flexWrap: "wrap", padding: "12px 24px 16px", "@media (max-width:599px)": { paddingInline: 16 } } }
+      },
+      MuiDialogTitle: { styleOverrides: { root: { fontSize: "1.375rem", lineHeight: "29px", fontWeight: 650, overflowWrap: "anywhere", "@media (max-width:599px)": { paddingInline: 16 } } } },
       MuiSwitch: { styleOverrides: { track: { backgroundColor: t.muted, opacity: 1 } } },
       MuiChip: {
         styleOverrides: {
@@ -585,6 +619,21 @@ const getBaseThemeOptions = (mode: PaletteMode, themeId: ThemeId, brand: string)
             borderRadius: 6,
             "&.Mui-selected, &.Mui-selected:hover": { backgroundColor: t.selected, color: t.onSelected },
             "&.Mui-selected .MuiListItemIcon-root": { color: t.onSelected }
+          }
+        }
+      },
+      MuiTablePagination: {
+        styleOverrides: {
+          toolbar: {
+            "@media (max-width:599px)": {
+              flexWrap: "wrap",
+              justifyContent: "flex-end",
+              paddingBlock: 8,
+              gap: 8,
+              "& .MuiTablePagination-spacer": { display: "none" },
+              "& .MuiTablePagination-input, & .MuiTablePagination-actions": { margin: 0 },
+              "& .MuiTablePagination-displayedRows, & .MuiTablePagination-selectLabel": { margin: 0 }
+            }
           }
         }
       },

@@ -171,7 +171,7 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
       <Stack spacing={2}>
         <FormControl fullWidth>
           <InputLabel>{Locale.label("plans.applyYearPlan.yearPlan") || "Year plan"}</InputLabel>
-          <Select
+          <Select inputProps={{ "aria-label": Locale.label("plans.applyYearPlan.yearPlan") || "Year plan" }}
             label={Locale.label("plans.applyYearPlan.yearPlan") || "Year plan"}
             value={planId}
             onChange={(e) => setPlanId(e.target.value)}
@@ -187,7 +187,7 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
         {calendarMode && (
           <FormControl fullWidth>
             <InputLabel>{Locale.label("plans.applyYearPlan.targetYear") || "Target year"}</InputLabel>
-            <Select
+            <Select inputProps={{ "aria-label": Locale.label("plans.applyYearPlan.targetYear") || "Target year" }}
               label={Locale.label("plans.applyYearPlan.targetYear") || "Target year"}
               value={targetYear}
               onChange={(e) => setTargetYear(Number(e.target.value))}
@@ -222,7 +222,7 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
         {!calendarMode && (
           <FormControl fullWidth>
             <InputLabel>{Locale.label("plans.applyYearPlan.weekCount") || "How many weeks"}</InputLabel>
-            <Select
+            <Select inputProps={{ "aria-label": Locale.label("plans.applyYearPlan.weekCount") || "How many weeks" }}
               label={Locale.label("plans.applyYearPlan.weekCount") || "How many weeks"}
               value={weekCount}
               onChange={(e) => setWeekCount(Number(e.target.value))}
@@ -240,7 +240,7 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
         {previousPlan && (
           <FormControl fullWidth>
             <InputLabel>{Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}</InputLabel>
-            <Select
+            <Select inputProps={{ "aria-label": Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan" }}
               label={Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}
               value={copyMode}
               onChange={(e) => setCopyMode(e.target.value)}
@@ -263,7 +263,7 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
               <Table size="small" data-testid="apply-year-plan-preview">
                 <TableHead>
                   <TableRow>
-                    <TableCell padding="checkbox" />
+                    <TableCell padding="checkbox"><span className="sr-only">{Locale.label("common.select")}</span></TableCell>
                     <TableCell>{Locale.label("plans.applyYearPlan.week") || "Week"}</TableCell>
                     <TableCell>{Locale.label("plans.bulkLessonSchedule.date") || "Date"}</TableCell>
                     <TableCell>{Locale.label("plans.bulkLessonSchedule.lesson") || "Lesson"}</TableCell>

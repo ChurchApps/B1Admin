@@ -1,4 +1,5 @@
-import { Chart, type GoogleChartWrapper } from "react-google-charts";
+import type { GoogleChartWrapper } from "react-google-charts";
+import { ResponsiveChart } from "../../../components/ui/ResponsiveChart";
 import { Card, CardContent, Typography, useTheme } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import { CHART_PALETTE, getChartTheme, getSelectableChart } from "./chartTheme";
@@ -51,8 +52,8 @@ export const DonutChart = ({ title, data, onSelect }: Props) => {
         <Typography variant="h3" component="h2" sx={{ mb: 2 }}>{title}</Typography>
         {total > 0 ? (
           <>
-            <Chart chartType="PieChart" data={chartData} width="100%" height="320px" options={options} chartEvents={chartEvents} />
-            <Typography variant="subtitle1" align="center">{Locale.label("people.demographics.total")}: {total.toLocaleString()}</Typography>
+            <ResponsiveChart chartType="PieChart" data={chartData} height="320px" options={options} chartEvents={chartEvents} />
+            <Typography variant="subtitle1" component="p" align="center">{Locale.label("people.demographics.total")}: {total.toLocaleString()}</Typography>
           </>
         ) : (
           <Typography color="text.secondary">{Locale.label("people.demographics.noData")}</Typography>

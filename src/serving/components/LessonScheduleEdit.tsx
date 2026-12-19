@@ -180,7 +180,7 @@ export const LessonScheduleEdit: React.FC<Props> = (props) => {
         {previousPlan && (
           <FormControl fullWidth sx={{ mt: 2 }}>
             <InputLabel>{Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}</InputLabel>
-            <Select
+            <Select inputProps={{ "aria-label": Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan" }}
               label={Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}
               value={copyMode}
               onChange={(e) => setCopyMode(e.target.value)}

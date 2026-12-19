@@ -1,7 +1,8 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import { ErrorMessages, Locale, DateHelper, UserHelper } from "@churchapps/apphelper";
 import { ApiHelper } from "@churchapps/apphelper";
 import type { PlaylistInterface } from "@churchapps/helpers";
-import { Box, Checkbox, FormControl, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
+import { Box, Checkbox, FormControl, InputLabel, MenuItem, Select, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from "@mui/material";
 import React from "react";
 import { FormCard } from "../../components/ui";
 import type { PodcastSermon } from "./SermonEdit";
@@ -139,7 +140,7 @@ export const PodcastImport = (props: Props) => {
           {playlists.map((playlist) => (<MenuItem key={playlist.id} value={playlist.id}>{playlist.title}</MenuItem>))}
         </Select>
       </FormControl>
-      <Table size="small">
+      <ScrollableTable label={Locale.label("sermons.bulkImport.title")} size="small">
         <TableHead>
           <TableRow>
             <TableCell>{Locale.label("sermons.bulkImport.import")}</TableCell>
@@ -148,7 +149,7 @@ export const PodcastImport = (props: Props) => {
           </TableRow>
         </TableHead>
         <TableBody>{getRows()}</TableBody>
-      </Table>
+      </ScrollableTable>
     </FormCard>
   </>);
 };

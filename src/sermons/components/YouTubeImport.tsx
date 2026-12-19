@@ -1,7 +1,8 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import { ErrorMessages, Locale } from "@churchapps/apphelper";
 import { ApiHelper } from "@churchapps/apphelper";
 import type { PlaylistInterface, SermonInterface } from "@churchapps/helpers";
-import { Checkbox, FormControl, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow, TextField } from "@mui/material";
+import { Checkbox, FormControl, InputLabel, MenuItem, Select, TableBody, TableCell, TableHead, TableRow, TextField } from "@mui/material";
 import React from "react";
 import { FormCard } from "../../components/ui";
 
@@ -44,7 +45,7 @@ export const YouTubeImport = (props: Props) => {
   };
 
   const getTable = () => (
-    <Table size="small">
+    <ScrollableTable label={Locale.label("sermons.bulkImport.title")} size="small">
       <TableHead>
         <TableRow>
           <TableCell>{Locale.label("sermons.bulkImport.import")}</TableCell>
@@ -52,7 +53,7 @@ export const YouTubeImport = (props: Props) => {
         </TableRow>
       </TableHead>
       <TableBody>{getRows()}</TableBody>
-    </Table>
+    </ScrollableTable>
   );
 
 

@@ -5,7 +5,7 @@ import { ArrowBack as BackIcon } from "@mui/icons-material";
 import { type SearchCondition } from "@churchapps/helpers";
 import { GlobalStyles, Grid } from "@mui/material";
 import { Loading, Locale } from "@churchapps/apphelper";
-import { HeaderTextButton, PageContainer, PageHeader } from "../../components/ui";
+import { ErrorState, HeaderTextButton, PageContainer, PageHeader } from "../../components/ui";
 import { AgeChart } from "./components/AgeChart";
 import { DonutChart } from "./components/DonutChart";
 
@@ -64,7 +64,7 @@ export const DemographicsPage = memo(() => {
       </PageHeader>
 
       <PageContainer>
-        {query.isLoading ? (
+        {query.isLoadingError ? <ErrorState onRetry={() => query.refetch()} /> : query.isLoading ? (
           <Loading />
         ) : data ? (
           <Grid container spacing={3}>

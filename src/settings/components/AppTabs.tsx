@@ -7,7 +7,6 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
-  ListItemSecondaryAction,
   Divider,
   Icon
 } from "@mui/material";
@@ -65,15 +64,15 @@ export function AppTabs({ onSelected = () => {}, refreshKey = 0 }: Props) {
 
   const renderTabItem = ({ tab, index, siblings, nested }: typeof rows[number], rowIndex: number) => (
     <React.Fragment key={tab.id || rowIndex}>
-      <ListItem sx={{ py: 2, pl: nested ? 6 : 2 }} data-nested={nested ? "true" : "false"}>
+      <ListItem sx={{ py: 2, px: { xs: 0, md: 2 }, pl: nested ? { xs: 2, md: 6 } : undefined, flexWrap: "wrap" }} data-nested={nested ? "true" : "false"}>
         {nested && <ChildIcon sx={{ fontSize: 18, color: "text.secondary", mr: 1 }} />}
-        <ListItemIcon sx={{ mr: 2 }}>
+        <ListItemIcon sx={{ minWidth: 0, mr: 2 }}>
           {(tab as AppTabInterface)?.photo ? (
             <Box
               sx={{
                 borderRadius: "var(--b1-radius-control)",
                 overflow: "hidden",
-                width: 71,
+                width: { xs: 40, sm: 71 },
                 height: 40,
                 display: "flex",
                 alignItems: "center",
@@ -91,7 +90,7 @@ export function AppTabs({ onSelected = () => {}, refreshKey = 0 }: Props) {
               sx={{
                 backgroundColor: "action.hover",
                 borderRadius: "var(--b1-radius-control)",
-                width: 71,
+                width: { xs: 40, sm: 71 },
                 height: 40,
                 display: "flex",
                 alignItems: "center",
@@ -103,9 +102,9 @@ export function AppTabs({ onSelected = () => {}, refreshKey = 0 }: Props) {
             </Box>
           )}
         </ListItemIcon>
-        <ListItemText
+        <ListItemText sx={{ flex: "1 1 170px", overflowWrap: "anywhere" }}
           primary={
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction={{ xs: "column", md: "row" }} spacing={1} alignItems={{ xs: "flex-start", md: "center" }} useFlexGap flexWrap="wrap" sx={{ "& > span": { whiteSpace: "normal" } }}>
               <Typography variant="body1" component="h3" sx={{ fontWeight: 600 }}>
                 {tab.text || Locale.label("settings.appTabs.untitled")}
               </Typography>
@@ -122,15 +121,15 @@ export function AppTabs({ onSelected = () => {}, refreshKey = 0 }: Props) {
             secondary: { component: "div" }
           }}
         />
-        <ListItemSecondaryAction>
+        <Box sx={{ ml: "auto", display: "flex", justifyContent: "flex-end", flexBasis: { xs: "100%", sm: "auto" } }}>
           <Stack direction="row" spacing={0.5}>
             <AppIconButton label={Locale.label("settings.appTabs.moveUp")} icon={<ArrowUpIcon />} onClick={() => moveUp(index, siblings)} disabled={index === 0} />
             <AppIconButton label={Locale.label("settings.appTabs.moveDown")} icon={<ArrowDownIcon />} onClick={() => moveDown(index, siblings)} disabled={index === siblings.length - 1} />
             <AppIconButton label={Locale.label("common.edit")} icon={<EditIcon />} tone="card" onClick={() => handleEdit(tab)} />
           </Stack>
-        </ListItemSecondaryAction>
+        </Box>
       </ListItem>
-      {rowIndex < rows.length - 1 && <Divider />}
+      {rowIndex < rows.length - 1 && <Divider component="li" aria-hidden="true" />}
     </React.Fragment>
   );
 

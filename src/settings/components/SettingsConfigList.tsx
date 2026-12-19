@@ -30,7 +30,7 @@ export const SettingsConfigList: React.FC<Props> = ({ sections, selected, onSele
     <Box sx={{ px: 1.5, pb: 1 }}>
       <Typography sx={labelSx}>{headerLabel || Locale.label("settings.landing.configuration")}</Typography>
     </Box>
-    <List disablePadding>
+    <List component="div" disablePadding>
       {sections.map((s) => {
         const isSelected = s.key === selected;
         return (

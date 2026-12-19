@@ -1,4 +1,5 @@
 import React from "react";
+import { Locale } from "@churchapps/apphelper";
 import { Box } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import { Header } from "./Header";
@@ -18,9 +19,16 @@ export const Wrapper: React.FC<Props> = (props) => {
 
   return (
     <>
-      {showHeader && <Header />}
+      {showHeader && (
+        <>
+          <Box component="a" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById("main-content")?.focus(); }} sx={{ position: "fixed", zIndex: "tooltip", top: 8, left: 8, bgcolor: "background.paper", color: "text.primary", p: 1.5, borderRadius: 1, transform: "translateY(-150%)", "&:focus": { transform: "none" } }}>
+            {Locale.label("common.skipToContent")}
+          </Box>
+          <Header />
+        </>
+      )}
 
-      <Box sx={{ width: "100%" }}>
+      <Box component="main" id="main-content" tabIndex={-1} sx={{ width: "100%" }}>
         {showHeader && <div id="appBarSpacer"></div>}
         {props.children}
       </Box>

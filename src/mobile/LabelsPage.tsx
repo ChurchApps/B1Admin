@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ApiHelper, Loading, Locale } from "@churchapps/apphelper";
 import { Permissions } from "@churchapps/helpers";
-import { Menu, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
-import { Add as AddIcon } from "@mui/icons-material";
-import { HeaderPrimaryButton, StatusBadge, Surface, TextAction, VerbRow } from "../components/ui";
+import { Menu, MenuItem, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
+import { LabelOutlined, Add as AddIcon } from "@mui/icons-material";
+import { EmptyState, ErrorState, stackedListSx, HeaderPrimaryButton, StatusBadge, Surface, TextAction, VerbRow } from "../components/ui";
 import { useConfirmDelete, useRequirePermission } from "../hooks";
 import { LabelEditor, newBlockId, type LabelTemplateInterface } from "./components/LabelEditor";
 import { MobileChrome } from "./components/MobileChrome";
@@ -40,7 +40,7 @@ export const LabelsPage = () => {
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
-  const templatesQuery = useQuery<LabelTemplateInterface[]>({ queryKey: ["/labeltemplates", "AttendanceApi"], placeholderData: [] });
+  const templatesQuery = useQuery<LabelTemplateInterface[]>({ queryKey: ["/labeltemplates", "AttendanceApi"] });
   const templates = templatesQuery.data || [];
 
   const handleUpdated = () => {
@@ -78,47 +78,45 @@ export const LabelsPage = () => {
         </Menu>
         {editing
           ? <LabelEditor template={editing} updatedCallback={handleUpdated} />
-          : templatesQuery.isLoading
-            ? <Loading />
-            : templates.length === 0
-              ? (
-                <Stack spacing={0.5}>
-                  <Typography color="text.secondary">{Locale.label("attendance.labels.noTemplates")}</Typography>
-                  <Typography variant="body2" color="text.secondary">{Locale.label("attendance.labels.noTemplatesDesc")}</Typography>
-                </Stack>
-              )
-              : (
-                <Surface disablePadding sx={{ overflowX: "auto" }}>
-                  <Table data-testid="labels-table">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>{Locale.label("attendance.labels.name")}</TableCell>
-                        <TableCell>{Locale.label("attendance.labels.type")}</TableCell>
-                        <TableCell>{Locale.label("attendance.labels.size")}</TableCell>
-                        <TableCell align="right" />
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {templates.map((t) => (
-                        <TableRow key={t.id} hover data-testid={`label-row-${t.id}`}>
-                          <TableCell>{t.name}</TableCell>
-                          <TableCell>{Locale.label(t.labelType === "pickup" ? "attendance.labels.pickup" : "attendance.labels.nametag")}</TableCell>
-                          <TableCell>{`${Number(t.width)}" × ${Number(t.height)}"`}</TableCell>
-                          <TableCell align="right">
-                            <VerbRow sx={{ justifyContent: "flex-end", flexWrap: "nowrap" }}>
-                              {t.isDefault
-                                ? <StatusBadge tone="info">{Locale.label("attendance.labels.default")}</StatusBadge>
-                                : <TextAction small onClick={() => handleSetDefault(t)} aria-label={Locale.label("attendance.labels.setDefault")} data-testid={`default-label-${t.id}`}>{Locale.label("attendance.labels.setDefault")}</TextAction>}
-                              <TextAction small onClick={() => setEditing(t)} aria-label={Locale.label("common.edit")} data-testid={`edit-label-${t.id}`}>{Locale.label("common.edit")}</TextAction>
-                              <TextAction small onClick={() => handleDelete(t)} aria-label={Locale.label("common.delete")} data-testid={`delete-label-${t.id}`}>{Locale.label("common.delete")}</TextAction>
-                            </VerbRow>
-                          </TableCell>
+          : templatesQuery.isLoadingError ? <ErrorState onRetry={() => templatesQuery.refetch()} />
+            : templatesQuery.isLoading
+              ? <Loading />
+              : templates.length === 0
+                ? (
+                  <EmptyState icon={<LabelOutlined />} title={Locale.label("attendance.labels.noTemplates")} description={Locale.label("attendance.labels.noTemplatesDesc")} />
+                )
+                : (
+                  <Surface disablePadding sx={{ overflowX: "auto", px: { xs: 2, sm: 0 } }}>
+                    <Table sx={stackedListSx} data-testid="labels-table">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>{Locale.label("attendance.labels.name")}</TableCell>
+                          <TableCell>{Locale.label("attendance.labels.type")}</TableCell>
+                          <TableCell>{Locale.label("attendance.labels.size")}</TableCell>
+                          <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </Surface>
-              )}
+                      </TableHead>
+                      <TableBody>
+                        {templates.map((t) => (
+                          <TableRow key={t.id} hover data-testid={`label-row-${t.id}`}>
+                            <TableCell>{t.name}</TableCell>
+                            <TableCell>{Locale.label(t.labelType === "pickup" ? "attendance.labels.pickup" : "attendance.labels.nametag")}</TableCell>
+                            <TableCell>{`${Number(t.width)}" × ${Number(t.height)}"`}</TableCell>
+                            <TableCell align="right">
+                              <VerbRow sx={{ justifyContent: "flex-end", flexWrap: "nowrap" }}>
+                                {t.isDefault
+                                  ? <StatusBadge tone="info">{Locale.label("attendance.labels.default")}</StatusBadge>
+                                  : <TextAction small onClick={() => handleSetDefault(t)} aria-label={Locale.label("attendance.labels.setDefault")} data-testid={`default-label-${t.id}`}>{Locale.label("attendance.labels.setDefault")}</TextAction>}
+                                <TextAction small onClick={() => setEditing(t)} aria-label={Locale.label("common.edit")} data-testid={`edit-label-${t.id}`}>{Locale.label("common.edit")}</TextAction>
+                                <TextAction small onClick={() => handleDelete(t)} aria-label={Locale.label("common.delete")} data-testid={`delete-label-${t.id}`}>{Locale.label("common.delete")}</TextAction>
+                              </VerbRow>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </Surface>
+                )}
       </MobileChrome>
     </>
   );
