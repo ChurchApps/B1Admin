@@ -4,6 +4,7 @@ import { Box, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import type { AttendanceInterface, GroupInterface, GroupServiceTimeInterface } from "@churchapps/helpers";
 import { Locale, UserHelper, Permissions } from "@churchapps/apphelper";
+import { LiveCheckin } from "./components/LiveCheckin";
 import { Engagement } from "./components/Engagement";
 import { AttendanceSetup } from "./components/AttendanceSetup";
 import { HeadcountEntry } from "./components/HeadcountEntry";
@@ -27,7 +28,8 @@ export const AttendancePage = () => {
   const canYears = UserHelper.checkAccess(Permissions.attendanceApi.attendance.view);
   // Every save on Setup needs Edit Services, so viewing attendance alone does not open it.
   const canSetup = UserHelper.checkAccess(Permissions.attendanceApi.services.edit);
-  const allowed: Record<string, boolean> = { setup: canSetup, kiosk: canKiosk, headcount: canHeadcount, years: canYears };
+  const canLive = (canYears || canHeadcount) && UserHelper.checkAccess(Permissions.membershipApi.people.view);
+  const allowed: Record<string, boolean> = { live: canLive, setup: canSetup, kiosk: canKiosk, headcount: canHeadcount, years: canYears };
   const view = (allowed[requestedView] ? requestedView : "") as AttendanceView;
   const canEngage = canYears && UserHelper.checkAccess(Permissions.membershipApi.people.view);
   const requestedKind = searchParams.get("kind") || "";
@@ -67,6 +69,8 @@ export const AttendancePage = () => {
 
   const slice = () => {
     switch (view) {
+      case "live":
+        return <>{back}<LiveCheckin canEdit={canHeadcount} /></>;
       case "setup":
         return (
           <>
@@ -127,7 +131,7 @@ export const AttendancePage = () => {
       <RecordLayout
         spacing={view ? 3 : 5}
         data-testid="attendance-record"
-        identity={<AttendanceIdentity view={view} onView={setView} canSetup={allowed.setup} canKiosk={canKiosk} canHeadcount={canHeadcount} canYears={canYears} />}>
+        identity={<AttendanceIdentity canLive={canLive} view={view} onView={setView} canSetup={allowed.setup} canKiosk={canKiosk} canHeadcount={canHeadcount} canYears={canYears} />}>
         {slice()}
       </RecordLayout>
     </PageContainer>

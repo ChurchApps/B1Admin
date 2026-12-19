@@ -148,9 +148,10 @@ export const useThisWeekAttendance = () => {
   };
 };
 
-export type AttendanceView = "" | "setup" | "kiosk" | "headcount" | "years";
+export type AttendanceView = "" | "live" | "setup" | "kiosk" | "headcount" | "years";
 
 interface IdentityProps {
+  canLive: boolean;
   view: AttendanceView;
   onView: (view: AttendanceView) => void;
   canSetup: boolean;
@@ -195,7 +196,8 @@ export const AttendanceIdentity = (props: IdentityProps) => {
       )}
       <RecordActions
         buttons={<>
-          {props.canHeadcount && <Button variant="contained" onClick={() => props.onView("headcount")} data-testid="attendance-tab-headcounts">{Locale.label("attendance.plate.enterHeadcount", "Enter headcount")}</Button>}
+          {props.canLive && <Button variant="contained" onClick={() => props.onView("live")} data-testid="attendance-live">Live Check-in</Button>}
+          {props.canHeadcount && <Button variant="outlined" onClick={() => props.onView("headcount")} data-testid="attendance-tab-headcounts">{Locale.label("attendance.plate.enterHeadcount", "Enter headcount")}</Button>}
           {props.canSetup && <Button variant="outlined" startIcon={<SetupIcon />} onClick={() => props.onView("setup")} data-testid="attendance-verb-setup">{Locale.label("attendance.tabs.setup")}</Button>}
         </>}>
         {props.canKiosk && <TextAction small onClick={() => props.onView("kiosk")} data-testid="attendance-verb-kiosk">{Locale.label("attendance.plate.kiosk", "Kiosk")}</TextAction>}
