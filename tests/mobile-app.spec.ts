@@ -816,33 +816,59 @@ test.describe("B1 Mobile page saves", () => {
       await expect(page.getByLabel("Show My Forms on Home")).toBeChecked();
     });
 
-    // ChurchAppsSupport#1470: the app Home can show the latest blog posts as a News strip, optionally from one category.
-    test("News on Home starts off and saves with one blog category as public settings", async ({ page }) => {
+    // ChurchAppsSupport#1470: the app Home can show the latest blog posts as a News strip, optionally from some categories.
+    // ChurchAppsSupport#1842: several categories can be ticked; one is saved as the plain name, more as a JSON list.
+    test("News on Home starts off and saves with one or several blog categories as public settings", async ({ page }) => {
+      const stamp = Date.now().toString(36);
+      const yesterday = new Date(Date.now() - 86400000).toISOString();
       const posts = await (await ctx.post(`${API}/content/posts`, {
         ...auth,
-        data: [{ title: "Zacchaeus Picnic Sign-ups", slug: `zacchaeus-picnic-${Date.now().toString(36)}`, category: "Announcements", content: "Bring a dish.", publishDate: new Date(Date.now() - 86400000).toISOString() }]
+        data: [
+          { title: "Zacchaeus Picnic Sign-ups", slug: `zacchaeus-picnic-${stamp}`, category: "Announcements", content: "Bring a dish.", publishDate: yesterday },
+          { title: "Zacchaeus Morning Psalm", slug: `zacchaeus-psalm-${stamp}`, category: "Devotionals", content: "Psalm 23.", publishDate: yesterday }
+        ]
       })).json();
       try {
         await page.goto("/mobile/b1-mobile");
         await expect(page.getByRole("heading", { name: "Home screen sections" })).toBeVisible({ timeout: 15000 });
         const news = page.getByLabel("Show News on Home");
         await expect(news).not.toBeChecked();
-        await expect(page.getByRole("combobox", { name: "Only this category" })).toHaveCount(0);
+        await expect(page.getByRole("combobox", { name: "Only these categories" })).toHaveCount(0);
         await news.check();
-        const category = page.getByRole("combobox", { name: "Only this category" });
+        const category = page.getByRole("combobox", { name: "Only these categories" });
         await expect(category).toHaveText("All posts");
         await category.click();
         await page.getByRole("option", { name: "Announcements", exact: true }).click();
+        await page.keyboard.press("Escape");
         await saveSettings(page);
 
-        const pub = await publicSettings();
+        let pub = await publicSettings();
         expect(pub.mobileHomeNews).toBe("true");
         expect(pub.mobileHomeNewsCategory).toBe("Announcements");
         await page.reload();
         await expect(page.getByLabel("Show News on Home")).toBeChecked({ timeout: 15000 });
-        await expect(page.getByRole("combobox", { name: "Only this category" })).toHaveText("Announcements");
+        await expect(page.getByRole("combobox", { name: "Only these categories" })).toHaveText("Announcements");
+
+        await page.getByRole("combobox", { name: "Only these categories" }).click();
+        await page.getByRole("option", { name: "Devotionals", exact: true }).click();
+        await expect(page.getByRole("option", { name: "Announcements", exact: true }).getByRole("checkbox")).toBeChecked();
+        await expect(page.getByRole("option", { name: "Devotionals", exact: true }).getByRole("checkbox")).toBeChecked();
+        await page.keyboard.press("Escape");
+        await saveSettings(page);
+
+        pub = await publicSettings();
+        expect(JSON.parse(pub.mobileHomeNewsCategory)).toEqual(["Announcements", "Devotionals"]);
+        await page.reload();
+        await expect(page.getByRole("combobox", { name: "Only these categories" })).toHaveText("Announcements, Devotionals", { timeout: 15000 });
+
+        await page.getByRole("combobox", { name: "Only these categories" }).click();
+        await page.getByRole("option", { name: "All posts", exact: true }).click();
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("combobox", { name: "Only these categories" })).toHaveText("All posts");
+        await saveSettings(page);
+        expect((await publicSettings()).mobileHomeNewsCategory).toBe("");
       } finally {
-        if (posts?.[0]?.id) await ctx.delete(`${API}/content/posts/${posts[0].id}`, auth);
+        for (const p of posts || []) if (p?.id) await ctx.delete(`${API}/content/posts/${p.id}`, auth);
       }
     });
 

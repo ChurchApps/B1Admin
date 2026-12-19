@@ -2007,7 +2007,7 @@
       "installHint": "Members open this link on their phone to get the app. Put the QR code in a bulletin or on a slide.",
       "installQrHint": "Scanning this opens the install page for the church's app.",
       "installTitle": "Install link",
-      "newsCategory": "Only this category",
+      "newsCategories": "Only these categories",
       "newsCategoryAll": "All posts",
       "requestEventHelp": "Shown at the top of the Request an Event page in the app, in place of \"Staff will approve each room and item.\" Use it for booking guidelines, notice periods, or terms. Leave blank to keep the default.",
       "requestEventPlaceholder": "Staff will approve each room and item.",
