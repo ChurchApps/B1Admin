@@ -1,6 +1,6 @@
 import * as React from "react";
-import { ApiHelper, UserHelper, Locale } from "@churchapps/apphelper";
-import { Alert, Box, Button, Grid, Icon } from "@mui/material";
+import { ApiHelper, UserHelper, Permissions, Locale } from "@churchapps/apphelper";
+import { Alert, Box, Button, Checkbox, FormControlLabel, Grid, Icon } from "@mui/material";
 import { AuthShell } from "./components/AuthShell";
 
 // Scope strings come from Api shared/auth/Scopes.ts; labels use "_" because ":" is the i18n namespace separator.
@@ -22,6 +22,8 @@ export const OAuthPage: React.FC = () => {
   const [clientRedirectUris, setClientRedirectUris] = React.useState<string | string[]>("");
   const [selfRegistered, setSelfRegistered] = React.useState(false);
 
+  const [adminConsent, setAdminConsent] = React.useState("");
+  const [failed, setFailed] = React.useState(false);
   const search = new URLSearchParams(window.location.search);
   const clientId = search.get("client_id");
   const redirectUri = search.get("redirect_uri");
@@ -49,9 +51,15 @@ export const OAuthPage: React.FC = () => {
     return <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "100vh" }}><Alert severity="info">{Locale.label("app.oauth.loadingChurchData")}</Alert></Box>;
   }
 
+  const canDelegate = selfRegistered && !!codeChallenge && codeChallengeMethod === "S256"
+    && !!redirectUri && parseRedirectUris(clientRedirectUris).includes(redirectUri)
+    && UserHelper.checkAccess(Permissions.membershipApi.server.admin);
+  const consentKey = JSON.stringify([window.location.search, UserHelper.currentUserChurch.church.id]);
+  const delegateAdmin = canDelegate && adminConsent === consentKey;
+
   const handleAllow = async () => {
     try {
-      const response = await ApiHelper.post("/oauth/authorize", { client_id: clientId, redirect_uri: redirectUri, response_type: responseType, scope: scope, state: state, code_challenge: codeChallenge || undefined, code_challenge_method: codeChallengeMethod || undefined }, "MembershipApi");
+      const response = await ApiHelper.post("/oauth/authorize", { client_id: clientId, redirect_uri: redirectUri, response_type: responseType, scope: scope, delegate_admin: delegateAdmin, state: state, code_challenge: codeChallenge || undefined, code_challenge_method: codeChallengeMethod || undefined }, "MembershipApi");
 
       if (response?.code) {
         // Redirect back to the client with the authorization code
@@ -59,9 +67,9 @@ export const OAuthPage: React.FC = () => {
         redirectUrl.searchParams.append("code", response.code);
         if (state) redirectUrl.searchParams.append("state", state);
         window.location.href = redirectUrl.toString();
-      }
-    } catch (error) {
-      console.error("Authorization error:", error);
+      } else setFailed(true);
+    } catch {
+      setFailed(true);
     }
   };
 
@@ -93,6 +101,15 @@ export const OAuthPage: React.FC = () => {
             ))}
           </p>
         )}
+        {canDelegate && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            <FormControlLabel
+              control={<Checkbox checked={delegateAdmin} onChange={(_, value) => setAdminConsent(value ? consentKey : "")} />}
+              label={Locale.label("app.oauth.delegateAdmin")} />
+            <div>{Locale.label("app.oauth.delegateAdminWarning")}</div>
+          </Alert>
+        )}
+        {failed && <Alert severity="error">{Locale.label("app.oauth.authorizationFailed")}</Alert>}
         {selfRegistered && <Alert severity="warning" data-testid="oauth-self-registered" sx={{ mb: 2 }}>{Locale.label("app.oauth.selfRegisteredNote")}</Alert>}
       </Box>
       <Box sx={{ backgroundColor: "var(--b1-canvas)", p: 2 }}>

@@ -10,6 +10,9 @@
       "allow": "Allow",
       "allowAria": "Allow authorization",
       "authorizationRequired": "AUTHORIZATION REQUIRED",
+      "authorizationFailed": "Authorization failed. Restart the connection and try again.",
+      "delegateAdmin": "Grant full server admin access",
+      "delegateAdminWarning": "This overrides the permissions above. The app can use all your permissions in this church and perform server-wide actions, including changes affecting other churches. Only enable this for an app you trust.",
       "completingAuth": "Completing authentication...",
       "deny": "Deny",
       "denyAria": "Deny authorization",
@@ -20,7 +23,7 @@
       "promptAccess": "Would you like to access the following data from {churchName} in the above application?",
       "returnTo": "After you choose, you will be sent back to {host}.",
       "scopes": {
-        "all": "Everything your B1 account can access",
+        "all": "All your permissions in this church",
         "attendance_read": "View attendance",
         "attendance_write": "Record attendance and check-ins",
         "content_read": "View registrations",
