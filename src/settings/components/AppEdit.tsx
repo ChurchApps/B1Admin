@@ -25,6 +25,7 @@ interface Props {
 
 interface AppTabFormValues {
   text: string;
+  compactName: string;
   linkType: string;
   linkData: string;
   url: string;
@@ -45,16 +46,20 @@ export function AppEdit({ currentTab: currentTabFromProps, updatedFunction = () 
   const [showPhotoGallery, setShowPhotoGallery] = useState<boolean>(false);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
-  const { register, handleSubmit, reset, control, watch, setValue } = useForm<AppTabFormValues>({ defaultValues: { text: "", linkType: "", linkData: "", url: "", visibility: "everyone", parentId: "" } });
+  const { register, handleSubmit, reset, control, watch, setValue } = useForm<AppTabFormValues>({ defaultValues: { text: "", compactName: "", linkType: "", linkData: "", url: "", visibility: "everyone", parentId: "" } });
   const linkType = watch("linkType");
   const visibility = watch("visibility");
+  // Only built-in destinations and folders have unused linkData. Preserve page IDs and other payloads.
+  const compact = currentTabFromProps?.linkType !== "page" && currentTabFromProps?.linkType !== "url" && currentTabFromProps?.linkData?.startsWith("tab:");
+  const canLabel = linkType && !["url", "page", "votd", "separator"].includes(linkType) && !watch("linkData");
 
   useEffect(() => {
     if (currentTabFromProps) {
       reset({
         text: currentTabFromProps.text || "",
         linkType: currentTabFromProps.linkType || "",
-        linkData: currentTabFromProps.linkData || "",
+        compactName: compact ? currentTabFromProps.linkData.slice(4) : "",
+        linkData: compact ? "" : currentTabFromProps.linkData || "",
         url: currentTabFromProps.url || "",
         visibility: currentTabFromProps.visibility || "everyone",
         parentId: currentTabFromProps.parentId || ""
@@ -63,7 +68,7 @@ export function AppEdit({ currentTab: currentTabFromProps, updatedFunction = () 
       setPhoto(currentTabFromProps.photo || "");
       setGroupIdsJson(currentTabFromProps.groupIds || "");
     }
-  }, [currentTabFromProps, reset]);
+  }, [currentTabFromProps, reset, compact]);
 
   useEffect(() => {
     ApiHelper.get("/groups", "MembershipApi").then((data: GroupInterface[]) => setGroups(data || []));
@@ -86,6 +91,7 @@ export function AppEdit({ currentTab: currentTabFromProps, updatedFunction = () 
     setIsSaving(true);
     try {
       const t: AppTabInterface = { ...currentTabFromProps, text: values.text, linkType: values.linkType, linkData: values.linkData, url: values.url, icon };
+      if (canLabel && values.compactName.trim()) t.linkData = "tab:" + values.compactName.trim();
       t.visibility = values.visibility;
       t.photo = photo;
       t.groupIds = values.visibility === "groups" ? (groupIdsJson || null) : null;
@@ -248,6 +254,23 @@ export function AppEdit({ currentTab: currentTabFromProps, updatedFunction = () 
               )}
 
               {getPage()}
+
+              {canLabel && (isFolder || !watch("parentId")) && (
+                <TextField
+                  fullWidth
+                  label={Locale.label("settings.appEdit.compactName")}
+                  {...register("compactName")}
+                  slotProps={{ htmlInput: { maxLength: 24 } }}
+                  helperText={(
+                    <>
+                      {Locale.label("settings.appEdit.compactHelp")}
+                      <Box component="span" sx={{ display: "block", mt: 1, width: 62, textAlign: "center", fontSize: 13, fontWeight: 600, color: "text.primary", bgcolor: "action.hover", borderRadius: 1, py: 0.5, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>
+                        {watch("compactName")?.trim() || watch("text")}
+                      </Box>
+                    </>
+                  )}
+                />
+              )}
 
               {!isFolder && folders.length > 0 && (
                 <Controller

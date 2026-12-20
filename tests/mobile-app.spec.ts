@@ -106,6 +106,19 @@ test.describe("Mobile App Settings page", () => {
     await page.keyboard.press("Escape");
   });
 
+  test("short navigation labels apply to built-in tabs without replacing full names or URLs", async ({ page }) => {
+    await openMobileSettings(page);
+    await openAddTabDrawer(page);
+    const label = page.locator('input[name="compactName"]');
+    await expect(label).toHaveCount(0);
+    await selectMuiByLabel(page, "Tab Type", "Bible");
+    await page.locator('input[name="text"]').fill("Daily Scripture Reading");
+    await label.fill("Bible");
+    await expect(page.locator('input[name="text"]')).toHaveValue("Daily Scripture Reading");
+    await selectMuiByLabel(page, "Tab Type", "External URL");
+    await expect(label).toHaveCount(0);
+  });
+
   test("switching Tab Type to External URL surfaces the URL field", async ({ page }) => {
     await openMobileSettings(page);
     await openAddTabDrawer(page);
