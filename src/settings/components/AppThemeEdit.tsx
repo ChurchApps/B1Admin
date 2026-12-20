@@ -1,6 +1,6 @@
 import React from "react";
 import { getContrastRatio } from "@mui/material/styles";
-import { TextField, Grid, Typography, Box, Stack, Button, Snackbar, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
+import { Icon, TextField, Grid, Typography, Box, Stack, Button, Snackbar, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import { ExpandMore } from "@mui/icons-material";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { FormCard } from "../../components/ui";
@@ -133,6 +133,7 @@ export const AppThemeEdit: React.FC = () => {
     const colors = themeConfig[mode];
     const lowContrast = [
       [colors.primaryContrast, colors.primary, Locale.label("settings.appThemeEdit.primaryContrast")],
+      [colors.textColor, colors.background, Locale.label("settings.appThemeEdit.background")],
       [colors.textColor, colors.surface, Locale.label("settings.appThemeEdit.textColor")],
       [colors.secondary, colors.surface, Locale.label("settings.appThemeEdit.secondary")]
     ].filter(([text, bg]) => /^#[0-9a-f]{6}$/i.test(text) && /^#[0-9a-f]{6}$/i.test(bg) && getContrastRatio(text, bg) < 4.5);
@@ -143,7 +144,7 @@ export const AppThemeEdit: React.FC = () => {
             {Locale.label("settings.appThemeEdit.lowContrast").replace("{fields}", lowContrast.map(([, , label]) => label).join(", "))}
           </Typography>
         )}
-        <Box sx={{ backgroundColor: colors.primary, color: colors.primaryContrast, p: 1.5, fontSize: "0.875rem", fontWeight: 500 }}>
+        <Box sx={{ backgroundColor: colors.background, color: colors.textColor, p: 1.5, fontSize: "0.875rem", fontWeight: 500 }}>
           {Locale.label("settings.appThemeEdit.headerPreview")}
         </Box>
         <Box sx={{ backgroundColor: colors.background, p: 2 }}>
@@ -151,8 +152,17 @@ export const AppThemeEdit: React.FC = () => {
             <Typography variant="body2" sx={{ color: colors.textColor, fontWeight: 500 }}>{Locale.label("settings.appThemeEdit.cardContent")}</Typography>
             <Typography variant="caption" sx={{ color: colors.secondary }}>{Locale.label("settings.appThemeEdit.secondaryText")}</Typography>
           </Box>
-          <Box sx={{ backgroundColor: colors.primary, color: colors.primaryContrast, borderRadius: 1, p: 1, textAlign: "center", fontSize: "0.75rem" }}>
-            {Locale.label("settings.appThemeEdit.button")}
+          <Stack direction="row" spacing={1} sx={{ textAlign: "center", fontSize: 14 }}>
+            <Box sx={{ flex: 1, backgroundColor: colors.primary, color: colors.primaryContrast, borderRadius: 1, p: 1 }}>
+              {Locale.label("settings.appThemeEdit.button")}
+            </Box>
+            <Box sx={{ flex: 1, backgroundColor: colors.surface, color: colors.textColor, opacity: 0.5, borderRadius: 1, p: 1 }}>
+              {Locale.label("settings.appThemeEdit.disabledAction")}
+            </Box>
+          </Stack>
+          <Box sx={{ mt: 2, bgcolor: colors.surface, color: colors.textColor, textAlign: "center", py: 1, fontSize: 13, fontWeight: 600 }}>
+            <Icon sx={{ display: "block", mx: "auto", mb: 0.5, width: 56, height: 30, lineHeight: "30px", borderRadius: 999, bgcolor: colors.primary, color: colors.primaryContrast }}>home</Icon>
+            {Locale.label("settings.appThemeEdit.selectedTab")}
           </Box>
         </Box>
       </Box>
