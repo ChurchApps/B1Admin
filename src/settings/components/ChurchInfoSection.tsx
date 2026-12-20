@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { type ChurchInterface } from "@churchapps/helpers";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { FormCard } from "../../components/ui";
-import { Grid, TextField, Typography, MenuItem } from "@mui/material";
+import { Alert, Grid, TextField, Typography, MenuItem } from "@mui/material";
 import { EditVerb, SettingsRow } from "./SettingsPage";
 import { SettingsPanel } from "./SettingsPanel";
 import { TIMEZONES } from "./CampusEdit";
@@ -32,7 +32,7 @@ export const ChurchInfoSection: React.FC<Props> = ({ church, onSaved }) => {
   const [editing, setEditing] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
 
-  const { register, handleSubmit, reset, watch, formState } = useForm<ChurchInfoFormValues>({ defaultValues: { ...church, churchName: church?.name || "" } });
+  const { register, handleSubmit, reset, watch, formState, setError } = useForm<ChurchInfoFormValues>({ defaultValues: { ...church, churchName: church?.name || "" } });
   const fe = formState.errors;
 
   React.useEffect(() => { reset({ ...church, churchName: church?.name || "" }); }, [church, reset]);
@@ -44,6 +44,12 @@ export const ChurchInfoSection: React.FC<Props> = ({ church, onSaved }) => {
     let resp;
     try {
       resp = await ApiHelper.post("/churches", [updated], "MembershipApi");
+    } catch (e) {
+      // The Api refuses an invalid or taken subdomain with its reason; show it instead of leaving the save unanswered.
+      const message = e instanceof Error ? e.message : String(e);
+      if (/subdomain/i.test(message)) setError("subDomain", { type: "server", message });
+      else setError("root.server", { type: "server", message });
+      return;
     } finally {
       setSaving(false);
     }
@@ -55,6 +61,7 @@ export const ChurchInfoSection: React.FC<Props> = ({ church, onSaved }) => {
   if (editing) {
     return (
       <FormCard title={Locale.label("settings.churchSettingsEdit.churchInfo")} icon="business" onSave={handleSubmit(onValid)} onCancel={() => { reset(); setEditing(false); }} isSubmitting={saving}>
+        {fe.root?.server && <Alert severity="error" data-testid="church-info-error">{fe.root.server.message}</Alert>}
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField fullWidth label={Locale.label("settings.churchSettingsEdit.churchName")} id="churchName" data-testid="church-name-input" error={!!fe.churchName} helperText={fe.churchName?.message} {...register("churchName", { required: Locale.label("settings.churchSettingsEdit.noNameMsg") })} />
