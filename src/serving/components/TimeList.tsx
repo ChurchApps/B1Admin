@@ -61,9 +61,7 @@ export const TimeList = (props: Props) => {
     props.times.forEach((t, i) => {
       const teamList = t.teams?.split(",") || [];
       const startTime = new Date(t.startTime || new Date());
-      //startTime.setMinutes(startTime.getMinutes() - startTime.getTimezoneOffset());
       const endTime = new Date(t.endTime || new Date());
-      //endTime.setMinutes(endTime.getMinutes() - endTime.getTimezoneOffset());
       const typeIcon = t.serviceTimeType === "rehearsal" ? "music_note" : t.serviceTimeType === "other" ? "event_note" : "schedule";
       const typeLabel = t.serviceTimeType === "rehearsal"
         ? Locale.label("plans.timeEdit.typeRehearsal")

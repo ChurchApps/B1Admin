@@ -116,9 +116,6 @@ export const Keys = memo((props: Props) => {
     loadArrangementFiles();
   }, [loadArrangementFiles]);
 
-  //<DisplayBox headerText="Keys" headerIcon="music_note">
-  //<PraiseChartsProducts praiseChartsId={songDetail?.praiseChartsId} />
-
   const download = useCallback(async (product: PraiseChartsArrangementProduct) => {
     if (!product?.download) return;
     const queryPart = product.download.split("?")[1];

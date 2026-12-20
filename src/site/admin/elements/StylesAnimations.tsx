@@ -15,17 +15,7 @@ interface Props {
 }
 
 export const StylesAnimations: React.FC<Props> = (props) => {
-  //const [showStyles, setShowStyles] = React.useState(props.styles && Object.keys(props.styles).length > 0);
-  //const [showAnimations, setShowAnimations] = React.useState(props.animations && Object.keys(props.animations).length > 0);
   const [expanded, setExpanded] = React.useState<string | false>("");
-  /*
-
-    <div style={{marginTop:10}}>
-      <a href="about:blank" onClick={(e) => {e.preventDefault(); setShowStyles(!showStyles)}}>{showStyles ? "Hide" : "Show"} Styles</a>
-    &nbsp; | &nbsp;
-      <a href="about:blank" onClick={(e) => {e.preventDefault(); setShowAnimations(!showAnimations)}}>{showAnimations ? "Hide" : "Show"} Animation</a>
-    </div>
-*/
   return <>
     <Box sx={{ backgroundColor: "background.subtle", padding: "10px", marginBottom: "10px" }}>
       <Box sx={{ paddingLeft: "8px", paddingBottom: "6px" }}>

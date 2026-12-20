@@ -75,9 +75,6 @@ export const Arrangement = memo((props: Props) => {
     loadData();
   }, [loadData]);
 
-  //<DisplayBox headerText="Keys" headerIcon="music_note">
-  //<PraiseChartsProducts praiseChartsId={songDetail?.praiseChartsId} />
-
   const importLyrics = useCallback(async () => {
     if (!songDetail?.praiseChartsId) return;
 
