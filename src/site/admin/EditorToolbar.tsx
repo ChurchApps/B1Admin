@@ -129,10 +129,27 @@ export function EditorToolbar(props: EditorToolbarProps) {
         gap: 2,
         px: 2,
         py: 1,
-        minHeight: 56
+        minHeight: 56,
+        flexShrink: 0,
+        "@media (max-width: 900px)": {
+          flexWrap: "wrap",
+          gap: 0.5,
+          px: 1,
+          py: 0.5,
+          maxHeight: "45dvh",
+          overflowY: "auto",
+          "& .editorTitle": { flex: "1 1 100%", gap: 1 },
+          "& .editorHistory": { justifyContent: "flex-start", flex: "1 1 auto" },
+          "& .editorActions": { flex: "1 1 auto", flexWrap: "wrap", gap: 0.5 },
+          "& [data-testid=device-type-toggle]": { display: "none" },
+          "& [data-testid=save-status]": { display: "flex", whiteSpace: "normal" },
+          "& button": { minHeight: 40 },
+          "& .MuiIconButton-root": { minWidth: 40 },
+          "& .MuiButton-startIcon": { display: "none" }
+        }
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, flex: "0 0 auto" }}>
+      <Box className="editorTitle" sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0, flex: "0 0 auto" }}>
         <Button
           variant="text"
           color="inherit"
@@ -189,7 +206,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
         )}
       </Box>
 
-      <Box
+      <Box className="editorHistory"
         sx={{
           flex: "1 1 auto",
           display: "flex",
@@ -205,6 +222,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
         </Box>
 
         <Box
+          role="status"
           data-testid="save-status"
           data-status={status}
           sx={{
@@ -225,7 +243,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
         </Box>
       </Box>
 
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, flex: "0 0 auto" }}>
+      <Box className="editorActions" sx={{ display: "flex", alignItems: "center", gap: 1, flex: "0 0 auto" }}>
         {isPageMode && onPublish && (
           <Tooltip title={publishTooltip} placement="bottom">
             <Button
@@ -263,12 +281,12 @@ export function EditorToolbar(props: EditorToolbarProps) {
             }
           }}
         >
-          <ToggleButton value="desktop" data-testid="device-type-desktop">
+          <ToggleButton aria-label={Locale.label("site.editorToolbar.switchToDesktop")} value="desktop" data-testid="device-type-desktop">
             <Tooltip title={Locale.label("site.editorToolbar.switchToDesktop")} placement="bottom">
               <Icon fontSize="small">computer</Icon>
             </Tooltip>
           </ToggleButton>
-          <ToggleButton value="mobile" data-testid="device-type-mobile">
+          <ToggleButton aria-label={Locale.label("site.editorToolbar.switchToMobile")} value="mobile" data-testid="device-type-mobile">
             <Tooltip title={Locale.label("site.editorToolbar.switchToMobile")} placement="bottom">
               <Icon fontSize="small">smartphone</Icon>
             </Tooltip>
@@ -278,6 +296,7 @@ export function EditorToolbar(props: EditorToolbarProps) {
         <Button
           variant="contained"
           color="primary"
+          aria-expanded={showAdd}
           onClick={onToggleAdd}
           startIcon={<Icon>add</Icon>}
           sx={showAdd ? { backgroundColor: "primary.dark" } : undefined}

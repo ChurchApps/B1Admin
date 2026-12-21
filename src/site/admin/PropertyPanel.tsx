@@ -17,8 +17,10 @@ interface PropertyPanelProps {
 export function PropertyPanel({ open, title, subtitle, breadcrumb, icon, onClose, width = 400, children }: PropertyPanelProps) {
   return (
     <Box
+      inert={!open}
       sx={{
         width: open ? width : 0,
+        "@media (max-width:900px)": { width: open ? "100%" : 0, transition: "none" },
         flexShrink: 0,
         overflow: "hidden",
         transition: "width 0.18s ease-out",
@@ -32,6 +34,7 @@ export function PropertyPanel({ open, title, subtitle, breadcrumb, icon, onClose
       <Box
         sx={{
           width,
+          "@media (max-width:900px)": { width: "100%" },
           height: "100%",
           display: "flex",
           flexDirection: "column",
@@ -92,6 +95,11 @@ export function PropertyPanel({ open, title, subtitle, breadcrumb, icon, onClose
             px: 1.5,
             pt: 1,
             pb: 0,
+            "@media (max-width: 480px)": {
+              px: 0,
+              "& #input-box .MuiCardContent-root": { px: 0 },
+              "& .toolbar": { position: "static" }
+            },
             "& #input-box": {
               boxShadow: "none",
               marginBottom: 0,

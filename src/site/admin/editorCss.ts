@@ -42,10 +42,24 @@ export const EDITOR_HOVER_CSS = `
   pointer-events: none;
   transition: opacity 0.15s ease;
 }
+.sectionEditWrapper .sectionToolbarPill:focus-within,
 .sectionEditWrapper:hover .sectionToolbarPill,
 .sectionEditWrapper .sectionToolbarPill.pillVisible {
   opacity: 1;
   pointer-events: auto;
+}
+@media (hover: none), (max-width: 900px) {
+  .sectionEditWrapper .sectionToolbarPill {
+    opacity: 1;
+    pointer-events: auto;
+    position: static;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+  .sectionEditWrapper .sectionToolbarPill button { min-width: 40px; min-height: 40px; }
+  .sectionEditWrapper .sectionToolbarPill button svg { font-size: 18px; }
 }
 .dragActive .elementWrapper:hover { outline: none; }
 .dragActive .elementWrapper[data-el-label]:hover::before { display: none; }

@@ -47,15 +47,18 @@ export function ZoneBox(props: ZoneBoxProps) {
               data-testid="mobile-device-frame"
               sx={{
                 width: 424,
+                maxWidth: "100%",
+                minWidth: 0,
                 borderRadius: "36px",
                 border: "12px solid",
                 borderColor: "grey.900",
+                "@media (max-width: 480px)": { border: 0, borderRadius: 0, boxShadow: "none" },
                 boxShadow: "0 16px 48px rgba(0, 0, 0, 0.25)",
                 backgroundColor: "common.white",
                 overflow: "hidden"
               }}
             >
-              <div className="page" style={{ width: 400 }} data-testid="preview-mobile">
+              <div className="page" style={{ width: "100%" }} data-testid="preview-mobile">
                 {children}
               </div>
             </Box>

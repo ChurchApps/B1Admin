@@ -7,13 +7,13 @@ import { type DonationBatchInterface } from "@churchapps/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { Table, TableBody, TableCell, TableRow, Box, Link as MuiLink, Stack } from "@mui/material";
 import { Add as AddIcon, ErrorOutline as FailedIcon, Print as PrintIcon, VolunteerActivism as DonationIcon } from "@mui/icons-material";
-import { ErrorState, PageHeader, PageContainer, Surface, EmptyState, ExportButton, HeaderPrimaryButton, HeaderTextButton, PillTabs, ResultsBar, SortableTableHead, StatusBadge, TextAction, YearPills, hoverRowSx, numericCellSx, tableScrollSx, yearOf, yearsFromDates, withCurrentYear } from "../components/ui";
+import { ErrorState, PageHeader, PageContainer, Surface, EmptyState, ExportButton, HeaderPrimaryButton, HeaderTextButton, PillTabs, ResultsBar, SortableTableHead, StatusBadge, TextAction, YearPills, hoverRowSx, numericCellSx, stackedListSx, tableScrollSx, yearOf, yearsFromDates, withCurrentYear } from "../components/ui";
 import { useSortableData } from "../hooks";
 import { PermissionDenied } from "../components/PermissionDenied";
 import { Lede } from "./components/GivingParts";
 import { type BatchWithStatus, canChangeBatch, canEditDonations, canEnterDonations, canOpenBatch, canSeeBatches, canSeeClosedBatches, canViewDonations, enterDonationsPermission, isBatchClosed } from "./batchAccess";
 import { canImportMissingGifts } from "./stripeGateway";
-import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization, exportHeadersWithCustom } from "../customizations";
+import { ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization, exportHeadersWithCustom } from "../customizations";
 
 type BatchRow = BatchWithStatus & { isConverted?: boolean };
 type BatchStatusFilter = "all" | "open" | "closed";
@@ -125,9 +125,10 @@ export const DonationBatchesPage = () => {
           </TableCell>
         ),
         batchDate: <TableCell key="batchDate"><Box component="p" sx={{ m: 0 }}>{DateHelper.prettyDate(dateObj)}</Box></TableCell>,
-        donationCount: <TableCell key="donationCount" align="right" sx={numericCellSx}>{b.donationCount}</TableCell>,
+        donationCount: <TableCell key="donationCount" align="right" sx={numericCellSx}><Box component="span" sx={{ display: { sm: "none" } }}>{nativeColumns.donationCount.label} </Box>{b.donationCount}</TableCell>,
         totalAmount: (
           <TableCell key="totalAmount" align="right" sx={numericCellSx}>
+            <Box component="span" sx={{ display: { sm: "none" } }}>{nativeColumns.totalAmount.label} </Box>
             <Box component="span" data-testid="batch-row-total" sx={{ fontWeight: 600 }}>{CurrencyHelper.formatCurrencyWithLocale(b.totalAmount || 0, currency)}</Box>
           </TableCell>
         ),
@@ -140,13 +141,18 @@ export const DonationBatchesPage = () => {
         ),
         edit: (
           <TableCell key="edit" align="right">
-            {canChangeBatch(b) && <TextAction small data-cy={`edit-${i}`} onClick={() => openBatch(b.id || "")}>{Locale.label("common.edit")}</TextAction>}
+            {canChangeBatch(b) && <TextAction small aria-label={Locale.label("common.edit") + " " + b.name} data-cy={`edit-${i}`} onClick={() => openBatch(b.id || "")}>{Locale.label("common.edit")}</TextAction>}
           </TableCell>
         )
       };
       return (
         <TableRow key={b.id || i} sx={hoverRowSx}>
-          {tc.columns.map((c) => (c.builtIn ? builtInCells[c.id] ?? <TableCell key={c.id} /> : <CustomCell key={c.id} tc={tc} row={b} col={c} />))}
+          {tc.columns.map((c) => (c.builtIn ? builtInCells[c.id] ?? <TableCell key={c.id} /> : (
+            <TableCell key={c.id} align={c.align} data-testid={`custom-cell-${c.id}`}>
+              <Box component="span" sx={{ display: { sm: "none" } }}>{c.label} </Box>
+              {tc.renderCell(b, c)}
+            </TableCell>
+          )))}
           {tc.rowActions.length > 0 && <TableCell key={ROW_ACTIONS_COLUMN} align="right">{tc.renderRowActions(b)}</TableCell>}
         </TableRow>
       );
@@ -201,7 +207,18 @@ export const DonationBatchesPage = () => {
 
             {batches.isLoading ? <Loading /> : batches.isLoadingError ? <ErrorState bordered={false} onRetry={() => batches.refetch()} /> : (
               <Box sx={tableScrollSx} role="region" aria-label={Locale.label("donations.donations.batches")} tabIndex={0}>
-                <Table sx={{ minWidth: 650 }}>
+                <Table sx={[
+                  stackedListSx,
+                  {
+                    // Keep the two sort controls within reach above the stacked rows.
+                    "@media (max-width: 599px)": {
+                      "& > thead": { position: "static", display: "block", width: "100%", height: "auto", clipPath: "none", overflow: "visible" },
+                      "& > thead > tr": { display: "flex", flexWrap: "wrap" },
+                      "& > thead th": { minWidth: 0, px: 1, whiteSpace: "normal" },
+                      "& > thead th:not(:has(.MuiTableSortLabel-root))": { position: "absolute", clipPath: "inset(50%)", width: 1, height: 1, overflow: "hidden" }
+                    }
+                  }
+                ]}>
                   {yearBatches.length > 0 && (
                     <SortableTableHead
                       columns={tc.active ? toSortableColumns(tc, nativeColumns) : [nativeColumns.name, nativeColumns.batchDate, nativeColumns.donationCount, nativeColumns.totalAmount, nativeColumns.status, nativeColumns.edit]}

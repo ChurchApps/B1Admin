@@ -1323,11 +1323,19 @@ test.describe("Website Management", () => {
       await expect(page.locator('[data-testid="preview-desktop"]').first()).toBeVisible({ timeout: 10000 });
     });
 
-    test("small viewports get a friendly message instead of a redirect", async ({ page }) => {
-      await page.setViewportSize({ width: 800, height: 900 });
+    test("phones can preview and add content without leaving the editor", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 844 });
       await page.goto("/site/pages/PAG00000001");
-      await expect(page.locator('[data-testid="editor-small-screen"]')).toBeVisible({ timeout: 20000 });
-      await expect(page).toHaveURL(/\/site\/pages\/PAG00000001/);
+      await expect(page.getByTestId("preview-mobile").first()).toBeVisible({ timeout: 20000 });
+      await expect(page.getByTestId("publish-button")).toBeInViewport();
+      const settings = page.getByTestId("section-toolbar-settings").first();
+      await expect(settings).toHaveCSS("pointer-events", "auto");
+      await settings.click();
+      await expect(page.locator("#sectionDetailsBox")).toBeVisible();
+      await page.getByTestId("property-panel-close").click();
+      await page.getByTestId("content-editor-add-button").click();
+      await expect(page.getByTestId("draggable-element-section")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     });
 
     test("nested element selection shows a breadcrumb path", async ({ page }) => {
@@ -1436,13 +1444,13 @@ test.describe("Website Management", () => {
   });
 
   test.describe("Pages on a small screen", () => {
-    test("offers a way back instead of a bare error string", async ({ page }) => {
-      await page.setViewportSize({ width: 500, height: 900 });
+    test("phones can reach page settings and the content editor", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 844 });
       await page.goto("/site/pages");
-      const empty = page.locator('[data-testid="pages-small-screen"]');
-      await expect(empty).toBeVisible({ timeout: 20000 });
-      await empty.locator("button").click();
-      await expect(page).not.toHaveURL(/\/site\/pages/, { timeout: 10000 });
+      await expect(page.getByTestId("add-page-button")).toBeVisible();
+      await expect(page.getByTestId("page-settings-button").first()).toBeVisible();
+      await expect(page.getByTestId("edit-content-button").first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     });
   });
 
