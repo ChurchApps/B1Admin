@@ -43,6 +43,8 @@ const DEFAULT_THEME: AppThemeConfig = { light: DEFAULT_LIGHT, dark: DEFAULT_DARK
 export const AppThemeEdit: React.FC = () => {
   const [themeConfig, setThemeConfig] = React.useState<AppThemeConfig>({ ...DEFAULT_THEME });
   const [setting, setSetting] = React.useState<GenericSettingInterface | null>(null);
+  const [appCss, setAppCss] = React.useState("");
+  const [cssSetting, setCssSetting] = React.useState<GenericSettingInterface | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [showSaved, setShowSaved] = React.useState(false);
   const [hexDrafts, setHexDrafts] = React.useState<Record<string, string>>({});
@@ -51,6 +53,10 @@ export const AppThemeEdit: React.FC = () => {
     try {
       const allSettings: GenericSettingInterface[] = await ApiHelper.get("/settings", "MembershipApi");
       const themeSetting = allSettings.find(s => s.keyName === "appTheme");
+      // App CSS is its own row, so a church with CSS and no saved colors still loads it.
+      const savedCss = allSettings.find(s => s.keyName === "appCss");
+      setCssSetting(savedCss || null);
+      setAppCss(savedCss?.value || "");
       if (themeSetting?.value) {
         setSetting(themeSetting);
         const parsed = JSON.parse(themeSetting.value);
@@ -71,7 +77,10 @@ export const AppThemeEdit: React.FC = () => {
     try {
       const s: GenericSettingInterface = setting || { keyName: "appTheme", public: 1 };
       s.value = JSON.stringify(themeConfig);
-      await ApiHelper.post("/settings", [s], "MembershipApi");
+      const c: GenericSettingInterface = cssSetting || { keyName: "appCss", public: 1 };
+      c.value = appCss;
+      c.public = 1;
+      await ApiHelper.post("/settings", [s, c], "MembershipApi");
       setShowSaved(true);
       await loadData();
     } catch (error) {
@@ -200,6 +209,24 @@ export const AppThemeEdit: React.FC = () => {
         </Box>
         {modeSection("light", Locale.label("mobile.appThemeEdit.lightMode"))}
         {modeSection("dark", Locale.label("mobile.appThemeEdit.darkMode"))}
+        <Accordion>
+          <AccordionSummary expandIcon={<ExpandMore />}>
+            <Typography variant="h3" component="h3">{Locale.label("mobile.appThemeEdit.appCss")}</Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{Locale.label("mobile.appThemeEdit.appCssHelp")}</Typography>
+            <TextField
+              fullWidth
+              multiline
+              minRows={8}
+              maxRows={24}
+              value={appCss}
+              onChange={e => setAppCss(e.target.value)}
+              sx={{ "& textarea": { fontFamily: "monospace" } }}
+              slotProps={{ htmlInput: { spellCheck: false, "aria-label": Locale.label("mobile.appThemeEdit.appCss"), "data-testid": "app-css-input" } }}
+            />
+          </AccordionDetails>
+        </Accordion>
       </FormCard>
       <Snackbar open={showSaved} autoHideDuration={3000} onClose={() => setShowSaved(false)} message={Locale.label("common.saved")} anchorOrigin={{ vertical: "bottom", horizontal: "center" }} />
     </>
