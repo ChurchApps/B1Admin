@@ -752,7 +752,7 @@ test.describe("B1 Mobile page saves", () => {
 
     test.afterAll(async () => {
       // Put the prompt and tiles back to the defaults so B1App dashboard specs see them.
-      const defaults: Record<string, string> = { mobileHideSignInPrompt: "false", mobileSignInPromptText: "", mobileRequestEventText: "", mobileTileLayout: "grid", mobileHomeAttendance: "false", mobileHomeForms: "false", mobileHomeNews: "false", mobileHomeNewsCategory: "", mobileVotdChurchName: "false" };
+      const defaults: Record<string, string> = { mobileHideSignInPrompt: "false", mobileSignInPromptText: "", mobileRequestEventText: "", mobileTileLayout: "grid", mobileHomeAttendance: "false", mobileHomeForms: "false", mobileHomeNews: "false", mobileHomeNewsCategory: "", mobileVotdChurchName: "false", mobileHomeVotdImage: "false" };
       const all = (await (await ctx.get(`${API}/membership/settings`, auth)).json()) as any[];
       const rows = all.filter(s => s.keyName in defaults).map(s => ({ ...s, value: defaults[s.keyName] }));
       if (rows.length) await ctx.post(`${API}/membership/settings`, { ...auth, data: rows });
@@ -952,6 +952,24 @@ test.describe("B1 Mobile page saves", () => {
       await page.getByLabel("Add church name to shared Verse of the Day images").uncheck();
       await saveSettings(page);
       expect((await publicSettings()).mobileVotdChurchName).toBe("false");
+    });
+
+    // ChurchAppsSupport#1808: the app's Home screen can show the day's picture behind the verse.
+    test("the Verse of the Day picture on Home starts off and saves as a public setting", async ({ page }) => {
+      const label = "Show the Verse of the Day over a picture on Home";
+      await page.goto("/mobile/b1-mobile");
+      await expect(page.getByRole("heading", { name: "Verse of the Day" })).toBeVisible({ timeout: 15000 });
+      await expect(page.getByLabel(label)).not.toBeChecked();
+      await page.getByLabel(label).check();
+      await saveSettings(page);
+
+      expect((await publicSettings()).mobileHomeVotdImage).toBe("true");
+      await page.reload();
+      await expect(page.getByLabel(label)).toBeChecked({ timeout: 15000 });
+
+      await page.getByLabel(label).uncheck();
+      await saveSettings(page);
+      expect((await publicSettings()).mobileHomeVotdImage).toBe("false");
     });
   });
 });
