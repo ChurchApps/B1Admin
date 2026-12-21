@@ -1,7 +1,7 @@
 import { ApiHelper, Locale, UniqueIdHelper } from "@churchapps/apphelper";
 import { getPaymentProvider } from "@churchapps/apphelper/donations";
 import { type GenericSettingInterface } from "@churchapps/helpers";
-import { Grid, Icon, InputAdornment, TextField } from "@mui/material";
+import { Grid, Icon, InputAdornment, TextField, Typography } from "@mui/material";
 import React from "react";
 import { useForm } from "react-hook-form";
 
@@ -21,6 +21,8 @@ interface FeeOptionsFormValues {
   transFeePayPal: string;
   flatRateKF: string;
   transFeeKF: string;
+  flatRateKFACH: string;
+  transFeeKFACH: string;
 }
 
 export const FeeOptionsSettingsEdit: React.FC<Props> = (props) => {
@@ -33,18 +35,20 @@ export const FeeOptionsSettingsEdit: React.FC<Props> = (props) => {
   const [transFeePayPal, setTransFeePayPal] = React.useState<GenericSettingInterface | null>(null);
   const [flatRateKF, setFlatRateKF] = React.useState<GenericSettingInterface | null>(null);
   const [transFeeKF, setTransFeeKF] = React.useState<GenericSettingInterface | null>(null);
+  const [flatRateKFACH, setFlatRateKFACH] = React.useState<GenericSettingInterface | null>(null);
+  const [transFeeKFACH, setTransFeeKFACH] = React.useState<GenericSettingInterface | null>(null);
   const [symbol, setSymbol] = React.useState("$");
   const [loadedCurrency, setLoadedCurrency] = React.useState("usd");
   const [hasLoadedData, setHasLoadedData] = React.useState(false);
 
-  const { register, reset, getValues, setValue } = useForm<FeeOptionsFormValues>({ defaultValues: { flatRateCC: "0.30", transFeeCC: "2.9", flatRateACH: "0.8", hardLimitACH: "5", flatRatePayPal: "0.30", transFeePayPal: "2.9", flatRateKF: "0.30", transFeeKF: "2.9" } });
+  const { register, reset, getValues, setValue, watch } = useForm<FeeOptionsFormValues>({ defaultValues: { flatRateCC: "0.30", transFeeCC: "2.9", flatRateACH: "0.8", hardLimitACH: "5", flatRatePayPal: "0.30", transFeePayPal: "2.9", flatRateKF: "0.30", transFeeKF: "2.9", flatRateKFACH: "", transFeeKFACH: "" } });
 
   const defaultFees = props.provider ? getPaymentProvider(props.provider).descriptor.defaultFees : undefined;
 
   const loadData = async () => {
     const currentCurrency = (props.currency || "usd").toLowerCase();
     const allSettings: GenericSettingInterface[] = await ApiHelper.get("/settings", "MembershipApi");
-    const next = { flatRateCC: "0.30", transFeeCC: "2.9", flatRateACH: "0.8", hardLimitACH: "5", flatRatePayPal: "0.30", transFeePayPal: "2.9", flatRateKF: "0.30", transFeeKF: "2.9" };
+    const next = { flatRateCC: "0.30", transFeeCC: "2.9", flatRateACH: "0.8", hardLimitACH: "5", flatRatePayPal: "0.30", transFeePayPal: "2.9", flatRateKF: "0.30", transFeeKF: "2.9", flatRateKFACH: "", transFeeKFACH: "" };
 
     const creditCardFlatRate = allSettings.filter((s) => s.keyName === "flatRateCC");
     if (creditCardFlatRate.length > 0) { setFlatRateCC(creditCardFlatRate[0]); next.flatRateCC = creditCardFlatRate[0].value ?? next.flatRateCC; } else {
@@ -75,6 +79,13 @@ export const FeeOptionsSettingsEdit: React.FC<Props> = (props) => {
 
     const kfTransactionFee = allSettings.filter((s) => s.keyName === "transFeeKF");
     if (kfTransactionFee.length > 0) { setTransFeeKF(kfTransactionFee[0]); next.transFeeKF = kfTransactionFee[0].value ?? next.transFeeKF; }
+
+    // Kingdom Funding ACH fees stay empty until set; empty means bank gifts use the card fee.
+    const kfAchFlatRate = allSettings.filter((s) => s.keyName === "flatRateKFACH");
+    if (kfAchFlatRate.length > 0) { setFlatRateKFACH(kfAchFlatRate[0]); next.flatRateKFACH = kfAchFlatRate[0].value ?? ""; }
+
+    const kfAchTransactionFee = allSettings.filter((s) => s.keyName === "transFeeKFACH");
+    if (kfAchTransactionFee.length > 0) { setTransFeeKFACH(kfAchTransactionFee[0]); next.transFeeKFACH = kfAchTransactionFee[0].value ?? ""; }
 
     reset(next);
     setLoadedCurrency(currentCurrency);
@@ -109,8 +120,17 @@ export const FeeOptionsSettingsEdit: React.FC<Props> = (props) => {
     const transFeeKFSett: GenericSettingInterface = transFeeKF === null ? { churchId: props.churchId, public: 1, keyName: "transFeeKF" } : transFeeKF;
     transFeeKFSett.value = values.transFeeKF;
 
+    // Only write the Kingdom Funding ACH fees once set, so churches that never use them get no empty rows.
+    const optional: GenericSettingInterface[] = [];
+    const addOptional = (existing: GenericSettingInterface | null, keyName: string, value: string) => {
+      if (existing === null && (value ?? "") === "") return;
+      optional.push({ ...(existing || { churchId: props.churchId, public: 1, keyName }), value: value ?? "" });
+    };
+    addOptional(flatRateKFACH, "flatRateKFACH", values.flatRateKFACH);
+    addOptional(transFeeKFACH, "transFeeKFACH", values.transFeeKFACH);
+
     await ApiHelper.post("/settings", [
-      flatRateCCSett, transFeeCCSett, flatRateACHSett, hardLimitACHSett, flatRatePayPalSett, transFeePayPalSett, flatRateKFSett, transFeeKFSett
+      flatRateCCSett, transFeeCCSett, flatRateACHSett, hardLimitACHSett, flatRatePayPalSett, transFeePayPalSett, flatRateKFSett, transFeeKFSett, ...optional
     ], "MembershipApi");
   };
 
@@ -181,6 +201,15 @@ export const FeeOptionsSettingsEdit: React.FC<Props> = (props) => {
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField fullWidth margin="dense" type="number" label={Locale.label("settings.feeOptionsSettings.kfTransactionFee")} InputProps={{ endAdornment: <Icon fontSize="small">percent</Icon> }} {...register("transFeeKF")} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <TextField fullWidth margin="dense" type="number" label={Locale.label("settings.feeOptionsSettings.kfAchFlatRate")} placeholder={watch("flatRateKF")} InputLabelProps={{ shrink: true }} InputProps={{ startAdornment: <Icon fontSize="small">attach_money</Icon> }} {...register("flatRateKFACH")} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <TextField fullWidth margin="dense" type="number" label={Locale.label("settings.feeOptionsSettings.kfAchTransactionFee")} placeholder={watch("transFeeKF")} InputLabelProps={{ shrink: true }} InputProps={{ endAdornment: <Icon fontSize="small">percent</Icon> }} {...register("transFeeKFACH")} />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <Typography variant="caption" color="text.secondary">{Locale.label("settings.feeOptionsSettings.kfFeeHelp")}</Typography>
           </Grid>
         </>
       )}

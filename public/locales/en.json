@@ -4827,6 +4827,9 @@
       "creditCardTransactionFee": "Transaction Fee [ Credit Card ]",
       "kfFlatRate": "Flat Rate [ Kingdom Funding ]",
       "kfTransactionFee": "Transaction Fee [ Kingdom Funding ]",
+      "kfAchFlatRate": "Flat Rate [ Kingdom Funding ACH ]",
+      "kfAchTransactionFee": "Transaction Fee [ Kingdom Funding ACH ]",
+      "kfFeeHelp": "Card gifts use the first pair and bank account (ACH) gifts use the second. Leave the ACH fields empty to charge the card fee, or enter 0 for no fee. The percent is applied so the church receives the full gift: 3% adds $3.09 to a $100 gift.",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
