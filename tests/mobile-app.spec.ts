@@ -567,6 +567,56 @@ test.describe("App Theme hex entry", () => {
   });
 });
 
+// ChurchAppsSupport#1846: an App CSS box on the App Theme page styles only the member app.
+test.describe("App Theme App CSS", () => {
+  test.describe.configure({ mode: "serial" });
+  const RULE = ".mobileAppRoot { outline: 3px solid rgb(1, 2, 3); }";
+
+  async function openAppCss(page: Page) {
+    await page.goto("/mobile/theme");
+    await page.getByRole("button", { name: /^App CSS$/ }).click();
+    const box = page.getByTestId("app-css-input");
+    await expect(box).toBeVisible({ timeout: 15000 });
+    return box;
+  }
+
+  async function save(page: Page) {
+    const saved = page.waitForResponse((r) => r.url().includes("/settings") && r.request().method() === "POST" && r.status() === 200, { timeout: 15000 });
+    await page.getByRole("button", { name: /^Save$/ }).click();
+    await saved;
+    await expect(page.locator(".MuiSnackbar-root").getByText("Saved", { exact: true })).toBeVisible({ timeout: 10000 });
+  }
+
+  test.afterAll(async () => {
+    // Leave the demo church with no App CSS.
+    const ctx = await pwRequest.newContext();
+    const auth = { headers: { Authorization: "Bearer " + await apiLogin(ctx) } };
+    const current = ((await (await ctx.get(`${API}/membership/settings`, auth)).json()) as { keyName: string }[]).find(s => s.keyName === "appCss");
+    if (current) await ctx.post(`${API}/membership/settings`, { ...auth, data: [{ ...current, value: "", public: 1 }] });
+    await ctx.dispose();
+  });
+
+  test("saved App CSS stays after a reload and clearing it saves an empty box", async ({ page }) => {
+    let box = await openAppCss(page);
+    await expect(page.getByText("CSS entered here applies only inside the member app.", { exact: false })).toBeVisible();
+    await box.fill(RULE);
+    await save(page);
+    box = await openAppCss(page);
+    await expect(box).toHaveValue(RULE);
+
+    // The member app reads it from the church's public settings.
+    const ctx = await pwRequest.newContext();
+    const pub = await (await ctx.get(`${API}/membership/settings/public/${CHURCH_ID}`)).json();
+    expect(pub.appCss).toBe(RULE);
+    await ctx.dispose();
+
+    await box.fill("");
+    await save(page);
+    box = await openAppCss(page);
+    await expect(box).toHaveValue("");
+  });
+});
+
 test.describe("B1 Mobile page saves", () => {
   test.describe.configure({ mode: "serial" });
 

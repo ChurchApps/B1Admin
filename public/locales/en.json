@@ -2002,6 +2002,8 @@
   },
   "mobile": {
     "appThemeEdit": {
+      "appCss": "App CSS",
+      "appCssHelp": "CSS entered here applies only inside the member app. Your website's Custom CSS does not apply in the app. Tip: start each rule with .mobileAppRoot.",
       "darkMode": "Dark Mode",
       "description": "These colors are used by the mobile app, member portal, and check-in kiosk. Leave as defaults or customize to match your branding.",
       "lightMode": "Light Mode",
