@@ -33,7 +33,9 @@ const bundle = await build({
           export const Locale = {label: key=>key.split(".").reduce((v,k)=>v[k], labels)};
           export const ApiHelper = {
             get: async path => {
-              if (path.startsWith("/globalStyles")) return window.existing ? {palette:"{}"} : {};
+              // A new site gets the Api's default style, which has no id.
+              if (path.startsWith("/globalStyles")) return window.existing ? {id:"gs", siteId:"branch", palette:"{}"}
+                : {fonts:JSON.stringify({body:"Roboto",heading:"Roboto"}), palette:JSON.stringify({light:"#FFFFFF",lightAccent:"#DDDDDD",accent:"#0000DD",darkAccent:"#9999DD",dark:"#000000"}), customCss:"", customJS:""};
               if (path.startsWith("/pages") && window.existing) return [{url:"/"}];
               if (path.startsWith("/curatedCalendars")) return [{id:"cal", name:"Public calendar"}];
               return [];
@@ -110,6 +112,8 @@ try {
       assert.ok(css.includes(".wc-"+name.toLowerCase()+".wc-hero"));
       assert.ok(css.includes("@container"));
       const {light,lightAccent,accent,darkAccent,dark} = JSON.parse(payload("/globalStyles")[0][0].palette);
+      assert.notEqual(light, "#FFFFFF", name + " kept the default palette");
+      assert.notEqual(JSON.parse(payload("/globalStyles")[0][0].fonts).heading, "Roboto", name + " kept the default fonts");
       for (const [bg,fg] of [[light,dark],[lightAccent,dark],[light,accent],[light,darkAccent],[lightAccent,accent]]) {
         assert.ok((luminance(bg)+0.05)/(luminance(fg)+0.05)>=4.5, name + " low contrast " + bg + " " + fg);
       }

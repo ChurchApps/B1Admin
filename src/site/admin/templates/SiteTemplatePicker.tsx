@@ -93,6 +93,7 @@ export const SiteTemplatePicker: React.FC<Props> = (props) => {
   };
   const navLabels = (template: SiteTemplateDef) => template.pages.filter((p) => p.navKey).map((p) => label("nav." + p.navKey));
   const churchName = UserHelper.currentUserChurch?.church?.name;
+  const hasSavedPalette = !!existingStyle?.id && !!existingStyle.palette;
 
   const handleCreate = async () => {
     if (!selected || !ready || isSubmitting) return;
@@ -126,9 +127,11 @@ export const SiteTemplatePicker: React.FC<Props> = (props) => {
       // Theme the site to the chosen template, but never overwrite a church's own palette.
       const designCss = selected.theme.customCss;
       const addDesign = designCss && customPages(selected).some(p => !pageExists(p)) && !existingStyle?.customCss?.includes(designCss);
-      if (existingStyle && (!existingStyle.palette || addDesign)) {
-        const gs: GlobalStyleInterface = { ...existingStyle, palette: existingStyle.palette || JSON.stringify(selected.theme.palette) };
-        if (!existingStyle.palette && !gs.fonts) gs.fonts = JSON.stringify(selected.theme.fonts);
+      // With nothing saved the Api returns its default style (no id); that is not the church's own palette.
+      const usePalette = !hasSavedPalette;
+      if (existingStyle && (usePalette || addDesign)) {
+        const gs: GlobalStyleInterface = { ...existingStyle, palette: usePalette ? JSON.stringify(selected.theme.palette) : existingStyle.palette };
+        if (usePalette && (!existingStyle.id || !gs.fonts)) gs.fonts = JSON.stringify(selected.theme.fonts);
         if (addDesign) gs.customCss = [gs.customCss, designCss].filter(Boolean).join("\n");
         // Copy-on-write: if the loaded row isn't this site's, fork it so we never overwrite the primary.
         if ((existingStyle.siteId || "") !== siteId) { delete gs.id; gs.siteId = siteId; }
@@ -223,7 +226,7 @@ export const SiteTemplatePicker: React.FC<Props> = (props) => {
             </TextField>
           )}
         </Box>
-        <Typography variant="body2" sx={{ mb: 1 }}>{label("sampleNote")} {existingStyle?.palette && label("paletteNote")}</Typography>
+        <Typography variant="body2" sx={{ mb: 1 }}>{label("sampleNote")} {hasSavedPalette && label("paletteNote")}</Typography>
         <Box sx={{ maxWidth: phone ? 390 : 800, mx: "auto" }}>
           <SiteTemplatePreview page={withCalendar(pages[pageIndex], calendarId)} phone={phone} navLabels={navLabels(selected)} churchName={churchName} maxHeight={Infinity} palette={selected.theme.palette} fonts={selected.theme.fonts} />
         </Box>
