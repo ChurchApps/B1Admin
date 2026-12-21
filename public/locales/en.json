@@ -3600,6 +3600,10 @@
       "themeClassic": "Classic",
       "themeCustom": "Custom",
       "themeDefault": "Default",
+      "accountMenu": "Account menu",
+      "installAdmin": "Install B1Admin",
+      "installApple": "Open B1Admin in Safari, tap Share, choose Add to Home Screen, then tap Add.",
+      "installBrowser": "Open your browser menu and choose Install B1Admin if available.",
       "themePreferences": "Theme Preferences",
       "togglePasswordVisibility": "toggle password visibility",
       "valEmail": "Please enter a valid email address."

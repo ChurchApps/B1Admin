@@ -13,8 +13,10 @@ interface AddContentPanelProps {
 export function AddContentPanel({ open, onClose, width = 300, children }: AddContentPanelProps) {
   return (
     <Box
+      inert={!open}
       sx={{
         width: open ? width : 0,
+        "@media (max-width:900px)": { width: open ? "100%" : 0, transition: "none" },
         flexShrink: 0,
         overflow: "hidden",
         transition: "width 0.18s ease-out",
@@ -28,6 +30,7 @@ export function AddContentPanel({ open, onClose, width = 300, children }: AddCon
       <Box
         sx={{
           width,
+          "@media (max-width:900px)": { width: "100%" },
           height: "100%",
           display: "flex",
           flexDirection: "column",

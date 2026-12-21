@@ -1,3 +1,4 @@
+import { InstallAdmin } from "../components/InstallAdmin";
 import { Grid, Icon, TextField, Typography, InputAdornment, Box, Alert, Button } from "@mui/material";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -219,6 +220,7 @@ export const ProfilePage = () => {
           {editing ? editSlice : (
             <>
               {saveMessage && <Alert severity={updateProfileMutation.isError ? "error" : "success"}>{saveMessage}</Alert>}
+              <InstallAdmin />
               <LinkedAccounts />
               {!isDemo && <TwoFactorSettings />}
               <Box component="section">

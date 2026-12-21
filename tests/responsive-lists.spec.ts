@@ -96,7 +96,7 @@ test("new page keeps its draft and template buttons when the viewport narrows", 
   const title = page.getByTestId("page-title-input").locator("input");
   await title.fill("Unsaved draft");
   await page.setViewportSize({ width: 320, height: 844 });
-  await expect(page.getByTestId("pages-small-screen")).toBeAttached();
+  await expect(page.getByTestId("add-page-button")).toBeAttached();
   await expect(title).toHaveValue("Unsaved draft");
   const dialog = page.getByRole("dialog", { name: "New Page" });
   await expect(dialog).toBeVisible();
@@ -143,4 +143,19 @@ test("the theme preview flags low contrast as colors change without saving", asy
   await expect(warning).toContainText("Secondary");
   await secondary.fill("#111111");
   await expect(warning.filter({ hasText: "Secondary" })).toHaveCount(0);
+});
+
+test("phone donation batches keep totals, sort and edit controls in view", async ({ page }) => {
+  await page.route("**/giving/donationbatches", route => route.fulfill({ json: [
+    { id: "batch1", name: "Sunday morning special collection", batchDate: "2026-01-02", donationCount: 12, totalAmount: 12345 }
+  ] }));
+  await page.goto("/donations/batches");
+  const total = page.getByTestId("batch-row-total");
+  await expect(total).toBeVisible();
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(() => total.evaluate(el => el.closest("table")!.offsetWidth - el.closest("table")!.parentElement!.clientWidth)).toBe(0);
+    await expect(page.locator("thead .MuiTableSortLabel-root").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Edit Sunday/ })).toBeVisible();
+  }
 });

@@ -1,3 +1,4 @@
+import { InstallAdmin } from "./InstallAdmin";
 import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import React, { useEffect, useMemo } from "react";
 
@@ -102,6 +103,8 @@ export const Header: React.FC = () => {
 
   useEffect(() => {
     const addTestIds = () => {
+      // The shared header otherwise exposes only the notification count on phones.
+      document.getElementById("user-menu-button")?.setAttribute("aria-label", Locale.label("profile.profilePage.accountMenu", "Account menu"));
       const urlToTestId: Record<string, string> = {
         "/": "nav-item-dashboard",
         "/dashboard": "nav-item-dashboard",
@@ -197,7 +200,7 @@ export const Header: React.FC = () => {
         context={context!}
         appName={"B1Admin"}
         onNavigate={handleNavigate}
-        userMenuExtras={<ThemeMenuControls />}
+        userMenuExtras={<><InstallAdmin /><ThemeMenuControls /></>}
       />
       <CommandPalette menu={paletteMenu} label={getPrimaryLabel()} page={secondaryMenu.label} />
     </>

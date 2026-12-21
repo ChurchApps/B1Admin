@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState, useContext, useRef, useCallback, useMemo, useSyncExternalStore } from "react";
 import { useNavigate } from "react-router-dom";
-import { ThemeProvider, createTheme, CssBaseline, useMediaQuery, Container, Skeleton, Box, Button, Icon, Typography } from "@mui/material";
+import { ThemeProvider, createTheme, CssBaseline, useMediaQuery, Container, Skeleton } from "@mui/material";
 import type { BlockInterface, ElementInterface, PageInterface, SectionInterface, GlobalStyleInterface, SiteInterface } from "../../helpers/Interfaces";
 import { ApiHelper, ArrayHelper, UserHelper } from "../../helpers";
 import { Permissions } from "@churchapps/helpers";
@@ -78,8 +78,9 @@ export function ContentEditor(props: Props) {
   const [editSection, setEditSection] = useState<SectionInterface | null>(null);
   const [editElement, setEditElement] = useState<ElementInterface | null>(null);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
-  const [deviceType, setDeviceType] = useState("desktop");
+  const [previewDevice, setDeviceType] = useState("desktop");
   const isMobileViewport = useMediaQuery("(max-width:900px)");
+  const deviceType = isMobileViewport ? "mobile" : previewDevice;
   const contentRef = React.useRef<HTMLDivElement>(null);
   const initialSnapshotSavedRef = React.useRef(false);
   const [showScrollHelpers, setShowScrollHelpers] = useState(false);
@@ -449,6 +450,7 @@ export function ContentEditor(props: Props) {
   };
 
   const handlePaletteSelect = (item: { type: string; dndType: string; blockId?: string }) => {
+    if (isMobileViewport) setShowAdd(false);
     const defaultZone = props.pageId ? "main" : "block";
     const zoneSections = defaultZone === "block" ? container?.sections : ArrayHelper.getAll(container?.sections || [], "zone", defaultZone);
     const lastSection = zoneSections && zoneSections.length > 0 ? zoneSections[zoneSections.length - 1] : null;
@@ -789,7 +791,8 @@ export function ContentEditor(props: Props) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (document.querySelector(".MuiDialog-root, .MuiPopover-root, .MuiMenu-root")) return;
       if (e.key === "Escape") {
-        requestPanelChange({ kind: "escape" });
+        if (showAdd) setShowAdd(false);
+        else requestPanelChange({ kind: "escape" });
         return;
       }
       const ae = document.activeElement as HTMLElement | null;
@@ -811,7 +814,7 @@ export function ContentEditor(props: Props) {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedElementId, container, editElement, editSection]);
+  }, [selectedElementId, container, editElement, editSection, showAdd]);
 
   useEffect(() => {
     const contentEl = contentRef.current;
@@ -908,35 +911,6 @@ export function ContentEditor(props: Props) {
     return <>{result}</>;
   };
 
-  if (isMobileViewport) {
-    return (
-      <ThemeProvider theme={lightEditorTheme}>
-        <CssBaseline />
-        <Box
-          data-testid="editor-small-screen"
-          sx={{
-            minHeight: "calc(100vh - 64px)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            textAlign: "center",
-            px: 3,
-            gap: 1.5,
-            backgroundColor: "background.default"
-          }}
-        >
-          <Icon sx={{ fontSize: 48, color: "text.secondary" }}>devices</Icon>
-          <Typography variant="h3" component="h1">{Locale.label("site.contentEditor.smallScreenTitle")}</Typography>
-          <Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 360 }}>{Locale.label("site.contentEditor.smallScreenMessage")}</Typography>
-          <Button variant="contained" onClick={() => navigate("/site")} sx={{ mt: 1 }}>
-            {Locale.label("site.contentEditor.backToSite")}
-          </Button>
-        </Box>
-      </ThemeProvider>
-    );
-  }
-
   if (!container) {
     return (
       <ThemeProvider theme={lightEditorTheme}>
@@ -983,7 +957,7 @@ export function ContentEditor(props: Props) {
   return (
     <ThemeProvider theme={lightEditorTheme}>
       <CssBaseline />
-      <div style={{ display: "flex", flexDirection: "column", height: "calc(100vh - 64px)", overflow: "hidden", backgroundColor: lightEditorTheme.palette.background.default }}>
+      <div style={{ display: "flex", flexDirection: "column", height: "calc(100dvh - 64px - env(safe-area-inset-bottom))", overflow: "hidden", backgroundColor: lightEditorTheme.palette.background.default }}>
         <Theme globalStyles={props.config?.globalStyles && { ...props.config.globalStyles, customJS: "" }} appearance={props.config?.appearance} />
         {fontUrls.map((url) => <link key={url} rel="stylesheet" href={url} precedence="default" />)}
         <style>{EDITOR_PAGE_FONT_CSS}</style>
@@ -1122,7 +1096,7 @@ export function ContentEditor(props: Props) {
             )}
           </AddContentPanel>
 
-          <div ref={contentRef} style={{ flex: 1, overflowY: "auto", overflowX: "hidden", minWidth: 0 }} onClick={handleClickOutside}>
+          <div ref={contentRef} hidden={isMobileViewport && !!(showAdd || editElement || editSection)} style={{ flex: 1, overflowY: "auto", overflowX: "hidden", minWidth: 0 }} onClick={handleClickOutside}>
             <HelpDialog open={showHelp} onClose={() => setShowHelp(false)} />
 
             <div style={{ marginTop: 0, paddingTop: 0 }}>
@@ -1160,7 +1134,7 @@ export function ContentEditor(props: Props) {
           </div>
 
           <PropertyPanel
-            open={!!(editElement || editSection)}
+            open={!!(editElement || editSection) && !(isMobileViewport && showAdd)}
             width={editElement && ["text", "textWithPhoto", "card", "faq"].includes(editElement.elementType || "") ? 520 : 400}
             title={
               editElement

@@ -5,6 +5,8 @@
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1976d2" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="B1Admin" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link
       href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap"
@@ -17,10 +19,11 @@
       href="https://fonts.googleapis.com/icon?family=Material+Icons"
     />
     <title>B1.church Admin</title>
-    <!-- temp - undo bootstrap  -->
     <style>
-      button:focus {
-        outline: none;
+      button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+      @media (display-mode: standalone) {
+        body { padding-bottom: env(safe-area-inset-bottom); }
+        #site-toolbar { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
       }
     </style>
   </head>

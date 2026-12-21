@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Alert, Box, Button, Divider, Grid, Icon, Link as MuiLink, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
+import { Alert, Box, Divider, Grid, Icon, Link as MuiLink, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from "@mui/material";
 import { Add as AddIcon, ChevronRight as ChevronRightIcon, ExpandMore as ExpandMoreIcon, ViewQuiltOutlined as TemplateIcon } from "@mui/icons-material";
 import { ApiHelper, UserHelper, Locale, Permissions } from "@churchapps/apphelper";
-import { useWindowWidth } from "@react-hook/window-size";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AddPageModal, EmbedDomainsEdit, NavLinkEdit, GenerateSiteModal, PageLinkEdit, SiteSwitcher, SitesDialog, useSiteSelection } from "./components";
 import { SiteTemplatePicker } from "./admin/templates/SiteTemplatePicker";
@@ -14,12 +13,11 @@ import type { PageInterface } from "../helpers/Interfaces";
 import { SiteNavigation } from "../components/SiteNavigation";
 import { EmbedCodeDialog } from "../components/EmbedCodeDialog";
 import { AppIconButton } from "../components/ui/AppIconButton";
-import { HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, RecordHeading, ResultsBar, StatusBadge, Surface, TextAction, VerbRow, tableScrollSx } from "../components/ui";
+import { HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, RecordHeading, ResultsBar, StatusBadge, Surface, TextAction, VerbRow, stackedListSx, tableScrollSx } from "../components/ui";
 import { clearSiteCache } from "./siteCache";
 import { useConfirmDelete, useRequirePermission } from "../hooks";
 
 export const PagesPage = () => {
-  const windowWidth = useWindowWidth();
   const navigate = useNavigate();
   const location = useLocation();
   const [pageTree, setPageTree] = useState<PageLink[]>([]);
@@ -45,16 +43,17 @@ export const PagesPage = () => {
         <Box sx={{ display: "flex", alignItems: "center", ml: level * 2 }}>
           <AppIconButton
             label={item.expanded ? Locale.label("common.collapse", "Collapse") : Locale.label("common.expand", "Expand")}
+            aria-expanded={!!item.expanded}
             icon={item.expanded ? <ExpandMoreIcon /> : <ChevronRightIcon />}
             onClick={() => {
               item.expanded = !item.expanded;
               setPageTree([...pageTree]);
             }}
-            sx={{ p: 0.5 }}
+            sx={{ p: { xs: 1.25, sm: 0.5 } }}
           />
         </Box>
       );
-    } else return <Box sx={{ width: 32, ml: level * 2 }}></Box>;
+    } else return <Box sx={{ width: 32, ml: level * 2, display: { xs: level ? "block" : "none", sm: "block" } }}></Box>;
   };
 
   // Count only the rows the table shows; collapsed rows (like Groups) hide their children.
@@ -66,7 +65,7 @@ export const PagesPage = () => {
       result.push(
         <TableRow key={item.url || item.pageId || item.title}>
           <TableCell>
-            <Stack direction="row" alignItems="center" spacing={1}>
+            <Stack direction="row" alignItems="center" spacing={1} useFlexGap flexWrap="wrap">
               {getExpandControl(item, level)}
               <MuiLink href={liveUrl(item.url)} target="_blank" rel="noopener noreferrer" underline="hover" title={Locale.label("site.pagesPage.viewLivePage")} sx={{ typography: "body2", fontWeight: 600 }}>
                 {item.url}
@@ -79,7 +78,7 @@ export const PagesPage = () => {
           </TableCell>
           <TableCell align="right">
             {item.custom ? (
-              <VerbRow sx={{ justifyContent: "flex-end", flexWrap: "nowrap" }}>
+              <VerbRow sx={{ justifyContent: "flex-end", flexWrap: "wrap", "& > a, & > button": { minHeight: { xs: 40, sm: "auto" } } }}>
                 <TextAction small to={"/site/pages/" + item.pageId} component={Link} data-testid="edit-content-button">{Locale.label("site.pagePreview.editContent")}</TextAction>
                 <TextAction small onClick={() => openSettings(item.pageId!)} data-testid="page-settings-button">{Locale.label("site.pagePreview.pageSettings")}</TextAction>
               </VerbRow>
@@ -279,22 +278,6 @@ export const PagesPage = () => {
     </>
   );
 
-  if (windowWidth < 882) {
-    return (
-      <>
-        {dialogs}
-        <Box data-testid="pages-small-screen" sx={{ minHeight: "calc(100vh - 64px)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", px: 3, gap: 1.5 }}>
-          <Icon sx={{ fontSize: 48, color: "text.secondary" }}>devices</Icon>
-          <Typography variant="h3" component="h1">{Locale.label("site.contentEditor.smallScreenTitle")}</Typography>
-          <Typography variant="body2" sx={{ color: "text.secondary", maxWidth: 360 }}>{Locale.label("site.pagesPage.desktopOnly")}</Typography>
-          <Button variant="contained" onClick={() => navigate("/")} sx={{ mt: 1 }}>
-            {Locale.label("common.back")}
-          </Button>
-        </Box>
-      </>
-    );
-  }
-
   return (
     <>
       {dialogs}
@@ -322,7 +305,7 @@ export const PagesPage = () => {
                   </Typography>
                 ) : (
                   <Box sx={tableScrollSx} role="region" aria-label={Locale.label("site.pagesPage.pages")} tabIndex={0}>
-                    <Table sx={{ minWidth: 650 }}>
+                    <Table sx={stackedListSx}>
                       <TableHead>
                         <TableRow>
                           <TableCell>{Locale.label("site.pagesPage.path")}</TableCell>

@@ -19,7 +19,7 @@ export const numericCellSx: SxProps<Theme> = { textAlign: "right", fontVariantNu
 export const tableScrollSx: SxProps<Theme> = { overflowX: "auto", width: "100%" };
 
 // For short lists whose fields read naturally in order. Keep comparison tables scrollable.
-export const stackedListSx: SxProps<Theme> = (theme) => ({
+export const stackedListSx = (theme: Theme) => ({
   [theme.breakpoints.down("sm")]: {
     "&, & > tbody, & > tbody > tr, & > tbody > tr > td": { display: "block", width: "100%", minWidth: 0, height: "auto" },
     "& > thead": { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clipPath: "inset(50%)" },
