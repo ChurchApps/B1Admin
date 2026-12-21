@@ -1,3 +1,5 @@
+import { OrderActions, QuickEdit } from "./planItem/QuickEdit";
+import type { serviceSchedule } from "../plans/serviceSchedule";
 import React from "react";
 import { Alert, Menu, MenuItem, Snackbar } from "@mui/material";
 import { FormatListBulleted as FormatListBulletedIcon, MenuBook as MenuBookIcon, MusicNote as MusicNoteIcon } from "@mui/icons-material";
@@ -30,6 +32,7 @@ interface Props {
   associatedContentPath?: string;
   associatedProviderId?: string;
   ministryId?: string;
+  schedule?: ReturnType<typeof serviceSchedule>;
   serviceTime?: TimeInterface | null;
   exclusions?: PlanItemTimeInterface[];
   selectedServiceTimeId?: string;
@@ -51,6 +54,8 @@ interface Props {
 }
 
 export const PlanItem = React.memo((props: Props) => {
+  const actions = React.useContext(OrderActions);
+  const [quick, setQuick] = React.useState(false);
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const [dialogKeyId, setDialogKeyId] = React.useState<string | null>(null);
   const [lessonSectionId, setLessonSectionId] = React.useState<string | null>(null);
@@ -278,14 +283,14 @@ export const PlanItem = React.memo((props: Props) => {
       const childStartTime = cumulativeTime;
       const childExcluded = Boolean(props.excluded || isChildExcluded(c.id || ""));
       if (hidden.has(c.id || "")) {
-        if (!childExcluded) cumulativeTime += estimateSeconds(c, props.mediaLookup);
+        if (!childExcluded) cumulativeTime += props.schedule?.seconds.get(c.id || "") ?? estimateSeconds(c, props.mediaLookup);
         return;
       }
       const run = expandedRuns.get(c.id || "");
       const folded = !!run && !selecting && !unfolded.has(runKey(run[0]));
       if (run && folded) run.slice(1).forEach((r) => hidden.add(r.id || ""));
       const childPlanItem = (
-        <PlanItem key={c.id} planItem={c} setEditPlanItem={props.setEditPlanItem} readOnly={props.readOnly} showItemDrop={props.showItemDrop} onDragChange={props.onDragChange} onChange={props.onChange} startTime={childStartTime} associatedContentPath={props.associatedContentPath} associatedProviderId={props.associatedProviderId} ministryId={props.ministryId} serviceTime={props.serviceTime} exclusions={props.exclusions} selectedServiceTimeId={props.selectedServiceTimeId} excluded={childExcluded} mediaLookup={props.mediaLookup} sectionLabels={props.sectionLabels} collapseItems={run} folded={folded} onToggleFold={run ? () => toggleFold(runKey(run[0])) : undefined} onExpanded={(key) => toggleFold(key, true)} positionLabels={props.positionLabels} selectable={selecting && !!c.id && c.itemType !== "header"} selected={!!c.id && selected.has(c.id)} onToggleSelect={c.id ? () => toggleSelected(c.id as string) : undefined} />
+        <PlanItem key={c.id} planItem={c} schedule={props.schedule} setEditPlanItem={props.setEditPlanItem} readOnly={props.readOnly} showItemDrop={props.showItemDrop} onDragChange={props.onDragChange} onChange={props.onChange} startTime={childStartTime} associatedContentPath={props.associatedContentPath} associatedProviderId={props.associatedProviderId} ministryId={props.ministryId} serviceTime={props.serviceTime} exclusions={props.exclusions} selectedServiceTimeId={props.selectedServiceTimeId} excluded={childExcluded} mediaLookup={props.mediaLookup} sectionLabels={props.sectionLabels} collapseItems={run} folded={folded} onToggleFold={run ? () => toggleFold(runKey(run[0])) : undefined} onExpanded={(key) => toggleFold(key, true)} positionLabels={props.positionLabels} selectable={selecting && !!c.id && c.itemType !== "header"} selected={!!c.id && selected.has(c.id)} onToggleSelect={c.id ? () => toggleSelected(c.id as string) : undefined} />
       );
       result.push(
         <React.Fragment key={c.id || `child-${index}`}>
@@ -310,13 +315,14 @@ export const PlanItem = React.memo((props: Props) => {
           )}
         </React.Fragment>
       );
-      if (!childExcluded) cumulativeTime += estimateSeconds(c, props.mediaLookup);
+      if (!childExcluded) cumulativeTime += props.schedule?.seconds.get(c.id || "") ?? estimateSeconds(c, props.mediaLookup);
     });
     return result;
   };
 
   const getHeaderRow = () => (
     <PlanItemHeader
+      duration={props.schedule?.seconds.get(props.planItem.id || "")}
       planItem={props.planItem}
       startTime={props.startTime}
       serviceStartTime={props.serviceTime?.startTime}
@@ -369,7 +375,7 @@ export const PlanItem = React.memo((props: Props) => {
     label: runLabel,
     description: "",
     thumbnailUrl: runItems.find((r) => r.thumbnailUrl)?.thumbnailUrl,
-    seconds: runItems.reduce((sum, r) => sum + estimateSeconds(r, props.mediaLookup), 0)
+    seconds: runItems.reduce((sum, r) => sum + (props.schedule?.seconds.get(r.id || "") ?? estimateSeconds(r, props.mediaLookup)), 0)
   };
 
   // An untouched section offers the same chevron; opening it is what turns the section into rows.
@@ -391,6 +397,7 @@ export const PlanItem = React.memo((props: Props) => {
       readOnly={props.readOnly}
       onLabelClick={onLabelClick}
       onEditClick={() => props.setEditPlanItem?.(props.planItem)}
+      onQuickEdit={actions && !props.readOnly && !isFolded ? () => setQuick(!quick) : undefined}
       onDuplicateClick={handleDuplicate}
       onDeleteClick={props.planItem.id && !isFolded ? handleDeleteItem : undefined}
       onSaveDescription={handleSaveDescription}
@@ -434,6 +441,7 @@ export const PlanItem = React.memo((props: Props) => {
   return (
     <>
       {getPlanItem()}
+      {actions && quick && !props.readOnly && <QuickEdit item={props.planItem} actions={actions} close={() => setQuick(false)} />}
       {errorMessage && (
         <Snackbar open autoHideDuration={6000} onClose={() => setErrorMessage(null)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
           <Alert severity="error" onClose={() => setErrorMessage(null)}>{errorMessage}</Alert>
@@ -451,6 +459,9 @@ export const PlanItem = React.memo((props: Props) => {
           <MenuItem onClick={addLessonAction}>
             <MenuBookIcon sx={{ mr: 1.25 }} /> {Locale.label("plans.planItem.externalItem") || "External Item"}
           </MenuItem>
+          {actions && [-1, 1].map(step => <MenuItem key={step} disabled={actions.busy} onClick={() => { handleClose(); actions.move(props.planItem, step); }}>
+            {step < 0 ? Locale.label("common.moveUp") : Locale.label("common.moveDown")}
+          </MenuItem>)}
         </Menu>
       )}
       {dialogKeyId && <SongDialog arrangementKeyId={dialogKeyId} onClose={() => setDialogKeyId(null)} />}

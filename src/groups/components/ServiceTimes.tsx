@@ -1,8 +1,9 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React from "react";
 import { type GroupInterface, type GroupServiceTimeInterface } from "@churchapps/helpers";
 import { Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
-import { Table, TableBody, TableRow, TableCell } from "@mui/material";
+import { TableBody, TableRow, TableCell } from "@mui/material";
 interface Props {
   group: GroupInterface;
 }
@@ -25,7 +26,7 @@ export const ServiceTimes: React.FC<Props> = (props) => {
   };
 
   return (
-    <Table>
+    <ScrollableTable label={Locale.label("groups.serviceTimes.services")}>
       <TableBody>
         <TableRow>
           <TableCell>
@@ -34,6 +35,6 @@ export const ServiceTimes: React.FC<Props> = (props) => {
           <TableCell>{getRows()}</TableCell>
         </TableRow>
       </TableBody>
-    </Table>
+    </ScrollableTable>
   );
 };

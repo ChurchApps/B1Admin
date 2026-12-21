@@ -24,7 +24,7 @@ test.describe("OAuth consent page", () => {
 
     await expect(page.getByRole("heading", { name: "Consent Test" })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText("Grace Community Church")).toBeVisible();
-    await expect(page.getByTestId("oauth-scopes")).toHaveText("Everything your B1 account can access");
+    await expect(page.getByTestId("oauth-scopes")).toHaveText("All your permissions in this church");
     await expect(page.getByTestId("oauth-redirect-host")).toContainText("claude.ai");
 
     await page.getByTestId("oauth-deny-button").click();

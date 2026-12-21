@@ -181,7 +181,7 @@ export function CustomFileUpload(props: Props) {
                   </Typography>
                 </Stack>
                 {!isUploading && i === 0 && (
-                  <IconButton size="small" onClick={handleClear} sx={{ color: "success.main" }}>
+                  <IconButton aria-label={Locale.label("common.close")} size="small" onClick={handleClear} sx={{ color: "success.main" }}>
                     <CancelIcon />
                   </IconButton>
                 )}

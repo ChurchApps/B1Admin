@@ -164,7 +164,7 @@ export const LessonSelector: React.FC<Props> = ({ open, onClose, onSelect, retur
           </Breadcrumbs>
 
           {browser.currentItems.length > 0 && (
-            <TextField
+            <TextField slotProps={{ htmlInput: { "aria-label": Locale.label("plans.lessonSelector.searchPlaceholder") } }}
               size="small"
               placeholder={Locale.label("plans.lessonSelector.searchPlaceholder")}
               value={searchText}

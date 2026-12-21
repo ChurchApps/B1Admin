@@ -1,8 +1,9 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React, { useState, useEffect } from "react";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { ErrorMessages } from "@churchapps/apphelper";
 import type { PlaylistInterface, SermonInterface } from "@churchapps/helpers";
-import { Checkbox, FormControl, InputLabel, MenuItem, Select, Table, TableBody, TableCell, TableHead, TableRow, TextField } from "@mui/material";
+import { Checkbox, FormControl, InputLabel, MenuItem, Select, TableBody, TableCell, TableHead, TableRow, TextField } from "@mui/material";
 import { FormCard } from "../../components/ui";
 
 interface Props {
@@ -48,7 +49,7 @@ export const VimeoImport = (props: Props) => {
   };
 
   const getTable = () => (
-    <Table size="small">
+    <ScrollableTable label={Locale.label("sermons.bulkImport.title")} size="small">
       <TableHead>
         <TableRow>
           <TableCell>{Locale.label("sermons.bulkImport.import")}</TableCell>
@@ -56,7 +57,7 @@ export const VimeoImport = (props: Props) => {
         </TableRow>
       </TableHead>
       <TableBody>{getRows()}</TableBody>
-    </Table>
+    </ScrollableTable>
   );
 
   const handleFetch = () => {

@@ -145,7 +145,7 @@ export const WorkflowCardDrawer = (props: Props) => {
         <Stack spacing={2} sx={{ mt: 2 }}>
           {steps.length > 0 && <Box>
             <Typography variant="caption" color="text.secondary">{Locale.label("tasks.workflowBoard.step")}</Typography>
-            <Select fullWidth size="small" value={card.stepId || ""} disabled={!editable} data-testid="card-step-select" onChange={(e) => moveStep(e.target.value)}>
+            <Select inputProps={{ "aria-label": Locale.label("tasks.workflowBoard.step") }} fullWidth size="small" value={card.stepId || ""} disabled={!editable} data-testid="card-step-select" onChange={(e) => moveStep(e.target.value)}>
               {steps.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
             </Select>
           </Box>}

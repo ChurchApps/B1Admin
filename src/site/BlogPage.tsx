@@ -58,7 +58,7 @@ export const BlogPage = () => {
             {posts.length > 0 && (
               <ResultsBar end={
                 <Typography variant="body2" color="text.secondary">
-                  {Locale.label("site.blog.navHint")} <MuiLink component={Link} to="/site/pages">{Locale.label("helpers.secondaryMenuHelper.pages")}</MuiLink>
+                  {Locale.label("site.blog.navHint")} <MuiLink underline="always" component={Link} to="/site/pages">{Locale.label("helpers.secondaryMenuHelper.pages")}</MuiLink>
                 </Typography>
               }>
                 <Typography variant="body2" color="text.secondary">{Locale.label("site.blog.postCount", "{count} posts").replace("{count}", posts.length.toString())}</Typography>
@@ -68,7 +68,7 @@ export const BlogPage = () => {
               <Stack spacing={1}>
                 <Typography variant="body2" color="text.secondary">{Locale.label("site.blog.noPosts")}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {Locale.label("site.blog.navHint")} <MuiLink component={Link} to="/site/pages">{Locale.label("helpers.secondaryMenuHelper.pages")}</MuiLink>
+                  {Locale.label("site.blog.navHint")} <MuiLink underline="always" component={Link} to="/site/pages">{Locale.label("helpers.secondaryMenuHelper.pages")}</MuiLink>
                 </Typography>
               </Stack>
             ) : (

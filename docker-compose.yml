@@ -9,13 +9,19 @@ name: b1church
 services:
   caddy:
     image: caddy:2.10
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
     ports:
-      - "${B1_BIND_ADDRESS:-127.0.0.1}:80:80"
-      - "${B1_BIND_ADDRESS:-127.0.0.1}:443:443"
-      - "${B1_BIND_ADDRESS:-127.0.0.1}:443:443/udp"
+      - "${B1_BIND_ADDRESS:-0.0.0.0}:80:80"
+      - "${B1_BIND_ADDRESS:-0.0.0.0}:443:443"
+      - "${B1_BIND_ADDRESS:-0.0.0.0}:443:443/udp"
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     volumes:
+      - ./.control:/run/b1:ro
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
     depends_on:
@@ -42,6 +48,7 @@ services:
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_SECURE: ${SMTP_SECURE:-false}
       GOOGLE_RECAPTCHA_SECRET_KEY: ${GOOGLE_RECAPTCHA_SECRET_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-openrouter}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}

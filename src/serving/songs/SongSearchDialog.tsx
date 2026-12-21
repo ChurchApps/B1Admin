@@ -24,6 +24,8 @@ const licenseLabel = (l?: string) => (l === "WC" ? Locale.label("serverAdmin.com
 
 interface Props {
   searchText?: string;
+  commonsId?: string;
+  commonsKey?: string;
   onClose: () => void;
   onSelect: (songDetail: SongDetailInterface) => void;
 }
@@ -39,6 +41,23 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
     if (props.searchText) handleSearch();
   }, [props.searchText]);
 
+  // A direct link previews one published song. Only the existing Select action writes to the church.
+  const requestId = React.useRef(0);
+  useEffect(() => {
+    if (!props.commonsId) return;
+    const id = props.commonsId;
+    const seq = ++requestId.current;
+    setIsSearching(true);
+    setCommonsSongs([]);
+    setSongDetails([]);
+    CommonsApi.get<CommonsSongSummary>(`/songs/${encodeURIComponent(id)}`).then(song => {
+      if (seq !== requestId.current || song?.id !== id || !song.title) return;
+      const key = props.commonsKey || "";
+      setCommonsSongs([/^[A-G][b#]?m?$/.test(key) ? { ...song, songKey: key } : song]);
+    }).catch(() => {}).finally(() => { if (seq === requestId.current) setIsSearching(false); });
+    return () => { requestId.current++; };
+  }, [props.commonsId, props.commonsKey]);
+
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchText(e.target.value);
   }, []);
@@ -46,6 +65,7 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
   const handleSearch = useCallback(async () => {
     if (!searchText.trim()) return;
     setIsSearching(true);
+    requestId.current++;
     const commons = searchWorshipCommons(searchText.trim());
     try {
       const data = await ApiHelper.get("/praiseCharts/search?q=" + encodeURIComponent(searchText), "ContentApi");
@@ -110,7 +130,8 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
                   <Typography sx={{ fontWeight: 600 }}>{song.title}</Typography>
                   {song.writer && <Typography variant="body2" color="text.secondary">{song.writer}</Typography>}
                   <Stack direction="row" spacing={0.5} sx={{ mt: 0.5 }} flexWrap="wrap" useFlexGap>
-                    {song.confidence && <StatusBadge tone="success">{confidenceLabel(song.confidence)}</StatusBadge>}
+                    {song.songKey && <StatusBadge tone="neutral">{song.songKey}</StatusBadge>}
+                    {song.confidence && <StatusBadge tone={song.sundayReady ? "success" : "neutral"}>{confidenceLabel(song.confidence)}</StatusBadge>}
                     {song.license && <StatusBadge tone="neutral">{licenseLabel(song.license)}</StatusBadge>}
                   </Stack>
                 </Box>
@@ -198,7 +219,7 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Stack direction="row" spacing={2} alignItems="center">
             <SearchIcon sx={{ color: "primary.main" }} />
-            <Typography variant="h6">{Locale.label("songs.search.title") || "Search for a Song"}</Typography>
+            <Typography variant="h6" component="span">{Locale.label("songs.search.title") || "Search for a Song"}</Typography>
           </Stack>
           <AppIconButton label={Locale.label("common.close")} icon={<CloseIcon />} onClick={props.onClose} />
         </Stack>

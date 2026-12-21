@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "すべて"
     },
+    "retry": "再試行",
     "right": "右",
     "save": "保存",
     "saveChanges": "変更を保存",
@@ -1714,6 +1715,7 @@
       "allYears": "すべての年",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "出席対象:",
+      "attendanceLoadFailed": "出席を読み込めませんでした。",
       "attendanceSaveFailed": "出席を保存できませんでした。もう一度お試しください。",
       "attendanceSaved": "出席を保存しました。",
       "new": "新規",
@@ -2577,6 +2579,7 @@
       "allTasks": "すべてのタスク",
       "allYears": "すべての年",
       "attendanceSummary": "過去 {weeks} 週間のうち {count} 週",
+      "backTo": "{name} に戻る",
       "cancelled": "キャンセル済み",
       "email": "メール",
       "emailBounced": "このアドレスへの最後のメールは不達でした。",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - これはチャンネルURLではありません",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "ライブ配信の横に表示するタブを選択します",
+      "title": "配信設定"
+    },
     "subtitle": "説教ライブラリとライブ配信を管理します",
     "title": "説教"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "アクセシビリティを確認",
       "buttonTipIssues": "確認が必要なアクセシビリティの問題が{count}件あります",
       "close": "閉じる",
+      "contrastLow": "背景 {bg} 上のテキスト {fg} のコントラスト比は {ratio}:1 で、最低基準の 4.5:1 を下回っています。",
+      "contrastLowHeading": "背景 {bg} 上の見出しの色 {fg} のコントラスト比は {ratio}:1 で、最低基準の 4.5:1 を下回っています。",
+      "emptyButtonText": "このボタンは {url} にリンクしていますが、テキストラベルがありません。",
+      "emptyCardText": "このカードは {url} にリンクしていますが、タイトルもテキストもありません。",
+      "emptyLinkAnchor": "読み取れるテキストのないリンクがあります。目的がわかるようにテキストを追加してください。",
       "errorLabel": "エラー",
+      "headingMultipleH1": "このページには H1 見出しが複数あります。ページタイトルとして H1 を 1 つだけ使用してください。",
+      "headingNoH1": "このページには H1 見出しがありません。ページタイトルとして最上位の見出しを 1 つ追加してください。",
+      "headingSkipped": "見出しレベルが H{from} から H{to} に飛んでいます。見出しレベルは 1 つずつ下げてください。",
       "highlight": "ページ内で表示",
+      "missingAltGallery": "ギャラリー画像 {n} に代替テキストがありません。",
+      "missingAltImage": "画像に代替テキストがありません。スクリーンリーダーが内容を伝えられるように説明を追加してください。",
       "noIssues": "アクセシビリティの問題は見つかりませんでした",
       "noIssuesDetail": "画像にはalt属性のテキストがあり、色は最低限のコントラスト基準を満たし、見出しは正しい順序になっています。",
       "pageLevel": "ページ全体",

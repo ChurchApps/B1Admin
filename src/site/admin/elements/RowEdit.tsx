@@ -92,7 +92,7 @@ export function RowEdit(props: Props) {
       const index = idx;
       result.push(<TableRow>
         <TableCell key={idx}>
-          <Select name="width" fullWidth size="small" value={c} onChange={(e) => handleColumnChange(e, index)}>
+          <Select inputProps={{ "aria-label": Locale.label("site.row.width") }} name="width" fullWidth size="small" value={c} onChange={(e) => handleColumnChange(e, index)}>
             <MenuItem value="1">{Locale.label("site.row.size1")}</MenuItem>
             <MenuItem value="2">{Locale.label("site.row.size2")}</MenuItem>
             <MenuItem value="3">{Locale.label("site.row.size3")}</MenuItem>
@@ -164,7 +164,7 @@ export function RowEdit(props: Props) {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.row.commonOptions")}</InputLabel>
-        <Select name="columns" fullWidth label={Locale.label("site.row.commonOptions")} size="small" value={commonValue} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("site.row.commonOptions") }} name="columns" fullWidth label={Locale.label("site.row.commonOptions")} size="small" value={commonValue} onChange={handleChange}>
           <MenuItem value="6,6">{Locale.label("site.row.halves")}</MenuItem>
           <MenuItem value="4,4,4">{Locale.label("site.row.thirds")}</MenuItem>
           <MenuItem value="3,3,3,3">{Locale.label("site.row.quarters")}</MenuItem>

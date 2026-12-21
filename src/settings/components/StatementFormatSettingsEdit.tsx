@@ -81,7 +81,7 @@ export const StatementFormatSettingsEdit: React.FC<Props> = (props) => {
           render={({ field }) => (
             <FormControl fullWidth>
               <InputLabel shrink>{Locale.label("settings.statementFormat.format")}</InputLabel>
-              <Select {...field} displayEmpty notched label={Locale.label("settings.statementFormat.format")} data-testid="statement-format-select">
+              <Select inputProps={{ "aria-label": Locale.label("settings.statementFormat.format") }} {...field} displayEmpty notched label={Locale.label("settings.statementFormat.format")} data-testid="statement-format-select">
                 <MenuItem value="">{Locale.label("settings.statementFormat.standard")}</MenuItem>
                 <MenuItem value="canada">{Locale.label("settings.statementFormat.canada")}</MenuItem>
                 <MenuItem value="australia">{Locale.label("settings.statementFormat.australia")}</MenuItem>
@@ -117,7 +117,7 @@ export const StatementFormatSettingsEdit: React.FC<Props> = (props) => {
           render={({ field }) => (
             <FormControl fullWidth>
               <InputLabel shrink>{Locale.label("settings.statementFormat.memberYears")}</InputLabel>
-              <Select {...field} displayEmpty notched label={Locale.label("settings.statementFormat.memberYears")} data-testid="member-giving-years-select">
+              <Select inputProps={{ "aria-label": Locale.label("settings.statementFormat.memberYears") }} {...field} displayEmpty notched label={Locale.label("settings.statementFormat.memberYears")} data-testid="member-giving-years-select">
                 <MenuItem value="">{Locale.label("settings.statementFormat.memberYearsAll")}</MenuItem>
                 {yearOptions.map((y) => <MenuItem key={y} value={y}>{Locale.label("settings.statementFormat.memberYearsThrough").replace("{}", statementYearLabel(parseInt(y, 10), startMonth))}</MenuItem>)}
                 <MenuItem value="off">{Locale.label("settings.statementFormat.memberYearsOff")}</MenuItem>
@@ -134,7 +134,7 @@ export const StatementFormatSettingsEdit: React.FC<Props> = (props) => {
           render={({ field }) => (
             <FormControl fullWidth>
               <InputLabel shrink>{Locale.label("settings.statementFormat.yearStart")}</InputLabel>
-              <Select {...field} displayEmpty notched label={Locale.label("settings.statementFormat.yearStart")} data-testid="statement-year-start-select">
+              <Select inputProps={{ "aria-label": Locale.label("settings.statementFormat.yearStart") }} {...field} displayEmpty notched label={Locale.label("settings.statementFormat.yearStart")} data-testid="statement-year-start-select">
                 {/* Blank is January, the default, so churches that never touch this keep calendar-year statements. */}
                 {MONTHS.map((m) => <MenuItem key={m} value={m === 1 ? "" : String(m)}>{monthName(m)}</MenuItem>)}
               </Select>

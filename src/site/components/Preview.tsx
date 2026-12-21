@@ -19,13 +19,13 @@ export function Preview(props: Props) {
   return (
     <>
       {props.globalStyle.customCss && <style>{`@scope (.site-appearance-preview) {\n${props.globalStyle.customCss}\n}`}</style>}
-      <div className="site-appearance-preview" style={{ fontFamily: fonts.body }}>
+      <div className="site-appearance-preview" style={{ fontFamily: fonts.body, overflowWrap: "anywhere" }}>
         <div style={{ backgroundColor: palette.light, color: palette.darkAccent, padding: 20, borderRadius: 5 }}>
           <Grid container spacing={3}>
-            <Grid size={{ xs: 4 }}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <div style={{ fontSize: "1.5rem", fontWeight: "bold", color: palette.darkAccent }}>{props.churchName}</div>
             </Grid>
-            <Grid size={{ xs: 8 }} style={{ textAlign: "right", paddingTop: 30 }}>
+            <Grid size={{ xs: 12, sm: 8 }} sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", justifyContent: { xs: "flex-start", sm: "flex-end" }, rowGap: 1 }}>
               <a href="#" style={{ marginRight: 20, color: palette.darkAccent }}>Location</a>
               <a href="#" style={{ marginRight: 20, color: palette.darkAccent }}>Service Times</a>
               <a href="#" style={{ marginRight: 20, color: palette.darkAccent }}>Youth</a>
@@ -33,15 +33,15 @@ export function Preview(props: Props) {
             </Grid>
           </Grid>
         </div>
-        <div style={{ padding: 50, backgroundColor: palette.accent }} data-testid="preview-hero">
-          <div style={{ backgroundColor: palette.light, color: palette.darkAccent, textAlign: "center", opacity: 0.9, padding: 30 }}>
+        <div style={{ padding: "clamp(12px, 5%, 50px)", backgroundColor: palette.accent }} data-testid="preview-hero">
+          <div style={{ backgroundColor: palette.light, color: palette.darkAccent, textAlign: "center", opacity: 0.9, padding: "clamp(12px, 5%, 30px)" }}>
             <h1 style={{ fontFamily: fonts.heading }}>Welcome to {props.churchName}</h1>
             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
             <Grid container spacing={3} style={{ paddingTop: 10 }}>
-              <Grid size={{ xs: 6 }} style={{ textAlign: "right" }}>
+              <Grid size={{ xs: 12, sm: 6 }} sx={{ textAlign: { xs: "center", sm: "right" } }}>
                 <Button style={{ backgroundColor: palette.accent, color: palette.light }} data-testid="preview-plan-visit-button">Plan Your Visit</Button>
               </Grid>
-              <Grid size={{ xs: 6 }} style={{ textAlign: "left" }}>
+              <Grid size={{ xs: 12, sm: 6 }} sx={{ textAlign: { xs: "center", sm: "left" } }}>
                 <Button style={{ backgroundColor: palette.light, color: palette.accent, border: "2px solid " + palette.accent }} data-testid="preview-learn-story-button">Learn Our Story</Button>
               </Grid>
             </Grid>
@@ -68,10 +68,10 @@ export function Preview(props: Props) {
         </div>
         <div style={{ backgroundColor: palette.dark, color: palette.lightAccent, padding: 20 }}>
           <Grid container spacing={3}>
-            <Grid size={{ xs: 3 }}>
+            <Grid size={{ xs: 12, sm: 3 }}>
               <div style={{ fontSize: "1.5rem", fontWeight: "bold", color: palette.light }}>{props.churchName}</div>
             </Grid>
-            <Grid size={{ xs: 9 }} style={{ paddingTop: 30, textAlign: "right" }}>
+            <Grid size={{ xs: 12, sm: 9 }} sx={{ alignSelf: "center", textAlign: { xs: "left", sm: "right" } }}>
               &copy; 2024 {props.churchName}
             </Grid>
           </Grid>

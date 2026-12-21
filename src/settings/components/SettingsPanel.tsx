@@ -21,10 +21,10 @@ export const SettingsPanel: React.FC<Props> = ({ headerText, headerIcon, editCon
   return (
     <Box component={flat ? "section" : Card} id={id} data-testid={rest["data-testid"]} sx={flat ? { position: "relative", "& + &": { mt: 4 } } : { mb: 3, p: { xs: 2, md: 3 }, position: "relative" }}>
       {help && <HelpIcon article={help} />}
-      {(headerText || editContent) && <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2} sx={{ mb: 2 }}>
+      {(headerText || editContent) && <Stack direction="row" useFlexGap flexWrap="wrap" justifyContent="space-between" alignItems="center" spacing={2} sx={{ mb: 2 }}>
         <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
           {icon && <Box aria-hidden sx={{ display: "flex", color: "text.secondary", "& .MuiSvgIcon-root, & .material-icons": { fontSize: 20 } }}>{icon}</Box>}
-          <Typography variant="h3" component="h2">{headerText}</Typography>
+          <Typography variant="h3" component="h2" sx={{ overflowWrap: "anywhere" }}>{headerText}</Typography>
         </Stack>
         {editContent && <Box>{editContent}</Box>}
       </Stack>}

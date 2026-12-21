@@ -30,6 +30,8 @@
 .om-search:hover,
 .om-search:focus-visible { background: rgba(255, 255, 255, 0.2); outline: none; }
 
+.om-search:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
 .om-search-label { flex: 1; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; }
 
 .om-search-sep { margin: 0 6px; color: rgba(255, 255, 255, 0.55); }

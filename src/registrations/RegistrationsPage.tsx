@@ -16,7 +16,7 @@ import {
 import { Add as AddIcon, HowToReg as RegIcon, CalendarMonth as CalendarIcon } from "@mui/icons-material";
 import { ApiHelper, EventHelper, Loading, Locale, Permissions } from "@churchapps/apphelper";
 import { type EventInterface } from "@churchapps/helpers";
-import { EmptyState, FilterChip, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, ResultsBar, SearchField, StatusBadge, Surface, tableScrollSx } from "../components/ui";
+import { ErrorState, EmptyState, FilterChip, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, ResultsBar, SearchField, StatusBadge, Surface, tableScrollSx } from "../components/ui";
 import { useRequirePermission } from "../hooks";
 import { formatDateSafe } from "../helpers/DateFormatHelper";
 
@@ -24,11 +24,13 @@ export const RegistrationsPage = () => {
   const [events, setEvents] = useState<EventInterface[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [showPast, setShowPast] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
+    setLoadFailed(false);
     try {
       const [data] = await Promise.all([
         ApiHelper.get("/events/registerable", "ContentApi") as Promise<EventInterface[]>,
@@ -44,6 +46,8 @@ export const RegistrationsPage = () => {
         }));
       }
       setCounts(countMap);
+    } catch {
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -61,7 +65,7 @@ export const RegistrationsPage = () => {
     return (
       <Box sx={{ minWidth: 120 }}>
         <Typography variant="body2">{count} / {event.capacity}</Typography>
-        <LinearProgress variant="determinate" value={pct} color={pct >= 100 ? "error" : "primary"} sx={{ mt: 0.5 }} />
+        <LinearProgress aria-label={Locale.label("registrations.registrationsPage.registrations")} variant="determinate" value={pct} color={pct >= 100 ? "error" : "primary"} sx={{ mt: 0.5 }} />
       </Box>
     );
   };
@@ -107,11 +111,11 @@ export const RegistrationsPage = () => {
       </PageHeader>
       <PageContainer>
         <Surface>
-          {loading ? (
+          {loadFailed ? <ErrorState bordered={false} onRetry={loadData} /> : loading ? (
             <Box sx={{ p: 3, textAlign: "center" }}><Loading /></Box>
           ) : events.length === 0 ? (
             <EmptyState
-              variant="plain"
+              variant="centered"
               icon={<RegIcon />}
               title={Locale.label("registrations.registrationsPage.noEvents")}
               description={Locale.label("registrations.registrationsPage.noEventsHint")}

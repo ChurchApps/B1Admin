@@ -39,6 +39,7 @@ export const WorkflowCard = (props: Props) => {
         {props.selectable && (
           <Checkbox
             size="small"
+            slotProps={{ input: { "aria-label": Locale.label("common.select") + " " + (card.title || card.associatedWithLabel || "") } }}
             checked={!!props.selected}
             data-testid={"card-select-" + card.id}
             onClick={(e) => e.stopPropagation()}
@@ -48,7 +49,9 @@ export const WorkflowCard = (props: Props) => {
         )}
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Stack direction="row" alignItems="center" spacing={0.5}>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>{card.title || card.associatedWithLabel}</Typography>
+            <Typography variant="body1" component="button" type="button" sx={{ p: 0, border: 0, background: "none", color: "inherit", cursor: "pointer", fontWeight: 600, textAlign: "left", overflowWrap: "anywhere" }}>
+              {card.title || card.associatedWithLabel || Locale.label("common.edit")}
+            </Typography>
             {card.pinnedAssignment && <PinIcon fontSize="inherit" color="primary" data-testid={"card-pinned-" + card.id} />}
           </Stack>
           <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" sx={{ mt: 0.5 }}>

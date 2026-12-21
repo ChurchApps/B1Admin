@@ -183,7 +183,7 @@ export const ReportFilterField = (props: Props) => {
       result = (
         <FormControl fullWidth>
           <InputLabel shrink>{props.parameter.displayName}</InputLabel>
-          <Select displayEmpty value={options.find((v) => v.value === props.parameter.value)?.value || ""} label={props.parameter.displayName} onChange={handleChange} name={props.parameter.keyName}>
+          <Select inputProps={{ "aria-label": props.parameter.displayName }} displayEmpty value={options.find((v) => v.value === props.parameter.value)?.value || ""} label={props.parameter.displayName} onChange={handleChange} name={props.parameter.keyName}>
             {options.map((o, i) => (
               <MenuItem key={i} value={o.value}>
                 {o.text}

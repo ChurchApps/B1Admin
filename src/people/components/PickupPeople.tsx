@@ -135,7 +135,7 @@ export const PickupPeople: React.FC<Props> = (props) => {
         <Stack spacing={2}>
           <FormControl size="small" fullWidth>
             <InputLabel>{Locale.label("people.pickup.status")}</InputLabel>
-            <Select value={status} label={Locale.label("people.pickup.status")} onChange={(e) => setStatus(e.target.value as "trusted" | "notAuthorized")} data-testid="pickup-status-select">
+            <Select inputProps={{ "aria-label": Locale.label("people.pickup.status") }} value={status} label={Locale.label("people.pickup.status")} onChange={(e) => setStatus(e.target.value as "trusted" | "notAuthorized")} data-testid="pickup-status-select">
               <MenuItem value="trusted">{Locale.label("people.pickup.trusted")}</MenuItem>
               <MenuItem value="notAuthorized">{Locale.label("people.pickup.notAuthorized")}</MenuItem>
             </Select>

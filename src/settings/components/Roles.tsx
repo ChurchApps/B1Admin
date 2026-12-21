@@ -1,11 +1,11 @@
 import React, { memo, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { UserHelper, ApiHelper, Permissions, type ChurchInterface, Locale } from "@churchapps/apphelper";
+import { Loading, UserHelper, ApiHelper, Permissions, type ChurchInterface, Locale } from "@churchapps/apphelper";
 import { type RoleInterface, type RolePermissionInterface } from "@churchapps/helpers";
 import { Box, Button, Chip, Divider, Menu, MenuItem, Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material";
 import { Add as AddIcon, ArrowDropDown as ArrowDropDownIcon, Groups as GroupsIcon, Lock as LockIcon } from "@mui/icons-material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { TextAction, tableScrollSx } from "../../components/ui";
+import { ErrorState, TextAction, tableScrollSx } from "../../components/ui";
 import { useConfirmDelete } from "../../hooks";
 import { SettingsPanel } from "./SettingsPanel";
 
@@ -28,8 +28,7 @@ export const Roles = memo(({ selectRoleId, selectedRoleId, church }: Props) => {
 
   const roles = useQuery<RoleWithCount[]>({
     queryKey: [`/roles/church/${church?.id}`, "MembershipApi"],
-    enabled: !!church?.id && selectedRoleId === "notset",
-    placeholderData: []
+    enabled: !!church?.id && selectedRoleId === "notset"
   });
 
   const sortedRoles = useMemo(() => [...(roles.data || [])].sort((a, b) => ((a.name || "") > (b.name || "") ? 1 : -1)), [roles.data]);
@@ -75,6 +74,9 @@ export const Roles = memo(({ selectRoleId, selectedRoleId, church }: Props) => {
     return result;
   }, [sortedRoles, canEdit, selectRoleId]);
 
+  if (roles.isLoading) return <Loading />;
+  if (roles.isLoadingError) return <ErrorState onRetry={() => roles.refetch()} />;
+
   return (
     <>
       <SettingsPanel id="rolesBox" headerText={Locale.label("settings.roles.roles")} help="docs/b1-admin/settings/roles-permissions">
@@ -84,7 +86,7 @@ export const Roles = memo(({ selectRoleId, selectedRoleId, church }: Props) => {
               <TableRow>
                 <TableCell>{Locale.label("common.name")}</TableCell>
                 <TableCell align="center">{Locale.label("settings.roles.members")}</TableCell>
-                <TableCell align="right"></TableCell>
+                <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>{rows}</TableBody>

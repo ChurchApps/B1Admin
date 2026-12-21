@@ -321,16 +321,16 @@ export function LabelEditor(props: Props) {
           }
         >
           <Stack spacing={2}>
-            <Stack direction="row" spacing={1}>
+            <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", lg: "minmax(0, 1fr) 130px 100px 100px" }, "& > :first-of-type, & > :nth-child(2)": { gridColumn: { xs: "1 / -1", lg: "auto" } } }}>
               <TextField fullWidth label={Locale.label("attendance.labels.name")} value={tpl.name || ""} onChange={(e) => { setTpl({ ...tpl, name: e.target.value }); setNameError(false); }} error={nameError} data-testid="template-name-input" />
-              <TextField select label={Locale.label("attendance.labels.type")} value={tpl.labelType || "nametag"} onChange={(e) => setTpl({ ...tpl, labelType: e.target.value })} sx={{ minWidth: 130 }} data-testid="template-type-select">
+              <TextField select label={Locale.label("attendance.labels.type")} value={tpl.labelType || "nametag"} onChange={(e) => setTpl({ ...tpl, labelType: e.target.value })} sx={{ minWidth: 0 }} data-testid="template-type-select">
                 <MenuItem value="nametag">{Locale.label("attendance.labels.nametag")}</MenuItem>
                 <MenuItem value="pickup">{Locale.label("attendance.labels.pickup")}</MenuItem>
               </TextField>
-              <TextField type="number" label={Locale.label("attendance.labels.width")} value={tpl.width ?? ""} onChange={(e) => setTpl({ ...tpl, width: e.target.value })} sx={{ minWidth: 100 }} data-testid="template-width-input" />
-              <TextField type="number" label={Locale.label("attendance.labels.height")} value={tpl.height ?? ""} onChange={(e) => setTpl({ ...tpl, height: e.target.value })} sx={{ minWidth: 100 }} data-testid="template-height-input" />
-            </Stack>
-            <Box sx={{ overflowX: "auto" }}>
+              <TextField type="number" label={Locale.label("attendance.labels.width")} value={tpl.width ?? ""} onChange={(e) => setTpl({ ...tpl, width: e.target.value })} sx={{ minWidth: 0 }} data-testid="template-width-input" />
+              <TextField type="number" label={Locale.label("attendance.labels.height")} value={tpl.height ?? ""} onChange={(e) => setTpl({ ...tpl, height: e.target.value })} sx={{ minWidth: 0 }} data-testid="template-height-input" />
+            </Box>
+            <Box role="region" aria-label={Locale.label("attendance.labels.title")} tabIndex={0} sx={{ overflowX: "auto" }}>
               <Paper elevation={0} sx={{ position: "relative", width: CANVAS_W, height: canvasH, border: "1px solid", borderColor: "divider", boxSizing: "content-box", overflow: "hidden", bgcolor: "#FFF" }} onPointerDown={() => setSelectedId(null)} data-testid="label-canvas">
                 {blocks.map((b) => (
                   <div key={b.id} style={blockStyle(b)} onPointerDown={(e) => handlePointerDown(e, b)} onPointerMove={handlePointerMove} onPointerUp={() => { drag.current = null; }} data-testid={`block-${b.id}`}>

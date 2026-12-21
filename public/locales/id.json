@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "Coba Lagi",
     "right": "Kanan",
     "save": "Simpan",
     "saveChanges": "Save Changes",
@@ -1714,6 +1715,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "Tidak dapat memuat kehadiran.",
       "attendanceSaveFailed": "Kehadiran tidak dapat disimpan. Silakan coba lagi.",
       "attendanceSaved": "Kehadiran disimpan.",
       "new": "Baru",
@@ -2577,6 +2579,7 @@
       "allTasks": "Semua tugas",
       "allYears": "Semua tahun",
       "attendanceSummary": "{count} dari {weeks} minggu terakhir",
+      "backTo": "Kembali ke {name}",
       "cancelled": "Dibatalkan",
       "email": "Email",
       "emailBounced": "Email terakhir ke alamat ini terpental.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Ini bukan url channel Anda",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Pilih tab yang ditampilkan di samping streaming langsung Anda",
+      "title": "Pengaturan Streaming"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Khotbah"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Periksa aksesibilitas",
       "buttonTipIssues": "{count} masalah aksesibilitas untuk ditinjau",
       "close": "Tutup",
+      "contrastLow": "Teks {fg} pada latar belakang {bg} memiliki rasio kontras {ratio}:1, di bawah minimum 4.5:1.",
+      "contrastLowHeading": "Warna judul {fg} pada latar belakang {bg} memiliki rasio kontras {ratio}:1, di bawah minimum 4.5:1.",
+      "emptyButtonText": "Tombol ini menautkan ke {url} tetapi tidak memiliki label teks.",
+      "emptyCardText": "Kartu ini menautkan ke {url} tetapi tidak memiliki judul atau teks.",
+      "emptyLinkAnchor": "Sebuah tautan tidak memiliki teks yang dapat dibaca. Tambahkan teks agar tujuannya jelas.",
       "errorLabel": "Kesalahan",
+      "headingMultipleH1": "Halaman ini memiliki lebih dari satu judul H1. Gunakan satu H1 saja sebagai judul halaman.",
+      "headingNoH1": "Halaman ini tidak memiliki judul H1. Tambahkan satu judul tingkat teratas sebagai judul halaman.",
+      "headingSkipped": "Tingkat judul melompat dari H{from} ke H{to}. Naikkan tingkat judul satu per satu.",
       "highlight": "Tampilkan di halaman",
+      "missingAltGallery": "Gambar galeri {n} tidak memiliki teks alt.",
+      "missingAltImage": "Gambar tidak memiliki teks alt. Tambahkan deskripsi agar pembaca layar dapat menyampaikannya.",
       "noIssues": "Tidak ditemukan masalah aksesibilitas",
       "noIssuesDetail": "Gambar memiliki teks alt, warna memenuhi minimum kontras, dan judul tersusun dengan urutan yang benar.",
       "pageLevel": "Seluruh halaman",

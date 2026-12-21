@@ -151,7 +151,7 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
         <Grid size={{ xs: 12, md: 4 }}>
           <FormControl fullWidth>
             <InputLabel>{Locale.label("settings.textingSettingsEdit.provider")}</InputLabel>
-            <Select name="provider" label={Locale.label("settings.textingSettingsEdit.provider")} value={provider || ""} onChange={handleChange}>
+            <Select inputProps={{ "aria-label": Locale.label("settings.textingSettingsEdit.provider") }} name="provider" label={Locale.label("settings.textingSettingsEdit.provider")} value={provider || ""} onChange={handleChange}>
               <MenuItem value="">{Locale.label("settings.textingSettingsEdit.none")}</MenuItem>
               {MINISTRYSTUFF_ENABLED && <MenuItem value="MinistryStuff">{Locale.label("settings.textingSettingsEdit.ministryStuff")}</MenuItem>}
               <MenuItem value="Clearstream">{Locale.label("settings.textingSettingsEdit.clearstream")}</MenuItem>

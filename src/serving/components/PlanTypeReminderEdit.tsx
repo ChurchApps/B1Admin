@@ -139,9 +139,9 @@ export const PlanTypeReminderEdit = ({ planTypeId }: Props) => {
   };
 
   return (
-    <Accordion>
+    <Accordion slotProps={{ heading: { component: "h2" } }}>
       <AccordionSummary expandIcon={<ExpandMore />}>
-        <Typography variant="subtitle1" fontWeight={600}>{Locale.label("plans.planTypeReminders.title")}</Typography>
+        <Typography variant="subtitle1" component="span" fontWeight={600}>{Locale.label("plans.planTypeReminders.title")}</Typography>
       </AccordionSummary>
       <AccordionDetails>
         <Stack spacing={2}>

@@ -74,7 +74,7 @@ export const GdprActions: React.FC<Props> = (props) => {
           <DialogContentText sx={{ mb: 2, fontWeight: 600 }}>
             {Locale.label("people.gdprActions.anonymizeConfirmType")}
           </DialogContentText>
-          <TextField
+          <TextField slotProps={{ htmlInput: { "aria-label": Locale.label("people.gdprActions.anonymizePlaceholder") } }}
             fullWidth
             size="small"
             value={confirmText}

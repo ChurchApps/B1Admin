@@ -258,7 +258,7 @@ export const DeviceAuthPage: React.FC = () => {
             {requestsPlans && planTypes.length > 0 && (
               <FormControl fullWidth sx={{ mb: 2 }}>
                 <InputLabel>{Locale.label("device.deviceAuthPage.planType") || "Show Plans For"}</InputLabel>
-                <Select
+                <Select inputProps={{ "aria-label": Locale.label("device.deviceAuthPage.planType") || "Show Plans For" }}
                   label={Locale.label("device.deviceAuthPage.planType") || "Show Plans For"}
                   value={planTypeId}
                   onChange={(event) => setPlanTypeId(event.target.value)}

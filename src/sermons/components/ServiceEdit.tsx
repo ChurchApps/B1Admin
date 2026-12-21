@@ -261,7 +261,7 @@ export const ServiceEdit: React.FC<Props> = (props) => {
                     <FormControl fullWidth>
                       <InputLabel>{Locale.label("sermons.liveStreamTimes.serviceEdit.recursWeekly")}</InputLabel>
                       <Controller name="recurs" control={control} render={({ field }) => (
-                        <Select {...field} value={field.value ?? "false"} label={Locale.label("sermons.liveStreamTimes.serviceEdit.recursWeekly")}
+                        <Select inputProps={{ "aria-label": Locale.label("sermons.liveStreamTimes.serviceEdit.recursWeekly") }} {...field} value={field.value ?? "false"} label={Locale.label("sermons.liveStreamTimes.serviceEdit.recursWeekly")}
                           startAdornment={
                             <InputAdornment position="start">
                               <AccessTimeIcon sx={{ fontSize: 18, color: "text.secondary", mr: 1 }} />
@@ -375,7 +375,7 @@ export const ServiceEdit: React.FC<Props> = (props) => {
                   <FormControl fullWidth>
                     <InputLabel>{Locale.label("sermons.liveStreamTimes.serviceEdit.sermon")}</InputLabel>
                     <Controller name="sermonId" control={control} render={({ field }) => (
-                      <Select {...field} value={field.value ?? "latest"} label={Locale.label("sermons.liveStreamTimes.serviceEdit.sermon")}
+                      <Select inputProps={{ "aria-label": Locale.label("sermons.liveStreamTimes.serviceEdit.sermon") }} {...field} value={field.value ?? "latest"} label={Locale.label("sermons.liveStreamTimes.serviceEdit.sermon")}
                         startAdornment={
                           <InputAdornment position="start">
                             <MenuBookIcon sx={{ fontSize: 18, color: "text.secondary", mr: 1 }} />

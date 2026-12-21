@@ -1,10 +1,18 @@
 "use client";
-import { Grid, TextField } from "@mui/material";
+import { ButtonBase, Grid, TextField, Typography } from "@mui/material";
 import { Search as SearchIcon } from "@mui/icons-material";
 import React, { useState } from "react";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { CommonEnvironmentHelper } from "@churchapps/helpers";
 import { AppIconButton } from "../ui/AppIconButton";
+
+import { withBase } from "../../helpers/basePath";
+import { templatePhotos } from "../../helpers/templatePhotos";
+
+const sharedPhotos = Object.entries(templatePhotos).flatMap(([name, photo]) => [
+  { name, alt: photo.alt },
+  { name: photo.feature, alt: photo.featureAlt }
+]);
 
 interface Props {
   aspectRatio: number,
@@ -32,6 +40,9 @@ export const StockPhotos: React.FC<Props> = (props: Props) => {
     const term = searchText.trim();
     ApiHelper.post("/stock/search", { term: term }, "ContentApi").then((data: SearchResult[]) => { setSearchResults(data); });
   };
+
+  const term = searchText.trim().toLowerCase();
+  const matches = sharedPhotos.filter(photo => (photo.name + " " + photo.alt).toLowerCase().includes(term));
 
   const getImages = () => {
     if (searchResults) return getResults();
@@ -88,6 +99,20 @@ export const StockPhotos: React.FC<Props> = (props: Props) => {
     <TextField fullWidth name="personAddText" label="Search Term" value={searchText} onChange={handleChange}
       InputProps={{ endAdornment: <AppIconButton label={Locale.label("common.search")} icon={<SearchIcon />} id="searchButton" data-testid="search-button" onClick={handleSearch} /> }}
     />
+    {matches.length > 0 && <>
+      <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>{Locale.label("stockPhotos.templates")}</Typography>
+      <Grid container spacing={1} data-testid="template-stock-photos" sx={{ mb: 2 }}>
+        {matches.map(({ name, alt }) => {
+          // Use the local copy so cropping works without cross-origin canvas access, including under /admin.
+          const src = withBase("site-templates/" + name + ".webp");
+          return <Grid key={name} size={{ xs: 6, sm: 4 }}>
+            <ButtonBase onClick={() => props.onStockSelect(src)} sx={{ width: "100%", borderRadius: 1, overflow: "hidden", "&:focus-visible": { outline: "3px solid", outlineColor: "primary.main" } }}>
+              <img src={src} alt={alt} style={{ width: "100%", aspectRatio: "3 / 2", objectFit: "cover", display: "block" }} />
+            </ButtonBase>
+          </Grid>;
+        })}
+      </Grid>
+    </>}
     {searchResults && <div>{Locale.label("stockPhotos.providedBy")} <a href="https://pexels.com">Pexels</a>.</div>}
     <Grid container spacing={3} alignItems="center">
       {getImages()}

@@ -8,7 +8,7 @@ import { Box, Grid, Stack, Typography } from "@mui/material";
 import { Add as AddIcon } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
 import { type GroupInterface, type GroupMemberInterface } from "@churchapps/helpers";
-import { HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, SearchField } from "../components/ui";
+import { ErrorState, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, SearchField } from "../components/ui";
 import UserContext from "../UserContext";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -26,10 +26,7 @@ export const ServingPage = () => {
   const isAdmin = UserHelper.checkAccess(Permissions.membershipApi.roles.edit);
   const canEditGroups = UserHelper.checkAccess(Permissions.membershipApi.groups.edit);
 
-  const ministries = useQuery<GroupInterface[]>({
-    queryKey: isAdmin ? ["/groups/tag/ministry", "MembershipApi"] : ["/groups/my/ministry", "MembershipApi"],
-    placeholderData: []
-  });
+  const ministries = useQuery<GroupInterface[]>({ queryKey: isAdmin ? ["/groups/tag/ministry", "MembershipApi"] : ["/groups/my/ministry", "MembershipApi"] });
 
   const groupIds = React.useMemo(() => {
     return ministries.data && ministries.data.length > 0 ? ArrayHelper.getIds(ministries.data, "id") : [];
@@ -92,6 +89,7 @@ export const ServingPage = () => {
     }
   }, [groups, selectedMinistryId, pendingMinistryId]);
 
+  if (ministries.isLoadingError) return <PageContainer><ErrorState onRetry={() => ministries.refetch()} /></PageContainer>;
   if (ministries.isLoading) return <Loading />;
 
   const rawMinistryCount = (ministries.data || []).length;

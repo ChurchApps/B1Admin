@@ -39,7 +39,7 @@ export function GalleryEdit({ parsedData, handleChange, handleHtmlChange }: Prop
     <>
       <FormControl fullWidth size="small">
         <InputLabel>{Locale.label("site.galleryEdit.layout")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.galleryEdit.layout")} name="layout" value={parsedData.layout || "grid"} onChange={handleChange} data-testid="gallery-layout-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.galleryEdit.layout") }} fullWidth size="small" label={Locale.label("site.galleryEdit.layout")} name="layout" value={parsedData.layout || "grid"} onChange={handleChange} data-testid="gallery-layout-select">
           <MenuItem value="grid">{Locale.label("site.galleryEdit.grid")}</MenuItem>
           <MenuItem value="masonry">{Locale.label("site.galleryEdit.masonry")}</MenuItem>
           <MenuItem value="square">{Locale.label("site.galleryEdit.square")}</MenuItem>
@@ -48,7 +48,7 @@ export function GalleryEdit({ parsedData, handleChange, handleHtmlChange }: Prop
       </FormControl>
       <FormControl fullWidth size="small">
         <InputLabel>{Locale.label("site.galleryEdit.columns")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.galleryEdit.columns")} name="columns" value={(parsedData.columns ?? 3).toString()} onChange={handleChange} data-testid="gallery-columns-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.galleryEdit.columns") }} fullWidth size="small" label={Locale.label("site.galleryEdit.columns")} name="columns" value={(parsedData.columns ?? 3).toString()} onChange={handleChange} data-testid="gallery-columns-select">
           <MenuItem value="2">2</MenuItem>
           <MenuItem value="3">3</MenuItem>
           <MenuItem value="4">4</MenuItem>
@@ -56,7 +56,7 @@ export function GalleryEdit({ parsedData, handleChange, handleHtmlChange }: Prop
       </FormControl>
       <FormControl fullWidth size="small">
         <InputLabel>{Locale.label("site.galleryEdit.spacing")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.galleryEdit.spacing")} name="spacing" value={parsedData.spacing || "medium"} onChange={handleChange} data-testid="gallery-spacing-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.galleryEdit.spacing") }} fullWidth size="small" label={Locale.label("site.galleryEdit.spacing")} name="spacing" value={parsedData.spacing || "medium"} onChange={handleChange} data-testid="gallery-spacing-select">
           <MenuItem value="small">{Locale.label("site.galleryEdit.small")}</MenuItem>
           <MenuItem value="medium">{Locale.label("site.galleryEdit.medium")}</MenuItem>
           <MenuItem value="large">{Locale.label("site.galleryEdit.large")}</MenuItem>

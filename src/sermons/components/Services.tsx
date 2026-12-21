@@ -4,7 +4,7 @@ import React from "react";
 import { ApiHelper, DateHelper, Loading, Locale, UserHelper } from "@churchapps/apphelper";
 import type { StreamingServiceInterface } from "@churchapps/helpers";
 import { ServiceEdit } from "./ServiceEdit";
-import { StatusBadge, Surface, tableScrollSx } from "../../components/ui";
+import { ErrorState, StatusBadge, Surface, tableScrollSx } from "../../components/ui";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 
 const providerNames: Record<string, string> = {
@@ -44,9 +44,12 @@ interface Props {
 export const Services: React.FC<Props> = ({ current, onEdit }) => {
   const [services, setServices] = React.useState<StreamingServiceInterface[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [failed, setFailed] = React.useState(false);
   const loadSeq = React.useRef(0);
 
   const loadData = () => {
+    setFailed(false);
+    setIsLoading(true);
     const seq = ++loadSeq.current;
     ApiHelper.get("/streamingServices", "ContentApi").then((data: StreamingServiceInterface[]) => {
       if (seq !== loadSeq.current) return;
@@ -55,6 +58,10 @@ export const Services: React.FC<Props> = ({ current, onEdit }) => {
         s.serviceTime.setMinutes(s.serviceTime.getMinutes() + s.timezoneOffset);
       });
       setServices(data);
+      setIsLoading(false);
+    }).catch(() => {
+      if (seq !== loadSeq.current) return;
+      setFailed(true);
       setIsLoading(false);
     });
   };
@@ -67,7 +74,7 @@ export const Services: React.FC<Props> = ({ current, onEdit }) => {
 
   return (
     <Surface id="servicesBox" data-testid="services-display-box">
-      {isLoading ? <Loading /> : services.length === 0
+      {failed ? <ErrorState bordered={false} title={Locale.label("sermons.liveStreamTimes.servicesTab.loadError")} onRetry={loadData} /> : isLoading ? <Loading /> : services.length === 0
         ? <Typography color="text.secondary">{Locale.label("sermons.liveStreamTimes.servicesTab.none", "No services yet. Add one to schedule your live stream.")}</Typography>
         : (
           <Box sx={tableScrollSx} role="region" aria-label={Locale.label("sermons.liveStreamTimes.servicesTab.title")} tabIndex={0}>
@@ -78,7 +85,7 @@ export const Services: React.FC<Props> = ({ current, onEdit }) => {
                   <TableCell>{Locale.label("sermons.liveStreamTimes.servicesTab.time", "Time")}</TableCell>
                   <TableCell sx={{ display: { xs: "none", md: "table-cell" } }}>{Locale.label("sermons.liveStreamTimes.servicesTab.provider", "Provider")}</TableCell>
                   <TableCell sx={{ display: { xs: "none", md: "table-cell" } }}>{Locale.label("sermons.liveStreamTimes.servicesTab.duration", "Duration")}</TableCell>
-                  <TableCell />
+                  <TableCell><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

@@ -1,3 +1,5 @@
+import { OrderActions, type QuickActions } from "./planItem/QuickEdit";
+import { serviceSchedule } from "../plans/serviceSchedule";
 import React, { memo, useCallback, useMemo } from "react";
 import { Stack, Box, Menu, MenuItem, Snackbar, Alert, TextField, Typography } from "@mui/material";
 import { Add as AddIcon, Album as AlbumIcon, MenuBook as MenuBookIcon, ArrowDropDown as ArrowDropDownIcon, FormatListBulleted as FormatListBulletedIcon, MusicNote as MusicNoteIcon } from "@mui/icons-material";
@@ -17,7 +19,7 @@ import { LessonTrimConfirm, fillLabel } from "./LessonTrimConfirm";
 import { LessonPreview } from "./LessonPreview";
 import { DraggableWrapper } from "../../components/DraggableWrapper";
 import { RowDropZone, type PlanItemDragItem } from "./RowDropZone";
-import { formatTime } from "./PlanUtils";
+import { formatClockTime, formatTime } from "./PlanUtils";
 import { findThumbnailRecursive, buildProviderMediaLookup, buildSectionLabels, matchProviderMedia, isVideoMedia, getVideoDuration, estimateSeconds, getProviderInstructions, buildPositionLabels, type ProviderMediaInfo, type SectionLabel } from "./planItemUtils";
 
 interface Props {
@@ -100,21 +102,26 @@ export const ServiceOrder = memo((props: Props) => {
     return null;
   }, [props.plan?.providerId]);
 
-  // Calculate total plan duration (includes ~5:00 planning estimates for untimed images)
-  const totalDuration = useMemo(() => {
-    const walk = (pi: PlanItemInterface): number =>
-      estimateSeconds(pi, mediaLookup) + (pi.children || []).reduce((sum, c) => sum + walk(c), 0);
-    return planItems.reduce((total, item) => total + walk(item), 0);
-  }, [planItems, mediaLookup]);
+  const [scheduleError, setScheduleError] = React.useState(false);
+  const [itemsError, setItemsError] = React.useState(false);
+  const schedule = useMemo(() => serviceSchedule(planItems, exclusions, selectedServiceTimeId, item => estimateSeconds(item, mediaLookup)),
+    [planItems, exclusions, selectedServiceTimeId, mediaLookup]);
+  const totalDuration = schedule.total;
+  const exceptions = useMemo(() => serviceTimes.map(time => ({
+    label: formatClockTime(time.startTime, 0) || time.displayName,
+    schedule: serviceSchedule(planItems, exclusions, time.id)
+  })), [planItems, serviceTimes, exclusions]);
 
   const loadData = useCallback(async () => {
     if (props.plan?.id) {
       try {
         const data = await ApiHelper.get("/planItems/plan/" + props.plan.id.toString(), "DoingApi");
+        setItemsError(false);
         setPlanItems(data || []);
       } catch (error) {
         console.error("Error loading plan items:", error);
         setErrorMessage(Locale.label("plans.serviceOrder.loadError") || "Failed to load plan items");
+        setItemsError(true);
         setPlanItems([]);
       } finally {
         setLoaded(true);
@@ -147,6 +154,7 @@ export const ServiceOrder = memo((props: Props) => {
       ]);
       const services = ((times || []) as TimeInterface[]).filter((t) => (t.serviceTimeType ?? "service") === "service");
       services.sort((a, b) => new Date(a.startTime || 0).getTime() - new Date(b.startTime || 0).getTime());
+      setScheduleError(false);
       setServiceTimes(services);
       setExclusions(ex || []);
       setSelectedServiceTimeId((prev) => {
@@ -155,12 +163,18 @@ export const ServiceOrder = memo((props: Props) => {
         return services[0]?.id || "";
       });
     } catch (error) {
+      setScheduleError(true);
       console.error("Error loading service times:", error);
     }
   }, [props.plan?.id]);
 
   const selectedServiceTime = useMemo(() => serviceTimes.find((s) => s.id === selectedServiceTimeId) || null, [serviceTimes, selectedServiceTimeId]);
 
+
+  const finish = formatClockTime(selectedServiceTime?.startTime, totalDuration);
+  const available = selectedServiceTime?.startTime && selectedServiceTime.endTime
+    ? (new Date(selectedServiceTime.endTime).getTime() - new Date(selectedServiceTime.startTime).getTime()) / 1000 : 0;
+  const difference = available - totalDuration;
 
   const handleAssociateContent = useCallback(async (contentId: string, selectedContentName?: string, contentPath?: string, providerId?: string) => {
     try {
@@ -235,7 +249,8 @@ export const ServiceOrder = memo((props: Props) => {
       setErrorMessage(Locale.label("common.saveError"));
     }
     loadData();
-  }, [planItems, props.plan?.id, props.plan?.ministryId, loadData]);
+    loadTimesAndExclusions();
+  }, [planItems, props.plan?.id, props.plan?.ministryId, loadData, loadTimesAndExclusions]);
 
   const planTypeQuery = useQuery<PlanTypeInterface>({
     queryKey: ["/planTypes/" + props.plan?.planTypeId, "DoingApi"],
@@ -510,6 +525,59 @@ export const ServiceOrder = memo((props: Props) => {
     ]
   );
 
+  const [busy, setBusy] = React.useState(false);
+  const [undo, setUndo] = React.useState<{ planId: string; before: PlanItemInterface[]; after: PlanItemInterface[] }>();
+  const saveRows = async (before: PlanItemInterface[], after: PlanItemInterface[], restoring = false) => {
+    if (busy || !props.plan.id) return false;
+    setBusy(true);
+    try {
+      if (restoring) {
+        const fresh: PlanItemInterface[] = await ApiHelper.get("/planItems/ids?ids=" + before.map(i => i.id).join(","), "DoingApi");
+        const fields = [
+          "sort", "parentId", "seconds", "positionId", "relatedId", "description", "label", "planId"
+        ] as const;
+        if (before.some(i => {
+          const current = fresh.find(row => row.id === i.id);
+          return !current || fields.some(key => (current[key] ?? null) !== (i[key] ?? null));
+        })) {
+          setUndo(undefined);
+          setErrorMessage(Locale.label("plans.serviceOrder.changed"));
+          await loadData();
+          return false;
+        }
+      }
+      await ApiHelper.post("/planItems", after.map(row => ({ ...row, children: undefined })), "DoingApi");
+      setUndo(restoring ? undefined : { planId: props.plan.id, before, after });
+      await loadData();
+      return true;
+    } catch {
+      setErrorMessage(Locale.label("common.saveError"));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const actions: QuickActions = {
+    positions,
+    exceptions,
+    busy,
+    save: (item, patch) => saveRows([item], [{ ...item, ...patch }]),
+    insert: item => setEditPlanItem({ planId: props.plan.id, itemType: "item", parentId: item.parentId, sort: (item.sort || 0) + 0.5 }),
+    move: (item, step) => {
+      const find = (rows: PlanItemInterface[]): PlanItemInterface[] | undefined => {
+        if (rows.some(row => row.id === item.id)) return rows;
+        for (const row of rows) {
+          const nested = row.children && find(row.children);
+          if (nested) return nested;
+        }
+      };
+      const rows = find(planItems);
+      if (!rows) return;
+      const other = rows[rows.findIndex(row => row.id === item.id) + step];
+      if (other) void saveRows([item, other], [{ ...item, sort: other.sort }, { ...other, sort: item.sort }]);
+    }
+  };
+
   const handleDrop = useCallback(
     (data: PlanItemDragItem, sort: number) => {
       const pi = { ...(data.data as PlanItemInterface), sort, parentId: null };
@@ -520,26 +588,13 @@ export const ServiceOrder = memo((props: Props) => {
     [loadData]
   );
 
-  const isItemExcluded = useCallback((planItemId: string): boolean => {
-    if (!selectedServiceTimeId) return false;
-    return exclusions.some((ex) => ex.planItemId === planItemId && ex.timeId === selectedServiceTimeId && ex.excluded);
-  }, [exclusions, selectedServiceTimeId]);
-
-  // Section duration that respects per-item exclusions for the selected service time.
-  const effectiveSectionDuration = useCallback((item: PlanItemInterface): number => {
-    if (isItemExcluded(item.id || "")) return 0;
-    let total = item.itemType === "header" ? 0 : estimateSeconds(item, mediaLookup);
-    if (item.children) item.children.forEach((c) => { total += effectiveSectionDuration(c); });
-    return total;
-  }, [isItemExcluded, mediaLookup]);
-
   const renderPlanItems = () => {
     const result: JSX.Element[] = [];
     let cumulativeTime = 0;
 
     planItems.forEach((pi, index) => {
       const sectionStartTime = cumulativeTime;
-      const excluded = isItemExcluded(pi.id || "");
+      const excluded = schedule.excluded.has(pi.id || "");
 
       result.push(
         <React.Fragment key={pi.id || `temp-${index}`}>
@@ -557,7 +612,7 @@ export const ServiceOrder = memo((props: Props) => {
                   setShowHeaderDrop(isDragging);
                 }}>
                 <PlanItem
-                  planItem={pi}
+                  planItem={pi} schedule={schedule}
                   setEditPlanItem={setEditPlanItem}
                   showItemDrop={showItemDrop}
                   onDragChange={(dragging) => {
@@ -583,7 +638,7 @@ export const ServiceOrder = memo((props: Props) => {
             </RowDropZone>
           ) : (
             <PlanItem
-              planItem={pi}
+              planItem={pi} schedule={schedule}
               setEditPlanItem={() => { }}
               showItemDrop={false}
               onDragChange={() => { }}
@@ -605,7 +660,7 @@ export const ServiceOrder = memo((props: Props) => {
         </React.Fragment>
       );
 
-      cumulativeTime += effectiveSectionDuration(pi);
+      cumulativeTime += schedule.seconds.get(pi.id || "") || 0;
     });
 
     return result;
@@ -659,128 +714,139 @@ export const ServiceOrder = memo((props: Props) => {
   }, [loadPreviewLessonItems]);
 
   return (
-    <Box>
-      {editPlanItem && canEdit && (
-        <PlanItemEdit
-          planItem={editPlanItem}
-          positions={positions}
-          onDone={() => {
-            setEditPlanItem(null);
-            loadData();
-            loadTimesAndExclusions();
-          }}
-        />
-      )}
-
-      <LessonSelector
-        open={showAssociateLessonSelector}
-        onClose={() => setShowAssociateLessonSelector(false)}
-        onSelect={handleAssociateContent}
-        returnVenueName={true}
-        ministryId={props.plan?.ministryId}
-        defaultProviderId={props.plan?.providerId}
-      />
-
-      <LessonHeaderSelector
-        open={showLessonHeaderSelector}
-        onClose={() => setShowLessonHeaderSelector(false)}
-        onSelect={handleLessonHeaderSelect}
-        providerId={props.plan?.providerId}
-        providerPath={getContentPath() || undefined}
-        ministryId={props.plan?.ministryId}
-      />
-
-      {showLessonTrim && planTypeQuery.data && (
-        <LessonTrimConfirm
-          plan={props.plan}
-          planTypeName={planTypeQuery.data.name || ""}
-          onClose={() => setShowLessonTrim(false)}
-          onSaved={(message) => { setShowLessonTrim(false); setInfoMessage(message); planTypeQuery.refetch(); }}
-        />
-      )}
-
-      {showCopyOrder && canEdit && (
-        <CopyServiceOrderDialog plans={earlierPlans} onCopy={handleCopyServiceOrder} onClose={() => setShowCopyOrder(false)} />
-      )}
-      {showSaveTemplate && canEdit && (
-        <SaveTemplateDialog plan={props.plan} onClose={() => setShowSaveTemplate(false)} />
-      )}
-
-      <Box component="section" aria-labelledby="service-order-heading" data-testid="service-order">
-        <RecordHeading id="service-order-heading" label={Locale.label("plans.serviceOrder.orderOfService")}>
-          {totalDuration > 0 && <Typography variant="body2" color="text.secondary">{formatTime(totalDuration)}</Typography>}
-          {settingTimes && <Typography variant="body2" color="text.secondary">{Locale.label("plans.serviceOrder.settingTimes") || "Detecting video times..."}</Typography>}
-        </RecordHeading>
-        {hasAssociatedContent && (
-          <VerbRow sx={{ mb: 1 }}>
-            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: "text.primary" }} data-testid="linked-lesson">
-              <MenuBookIcon aria-hidden sx={{ fontSize: 18, color: "text.secondary" }} />
-              {contentName || Locale.label("common.loading", "Loading...")}
-            </Box>
-            {canEdit && <TextAction small onClick={handleDisassociateContent} data-testid="unlink-lesson-button">{Locale.label("plans.contentProviderAuth.unlink")}</TextAction>}
-          </VerbRow>
+    <OrderActions.Provider value={canEdit ? actions : null}>
+      <Box>
+        {editPlanItem && canEdit && (
+          <PlanItemEdit
+            planItem={editPlanItem}
+            positions={positions}
+            onDone={() => {
+              setEditPlanItem(null);
+              loadData();
+              loadTimesAndExclusions();
+            }}
+          />
         )}
-        <Stack direction="row" alignItems="center" spacing={2} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
-          {editContent}
-          {serviceTimes.length > 0 && (
-            <TextField
-              select
-              size="small"
-              label={Locale.label("plans.serviceOrder.viewingAs")}
-              value={selectedServiceTimeId}
-              onChange={(e) => setSelectedServiceTimeId(e.target.value)}
-              sx={{ minWidth: 180, ml: { sm: "auto" } }}
-            >
-              {serviceTimes.map((st) => (
-                <MenuItem key={st.id} value={st.id}>
-                  {st.displayName} {st.startTime ? `· ${new Date(st.startTime).toLocaleTimeString(DateHelper.locale, { hour: "numeric", minute: "2-digit" })}` : ""}
-                </MenuItem>
-              ))}
-              <MenuItem value="elapsed">{Locale.label("plans.serviceOrder.runTimes")}</MenuItem>
-            </TextField>
+
+        <LessonSelector
+          open={showAssociateLessonSelector}
+          onClose={() => setShowAssociateLessonSelector(false)}
+          onSelect={handleAssociateContent}
+          returnVenueName={true}
+          ministryId={props.plan?.ministryId}
+          defaultProviderId={props.plan?.providerId}
+        />
+
+        <LessonHeaderSelector
+          open={showLessonHeaderSelector}
+          onClose={() => setShowLessonHeaderSelector(false)}
+          onSelect={handleLessonHeaderSelect}
+          providerId={props.plan?.providerId}
+          providerPath={getContentPath() || undefined}
+          ministryId={props.plan?.ministryId}
+        />
+
+        {showLessonTrim && planTypeQuery.data && (
+          <LessonTrimConfirm
+            plan={props.plan}
+            planTypeName={planTypeQuery.data.name || ""}
+            onClose={() => setShowLessonTrim(false)}
+            onSaved={(message) => { setShowLessonTrim(false); setInfoMessage(message); planTypeQuery.refetch(); }}
+          />
+        )}
+
+        {showCopyOrder && canEdit && (
+          <CopyServiceOrderDialog positions={positions} times={serviceTimes} plans={earlierPlans} onCopy={handleCopyServiceOrder} onClose={() => setShowCopyOrder(false)} />
+        )}
+        {showSaveTemplate && canEdit && (
+          <SaveTemplateDialog plan={props.plan} onClose={() => setShowSaveTemplate(false)} />
+        )}
+
+        <Box component="section" aria-labelledby="service-order-heading" data-testid="service-order">
+          <RecordHeading id="service-order-heading" label={Locale.label("plans.serviceOrder.orderOfService")}>
+            {!scheduleError && totalDuration > 0 && <>
+              <Typography variant="body2" color="text.secondary">{schedule.estimated && "~"}{formatTime(totalDuration)}</Typography>
+              {finish && <Typography variant="body2">{Locale.label("plans.serviceOrder.endsAt").replace("{time}", finish)}</Typography>}
+              {available > 0 && difference !== 0 && <Typography variant="body2" color={difference < 0 ? "error" : "text.secondary"}>
+                {(difference < 0 ? Locale.label("plans.serviceOrder.over") : Locale.label("plans.serviceOrder.remaining")).replace("{duration}", formatTime(Math.abs(difference)))}
+              </Typography>}
+            </>}
+            {settingTimes && <Typography variant="body2" color="text.secondary">{Locale.label("plans.serviceOrder.settingTimes") || "Detecting video times..."}</Typography>}
+          </RecordHeading>
+          {hasAssociatedContent && (
+            <VerbRow sx={{ mb: 1 }}>
+              <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, color: "text.primary" }} data-testid="linked-lesson">
+                <MenuBookIcon aria-hidden sx={{ fontSize: 18, color: "text.secondary" }} />
+                {contentName || Locale.label("common.loading", "Loading...")}
+              </Box>
+              {canEdit && <TextAction small onClick={handleDisassociateContent} data-testid="unlink-lesson-button">{Locale.label("plans.contentProviderAuth.unlink")}</TextAction>}
+            </VerbRow>
           )}
-        </Stack>
+          <Stack direction="row" alignItems="center" spacing={2} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
+            {editContent}
+            {canEdit && undo && undo.planId === props.plan.id && <TextAction small disabled={busy} onClick={() => { void saveRows(undo.after, undo.before, true); }}>{Locale.label("plans.serviceOrder.undo")}</TextAction>}
+            {serviceTimes.length > 0 && (
+              <TextField
+                select
+                size="small"
+                label={Locale.label("plans.serviceOrder.viewingAs")}
+                value={selectedServiceTimeId}
+                onChange={(e) => setSelectedServiceTimeId(e.target.value)}
+                sx={{ minWidth: 180, ml: { sm: "auto" } }}
+              >
+                {serviceTimes.map((st) => (
+                  <MenuItem key={st.id} value={st.id}>
+                    {st.displayName} {st.startTime ? `· ${new Date(st.startTime).toLocaleTimeString(DateHelper.locale, { hour: "numeric", minute: "2-digit" })}` : ""}
+                  </MenuItem>
+                ))}
+                <MenuItem value="elapsed">{Locale.label("plans.serviceOrder.runTimes")}</MenuItem>
+              </TextField>
+            )}
+          </Stack>
 
-        {!loaded ? (
-          <Typography variant="body2" color="text.secondary" data-testid="service-order-loading">{Locale.label("common.loading")}</Typography>
-        ) : planItems.length === 0 ? (
-          showPreviewMode ? (
-            <LessonPreview
-              lessonItems={previewLessonItems}
-              contentName={contentName}
-              onCustomize={canEdit ? handleCustomizeLesson : undefined}
-              associatedProviderId={props.plan?.providerId}
-              associatedContentPath={getContentPath() || undefined}
-              ministryId={props.plan?.ministryId}
-              mediaLookup={mediaLookup}
-            />
+          {itemsError || scheduleError ? (
+            <Alert severity="error" action={<TextAction onClick={() => { loadData(); loadTimesAndExclusions(); }}>{Locale.label("common.retry")}</TextAction>}>{Locale.label("common.loadError")}</Alert>
+          ) : !loaded ? (
+            <Typography variant="body2" color="text.secondary" data-testid="service-order-loading">{Locale.label("common.loading")}</Typography>
+          ) : planItems.length === 0 ? (
+            showPreviewMode ? (
+              <LessonPreview
+                lessonItems={previewLessonItems}
+                contentName={contentName}
+                onCustomize={canEdit ? handleCustomizeLesson : undefined}
+                associatedProviderId={props.plan?.providerId}
+                associatedContentPath={getContentPath() || undefined}
+                ministryId={props.plan?.ministryId}
+                mediaLookup={mediaLookup}
+              />
+            ) : (
+              <EmptyState variant="plain" icon={<AlbumIcon />} title={Locale.label("plans.serviceOrder.noItems")} />
+            )
           ) : (
-            <EmptyState variant="plain" icon={<AlbumIcon />} title={Locale.label("plans.serviceOrder.noItems")} />
-          )
-        ) : (
-          renderPlanItems()
-        )}
-        {showLessonTrimLink && (
-          <VerbRow sx={{ mt: 1 }}>
-            <TextAction small onClick={() => setShowLessonTrim(true)} data-testid="lesson-trim-link">
-              {fillLabel(Locale.label(planTypeQuery.data?.lessonTrim ? "plans.lessonTrim.replaceSaved" : "plans.lessonTrim.useForEvery"), planTypeQuery.data?.name || "")}
-            </TextAction>
-          </VerbRow>
-        )}
+            renderPlanItems()
+          )}
+          {showLessonTrimLink && (
+            <VerbRow sx={{ mt: 1 }}>
+              <TextAction small onClick={() => setShowLessonTrim(true)} data-testid="lesson-trim-link">
+                {fillLabel(Locale.label(planTypeQuery.data?.lessonTrim ? "plans.lessonTrim.replaceSaved" : "plans.lessonTrim.useForEvery"), planTypeQuery.data?.name || "")}
+              </TextAction>
+            </VerbRow>
+          )}
+        </Box>
+        <Snackbar open={!!infoMessage} autoHideDuration={8000} onClose={() => setInfoMessage(null)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
+          <Alert severity="success" onClose={() => setInfoMessage(null)} data-testid="lesson-trim-saved">{infoMessage}</Alert>
+        </Snackbar>
+        <Snackbar
+          open={!!errorMessage}
+          autoHideDuration={6000}
+          onClose={() => setErrorMessage(null)}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        >
+          <Alert severity="error" onClose={() => setErrorMessage(null)}>
+            {errorMessage}
+          </Alert>
+        </Snackbar>
       </Box>
-      <Snackbar open={!!infoMessage} autoHideDuration={8000} onClose={() => setInfoMessage(null)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
-        <Alert severity="success" onClose={() => setInfoMessage(null)} data-testid="lesson-trim-saved">{infoMessage}</Alert>
-      </Snackbar>
-      <Snackbar
-        open={!!errorMessage}
-        autoHideDuration={6000}
-        onClose={() => setErrorMessage(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      >
-        <Alert severity="error" onClose={() => setErrorMessage(null)}>
-          {errorMessage}
-        </Alert>
-      </Snackbar>
-    </Box>
+    </OrderActions.Provider>
   );
 });

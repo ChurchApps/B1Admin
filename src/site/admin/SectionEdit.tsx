@@ -103,7 +103,7 @@ export function SectionEdit(props: Props) {
         <Typography variant="subtitle2">{label}</Typography>
         <FormControl fullWidth size="small">
           <InputLabel>{Locale.label("site.sectionEdit.dividerShape")}</InputLabel>
-          <Select fullWidth size="small" label={Locale.label("site.sectionEdit.dividerShape")} value={config.shape || ""} onChange={(e) => setDividerField(edge, "shape", e.target.value)} data-testid={`${edge}-shape-select`}>
+          <Select inputProps={{ "aria-label": Locale.label("site.sectionEdit.dividerShape") }} fullWidth size="small" label={Locale.label("site.sectionEdit.dividerShape")} value={config.shape || ""} onChange={(e) => setDividerField(edge, "shape", e.target.value)} data-testid={`${edge}-shape-select`}>
             <MenuItem value="">{Locale.label("site.sectionEdit.dividerNone")}</MenuItem>
             {DIVIDER_SHAPES.map((s) => (<MenuItem key={s} value={s}>{Locale.label("site.sectionEdit.divider_" + s)}</MenuItem>))}
           </Select>
@@ -116,7 +116,7 @@ export function SectionEdit(props: Props) {
             </div>
             <FormControl fullWidth size="small" sx={{ marginTop: 1 }}>
               <InputLabel>{Locale.label("site.sectionEdit.dividerStyle")}</InputLabel>
-              <Select fullWidth size="small" label={Locale.label("site.sectionEdit.dividerStyle")} value={config.style || "fill"} onChange={(e) => setDividerField(edge, "style", e.target.value)} data-testid={`${edge}-style-select`}>
+              <Select inputProps={{ "aria-label": Locale.label("site.sectionEdit.dividerStyle") }} fullWidth size="small" label={Locale.label("site.sectionEdit.dividerStyle")} value={config.style || "fill"} onChange={(e) => setDividerField(edge, "style", e.target.value)} data-testid={`${edge}-style-select`}>
                 <MenuItem value="fill">{Locale.label("site.sectionEdit.dividerStyleFill")}</MenuItem>
                 <MenuItem value="lines">{Locale.label("site.sectionEdit.dividerStyleLines")}</MenuItem>
               </Select>
@@ -220,7 +220,7 @@ export function SectionEdit(props: Props) {
     return (<>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.sectionEdit.block")}</InputLabel>
-        <Select fullWidth label={Locale.label("site.sectionEdit.block")} name="targetBlockId" value={sec.targetBlockId || ""} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("site.sectionEdit.block") }} fullWidth label={Locale.label("site.sectionEdit.block")} name="targetBlockId" value={sec.targetBlockId || ""} onChange={handleChange}>
           {options}
         </Select>
       </FormControl>

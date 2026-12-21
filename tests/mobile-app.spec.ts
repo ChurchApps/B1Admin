@@ -106,6 +106,19 @@ test.describe("Mobile App Settings page", () => {
     await page.keyboard.press("Escape");
   });
 
+  test("short navigation labels apply to built-in tabs without replacing full names or URLs", async ({ page }) => {
+    await openMobileSettings(page);
+    await openAddTabDrawer(page);
+    const label = page.locator('input[name="compactName"]');
+    await expect(label).toHaveCount(0);
+    await selectMuiByLabel(page, "Tab Type", "Bible");
+    await page.locator('input[name="text"]').fill("Daily Scripture Reading");
+    await label.fill("Bible");
+    await expect(page.locator('input[name="text"]')).toHaveValue("Daily Scripture Reading");
+    await selectMuiByLabel(page, "Tab Type", "External URL");
+    await expect(label).toHaveCount(0);
+  });
+
   test("switching Tab Type to External URL surfaces the URL field", async ({ page }) => {
     await openMobileSettings(page);
     await openAddTabDrawer(page);
@@ -554,6 +567,56 @@ test.describe("App Theme hex entry", () => {
   });
 });
 
+// ChurchAppsSupport#1846: an App CSS box on the App Theme page styles only the member app.
+test.describe("App Theme App CSS", () => {
+  test.describe.configure({ mode: "serial" });
+  const RULE = ".mobileAppRoot { outline: 3px solid rgb(1, 2, 3); }";
+
+  async function openAppCss(page: Page) {
+    await page.goto("/mobile/theme");
+    await page.getByRole("button", { name: /^App CSS$/ }).click();
+    const box = page.getByTestId("app-css-input");
+    await expect(box).toBeVisible({ timeout: 15000 });
+    return box;
+  }
+
+  async function save(page: Page) {
+    const saved = page.waitForResponse((r) => r.url().includes("/settings") && r.request().method() === "POST" && r.status() === 200, { timeout: 15000 });
+    await page.getByRole("button", { name: /^Save$/ }).click();
+    await saved;
+    await expect(page.locator(".MuiSnackbar-root").getByText("Saved", { exact: true })).toBeVisible({ timeout: 10000 });
+  }
+
+  test.afterAll(async () => {
+    // Leave the demo church with no App CSS.
+    const ctx = await pwRequest.newContext();
+    const auth = { headers: { Authorization: "Bearer " + await apiLogin(ctx) } };
+    const current = ((await (await ctx.get(`${API}/membership/settings`, auth)).json()) as { keyName: string }[]).find(s => s.keyName === "appCss");
+    if (current) await ctx.post(`${API}/membership/settings`, { ...auth, data: [{ ...current, value: "", public: 1 }] });
+    await ctx.dispose();
+  });
+
+  test("saved App CSS stays after a reload and clearing it saves an empty box", async ({ page }) => {
+    let box = await openAppCss(page);
+    await expect(page.getByText("CSS entered here applies only inside the member app.", { exact: false })).toBeVisible();
+    await box.fill(RULE);
+    await save(page);
+    box = await openAppCss(page);
+    await expect(box).toHaveValue(RULE);
+
+    // The member app reads it from the church's public settings.
+    const ctx = await pwRequest.newContext();
+    const pub = await (await ctx.get(`${API}/membership/settings/public/${CHURCH_ID}`)).json();
+    expect(pub.appCss).toBe(RULE);
+    await ctx.dispose();
+
+    await box.fill("");
+    await save(page);
+    box = await openAppCss(page);
+    await expect(box).toHaveValue("");
+  });
+});
+
 test.describe("B1 Mobile page saves", () => {
   test.describe.configure({ mode: "serial" });
 
@@ -816,33 +879,59 @@ test.describe("B1 Mobile page saves", () => {
       await expect(page.getByLabel("Show My Forms on Home")).toBeChecked();
     });
 
-    // ChurchAppsSupport#1470: the app Home can show the latest blog posts as a News strip, optionally from one category.
-    test("News on Home starts off and saves with one blog category as public settings", async ({ page }) => {
+    // ChurchAppsSupport#1470: the app Home can show the latest blog posts as a News strip, optionally from some categories.
+    // ChurchAppsSupport#1842: several categories can be ticked; one is saved as the plain name, more as a JSON list.
+    test("News on Home starts off and saves with one or several blog categories as public settings", async ({ page }) => {
+      const stamp = Date.now().toString(36);
+      const yesterday = new Date(Date.now() - 86400000).toISOString();
       const posts = await (await ctx.post(`${API}/content/posts`, {
         ...auth,
-        data: [{ title: "Zacchaeus Picnic Sign-ups", slug: `zacchaeus-picnic-${Date.now().toString(36)}`, category: "Announcements", content: "Bring a dish.", publishDate: new Date(Date.now() - 86400000).toISOString() }]
+        data: [
+          { title: "Zacchaeus Picnic Sign-ups", slug: `zacchaeus-picnic-${stamp}`, category: "Announcements", content: "Bring a dish.", publishDate: yesterday },
+          { title: "Zacchaeus Morning Psalm", slug: `zacchaeus-psalm-${stamp}`, category: "Devotionals", content: "Psalm 23.", publishDate: yesterday }
+        ]
       })).json();
       try {
         await page.goto("/mobile/b1-mobile");
         await expect(page.getByRole("heading", { name: "Home screen sections" })).toBeVisible({ timeout: 15000 });
         const news = page.getByLabel("Show News on Home");
         await expect(news).not.toBeChecked();
-        await expect(page.getByRole("combobox", { name: "Only this category" })).toHaveCount(0);
+        await expect(page.getByRole("combobox", { name: "Only these categories" })).toHaveCount(0);
         await news.check();
-        const category = page.getByRole("combobox", { name: "Only this category" });
+        const category = page.getByRole("combobox", { name: "Only these categories" });
         await expect(category).toHaveText("All posts");
         await category.click();
         await page.getByRole("option", { name: "Announcements", exact: true }).click();
+        await page.keyboard.press("Escape");
         await saveSettings(page);
 
-        const pub = await publicSettings();
+        let pub = await publicSettings();
         expect(pub.mobileHomeNews).toBe("true");
         expect(pub.mobileHomeNewsCategory).toBe("Announcements");
         await page.reload();
         await expect(page.getByLabel("Show News on Home")).toBeChecked({ timeout: 15000 });
-        await expect(page.getByRole("combobox", { name: "Only this category" })).toHaveText("Announcements");
+        await expect(page.getByRole("combobox", { name: "Only these categories" })).toHaveText("Announcements");
+
+        await page.getByRole("combobox", { name: "Only these categories" }).click();
+        await page.getByRole("option", { name: "Devotionals", exact: true }).click();
+        await expect(page.getByRole("option", { name: "Announcements", exact: true }).getByRole("checkbox")).toBeChecked();
+        await expect(page.getByRole("option", { name: "Devotionals", exact: true }).getByRole("checkbox")).toBeChecked();
+        await page.keyboard.press("Escape");
+        await saveSettings(page);
+
+        pub = await publicSettings();
+        expect(JSON.parse(pub.mobileHomeNewsCategory)).toEqual(["Announcements", "Devotionals"]);
+        await page.reload();
+        await expect(page.getByRole("combobox", { name: "Only these categories" })).toHaveText("Announcements, Devotionals", { timeout: 15000 });
+
+        await page.getByRole("combobox", { name: "Only these categories" }).click();
+        await page.getByRole("option", { name: "All posts", exact: true }).click();
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("combobox", { name: "Only these categories" })).toHaveText("All posts");
+        await saveSettings(page);
+        expect((await publicSettings()).mobileHomeNewsCategory).toBe("");
       } finally {
-        if (posts?.[0]?.id) await ctx.delete(`${API}/content/posts/${posts[0].id}`, auth);
+        for (const p of posts || []) if (p?.id) await ctx.delete(`${API}/content/posts/${p.id}`, auth);
       }
     });
 

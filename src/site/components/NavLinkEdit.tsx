@@ -88,18 +88,18 @@ export function NavLinkEdit(props: Props) {
 
   if (!props.link) return <></>;
   return (
-    <Dialog open={true} onClose={props.onDone} style={{ minWidth: 800 }} sx={{ zIndex: 2000 }}>
+    <Dialog aria-labelledby="pageDetailsBox-title" open={true} onClose={props.onDone} fullWidth maxWidth="sm" sx={{ zIndex: 2000 }}>
       <FormCard id="pageDetailsBox" title={props.link?.id ? Locale.label("site.navLink.linkSettings") : Locale.label("site.navLink.addLink")} icon="article" onSave={handleSubmit(onValid)} onCancel={handleCancel} onDelete={props.link?.id ? handleDelete : undefined} elevation={0}>
 
         {summaryErrors.length > 0 && <Alert severity="error" sx={{ mb: 2 }}>{summaryErrors.map((msg) => <div key={msg}>{msg}</div>)}</Alert>}
         <Controller name="url" control={control} render={({ field }) => (
-          <Autocomplete disablePortal limitTags={3} freeSolo options={getPageOptions()} value={field.value} onChange={(_e: SyntheticEvent, value: string | null) => { field.onChange(value); }} onInputChange={(_e: SyntheticEvent, value: string) => { field.onChange(value); }} sx={{ width: 300 }} ListboxProps={{ style: { maxHeight: 150 } }} renderInput={(params) => <TextField {...params} size="small" fullWidth label={Locale.label("site.navLinkEdit.url")} name="linkUrl" />} />
+          <Autocomplete disablePortal limitTags={3} freeSolo options={getPageOptions()} value={field.value} onChange={(_e: SyntheticEvent, value: string | null) => { field.onChange(value); }} onInputChange={(_e: SyntheticEvent, value: string) => { field.onChange(value); }} sx={{ width: "100%" }} ListboxProps={{ style: { maxHeight: 150 } }} renderInput={(params) => <TextField {...params} size="small" fullWidth label={Locale.label("site.navLinkEdit.url")} name="linkUrl" />} />
         )} />
         <TextField size="small" fullWidth label={Locale.label("site.navLinkEdit.linkText")} error={!!e.linkText} helperText={e.linkText?.message} {...register("linkText", { required: Locale.label("site.navLinkEdit.errLinkText") })} />
         <FormControl fullWidth size="small" sx={{ mt: 2 }}>
           <InputLabel>{Locale.label("site.navLinkEdit.parentPage")}</InputLabel>
           <Controller name="parentId" control={control} render={({ field }) => (
-            <Select {...field} size="small" fullWidth label={Locale.label("site.navLinkEdit.parentPage")} displayEmpty data-testid="parent-page-select" MenuProps={{ disablePortal: true }}>
+            <Select inputProps={{ "aria-label": Locale.label("site.navLinkEdit.parentPage") }} {...field} size="small" fullWidth label={Locale.label("site.navLinkEdit.parentPage")} displayEmpty data-testid="parent-page-select" MenuProps={{ disablePortal: true }}>
               <MenuItem value="">{Locale.label("site.navLinkEdit.noParent")}</MenuItem>
               {getEligibleParents().map((p) => (
                 <MenuItem key={p.id} value={p.id}>{p.text || p.url}</MenuItem>

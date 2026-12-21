@@ -170,7 +170,7 @@ export function PageLinkEdit(props: Props) {
 
   if (!props.page && !props.link) return <></>;
   return (
-    <Dialog open={true} onClose={props.onDone} style={{ minWidth: 800 }}>
+    <Dialog aria-labelledby="pageDetailsBox-title" open={true} onClose={props.onDone} fullWidth maxWidth="sm">
       {ConfirmDialogElement}
       <FormCard
         id="pageDetailsBox"
@@ -190,7 +190,7 @@ export function PageLinkEdit(props: Props) {
         }
       >
         {summaryErrors.length > 0 && <Alert severity="error" sx={{ mb: 2 }}>{summaryErrors.map((msg) => <div key={msg}>{msg}</div>)}</Alert>}
-        <Grid container spacing={2} style={{ minWidth: 500 }}>
+        <Grid container spacing={2}>
           {props.page && <Grid size={{ xs: 6 }}>
             <TextField size="small" fullWidth label={Locale.label("site.pageLinkEdit.pageTitle")} placeholder={Locale.label("placeholders.page.title")} error={!!e.title} helperText={e.title?.message} {...register("title", { required: Locale.label("site.pageLinkEdit.errTitle") })} name="title" />
           </Grid>}
@@ -201,7 +201,7 @@ export function PageLinkEdit(props: Props) {
             {!props.embedded && <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("site.pageLinkEdit.layout")}</InputLabel>
               <Controller name="layout" control={control} render={({ field }) => (
-                <Select {...field} size="small" fullWidth label={Locale.label("site.pageLinkEdit.layout")}>
+                <Select inputProps={{ "aria-label": Locale.label("site.pageLinkEdit.layout") }} {...field} size="small" fullWidth label={Locale.label("site.pageLinkEdit.layout")}>
                   <MenuItem value="headerFooter">{Locale.label("site.pageLinkEdit.headerFooter")}</MenuItem>
                   <MenuItem value="cleanCentered">{Locale.label("site.pageLinkEdit.cleanCentered")}</MenuItem>
                 </Select>
@@ -228,7 +228,7 @@ export function PageLinkEdit(props: Props) {
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("site.pageLinkEdit.visibility")}</InputLabel>
               <Controller name="visibility" control={control} render={({ field }) => (
-                <Select {...field} size="small" fullWidth label={Locale.label("site.pageLinkEdit.visibility")} data-testid="page-visibility-select">
+                <Select inputProps={{ "aria-label": Locale.label("site.pageLinkEdit.visibility") }} {...field} size="small" fullWidth label={Locale.label("site.pageLinkEdit.visibility")} data-testid="page-visibility-select">
                   <MenuItem value="everyone">{Locale.label("site.pageLinkEdit.everyone")}</MenuItem>
                   <MenuItem value="visitors">{Locale.label("site.pageLinkEdit.loggedInUsers")}</MenuItem>
                   <MenuItem value="members">{Locale.label("site.pageLinkEdit.membersStaff")}</MenuItem>

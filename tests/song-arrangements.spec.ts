@@ -58,6 +58,23 @@ test.describe("Song arrangements - flat keys and picker labels", () => {
     await expect(view.locator(".chordPro sup")).toHaveText(["Eb", "Ab", "Bb"]);
   });
 
+  test("a song in a minor key offers the minor keys and transposes to one", async ({ page }) => {
+    // Put the song in C minor in the browser only, so the shared demo data stays untouched.
+    await page.route(/\/content\/songDetails\/[^/?]+$/, async (route) => {
+      const response = await route.fetch();
+      const songDetail = await response.json();
+      await route.fulfill({ response, json: { ...songDetail, keySignature: "Cm" } });
+    });
+    await page.goto(`/serving/songs/${SONG_ID}`);
+    const view = page.getByTestId("arrangement-view");
+    await expect(view.getByRole("combobox")).toHaveText("Cm", { timeout: 20000 });
+    await view.getByRole("combobox").click();
+    await expect(page.getByRole("option")).toHaveCount(12);
+    await page.getByRole("option", { name: "Dm", exact: true }).click();
+    await expect(view.getByRole("combobox")).toHaveText("Dm");
+    await expect(view.locator(".chordPro sup")).toHaveText(["F", "Bb", "C"]);
+  });
+
   test("arrangement edit shows a real ChordPro hint", async ({ page }) => {
     await page.goto(`/serving/songs/${SONG_ID}`);
     await page.getByTestId("arrangement-edit-button").click();

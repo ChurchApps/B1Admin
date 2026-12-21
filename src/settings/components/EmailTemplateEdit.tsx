@@ -5,7 +5,8 @@ import { TextField, FormControl, Grid, InputLabel, MenuItem, Select, Box, Chip, 
 import type { SelectChangeEvent } from "@mui/material";
 import { ApiHelper, ErrorMessages, UserHelper, Locale } from "@churchapps/apphelper";
 import { FormCard } from "../../components/ui";
-import { HtmlEditor } from "@churchapps/apphelper/markdown";
+import { HtmlEditor } from "../../components/ui/RichTextEditors";
+import { appendMergeFieldToHtml, insertIntoFocusedEditor, keepFocus } from "../../helpers/emailMergeFields";
 import type { EmailTemplateInterface } from "../EmailTemplatesPage";
 
 interface EmailTemplateFormValues {
@@ -39,38 +40,6 @@ const fillSampleGift = (text: string, receipt: string) => text
 const TEXT_CATEGORY = "Text";
 const CATEGORIES = ["General", "Events", "Groups", "Giving", "Welcome", TEXT_CATEGORY];
 const TEXT_MAX_LENGTH = 1600;
-const BODY_MERGE_TARGET_SELECTOR = "p, div, li, h1, h2, h3, h4, h5, h6, blockquote, td, th";
-
-const appendMergeFieldToHtml = (html: string, field: string) => {
-  const currentHtml = html?.trim() || "";
-  if (!currentHtml) return `<p>${field}</p>`;
-  if (typeof DOMParser === "undefined") return `${currentHtml}${field}`;
-
-  const doc = new DOMParser().parseFromString(currentHtml, "text/html");
-  const targetElements = Array.from(doc.body.querySelectorAll(BODY_MERGE_TARGET_SELECTOR));
-  const target = targetElements[targetElements.length - 1];
-
-  if (target) {
-    target.appendChild(doc.createTextNode(field));
-    return doc.body.innerHTML;
-  }
-
-  const paragraph = doc.createElement("p");
-  paragraph.innerHTML = doc.body.innerHTML;
-  paragraph.appendChild(doc.createTextNode(field));
-  doc.body.replaceChildren(paragraph);
-  return doc.body.innerHTML;
-};
-
-// Types into the focused Lexical editor so it lands at the caret; false when the body editor isn't focused.
-const insertIntoFocusedEditor = (field: string) => {
-  const active = document.activeElement as HTMLElement | null;
-  if (!active?.isContentEditable || !active.closest(".editor-container")) return false;
-  return document.execCommand("insertText", false, field);
-};
-
-// Keeps focus (and the caret) in the field being edited when a chip is clicked.
-const keepFocus = (ev: React.MouseEvent) => ev.preventDefault();
 
 interface Props {
   template: EmailTemplateInterface;
@@ -194,7 +163,7 @@ export const EmailTemplateEdit: React.FC<Props> = ({ template, onSave, onCancel,
             <FormControl fullWidth>
               <InputLabel>{Locale.label("settings.emailTemplateEdit.category")}</InputLabel>
               <Controller name="category" control={control} render={({ field }) => (
-                <Select {...field} label={Locale.label("settings.emailTemplateEdit.category")} onChange={(ev: SelectChangeEvent) => field.onChange(ev.target.value)}>
+                <Select inputProps={{ "aria-label": Locale.label("settings.emailTemplateEdit.category") }} {...field} label={Locale.label("settings.emailTemplateEdit.category")} onChange={(ev: SelectChangeEvent) => field.onChange(ev.target.value)}>
                   {CATEGORIES.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
                 </Select>
               )} />
@@ -279,19 +248,19 @@ export const EmailTemplateEdit: React.FC<Props> = ({ template, onSave, onCancel,
               overflow: "hidden",
               "& .editor-container": { overflow: "hidden" },
               "& .editor-inner": {
-                height: 200,
-                minHeight: 200,
+                height: 400,
+                minHeight: 400,
                 overflow: "hidden"
               },
               "& .editor-scroller": {
-                height: 200,
-                minHeight: 200,
-                maxHeight: 200,
+                height: 400,
+                minHeight: 400,
+                maxHeight: 400,
                 overflowY: "auto"
               },
               "& .editor-input": {
                 boxSizing: "border-box",
-                minHeight: 200
+                minHeight: 400
               },
               "& .editor-inner > .MuiBox-root": { overflow: "hidden" },
               "& .editor-inner .MuiTextField-root": { height: "100%" },
@@ -308,7 +277,7 @@ export const EmailTemplateEdit: React.FC<Props> = ({ template, onSave, onCancel,
               }
             }}>
               <Controller name="htmlContent" control={control} rules={{ required: Locale.label("settings.emailTemplateEdit.bodyRequired") }} render={({ field }) => (
-                <HtmlEditor key={bodyEditorKey} value={field.value || ""} onChange={(val) => field.onChange(val)} style={{ minHeight: 200 }} placeholder={Locale.label("settings.emailTemplateEdit.composePlaceholder")} />
+                <HtmlEditor key={bodyEditorKey} preserveHtml value={field.value || ""} onChange={(val) => field.onChange(val)} style={{ minHeight: 200 }} placeholder={Locale.label("settings.emailTemplateEdit.composePlaceholder")} />
               )} />
             </Box>
 

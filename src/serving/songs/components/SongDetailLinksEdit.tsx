@@ -115,7 +115,7 @@ export const SongDetailLinksEdit = (props: Props) => {
         <FormControl fullWidth size="small">
           <InputLabel>{Locale.label("songs.songDetailLinksEdit.service")}</InputLabel>
           <Controller name="service" control={control} render={({ field }) => (
-            <Select {...field} size="small" label={Locale.label("songs.songDetailLinksEdit.service")}>
+            <Select inputProps={{ "aria-label": Locale.label("songs.songDetailLinksEdit.service") }} {...field} size="small" label={Locale.label("songs.songDetailLinksEdit.service")}>
               <MenuItem value="Apple">Apple</MenuItem>
               <MenuItem value="CCLI">CCLI</MenuItem>
               <MenuItem value="Genius">Genius</MenuItem>

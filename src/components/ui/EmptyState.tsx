@@ -7,8 +7,8 @@ interface EmptyStateProps {
   title: string;
   description?: string;
   action?: ReactNode;
-  /** "card" = its own bordered panel; "plain" = inside an existing panel; "table" = a full-width table cell. */
-  variant?: "table" | "card" | "plain";
+  /** "centered" fills an existing surface without adding a second border. "card" = its own bordered panel; "plain" = inside an existing panel; "table" = a full-width table cell. */
+  variant?: "table" | "card" | "plain" | "centered";
   colSpan?: number; // Required for table variant
 }
 

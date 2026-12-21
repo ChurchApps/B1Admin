@@ -4,7 +4,7 @@ import { Permissions, type GroupInterface } from "@churchapps/helpers";
 import { Box, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
 import { Add as AddIcon, MeetingRoom as RoomIcon } from "@mui/icons-material";
 import { useRequirePermission } from "../hooks";
-import { EmptyState, FilterChip, HeaderPrimaryButton, PillTabs, ResultsBar, SearchField, StatusBadge, Surface, TextAction, tableScrollSx } from "../components/ui";
+import { ErrorState, EmptyState, FilterChip, HeaderPrimaryButton, PillTabs, ResultsBar, SearchField, StatusBadge, Surface, TextAction, tableScrollSx } from "../components/ui";
 import { CalendarChrome } from "./components/CalendarChrome";
 import { RoomEdit } from "./components/RoomEdit";
 import { ResourceEdit } from "./components/ResourceEdit";
@@ -29,6 +29,7 @@ export const RoomsResourcesPage = () => {
   const [templates, setTemplates] = useState<EventTemplateInterface[]>([]);
   const [groups, setGroups] = useState<GroupInterface[]>([]);
   const [editing, setEditing] = useState<Editing>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [find, setFind] = useState("");
   const [category, setCategory] = useState("");
@@ -36,6 +37,7 @@ export const RoomsResourcesPage = () => {
 
   const loadData = useCallback(() => {
     setLoading(true);
+    setLoadFailed(false);
     Promise.all([
       ApiHelper.get("/rooms", "ContentApi"),
       ApiHelper.get("/resources", "ContentApi"),
@@ -48,8 +50,7 @@ export const RoomsResourcesPage = () => {
       setBlockouts(blk);
       setTemplates(tpl);
       setGroups(grp);
-      setLoading(false);
-    }).catch(() => setLoading(false));
+    }).catch(() => setLoadFailed(true)).finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -107,7 +108,7 @@ export const RoomsResourcesPage = () => {
     : (
       tableRegion(Locale.label("calendars.rooms.title"), (
         <Table data-testid="rooms-table">
-          <TableHead><TableRow><TableCell>{Locale.label("calendars.rooms.roomName")}</TableCell><TableCell>{Locale.label("calendars.rooms.category")}</TableCell><TableCell align="right">{Locale.label("calendars.rooms.capacity")}</TableCell><TableCell>{Locale.label("calendars.rooms.approvalGroup")}</TableCell><TableCell align="right" /></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>{Locale.label("calendars.rooms.roomName")}</TableCell><TableCell>{Locale.label("calendars.rooms.category")}</TableCell><TableCell align="right">{Locale.label("calendars.rooms.capacity")}</TableCell><TableCell>{Locale.label("calendars.rooms.approvalGroup")}</TableCell><TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell></TableRow></TableHead>
           <TableBody>
             {shownRooms.map((r) => (
               <TableRow key={r.id} hover>
@@ -128,7 +129,7 @@ export const RoomsResourcesPage = () => {
     : (
       tableRegion(Locale.label("calendars.rooms.title"), (
         <Table data-testid="resources-table">
-          <TableHead><TableRow><TableCell>{Locale.label("calendars.rooms.resourceName")}</TableCell><TableCell>{Locale.label("calendars.rooms.category")}</TableCell><TableCell align="right">{Locale.label("calendars.rooms.quantity")}</TableCell><TableCell>{Locale.label("calendars.rooms.approvalGroup")}</TableCell><TableCell align="right" /></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>{Locale.label("calendars.rooms.resourceName")}</TableCell><TableCell>{Locale.label("calendars.rooms.category")}</TableCell><TableCell align="right">{Locale.label("calendars.rooms.quantity")}</TableCell><TableCell>{Locale.label("calendars.rooms.approvalGroup")}</TableCell><TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell></TableRow></TableHead>
           <TableBody>
             {shownResources.map((r) => (
               <TableRow key={r.id} hover>
@@ -149,7 +150,7 @@ export const RoomsResourcesPage = () => {
     : (
       tableRegion(Locale.label("calendars.rooms.title"), (
         <Table data-testid="blockouts-table">
-          <TableHead><TableRow><TableCell>{Locale.label("calendars.rooms.blockoutTarget")}</TableCell><TableCell>{Locale.label("calendars.rooms.startTime")}</TableCell><TableCell>{Locale.label("calendars.rooms.endTime")}</TableCell><TableCell>{Locale.label("calendars.rooms.reason")}</TableCell><TableCell align="right" /></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>{Locale.label("calendars.rooms.blockoutTarget")}</TableCell><TableCell>{Locale.label("calendars.rooms.startTime")}</TableCell><TableCell>{Locale.label("calendars.rooms.endTime")}</TableCell><TableCell>{Locale.label("calendars.rooms.reason")}</TableCell><TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell></TableRow></TableHead>
           <TableBody>
             {shownBlockouts.map((b) => (
               <TableRow key={b.id} hover>
@@ -170,7 +171,7 @@ export const RoomsResourcesPage = () => {
     : (
       tableRegion(Locale.label("calendars.rooms.title"), (
         <Table data-testid="templates-table">
-          <TableHead><TableRow><TableCell>{Locale.label("calendars.rooms.templateName")}</TableCell><TableCell>{Locale.label("calendars.rooms.eventTitle")}</TableCell><TableCell align="right">{Locale.label("calendars.rooms.durationMinutes")}</TableCell><TableCell align="right" /></TableRow></TableHead>
+          <TableHead><TableRow><TableCell>{Locale.label("calendars.rooms.templateName")}</TableCell><TableCell>{Locale.label("calendars.rooms.eventTitle")}</TableCell><TableCell align="right">{Locale.label("calendars.rooms.durationMinutes")}</TableCell><TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell></TableRow></TableHead>
           <TableBody>
             {shownTemplates.map((t) => (
               <TableRow key={t.id} hover>
@@ -251,7 +252,7 @@ export const RoomsResourcesPage = () => {
               ))}
             </Stack>
           )}
-          {loading ? <Loading /> : (
+          {loadFailed ? <ErrorState onRetry={loadData} /> : loading ? <Loading /> : (
             <>
               {total > 0 && (
                 <ResultsBar>

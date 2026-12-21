@@ -1,3 +1,4 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React from "react";
 import { useForm, useFormState } from "react-hook-form";
 import { UpdateHouseHold } from "./modals/UpdateHouseHold";
@@ -6,7 +7,7 @@ import { PersonHelper, ApiHelper, ErrorMessages, Locale, PersonAvatar } from "@c
 import { FormCard } from "../../components/ui";
 import { useErrorSummary } from "../../hooks";
 import { PersonAdd } from "../../components";
-import { Table, TableBody, TableCell, TableRow, TextField, FormControl, Select, MenuItem, InputLabel, type SelectChangeEvent } from "@mui/material";
+import { TableBody, TableCell, TableRow, TextField, FormControl, Select, MenuItem, InputLabel, type SelectChangeEvent } from "@mui/material";
 import { PersonRemove as PersonRemoveIcon, PersonAdd as PersonAddIcon, Close as CloseIcon } from "@mui/icons-material";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 
@@ -160,7 +161,7 @@ export function HouseholdEdit(props: Props) {
         onCancel={props.updatedFunction}>
         <ErrorMessages errors={[...summaryErrors, ...saveErrors]} />
         <TextField fullWidth id="name" type="text" label={Locale.label("people.householdEdit.houseName")} placeholder={Locale.label("placeholders.household.name")} data-testid="household-name-input" aria-label={Locale.label("people.householdEdit.householdNameAria")} error={!!e.name} helperText={e.name?.message} {...register("name", { required: Locale.label("people.householdEdit.blankMsg") })} />
-        <Table size="small" id="householdMemberTable">
+        <ScrollableTable label={Locale.label("people.householdEdit.houseName")} size="small" id="householdMemberTable">
           <TableBody>
             {rows}
             <TableRow>
@@ -171,7 +172,7 @@ export function HouseholdEdit(props: Props) {
               </TableCell>
             </TableRow>
           </TableBody>
-        </Table>
+        </ScrollableTable>
         {personAdd}
       </FormCard>
     </>

@@ -62,7 +62,7 @@ export const Household: React.FC<Props> = ({ person, household, members, editing
     const flaggedStatus = m.membershipStatus === "Inactive" ? Locale.label("person.inactive") : m.membershipStatus === "Deceased" ? Locale.label("person.deceased") : baseStatus === "Inactive" ? m.membershipStatus : "";
     const face = (
       <>
-        <PersonAvatar person={m} sx={{ width: 56, height: 56, fontSize: 18, fontWeight: 700, borderRadius: "var(--b1-radius-avatar)", bgcolor: m.householdRole === "Child" ? "var(--b1-accent)" : "var(--b1-avatar)", color: m.householdRole === "Child" ? "var(--b1-on-accent)" : "var(--b1-on-avatar)", outline: isSelf ? "2px solid" : "none", outlineColor: "primary.main", outlineOffset: 2 }} />
+        <span aria-hidden="true" style={{ display: "contents" }}><PersonAvatar person={m} sx={{ width: 56, height: 56, fontSize: 18, fontWeight: 700, borderRadius: "var(--b1-radius-avatar)", bgcolor: m.householdRole === "Child" ? "var(--b1-accent)" : "var(--b1-avatar)", color: m.householdRole === "Child" ? "var(--b1-on-accent)" : "var(--b1-on-avatar)", outline: isSelf ? "2px solid" : "none", outlineColor: "primary.main", outlineOffset: 2 }} /></span>
         <Typography variant="caption" component="span" noWrap sx={{ display: "block", mt: 0.75, color: isSelf ? "text.primary" : "inherit", fontWeight: isSelf ? 600 : 400 }}>{name}</Typography>
         {m.householdRole && <Typography variant="caption" component="span" noWrap sx={{ display: "block", color: "text.secondary" }}>{m.householdRole}</Typography>}
         {flaggedStatus && <Box component="span" sx={{ display: "flex", justifyContent: "center", mt: 0.5 }}><StatusBadge tone={m.membershipStatus === "Deceased" ? "slate" : "neutral"}>{flaggedStatus}</StatusBadge></Box>}
@@ -73,7 +73,7 @@ export const Household: React.FC<Props> = ({ person, household, members, editing
       <Box component="li" key={m.id} sx={{ minWidth: 0 }}>
         {isSelf
           ? <Box aria-current="page" title={name} sx={tileSx}>{face}</Box>
-          : <Link component={RouterLink} to={"/people/" + m.id} title={name} aria-label={[name, m.householdRole, flaggedStatus].filter(Boolean).join(", ")} underline="none" sx={{ ...tileSx, "&:hover .MuiAvatar-root": { opacity: 0.85 } }}>{face}</Link>}
+          : <Link component={RouterLink} to={"/people/" + m.id} title={name} underline="none" sx={{ ...tileSx, "&:hover .MuiAvatar-root": { opacity: 0.85 } }}>{face}</Link>}
       </Box>
     );
   });

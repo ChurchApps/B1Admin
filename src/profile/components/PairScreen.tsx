@@ -47,7 +47,7 @@ export const PairScreen = (props: Props) => {
         {planTypes.length > 0 && (
           <FormControl fullWidth sx={{ mt: 2 }}>
             <InputLabel>{Locale.label("profile.pairScreen.planType") || "Show Plans For"}</InputLabel>
-            <Select
+            <Select inputProps={{ "aria-label": Locale.label("profile.pairScreen.planType") || "Show Plans For" }}
               label={Locale.label("profile.pairScreen.planType") || "Show Plans For"}
               value={planTypeId}
               onChange={(event) => setPlanTypeId(event.target.value)}

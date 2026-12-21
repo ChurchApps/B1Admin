@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import dayjs from "dayjs";
 import { Calendar, dayjsLocalizer } from "react-big-calendar";
@@ -9,7 +10,7 @@ import { Add as AddIcon } from "@mui/icons-material";
 import { useRequirePermission, useFirstDayOfWeek, applyWeekStart } from "../hooks";
 import { EventModal } from "./components/EventModal";
 import { HeaderPrimaryButton } from "../components/ui/headerButtons";
-import { ExportButton, Surface } from "../components/ui";
+import { ErrorState, ExportButton, Surface } from "../components/ui";
 import { CalendarChrome } from "./components/CalendarChrome";
 import { type CalendarBlockoutInterface, type EventBookingInterface, type ResourceInterface, type RoomInterface } from "./interfaces";
 
@@ -25,14 +26,9 @@ const toDateRange = (range: Date[] | { start: Date; end: Date }): DateRange => {
 };
 
 export const AvailabilityPage = () => {
-  const [bookings, setBookings] = useState<EventBookingInterface[]>([]);
-  const [rooms, setRooms] = useState<RoomInterface[]>([]);
-  const [resources, setResources] = useState<ResourceInterface[]>([]);
-  const [blockouts, setBlockouts] = useState<CalendarBlockoutInterface[]>([]);
   const [filter, setFilter] = useState("");
   const [showBook, setShowBook] = useState(false);
   const [bookEventId, setBookEventId] = useState<string | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
   const [range, setRange] = useState<DateRange | null>(null);
   const [requesterNames, setRequesterNames] = useState<Record<string, string>>({});
   const denied = useRequirePermission(Permissions.contentApi.content.edit);
@@ -51,34 +47,29 @@ export const AvailabilityPage = () => {
     end: dayjs().endOf("month").endOf("week").toDate()
   }, [range, firstDayOfWeek]);
 
-  const loadBookings = useCallback(() => {
-    const start = new Date();
-    start.setMonth(start.getMonth() - 1);
-    const end = new Date();
-    end.setFullYear(end.getFullYear() + 1);
-    const params = new URLSearchParams({ startTime: start.toISOString(), endTime: end.toISOString() });
-    if (filter.startsWith("room:")) params.set("roomId", filter.slice(5));
-    if (filter.startsWith("resource:")) params.set("resourceId", filter.slice(9));
-    ApiHelper.get("/eventBookings/calendar?" + params.toString(), "ContentApi")
-      .then((b) => setBookings(b || []))
-      .finally(() => setLoading(false));
-  }, [filter]);
-
-  useEffect(() => {
-    Promise.all([
-      ApiHelper.get("/rooms", "ContentApi"),
-      ApiHelper.get("/resources", "ContentApi"),
-      ApiHelper.get("/calendarBlockouts", "ContentApi")
-    ]).then(([r, res, blk]) => {
-      setRooms(r || []);
-      setResources(res || []);
-      setBlockouts(blk || []);
-    });
-  }, []);
-
-  useEffect(() => {
-    loadBookings();
-  }, [loadBookings]);
+  const calendar = useQuery<EventBookingInterface[]>({
+    queryKey: ["/eventBookings/calendar", "ContentApi", filter],
+    queryFn: () => {
+      const start = new Date();
+      start.setMonth(start.getMonth() - 1);
+      const end = new Date();
+      end.setFullYear(end.getFullYear() + 1);
+      const params = new URLSearchParams({ startTime: start.toISOString(), endTime: end.toISOString() });
+      if (filter.startsWith("room:")) params.set("roomId", filter.slice(5));
+      if (filter.startsWith("resource:")) params.set("resourceId", filter.slice(9));
+      return ApiHelper.get("/eventBookings/calendar?" + params.toString(), "ContentApi");
+    }
+  });
+  const roomList = useQuery<RoomInterface[]>({ queryKey: ["/rooms", "ContentApi"] });
+  const resourceList = useQuery<ResourceInterface[]>({ queryKey: ["/resources", "ContentApi"] });
+  const blockoutList = useQuery<CalendarBlockoutInterface[]>({ queryKey: ["/calendarBlockouts", "ContentApi"] });
+  const queries = [calendar, roomList, resourceList, blockoutList];
+  const failed = queries.filter((query) => query.isLoadingError);
+  const loading = queries.some((query) => query.isLoading);
+  const bookings = useMemo(() => calendar.data || [], [calendar.data]);
+  const rooms = useMemo(() => roomList.data || [], [roomList.data]);
+  const resources = useMemo(() => resourceList.data || [], [resourceList.data]);
+  const blockouts = useMemo(() => blockoutList.data || [], [blockoutList.data]);
 
   useEffect(() => {
     const ids = [...new Set(bookings.map((b) => b.requestedBy).filter((id): id is string => !!id))].filter((id) => !(id in requesterNames));
@@ -228,7 +219,7 @@ export const AvailabilityPage = () => {
         subtitle={Locale.label("calendars.availability.subtitle")}
         actions={(
           <>
-            {exportRows.length > 0 && (
+            {!loading && failed.length === 0 && exportRows.length > 0 && (
               <Box data-testid="availability-export">
                 <ExportButton data={exportRows} filename="availability.csv" customHeaders={exportHeaders} text={Locale.label("calendars.availability.export")} />
               </Box>
@@ -259,7 +250,7 @@ export const AvailabilityPage = () => {
               {resources.map((r) => <MenuItem key={r.id} value={"resource:" + r.id}>{r.name}</MenuItem>)}
             </TextField>
           </Stack>
-          {loading ? <Loading /> : (
+          {failed.length ? <ErrorState bordered={false} onRetry={() => failed.forEach((query) => query.refetch())} /> : loading ? <Loading /> : (
             <Calendar
               localizer={localizer}
               events={events}
@@ -285,7 +276,7 @@ export const AvailabilityPage = () => {
           eventId={bookEventId}
           initialRoomId={bookRoomId}
           initialResourceId={bookResourceId}
-          onDone={(saved) => { setShowBook(false); setBookEventId(undefined); if (saved) loadBookings(); }}
+          onDone={(saved) => { setShowBook(false); setBookEventId(undefined); if (saved) calendar.refetch(); }}
         />
       )}
     </>

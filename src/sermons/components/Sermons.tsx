@@ -11,7 +11,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { SermonEdit } from "./SermonEdit";
 import { PlaylistEdit } from "./PlaylistEdit";
-import { CountChip, FilterChip, HeaderPrimaryButton, ResultsBar, SearchField, Surface, TextAction, tableScrollSx } from "../../components/ui";
+import { ErrorState, CountChip, FilterChip, HeaderPrimaryButton, ResultsBar, SearchField, Surface, TextAction, tableScrollSx } from "../../components/ui";
 import { hoverRowSx } from "../../components/ui/tableStyles";
 import { useConfirmDelete } from "../../hooks";
 import { SermonChrome } from "./SermonChrome";
@@ -21,6 +21,8 @@ export const Sermons = () => {
   const [playlists, setPlaylists] = React.useState<PlaylistInterface[]>([]);
   const [currentSermon, setCurrentSermon] = React.useState<SermonInterface | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [sermonsFailed, setSermonsFailed] = React.useState(false);
+  const [playlistsFailed, setPlaylistsFailed] = React.useState(false);
   const latestSermonRequest = React.useRef<Promise<SermonInterface[]> | null>(null);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [playlistFilterId, setPlaylistFilterId] = React.useState<string | null>(null);
@@ -126,19 +128,30 @@ export const Sermons = () => {
   const loadSermons = async () => {
     const request: Promise<SermonInterface[]> = ApiHelper.get("/sermons", "ContentApi");
     latestSermonRequest.current = request;
-    const data = await request;
-    if (latestSermonRequest.current === request) {
-      setSermons(data);
-      setIsLoading(false);
+    try {
+      const data = await request;
+      if (latestSermonRequest.current === request) {
+        setSermons(data);
+        setSermonsFailed(false);
+      }
+    } catch {
+      if (latestSermonRequest.current === request) setSermonsFailed(true);
+    } finally {
+      if (latestSermonRequest.current === request) setIsLoading(false);
     }
   };
 
-  const loadData = () => {
+  const loadPlaylists = () => {
+    setPlaylistsFailed(false);
     ApiHelper.get("/playlists", "ContentApi").then((data: PlaylistInterface[]) => {
       setPlaylists(data);
       // A deleted playlist can't stay the filter.
       setPlaylistFilterId((current) => (current && data.some((p) => p.id === current) ? current : null));
-    });
+    }).catch(() => setPlaylistsFailed(true));
+  };
+
+  const loadData = () => {
+    loadPlaylists();
     void loadSermons();
   };
 
@@ -215,7 +228,7 @@ export const Sermons = () => {
       setSermons((current) => current.filter((sermon) => !sermon.id || !deletedIds.has(sermon.id)));
       setSelectedSermonIds((current) => new Set([...current].filter((id) => !deletedIds.has(id))));
       setDeleteError(deletedIds.size !== selectedIds.length);
-      await loadSermons().catch(() => { /* Keep the confirmed deletions reflected if the refresh fails. */ });
+      await loadSermons();
     } finally {
       setIsDeleting(false);
     }
@@ -234,7 +247,7 @@ export const Sermons = () => {
       await ApiHelper.post("/sermons", targets.map((s) => ({ ...s, playlistId: playlistId || null })), "ContentApi");
       setSelectedSermonIds(new Set());
       setMoveSnackbar(Locale.label("sermons.bulkMove.done").replace("{count}", String(count)).replace("{playlist}", playlistTitle));
-      await loadSermons().catch(() => { /* The save succeeded; the next load catches up. */ });
+      await loadSermons();
     } catch {
       setMoveError(true);
     } finally {
@@ -336,6 +349,7 @@ export const Sermons = () => {
 
   const getTable = () => {
     if (isLoading) return <Loading data-testid="sermons-loading" />;
+    if (sermonsFailed && !sermons.length) return <ErrorState bordered={false} onRetry={() => { setIsLoading(true); void loadSermons(); }} />;
     else {
       return (
         <Table sx={{ minWidth: 650 }}>
@@ -353,7 +367,7 @@ export const Sermons = () => {
               <TableCell sx={{ width: "25%" }}>{Locale.label("sermons.playlist")}</TableCell>
               <TableCell>{Locale.label("sermons.sermon")}</TableCell>
               <TableCell sx={{ width: "25%" }}>{Locale.label("sermons.publishDate")}</TableCell>
-              <TableCell sx={{ width: "5%" }} align="right"></TableCell>
+              <TableCell sx={{ width: "5%" }} align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -515,7 +529,7 @@ export const Sermons = () => {
               <Surface data-testid="playlists-panel">
                 {playlistTitle}
                 {playlists.length > 5 && <Box sx={{ mb: 1 }}><SearchField size="small" value={playlistSearch} onChange={setPlaylistSearch} label={Locale.label("sermons.playlists.searchPlaceholder")} data-testid="playlist-search-input" /></Box>}
-                {isLoading ? <Loading /> : (
+                {playlistsFailed ? <ErrorState bordered={false} onRetry={loadPlaylists} /> : isLoading ? <Loading /> : (
                   <Table size="small">
                     <TableBody>{getPlaylistRows()}</TableBody>
                   </Table>

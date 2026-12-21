@@ -48,7 +48,7 @@ export const BatchPrintDocument: React.FC<Props> = ({ churchName, logoUrl, batch
 
   return (
     <PrintLightTheme>
-      <Box className={className} data-testid="batch-print-document">
+      <Box className={className} data-testid="batch-print-document" sx={{ "@media screen": { overflowX: "auto" } }}>
         {churchName && (
           <Box sx={{ textAlign: "center", borderBottom: 2, pb: 1, mb: 2 }}>
             <PrintChurchHeader churchName={churchName} logoUrl={logoUrl} style={{ margin: "0 auto 8px" }}>

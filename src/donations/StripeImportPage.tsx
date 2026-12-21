@@ -3,7 +3,7 @@ import { ApiHelper, DateHelper, CurrencyHelper, Loading, Locale } from "@churcha
 import { Permissions } from "@churchapps/apphelper";
 import { Box, Typography, Stack, Button, Table, TableBody, TableCell, TableRow, TableHead, Alert } from "@mui/material";
 import { CloudDownload as ImportIcon, Search as PreviewIcon } from "@mui/icons-material";
-import { PageHeader, PageContainer, CardWithHeader, EmptyState, StatusBadge, Surface, hoverRowSx, numericCellSx, tableScrollSx } from "../components/ui";
+import { PageHeader, PageContainer, CardWithHeader, formWidthSx, EmptyState, StatusBadge, Surface, hoverRowSx, numericCellSx, tableScrollSx } from "../components/ui";
 import { AppDatePicker } from "../components";
 import { useRequirePermission } from "../hooks";
 
@@ -184,7 +184,7 @@ export const StripeImportPage = () => {
       />
 
       <PageContainer>
-        <Surface sx={{ mb: 3 }}>
+        <Surface sx={{ mb: 3, ...formWidthSx }}>
           <Typography variant="h3" component="h2" sx={{ mb: 1 }}>
             {Locale.label("donations.stripeImportPage.selectDateRange")}
           </Typography>
@@ -192,20 +192,20 @@ export const StripeImportPage = () => {
             {Locale.label("donations.stripeImportPage.dateRangeDescription")}
           </Typography>
 
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="flex-start">
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={2} useFlexGap flexWrap="wrap">
             <AppDatePicker
               label={Locale.label("donations.fundsPage.dateStart")}
               value={startDate}
               onChange={(e) => changeDates(e.target.value, endDate)}
               InputLabelProps={{ shrink: true }}
-              sx={{ minWidth: 200 }}
+              sx={{ flex: "1 1 auto", minWidth: { sm: "45%" } }}
             />
             <AppDatePicker
               label={Locale.label("donations.fundsPage.dateEnd")}
               value={endDate}
               onChange={(e) => changeDates(startDate, e.target.value)}
               InputLabelProps={{ shrink: true }}
-              sx={{ minWidth: 200 }}
+              sx={{ flex: "1 1 auto", minWidth: { sm: "45%" } }}
             />
             <Button
               variant="outlined"

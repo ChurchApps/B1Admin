@@ -37,7 +37,7 @@ export function TestimonialEdit({ parsedData, handleChange, handleHtmlChange }: 
     <>
       <FormControl fullWidth size="small">
         <InputLabel>{Locale.label("site.testimonialEdit.displayMode")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.testimonialEdit.displayMode")} name="displayMode" value={parsedData.displayMode || "single"} onChange={handleChange} data-testid="testimonial-display-mode-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.testimonialEdit.displayMode") }} fullWidth size="small" label={Locale.label("site.testimonialEdit.displayMode")} name="displayMode" value={parsedData.displayMode || "single"} onChange={handleChange} data-testid="testimonial-display-mode-select">
           <MenuItem value="single">{Locale.label("site.testimonialEdit.single")}</MenuItem>
           <MenuItem value="rotate">{Locale.label("site.testimonialEdit.rotate")}</MenuItem>
         </Select>

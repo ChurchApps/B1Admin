@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Beliebig"
     },
+    "retry": "Erneut versuchen",
     "right": "Rechts",
     "save": "Speichern",
     "saveChanges": "Änderungen speichern",
@@ -1714,6 +1715,7 @@
       "allYears": "Alle Jahre",
       "assignServiceTimeHint": "Weisen Sie diese Gruppe unter „Personen“ → „Anwesenheit“ → „Einstellungen“ einer Gottesdienstzeit zu.",
       "attFor": "Anwesenheit für",
+      "attendanceLoadFailed": "Die Anwesenheit konnte nicht geladen werden.",
       "attendanceSaveFailed": "Die Anwesenheit konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
       "attendanceSaved": "Anwesenheit gespeichert.",
       "new": "Neu",
@@ -2577,6 +2579,7 @@
       "allTasks": "Alle Aufgaben",
       "allYears": "Alle Jahre",
       "attendanceSummary": "{count} der letzten {weeks} Wochen",
+      "backTo": "Zurück zu {name}",
       "cancelled": "Abgebrochen",
       "email": "E-Mail",
       "emailBounced": "Die letzte E-Mail an diese Adresse war unzustellbar.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Dies ist nicht Ihre Kanal-URL",
       "youtubeId": "YouTube-ID"
     },
+    "streamSettings": {
+      "subtitle": "Wählen Sie die Tabs aus, die neben Ihrem Livestream angezeigt werden",
+      "title": "Stream-Einstellungen"
+    },
     "subtitle": "Verwalten Sie Ihre Predigtbibliothek und Live-Streams",
     "title": "Predigten"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Barrierefreiheit prüfen",
       "buttonTipIssues": "{count} Probleme mit der Barrierefreiheit zu überprüfen",
       "close": "Schließen",
+      "contrastLow": "Text {fg} auf Hintergrund {bg} hat ein Kontrastverhältnis von {ratio}:1 und liegt damit unter dem Mindestwert von 4.5:1.",
+      "contrastLowHeading": "Überschriftenfarbe {fg} auf Hintergrund {bg} hat ein Kontrastverhältnis von {ratio}:1 und liegt damit unter dem Mindestwert von 4.5:1.",
+      "emptyButtonText": "Diese Schaltfläche verlinkt auf {url}, hat aber keine Beschriftung.",
+      "emptyCardText": "Diese Karte verlinkt auf {url}, hat aber weder Titel noch Text.",
+      "emptyLinkAnchor": "Ein Link hat keinen lesbaren Text. Fügen Sie Text hinzu, damit sein Zweck klar ist.",
       "errorLabel": "Fehler",
+      "headingMultipleH1": "Diese Seite hat mehr als eine H1-Überschrift. Verwenden Sie eine einzige H1 als Seitentitel.",
+      "headingNoH1": "Diese Seite hat keine H1-Überschrift. Fügen Sie eine Überschrift der obersten Ebene als Seitentitel hinzu.",
+      "headingSkipped": "Die Überschriftenebene springt von H{from} zu H{to}. Erhöhen Sie die Überschriftenebenen schrittweise um jeweils eine.",
       "highlight": "Auf der Seite anzeigen",
+      "missingAltGallery": "Galeriebild {n} fehlt der Alternativtext.",
+      "missingAltImage": "Dem Bild fehlt der Alternativtext. Fügen Sie eine Beschreibung hinzu, damit Screenreader es wiedergeben können.",
       "noIssues": "Keine Probleme mit der Barrierefreiheit gefunden",
       "noIssuesDetail": "Bilder haben Alt-Text, Farben erfüllen die Kontrastmindestwerte, und Überschriften sind in der richtigen Reihenfolge.",
       "pageLevel": "Ganze Seite",

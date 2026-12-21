@@ -58,7 +58,7 @@ export const DevicesPage = () => {
               <TableCell>{Locale.label("profile.devices.label")}</TableCell>
               <TableCell>{Locale.label("profile.devices.registrationDate")}</TableCell>
               <TableCell>{Locale.label("profile.devices.lastActiveDate")}</TableCell>
-              <TableCell align="right"></TableCell>
+              <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

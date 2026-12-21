@@ -201,9 +201,9 @@ export const EventReminderEdit = forwardRef<EventReminderEditRef, Props>(
     };
 
     return (
-      <Accordion>
+      <Accordion slotProps={{ heading: { component: "h2" } }}>
         <AccordionSummary expandIcon={<ExpandMore />}>
-          <Typography variant="subtitle1" fontWeight={600}>{Locale.label("calendars.eventReminders.title")}</Typography>
+          <Typography variant="subtitle1" component="span" fontWeight={600}>{Locale.label("calendars.eventReminders.title")}</Typography>
         </AccordionSummary>
         <AccordionDetails>
           <Stack spacing={2}>
@@ -251,7 +251,7 @@ export const EventReminderEdit = forwardRef<EventReminderEditRef, Props>(
 
                 <FormControl size="small" fullWidth>
                   <InputLabel>{Locale.label("calendars.eventReminders.who")}</InputLabel>
-                  <Select
+                  <Select inputProps={{ "aria-label": Locale.label("calendars.eventReminders.who") }}
                     label={Locale.label("calendars.eventReminders.who")}
                     value={recipientMode}
                     onChange={(e: SelectChangeEvent) => setRecipientMode(e.target.value)}

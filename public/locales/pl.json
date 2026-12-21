@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "Spróbuj ponownie",
     "right": "Prawo",
     "save": "Zapisz",
     "saveChanges": "Zapisz zmiany",
@@ -1714,6 +1715,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "Nie udało się załadować obecności.",
       "attendanceSaveFailed": "Nie udało się zapisać obecności. Spróbuj ponownie.",
       "attendanceSaved": "Obecność zapisana.",
       "new": "New",
@@ -2577,6 +2579,7 @@
       "allTasks": "Wszystkie zadania",
       "allYears": "Wszystkie lata",
       "attendanceSummary": "{count} z ostatnich {weeks} tygodni",
+      "backTo": "Powrót do {name}",
       "cancelled": "Anulowano",
       "email": "Email",
       "emailBounced": "Ostatni e-mail na ten adres został odrzucony.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - To nie jest URL twojego kanału",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Wybierz karty wyświetlane obok transmisji na żywo",
+      "title": "Ustawienia transmisji"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Kazania"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Sprawdź dostępność",
       "buttonTipIssues": "{count} problemów z dostępnością do sprawdzenia",
       "close": "Zamknij",
+      "contrastLow": "Tekst {fg} na tle {bg} ma współczynnik kontrastu {ratio}:1, poniżej minimum 4.5:1.",
+      "contrastLowHeading": "Kolor nagłówka {fg} na tle {bg} ma współczynnik kontrastu {ratio}:1, poniżej minimum 4.5:1.",
+      "emptyButtonText": "Ten przycisk prowadzi do {url}, ale nie ma etykiety tekstowej.",
+      "emptyCardText": "Ta karta prowadzi do {url}, ale nie ma tytułu ani tekstu.",
+      "emptyLinkAnchor": "Link nie ma czytelnego tekstu. Dodaj tekst, aby jego cel był jasny.",
       "errorLabel": "Błąd",
+      "headingMultipleH1": "Ta strona ma więcej niż jeden nagłówek H1. Użyj jednego H1 jako tytułu strony.",
+      "headingNoH1": "Ta strona nie ma nagłówka H1. Dodaj jeden nagłówek najwyższego poziomu jako tytuł strony.",
+      "headingSkipped": "Poziom nagłówka przeskakuje z H{from} na H{to}. Zwiększaj poziomy nagłówków po jednym.",
       "highlight": "Pokaż na stronie",
+      "missingAltGallery": "Obraz {n} w galerii nie ma tekstu alternatywnego.",
+      "missingAltImage": "Obraz nie ma tekstu alternatywnego. Dodaj opis, aby czytniki ekranu mogły go przekazać.",
       "noIssues": "Nie znaleziono problemów z dostępnością",
       "noIssuesDetail": "Obrazy mają tekst alternatywny, kolory spełniają minimalny kontrast, a nagłówki są w prawidłowej kolejności.",
       "pageLevel": "Cała strona",

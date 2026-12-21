@@ -10,6 +10,9 @@
       "allow": "Allow",
       "allowAria": "Allow authorization",
       "authorizationRequired": "AUTHORIZATION REQUIRED",
+      "authorizationFailed": "Authorization failed. Restart the connection and try again.",
+      "delegateAdmin": "Grant full server admin access",
+      "delegateAdminWarning": "This overrides the permissions above. The app can use all your permissions in this church and perform server-wide actions, including changes affecting other churches. Only enable this for an app you trust.",
       "completingAuth": "Completing authentication...",
       "deny": "Deny",
       "denyAria": "Deny authorization",
@@ -20,7 +23,7 @@
       "promptAccess": "Would you like to access the following data from {churchName} in the above application?",
       "returnTo": "After you choose, you will be sent back to {host}.",
       "scopes": {
-        "all": "Everything your B1 account can access",
+        "all": "All your permissions in this church",
         "attendance_read": "View attendance",
         "attendance_write": "Record attendance and check-ins",
         "content_read": "View registrations",
@@ -521,6 +524,13 @@
     }
   },
   "common": {
+    "loadError": "Unable to load the plan. Please try again.",
+    "actionType": "Action type",
+    "channel": "Channel",
+    "operator": "Operator",
+    "paragraphStyle": "Paragraph style",
+    "richText": "Rich text",
+    "skipToContent": "Skip to main content",
     "actions": "Actions",
     "add": "Add",
     "all": "All",
@@ -611,6 +621,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "Retry",
     "right": "Right",
     "save": "Save",
     "saveChanges": "Save Changes",
@@ -623,6 +634,7 @@
     "sermons": "Sermons",
     "title": "Title",
     "top": "Top",
+    "listLoadError": "We couldn’t load this list.",
     "tryAgain": "Try Again",
     "update": "Update",
     "website": "Website",
@@ -986,9 +998,9 @@
       "export": "Export",
       "failedEvents": "Failed events ({count})",
       "giftCount": "{count} gifts",
+      "importMissingGiftsLink": "Import missing gifts",
       "noOpenBatches": "No open batches. Choose All to see closed batches.",
       "status": "Status",
-      "importMissingGiftsLink": "Import missing gifts",
       "subtitle": "Manage donation batches and track giving records"
     },
     "donationEdit": {
@@ -1428,6 +1440,7 @@
       "unlink": "Unlink (Anonymous)"
     },
     "formsPage": {
+      "archiveLoadError": "We couldn’t load archived forms.",
       "addForm": "Add Form",
       "archForms": "Archived Forms",
       "archive": "Archive",
@@ -1714,6 +1727,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "Couldn't load attendance.",
       "attendanceSaveFailed": "Attendance could not be saved. Please try again.",
       "attendanceSaved": "Attendance saved.",
       "new": "New",
@@ -1975,6 +1989,7 @@
       "calendars": "Calendars",
       "devices": "Devices",
       "files": "Files",
+      "importMissingGifts": "Import Missing Gifts",
       "liveStreamTimes": "Live Stream Times",
       "pages": "Pages",
       "profile": "Profile",
@@ -1982,12 +1997,13 @@
       "roomsResources": "Rooms & Resources",
       "sermons": "Sermons",
       "streamSettings": "Settings",
-      "importMissingGifts": "Import Missing Gifts",
       "website": "Website"
     }
   },
   "mobile": {
     "appThemeEdit": {
+      "appCss": "App CSS",
+      "appCssHelp": "CSS entered here applies only inside the member app. Your website's Custom CSS does not apply in the app. Tip: start each rule with .mobileAppRoot.",
       "darkMode": "Dark Mode",
       "description": "These colors are used by the mobile app, member portal, and check-in kiosk. Leave as defaults or customize to match your branding.",
       "lightMode": "Light Mode",
@@ -2004,7 +2020,7 @@
       "installHint": "Members open this link on their phone to get the app. Put the QR code in a bulletin or on a slide.",
       "installQrHint": "Scanning this opens the install page for the church's app.",
       "installTitle": "Install link",
-      "newsCategory": "Only this category",
+      "newsCategories": "Only these categories",
       "newsCategoryAll": "All posts",
       "requestEventHelp": "Shown at the top of the Request an Event page in the app, in place of \"Staff will approve each room and item.\" Use it for booking guidelines, notice periods, or terms. Leave blank to keep the default.",
       "requestEventPlaceholder": "Staff will approve each room and item.",
@@ -2579,6 +2595,7 @@
       "allTasks": "All tasks",
       "allYears": "All years",
       "attendanceSummary": "{count} of the last {weeks} weeks",
+      "backTo": "Back to {name}",
       "cancelled": "Cancelled",
       "email": "Email",
       "emailBounced": "The last email to this address bounced.",
@@ -2920,6 +2937,7 @@
       "done": "Done",
       "editAssign": "Edit Assignment",
       "lastServed": "Last served {date}",
+      "monthCount": "{count} this month",
       "neverServed": "Hasn't served yet",
       "noMem": "No group members found.",
       "searchAnyone": "Search for anyone in your church",
@@ -3368,6 +3386,21 @@
       "title": "Scheduling Preferences"
     },
     "serviceOrder": {
+      "only": "{time} only",
+      "autoHelp": "How Auto Assign chooses volunteers",
+      "autoExplanation": "Positions with fewer available candidates go first. Auto Assign skips blockouts, declines, same-day assignments and monthly limits. It considers household and time preferences, then favors people who have waited longest since serving.",
+      "defaultRole": "Default position",
+      "insertBelow": "Insert below",
+      "quickEdit": "Quick edit",
+      "undo": "Undo",
+      "changed": "This item changed. Review the refreshed order before editing.",
+      "excludedAll": "Excluded from all services",
+      "fill": "Fill position",
+      "endsAt": "Ends at {time}",
+      "over": "{duration} over",
+      "remaining": "{duration} remaining",
+      "copyReview": "Review roles and service times. Only unique names that match this plan will transfer.",
+      "unmatched": "Unmatched",
       "addFromLesson": "Add From Lesson",
       "addSection": "Add Section",
       "associateError": "Associate Error",
@@ -3913,6 +3946,7 @@
         "addService": "Add Service",
         "defaultLabel": "Sunday Morning",
         "duration": "Duration",
+        "loadError": "We couldn’t load live stream times.",
         "none": "No services yet. Add one to schedule your live stream.",
         "provider": "Provider",
         "service": "Service",
@@ -4051,6 +4085,10 @@
       "youtubeChannelId": "YouTube Channel ID",
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - This is not your channel url",
       "youtubeId": "YouTube ID"
+    },
+    "streamSettings": {
+      "subtitle": "Choose the tabs shown beside your live stream",
+      "title": "Stream Settings"
     },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Sermons"
@@ -4314,6 +4352,7 @@
       "title": "Background Jobs"
     },
     "migrationsTab": {
+      "sqlite": "SQLite databases are upgraded automatically when the server opens them. No manual migration is required.",
       "applied": "Applied",
       "baseline": "Record as Already Applied",
       "baselineConfirm": "Record {count} {module} migration(s) as already applied on {environment}? Nothing is run; this only writes the migration history so the remaining ones can be run.",
@@ -4458,6 +4497,8 @@
       "staffOnly": "Staff Only",
       "tabIconAlt": "Tab icon",
       "tabName": "Tab Name",
+      "compactName": "Short navigation label (optional)",
+      "compactHelp": "Preview at 320 px. Use a short label in your church’s language. More keeps the full name.",
       "tabType": "Tab Type",
       "team": "Serving Team Members",
       "url": "URL",
@@ -4480,7 +4521,10 @@
       "button": "Button",
       "cardContent": "Card content",
       "headerPreview": "Header Preview",
+      "selectedTab": "Selected tab",
+      "disabledAction": "Disabled",
       "hex": "Hex",
+      "lowContrast": "Adjust {fields} or its background to reach a text contrast ratio of 4.5 to 1.",
       "preview": "Preview",
       "primary": "Primary",
       "primaryContrast": "Primary Contrast",
@@ -5165,8 +5209,18 @@
       "buttonTip": "Check accessibility",
       "buttonTipIssues": "{count} accessibility issues to review",
       "close": "Close",
+      "contrastLow": "Text {fg} on background {bg} has a {ratio}:1 contrast ratio, below the 4.5:1 minimum.",
+      "contrastLowHeading": "Heading color {fg} on background {bg} has a {ratio}:1 contrast ratio, below the 4.5:1 minimum.",
+      "emptyButtonText": "This button links to {url} but has no text label.",
+      "emptyCardText": "This card links to {url} but has no title or text.",
+      "emptyLinkAnchor": "A link has no readable text. Add text so its purpose is clear.",
       "errorLabel": "Error",
+      "headingMultipleH1": "This page has more than one H1 heading. Use a single H1 as the page title.",
+      "headingNoH1": "This page has no H1 heading. Add one top-level heading as the page title.",
+      "headingSkipped": "Heading level jumps from H{from} to H{to}. Increase heading levels one at a time.",
       "highlight": "Show in page",
+      "missingAltGallery": "Gallery image {n} is missing alt text.",
+      "missingAltImage": "Image is missing alt text. Add a description so screen readers can convey it.",
       "noIssues": "No accessibility issues found",
       "noIssuesDetail": "Images have alt text, colors meet contrast minimums, and headings are in order.",
       "pageLevel": "Whole page",
@@ -5343,6 +5397,23 @@
       "tags": "Tags",
       "tagsHelper": "Comma-separated",
       "title": "Title"
+    },
+    "buttonLinkEdit": {
+      "alignCenter": "Center",
+      "alignDefault": "Default",
+      "alignLeft": "Left",
+      "alignRight": "Right",
+      "alignment": "Alignment",
+      "chooseIcon": "Choose icon",
+      "noIcon": "No icon",
+      "secondButton": "Second button (optional)",
+      "secondButtonHint": "Shown beside the first button, with the same color and shape.",
+      "shape": "Shape",
+      "shapeDefault": "Theme default",
+      "shapePill": "Pill",
+      "shapeRounded": "Rounded",
+      "shapeSquare": "Square",
+      "textOnly": "Text only"
     },
     "calendarElementEdit": {
       "curatedCalendar": "Curated Calendar",
@@ -5585,13 +5656,13 @@
       "whiteSpace": "White Space"
     },
     "elementEdit": {
+      "cssClass": "CSS class",
+      "cssClassHint": "Space-separated class names you can style in Custom CSS.",
       "enableLightbox": "Enable Lightbox",
+      "groupAdvanced": "Advanced",
       "groupAnimation": "Animation",
       "groupContent": "Content",
-      "groupStyle": "Style",
-      "groupAdvanced": "Advanced",
-      "cssClass": "CSS class",
-      "cssClassHint": "Space-separated class names you can style in Custom CSS."
+      "groupStyle": "Style"
     },
     "elementSelection": {
       "moveDown": "Move down",
@@ -6017,6 +6088,8 @@
       "columnsError": "Columns must add up to 12",
       "columnsHelper": "Numbers represent twelfths of page.",
       "commonOptions": "Common Options",
+      "equalColumns": "Make all columns the same width",
+      "fifths": "Fifths",
       "halves": "Halves",
       "hideMobileOrder": "Hide Mobile Order",
       "hideMobileSizes": "Hide Mobile Sizes",
@@ -6041,9 +6114,7 @@
       "thirds": "Thirds",
       "totalInvalid": "Total: {total}/12",
       "totalValid": "Total: 12/12",
-      "width": "Width",
-      "fifths": "Fifths",
-      "equalColumns": "Make all columns the same width"
+      "width": "Width"
     },
     "rowMobileOrder": {
       "customizeOrder": "Customize Mobile Order",
@@ -6083,12 +6154,17 @@
       "convertTo": "Convert To",
       "convertToBlock": "Convert To Block",
       "convertToBlockPrompt": "Are you sure you wish to copy this section and all of it's contents to a block?",
+      "cssClass": "CSS class",
+      "dividerAccentColor": "Accent line color",
       "dividerBottom": "Bottom Divider",
       "dividerColor": "Color",
       "dividerFlip": "Flip Horizontally",
       "dividerHeight": "Height",
       "dividerNone": "None",
       "dividerShape": "Shape",
+      "dividerStyle": "Style",
+      "dividerStyleFill": "Filled shape",
+      "dividerStyleLines": "Lines",
       "dividerTop": "Top Divider",
       "divider_curve": "Curve",
       "divider_peaks": "Peaks",
@@ -6100,12 +6176,7 @@
       "duplicate": "Duplicate",
       "duplicateSection": "Duplicate Section",
       "id": "ID",
-      "saveError": "Could not save this section. Please try again.",
-      "cssClass": "CSS class",
-      "dividerStyle": "Style",
-      "dividerStyleFill": "Filled shape",
-      "dividerStyleLines": "Lines",
-      "dividerAccentColor": "Accent line color"
+      "saveError": "Could not save this section. Please try again."
     },
     "sectionTemplates": {
       "aboutSplit": "About Us",
@@ -6186,7 +6257,13 @@
         "media": "Bold and dark, built around sermons and streaming.",
         "modern": "Rounded cards and a bright indigo palette.",
         "simple": "Clean, uncluttered pages that load fast.",
-        "visitor": "Built around planning a first visit."
+        "visitor": "Built around planning a first visit.",
+        "harbor": "Sea glass and deep teal, with Sunday details for first-time visitors.",
+        "hearth": "Warm clay and cream for a church built around shared meals.",
+        "grove": "Leafy greens and rounded cards for family ministries.",
+        "signal": "Concert lighting and bold type for a message-first homepage.",
+        "commons": "Cobalt and sunshine yellow for hands-on neighborhood service.",
+        "chapel": "Stained glass, olive tones and quiet serif type for reflective worship."
       },
       "errFailed": "We couldn't create the site from this template. Please try again.",
       "exists": "Already exists",
@@ -6199,7 +6276,13 @@
         "media": "Media First",
         "modern": "Modern",
         "simple": "Simple",
-        "visitor": "Visitor Focused"
+        "visitor": "Visitor Focused",
+        "harbor": "Harbor",
+        "hearth": "Hearth",
+        "grove": "Grove",
+        "signal": "Signal",
+        "commons": "Commons",
+        "chapel": "Chapel"
       },
       "nav": {
         "about": "About",
@@ -6208,7 +6291,8 @@
         "home": "Home",
         "live": "Live",
         "sermons": "Sermons",
-        "visit": "Visit"
+        "visit": "Visit",
+        "gather": "Events"
       },
       "navLinksNote": "These links will be added to your navigation menu.",
       "pageCount": "{count} pages",
@@ -6216,9 +6300,18 @@
         "about": "About Us",
         "connect": "Connect",
         "home": "Home",
-        "visit": "Plan Your Visit"
+        "visit": "Plan Your Visit",
+        "gather": "Events",
+        "messages": "Messages"
       },
-      "title": "Start From a Template"
+      "title": "Start From a Template",
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "calendar": "Events calendar",
+      "sample": "Editable examples",
+      "sampleNote": "Preview uses sample content. Review times, address, events and photos before sharing your pages.",
+      "paletteNote": "Your current site colors and fonts will be kept.",
+      "loadFailed": "Could not check existing site content. Close this window and try again."
     },
     "siteWidgets": {
       "addAction": "Add Action",
@@ -6238,6 +6331,7 @@
       "linkUrl": "Link URL",
       "position": "Position",
       "saved": "Saved",
+      "scrollText": "Scroll the text across the bar",
       "startDate": "Start Date",
       "text": "Text",
       "textColor": "Text Color",
@@ -6413,23 +6507,6 @@
       "scaleDesc": "Multiplier for each heading level (default: 1.25)",
       "smallText": "Small Text - {size}: Supporting text and captions",
       "typographyScale": "Typography Scale"
-    },
-    "buttonLinkEdit": {
-      "chooseIcon": "Choose icon",
-      "noIcon": "No icon",
-      "textOnly": "Text only",
-      "shape": "Shape",
-      "shapeDefault": "Theme default",
-      "shapeSquare": "Square",
-      "shapeRounded": "Rounded",
-      "shapePill": "Pill",
-      "alignment": "Alignment",
-      "alignDefault": "Default",
-      "alignLeft": "Left",
-      "alignCenter": "Center",
-      "alignRight": "Right",
-      "secondButton": "Second button (optional)",
-      "secondButtonHint": "Shown beside the first button, with the same color and shape."
     }
   },
   "songs": {
@@ -6599,6 +6676,7 @@
     "title": "Songs"
   },
   "stockPhotos": {
+    "templates": "Website templates · AI-generated images",
     "photoBy": "Photo By",
     "providedBy": "Provided By"
   },

@@ -242,7 +242,7 @@ export const DonationPage: React.FC<Props> = (props) => {
                   {tc.columns.map((c) => (c.id === "amount" && c.builtIn
                     ? <TableCell key={c.id} align="right" sx={numericCellSx}>{c.label}</TableCell>
                     : <TableCell key={c.id} align={c.builtIn ? undefined : c.align}>{c.label}</TableCell>))}
-                  {tc.rowActions.length > 0 && <TableCell />}
+                  {tc.rowActions.length > 0 && <TableCell><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>}
                 </TableRow>
               </TableHead>
             )}

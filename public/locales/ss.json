@@ -606,6 +606,7 @@
     "reportFilterField": {
       "any": "Nakunye"
     },
+    "retry": "Zama Futsi",
     "right": "Kwesekudla",
     "save": "Gcina",
     "saveChanges": "Gcina Lushintjo",
@@ -1441,12 +1442,14 @@
   },
   "gallery": {
     "aspectRatio": "Silinganiso Sesitfombe",
+    "batchDone": "Kuphelile",
     "confirmDelete": "Cinisekisa Kususa",
     "freeForm": "Kwakheka Ngekukhululeka",
     "gallery": "Gallery",
     "galleryImage": "Gallery image",
     "selectAPhoto": "Select a Photo",
     "selectImage": "Select image",
+    "statusFailed": "Kwehlulekile",
     "stockPhotos": "Stock Photos",
     "upload": "Upload",
     "uploadError": "Kucutwa kwesitfombe kuphelelwe, kodvwa kulayisha kwehlulekile. I-API kungenteka ingekho kulesi simo."
@@ -1685,6 +1688,7 @@
       "allYears": "Yonkhe Iminyaka",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Bukhona nga",
+      "attendanceLoadFailed": "Bukhona abukhonanga kulayishwa.",
       "attendanceSaveFailed": "Bukhona abukhonanga kugcinwa. Sicela uphindze uzame.",
       "attendanceSaved": "Bukhona bugciniwe.",
       "new": "Lokusha",
@@ -1999,7 +2003,8 @@
       "tileLayoutList": "Luhlu",
       "tileLayoutScroll": "Umugca loskrolako",
       "tileLayoutTitle": "Emathayili esikrini sasekhaya",
-      "title": "B1 Mobile"
+      "title": "B1 Mobile",
+      "votdTitle": "Vesi Lelusuku"
     },
     "checkInPage": {
       "addToGroup": "Faka tivakashi letinsha elicenjini",
@@ -2540,6 +2545,7 @@
       "allTasks": "Yonkhe imisebenti",
       "allYears": "Yonkhe iminyaka",
       "attendanceSummary": "Emaviki langu-{count} kulangu-{weeks} lekugcina",
+      "backTo": "Buyela ku-{name}",
       "cancelled": "Kukhanseliwe",
       "email": "I-imeyili",
       "emailBounced": "I-imeyili yekugcina kulelikheli ibuyile.",
@@ -4799,6 +4805,10 @@
       "subtitle": "Hlela tilungiselelo netitsandvo telibandla",
       "title": "Phatsa Libandla"
     },
+    "membershipStatuses": {
+      "name": "Ligama",
+      "save": "Gcina"
+    },
     "messagingMinimumAge": {
       "age13": "13 nangetulu",
       "age16": "16 nangetulu",
@@ -5255,6 +5265,15 @@
       "tagsHelper": "Kuhlukaniswa ngekhefu",
       "title": "Sihloko"
     },
+    "buttonLinkEdit": {
+      "alignCenter": "Emkhatsini",
+      "alignDefault": "Lokujwayelekile",
+      "alignLeft": "Kwesobunxele",
+      "alignRight": "Kwesokudla",
+      "alignment": "Kuhlelwa",
+      "shape": "Simo",
+      "shapeSquare": "Sikwele"
+    },
     "calendarElementEdit": {
       "curatedCalendar": "Ikhalenda Lehlelwe",
       "display": "Kubonisa",
@@ -5497,6 +5516,7 @@
     },
     "elementEdit": {
       "enableLightbox": "Vulela i-Lightbox",
+      "groupAdvanced": "Lokuphakeme",
       "groupAnimation": "Sinhlansiko",
       "groupContent": "Sichubo",
       "groupStyle": "Sitayela"
@@ -5995,6 +6015,7 @@
       "dividerHeight": "Bude",
       "dividerNone": "Akukho",
       "dividerShape": "Simo",
+      "dividerStyle": "Sitayela",
       "dividerTop": "Sihlukanisi Sangetulu",
       "divider_curve": "Sisombolo",
       "divider_peaks": "Tincotjana",

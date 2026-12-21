@@ -27,7 +27,7 @@ export function SiteSwitcher(props: Props) {
         onChange={handleChange}
         displayEmpty
         data-testid="site-switcher"
-        aria-label={Locale.label("site.siteSwitcher.mainWebsite", "Main Website")}
+        inputProps={{ "aria-label": Locale.label("site.siteSwitcher.mainWebsite", "Main Website") }}
         sx={{ bgcolor: "background.paper", fontWeight: 600 }}
       >
         <MenuItem value="">{Locale.label("site.siteSwitcher.mainWebsite", "Main Website")}</MenuItem>

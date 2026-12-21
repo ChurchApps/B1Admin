@@ -148,7 +148,7 @@ export function EditCalendarEventModal(props: Props) {
             {groups?.length > 0 ? (
               <FormControl fullWidth>
                 <InputLabel>{Locale.label("calendars.editEvent.selectGroup")}</InputLabel>
-                <Select
+                <Select inputProps={{ "aria-label": Locale.label("calendars.editEvent.selectGroup") }}
                   fullWidth
                   label={Locale.label("calendars.editEvent.selectGroup")}
                   value={selectedGroupId}

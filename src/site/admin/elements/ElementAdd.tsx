@@ -199,7 +199,7 @@ export function ElementAdd(props: Props) {
   if (showBlocks) tabs.push({ key: "blocks", label: Locale.label("site.elementAdd.blocks") });
 
   const searchField = (
-    <TextField
+    <TextField slotProps={{ htmlInput: { "aria-label": Locale.label("site.elementAdd.searchElements") } }}
       autoFocus
       placeholder={Locale.label("site.elementAdd.searchElements")}
       value={searchQuery}

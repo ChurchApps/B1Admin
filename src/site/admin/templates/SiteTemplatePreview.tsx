@@ -7,9 +7,11 @@ interface Props {
   navLabels?: string[];
   churchName?: string;
   maxHeight?: number;
+  phone?: boolean;
+  fonts?: { heading: string; body: string };
   palette?: MiniPalette;
 }
 
-export const SiteTemplatePreview: React.FC<Props> = ({ page, navLabels, churchName, maxHeight = 240, palette }) => (
-  <TemplateMiniRender sections={getSectionDefs(page.sections)} navLabels={navLabels} churchName={churchName} maxHeight={maxHeight} palette={palette} />
+export const SiteTemplatePreview: React.FC<Props> = ({ page, navLabels, churchName, maxHeight = 240, palette, phone, fonts }) => (
+  <TemplateMiniRender sections={getSectionDefs(page.sections)} navLabels={navLabels} churchName={churchName} maxHeight={maxHeight} palette={palette} phone={phone} fonts={fonts} />
 );

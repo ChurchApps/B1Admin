@@ -754,7 +754,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
     const operatorLabels = { ...baseLabels, ...(field.operatorLabels ?? {}) };
 
     return (
-      <Select
+      <Select inputProps={{ "aria-label": field.label + " · " + Locale.label("common.operator") }}
         value={activeFilters[field.key].operator}
         onChange={(e) => updateFilterOperator(field.key, e.target.value)}
         variant="outlined"
@@ -778,7 +778,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
       const options = field.options;
       const selected = activeFilters[field.key].value ? activeFilters[field.key].value.split(",") : [];
       return (
-        <Select
+        <Select inputProps={{ "aria-label": field.label }}
           multiple
           value={selected}
           onChange={(e) => updateFilterValue(field.key, (e.target.value as string[]).join(","))}
@@ -800,7 +800,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
 
     if (field.type === "select" && field.options) {
       return (
-        <Select
+        <Select inputProps={{ "aria-label": field.label }}
           value={activeFilters[field.key].value}
           onChange={(e) => updateFilterValue(field.key, e.target.value)}
           variant="outlined"
@@ -826,10 +826,10 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
     }
 
     if (field.type === "number") {
-      return <TextField size="small" type="number" fullWidth value={activeFilters[field.key].value} onChange={(e) => updateFilterValue(field.key, e.target.value)} variant="outlined" placeholder={Locale.label("people.advancedSearch.valuePlaceholder")} sx={styles.inputCommon} />;
+      return <TextField slotProps={{ htmlInput: { "aria-label": Locale.label("people.advancedSearch.valuePlaceholder") } }} size="small" type="number" fullWidth value={activeFilters[field.key].value} onChange={(e) => updateFilterValue(field.key, e.target.value)} variant="outlined" placeholder={Locale.label("people.advancedSearch.valuePlaceholder")} sx={styles.inputCommon} />;
     }
 
-    return <TextField size="small" fullWidth value={activeFilters[field.key].value} onChange={(e) => updateFilterValue(field.key, e.target.value)} placeholder={Locale.label("people.advancedSearch.enterValuePlaceholder")} variant="outlined" sx={styles.inputCommon} />;
+    return <TextField slotProps={{ htmlInput: { "aria-label": Locale.label("people.advancedSearch.enterValuePlaceholder") } }} size="small" fullWidth value={activeFilters[field.key].value} onChange={(e) => updateFilterValue(field.key, e.target.value)} placeholder={Locale.label("people.advancedSearch.enterValuePlaceholder")} variant="outlined" sx={styles.inputCommon} />;
   };
 
   const renderComplexFilterButton = (field: FilterField) => {

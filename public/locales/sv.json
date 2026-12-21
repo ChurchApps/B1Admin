@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Valfri"
     },
+    "retry": "Försök igen",
     "right": "Höger",
     "save": "Spara",
     "saveChanges": "Spara ändringar",
@@ -1714,6 +1715,7 @@
       "allYears": "Alla år",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Närvaro för",
+      "attendanceLoadFailed": "Det gick inte att läsa in närvaron.",
       "attendanceSaveFailed": "Närvaron kunde inte sparas. Försök igen.",
       "attendanceSaved": "Närvaron har sparats.",
       "new": "Ny",
@@ -2577,6 +2579,7 @@
       "allTasks": "Alla uppgifter",
       "allYears": "Alla år",
       "attendanceSummary": "{count} av de senaste {weeks} veckorna",
+      "backTo": "Tillbaka till {name}",
       "cancelled": "Avbruten",
       "email": "E-post",
       "emailBounced": "Det senaste mejlet till den här adressen studsade.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Detta är inte din kanal-URL",
       "youtubeId": "YouTube-ID"
     },
+    "streamSettings": {
+      "subtitle": "Välj vilka flikar som visas bredvid din direktsändning",
+      "title": "Ströminställningar"
+    },
     "subtitle": "Hantera ditt predikobibliotek och direktsändningar",
     "title": "Predikningar"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Kontrollera tillgänglighet",
       "buttonTipIssues": "{count} tillgänglighetsproblem att granska",
       "close": "Stäng",
+      "contrastLow": "Texten {fg} på bakgrunden {bg} har kontrastförhållandet {ratio}:1, vilket är under minimikravet 4.5:1.",
+      "contrastLowHeading": "Rubrikfärgen {fg} på bakgrunden {bg} har kontrastförhållandet {ratio}:1, vilket är under minimikravet 4.5:1.",
+      "emptyButtonText": "Den här knappen länkar till {url} men har ingen text.",
+      "emptyCardText": "Det här kortet länkar till {url} men har varken titel eller text.",
+      "emptyLinkAnchor": "En länk har ingen läsbar text. Lägg till text så att syftet blir tydligt.",
       "errorLabel": "Fel",
+      "headingMultipleH1": "Den här sidan har mer än en H1-rubrik. Använd en enda H1 som sidans titel.",
+      "headingNoH1": "Den här sidan har ingen H1-rubrik. Lägg till en rubrik på högsta nivån som sidans titel.",
+      "headingSkipped": "Rubriknivån hoppar från H{from} till H{to}. Öka rubriknivåerna en i taget.",
       "highlight": "Visa på sidan",
+      "missingAltGallery": "Galleribild {n} saknar alt-text.",
+      "missingAltImage": "Bilden saknar alt-text. Lägg till en beskrivning så att skärmläsare kan förmedla den.",
       "noIssues": "Inga tillgänglighetsproblem hittades",
       "noIssuesDetail": "Bilder har alt-text, färger uppfyller kontrastminimikraven och rubrikerna är i rätt ordning.",
       "pageLevel": "Hela sidan",

@@ -100,7 +100,7 @@ export const WorkflowEdit = (props: Props) => {
         <Stack spacing={2}>
           {!workflowId && <FormControl fullWidth>
             <InputLabel>{Locale.label("plans.confirmation.kind", "Workflow purpose")}</InputLabel>
-            <Select label={Locale.label("plans.confirmation.kind", "Workflow purpose")} value={workflow?.workflowType || ""} data-testid="workflow-purpose" onChange={(e) => { if (workflow) setWorkflow({ ...workflow, workflowType: e.target.value || null }); }}>
+            <Select inputProps={{ "aria-label": Locale.label("plans.confirmation.kind", "Workflow purpose") }} label={Locale.label("plans.confirmation.kind", "Workflow purpose")} value={workflow?.workflowType || ""} data-testid="workflow-purpose" onChange={(e) => { if (workflow) setWorkflow({ ...workflow, workflowType: e.target.value || null }); }}>
               <MenuItem value="">{Locale.label("plans.confirmation.people", "People follow-up")}</MenuItem>
               <MenuItem value="assignmentConfirmation">{Locale.label("plans.confirmation.purpose", "Serving assignment confirmation")}</MenuItem>
             </Select>
@@ -135,7 +135,7 @@ export const WorkflowEdit = (props: Props) => {
           ) : (
             <FormControl fullWidth variant="outlined">
               <InputLabel>{Locale.label("tasks.workflowCategories.title")}</InputLabel>
-              <Select displayEmpty label={Locale.label("tasks.workflowCategories.title")} value={workflow?.categoryId || ""} name="categoryId" onChange={handleChange} data-testid="workflow-category-select">
+              <Select inputProps={{ "aria-label": Locale.label("tasks.workflowCategories.title") }} displayEmpty label={Locale.label("tasks.workflowCategories.title")} value={workflow?.categoryId || ""} name="categoryId" onChange={handleChange} data-testid="workflow-category-select">
                 <MenuItem value="">{Locale.label("tasks.workflowCategories.uncategorized")}</MenuItem>
                 {categories.map((c) => (
                   <MenuItem key={c.id} value={c.id} sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 1 }}>

@@ -10,7 +10,7 @@ import { useConfirmDelete } from "../../../hooks";
 import { GalleryModal } from "../../../components/gallery";
 import React from "react";
 
-const HtmlEditorLazy = lazy(() => import("@churchapps/apphelper/markdown").then((mod) => ({ default: mod.HtmlEditor })));
+const HtmlEditorLazy = lazy(() => import("../../../components/ui/RichTextEditors").then((mod) => ({ default: mod.HtmlEditor })));
 
 const HtmlEditor = (props: React.ComponentProps<typeof HtmlEditorLazy>) => (
   <Suspense fallback={<div>{Locale.label("site.elements.loadingEditor")}</div>}>
@@ -256,7 +256,7 @@ export function ElementEdit(props: Props) {
         value={parsedData[fieldName] || "left"}
         onChange={handleChange}
         data-testid={`text-alignment-${fieldName}-select`}
-        aria-label={`Select ${label.toLowerCase()}`}>
+        inputProps={{ "aria-label": `Select ${label.toLowerCase()}` }}>
         <MenuItem value="left" data-testid="text-align-left" aria-label={Locale.label("site.elements.alignLeft")}>
           {Locale.label("common.left")}
         </MenuItem>
@@ -384,7 +384,7 @@ export function ElementEdit(props: Props) {
           value={parsedData.photoPosition || ""}
           onChange={handleChange}
           data-testid="photo-position-select"
-          aria-label={Locale.label("site.elements.selectPhotoPosition")}>
+          inputProps={{ "aria-label": Locale.label("site.elements.selectPhotoPosition") }}>
           <MenuItem value="left" data-testid="photo-position-left" aria-label={Locale.label("site.elements.positionPhotoLeft")}>
             {Locale.label("common.left")}
           </MenuItem>
@@ -450,7 +450,7 @@ export function ElementEdit(props: Props) {
       blockField = (
         <FormControl fullWidth>
           <InputLabel>{Locale.label("site.elements.block")}</InputLabel>
-          <Select fullWidth size="small" label={Locale.label("site.elements.block")} name="targetBlockId" value={parsedData.targetBlockId || ""} onChange={handleChange}>
+          <Select inputProps={{ "aria-label": Locale.label("site.elements.block") }} fullWidth size="small" label={Locale.label("site.elements.block")} name="targetBlockId" value={parsedData.targetBlockId || ""} onChange={handleChange}>
             {options}
           </Select>
         </FormControl>
@@ -460,14 +460,14 @@ export function ElementEdit(props: Props) {
       <>
         <FormControl fullWidth>
           <InputLabel>{Locale.label("site.elements.mode")}</InputLabel>
-          <Select fullWidth size="small" label={Locale.label("site.elements.mode")} name="mode" value={parsedData.mode || "video"} onChange={handleChange}>
+          <Select inputProps={{ "aria-label": Locale.label("site.elements.mode") }} fullWidth size="small" label={Locale.label("site.elements.mode")} name="mode" value={parsedData.mode || "video"} onChange={handleChange}>
             <MenuItem value="video">{Locale.label("site.elements.videoOnly")}</MenuItem>
             <MenuItem value="interaction">{Locale.label("site.elements.videoAndInteraction")}</MenuItem>
           </Select>
         </FormControl>
         <FormControl fullWidth>
           <InputLabel>{Locale.label("site.elements.offlineContent")}</InputLabel>
-          <Select fullWidth size="small" label={Locale.label("site.elements.offlineContent")} name="offlineContent" value={parsedData.offlineContent || "countdown"} onChange={handleChange}>
+          <Select inputProps={{ "aria-label": Locale.label("site.elements.offlineContent") }} fullWidth size="small" label={Locale.label("site.elements.offlineContent")} name="offlineContent" value={parsedData.offlineContent || "countdown"} onChange={handleChange}>
             <MenuItem value="countdown">{Locale.label("site.elements.nextServiceTime")}</MenuItem>
             <MenuItem value="hide">{Locale.label("site.elements.hide")}</MenuItem>
             <MenuItem value="block">{Locale.label("site.elements.block")}</MenuItem>
@@ -504,7 +504,7 @@ export function ElementEdit(props: Props) {
   const getButtonVariantSelect = (name: string, fallback: string) => (
     <FormControl fullWidth>
       <InputLabel>{Locale.label("site.elements.variant")}</InputLabel>
-      <Select fullWidth size="small" label={Locale.label("site.elements.variant")} name={name} value={parsedData[name] || fallback} onChange={handleChange}>
+      <Select inputProps={{ "aria-label": Locale.label("site.elements.variant") }} fullWidth size="small" label={Locale.label("site.elements.variant")} name={name} value={parsedData[name] || fallback} onChange={handleChange}>
         <MenuItem value="contained">{Locale.label("site.elements.contained")}</MenuItem>
         <MenuItem value="outlined">{Locale.label("site.elements.outlined")}</MenuItem>
         <MenuItem value="text">{Locale.label("site.buttonLinkEdit.textOnly")}</MenuItem>
@@ -519,7 +519,7 @@ export function ElementEdit(props: Props) {
       {getButtonVariantSelect("buttonLinkVariant", "contained")}
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.elements.color")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.elements.color")} name="buttonLinkColor" value={parsedData.buttonLinkColor || "primary"} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("site.elements.color") }} fullWidth size="small" label={Locale.label("site.elements.color")} name="buttonLinkColor" value={parsedData.buttonLinkColor || "primary"} onChange={handleChange}>
           <MenuItem value="primary">{Locale.label("site.elements.primary")}</MenuItem>
           <MenuItem value="secondary">{Locale.label("site.elements.secondary")}</MenuItem>
           <MenuItem value="error">{Locale.label("site.elements.error")}</MenuItem>
@@ -530,7 +530,7 @@ export function ElementEdit(props: Props) {
       </FormControl>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.buttonLinkEdit.shape")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.buttonLinkEdit.shape")} name="buttonLinkShape" value={parsedData.buttonLinkShape || ""} onChange={handleChange} data-testid="button-link-shape-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.buttonLinkEdit.shape") }} fullWidth size="small" label={Locale.label("site.buttonLinkEdit.shape")} name="buttonLinkShape" value={parsedData.buttonLinkShape || ""} onChange={handleChange} data-testid="button-link-shape-select">
           <MenuItem value="">{Locale.label("site.buttonLinkEdit.shapeDefault")}</MenuItem>
           <MenuItem value="square">{Locale.label("site.buttonLinkEdit.shapeSquare")}</MenuItem>
           <MenuItem value="rounded">{Locale.label("site.buttonLinkEdit.shapeRounded")}</MenuItem>
@@ -539,7 +539,7 @@ export function ElementEdit(props: Props) {
       </FormControl>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.buttonLinkEdit.alignment")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.buttonLinkEdit.alignment")} name="buttonLinkAlign" value={parsedData.buttonLinkAlign || ""} onChange={handleChange} data-testid="button-link-align-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.buttonLinkEdit.alignment") }} fullWidth size="small" label={Locale.label("site.buttonLinkEdit.alignment")} name="buttonLinkAlign" value={parsedData.buttonLinkAlign || ""} onChange={handleChange} data-testid="button-link-align-select">
           <MenuItem value="">{Locale.label("site.buttonLinkEdit.alignDefault")}</MenuItem>
           <MenuItem value="left">{Locale.label("site.buttonLinkEdit.alignLeft")}</MenuItem>
           <MenuItem value="center">{Locale.label("site.buttonLinkEdit.alignCenter")}</MenuItem>
@@ -569,7 +569,7 @@ export function ElementEdit(props: Props) {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.elements.type")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.elements.type")} name="videoType" onChange={handleChange} value={parsedData.videoType || "youtube"}>
+        <Select inputProps={{ "aria-label": Locale.label("site.elements.type") }} fullWidth size="small" label={Locale.label("site.elements.type")} name="videoType" onChange={handleChange} value={parsedData.videoType || "youtube"}>
           <MenuItem value="youtube">{Locale.label("site.elements.youtube")}</MenuItem>
           <MenuItem value="vimeo">{Locale.label("site.elements.vimeo")}</MenuItem>
         </Select>
@@ -652,7 +652,7 @@ export function ElementEdit(props: Props) {
       />
       <FormControl fullWidth sx={{ mt: 2 }}>
         <InputLabel>{Locale.label("site.elements.layout")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.elements.layout")} name="layout" onChange={handleChange} value={parsedData.layout || "grid"} data-testid="group-list-layout-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.elements.layout") }} fullWidth size="small" label={Locale.label("site.elements.layout")} name="layout" onChange={handleChange} value={parsedData.layout || "grid"} data-testid="group-list-layout-select">
           <MenuItem value="grid">{Locale.label("site.elements.layoutGrid")}</MenuItem>
           <MenuItem value="autoscroll">{Locale.label("site.elements.layoutAutoscroll")}</MenuItem>
         </Select>
@@ -689,7 +689,7 @@ export function ElementEdit(props: Props) {
         />
         <FormControl fullWidth size="small" sx={{ marginTop: 2 }}>
           <InputLabel>Pre-filter label (optional)</InputLabel>
-          <Select
+          <Select inputProps={{ "aria-label": "Pre-filter label (optional)" }}
             label="Pre-filter label (optional)"
             name="label"
             value={parsedData.label || ""}
@@ -702,21 +702,21 @@ export function ElementEdit(props: Props) {
         </FormControl>
         <FormControl fullWidth size="small" sx={{ marginTop: 2 }}>
           <InputLabel>Show search box</InputLabel>
-          <Select label="Show search box" name="showSearch" value={parsedData.showSearch === false || parsedData.showSearch === "false" ? "false" : "true"} onChange={handleChange}>
+          <Select inputProps={{ "aria-label": "Show search box" }} label="Show search box" name="showSearch" value={parsedData.showSearch === false || parsedData.showSearch === "false" ? "false" : "true"} onChange={handleChange}>
             <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
             <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
           </Select>
         </FormControl>
         <FormControl fullWidth size="small" sx={{ marginTop: 2 }}>
           <InputLabel>Show category dropdown</InputLabel>
-          <Select label="Show category dropdown" name="showCategory" value={parsedData.showCategory === false || parsedData.showCategory === "false" ? "false" : "true"} onChange={handleChange}>
+          <Select inputProps={{ "aria-label": "Show category dropdown" }} label="Show category dropdown" name="showCategory" value={parsedData.showCategory === false || parsedData.showCategory === "false" ? "false" : "true"} onChange={handleChange}>
             <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
             <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
           </Select>
         </FormControl>
         <FormControl fullWidth size="small" sx={{ marginTop: 2 }}>
           <InputLabel>{Locale.label("site.elements.layout")}</InputLabel>
-          <Select label={Locale.label("site.elements.layout")} name="layout" onChange={handleChange} value={parsedData.layout || "grid"} data-testid="groups-layout-select">
+          <Select inputProps={{ "aria-label": Locale.label("site.elements.layout") }} label={Locale.label("site.elements.layout")} name="layout" onChange={handleChange} value={parsedData.layout || "grid"} data-testid="groups-layout-select">
             <MenuItem value="grid">{Locale.label("site.elements.layoutGrid")}</MenuItem>
             <MenuItem value="autoscroll">{Locale.label("site.elements.layoutAutoscroll")}</MenuItem>
           </Select>
@@ -731,7 +731,7 @@ export function ElementEdit(props: Props) {
       <TextField fullWidth size="small" type="number" label={Locale.label("site.elements.slides")} name="slides" onChange={handleChange} value={parsedData.slides || ""} />
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.elements.animationOptions")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.elements.animationOptions")} name="animationOptions" onChange={handleChange} value={parsedData.animationOptions || "fade"}>
+        <Select inputProps={{ "aria-label": Locale.label("site.elements.animationOptions") }} fullWidth size="small" label={Locale.label("site.elements.animationOptions")} name="animationOptions" onChange={handleChange} value={parsedData.animationOptions || "fade"}>
           <MenuItem value="fade">{Locale.label("site.elements.fade")}</MenuItem>
           <MenuItem value="slide">{Locale.label("site.elements.slide")}</MenuItem>
         </Select>
@@ -781,7 +781,7 @@ export function ElementEdit(props: Props) {
       </FormGroup>
       <FormControl fullWidth sx={{ marginTop: 2 }}>
         <InputLabel>{Locale.label("site.elements.imageAlignment")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.elements.imageAlignment")} name="imageAlign" value={parsedData.imageAlign || "left"} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("site.elements.imageAlignment") }} fullWidth size="small" label={Locale.label("site.elements.imageAlignment")} name="imageAlign" value={parsedData.imageAlign || "left"} onChange={handleChange}>
           <MenuItem value="left">{Locale.label("common.left")}</MenuItem>
           <MenuItem value="center">{Locale.label("common.center")}</MenuItem>
           <MenuItem value="right">{Locale.label("common.right")}</MenuItem>
@@ -812,7 +812,7 @@ export function ElementEdit(props: Props) {
         </div>
         <FormControl fullWidth>
           <InputLabel>{Locale.label("site.iconFeatureEdit.iconSize")}</InputLabel>
-          <Select fullWidth size="small" label={Locale.label("site.iconFeatureEdit.iconSize")} name="iconSize" value={parsedData.iconSize || "medium"} onChange={handleChange} data-testid="icon-feature-size-select">
+          <Select inputProps={{ "aria-label": Locale.label("site.iconFeatureEdit.iconSize") }} fullWidth size="small" label={Locale.label("site.iconFeatureEdit.iconSize")} name="iconSize" value={parsedData.iconSize || "medium"} onChange={handleChange} data-testid="icon-feature-size-select">
             <MenuItem value="small">{Locale.label("site.iconFeatureEdit.small")}</MenuItem>
             <MenuItem value="medium">{Locale.label("site.iconFeatureEdit.medium")}</MenuItem>
             <MenuItem value="large">{Locale.label("site.iconFeatureEdit.large")}</MenuItem>
@@ -832,14 +832,14 @@ export function ElementEdit(props: Props) {
       ))}
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.socialIconsEdit.iconStyle")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.socialIconsEdit.iconStyle")} name="iconStyle" value={parsedData.iconStyle || "filled"} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("site.socialIconsEdit.iconStyle") }} fullWidth size="small" label={Locale.label("site.socialIconsEdit.iconStyle")} name="iconStyle" value={parsedData.iconStyle || "filled"} onChange={handleChange}>
           <MenuItem value="filled">{Locale.label("site.socialIconsEdit.filled")}</MenuItem>
           <MenuItem value="outlined">{Locale.label("site.socialIconsEdit.outlined")}</MenuItem>
         </Select>
       </FormControl>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.socialIconsEdit.size")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.socialIconsEdit.size")} name="size" value={parsedData.size || "medium"} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("site.socialIconsEdit.size") }} fullWidth size="small" label={Locale.label("site.socialIconsEdit.size")} name="size" value={parsedData.size || "medium"} onChange={handleChange}>
           <MenuItem value="small">{Locale.label("site.socialIconsEdit.small")}</MenuItem>
           <MenuItem value="medium">{Locale.label("site.socialIconsEdit.medium")}</MenuItem>
           <MenuItem value="large">{Locale.label("site.socialIconsEdit.large")}</MenuItem>
@@ -857,7 +857,7 @@ export function ElementEdit(props: Props) {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.countdownEdit.mode")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.countdownEdit.mode")} name="mode" value={parsedData.mode || "weekly"} onChange={handleChange} data-testid="countdown-mode-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.countdownEdit.mode") }} fullWidth size="small" label={Locale.label("site.countdownEdit.mode")} name="mode" value={parsedData.mode || "weekly"} onChange={handleChange} data-testid="countdown-mode-select">
           <MenuItem value="weekly">{Locale.label("site.countdownEdit.weekly")}</MenuItem>
           <MenuItem value="date">{Locale.label("site.countdownEdit.date")}</MenuItem>
         </Select>
@@ -869,7 +869,7 @@ export function ElementEdit(props: Props) {
         <>
           <FormControl fullWidth>
             <InputLabel>{Locale.label("site.countdownEdit.dayOfWeek")}</InputLabel>
-            <Select fullWidth size="small" label={Locale.label("site.countdownEdit.dayOfWeek")} name="dayOfWeek" value={(parsedData.dayOfWeek ?? 0).toString()} onChange={handleChange} data-testid="countdown-day-select">
+            <Select inputProps={{ "aria-label": Locale.label("site.countdownEdit.dayOfWeek") }} fullWidth size="small" label={Locale.label("site.countdownEdit.dayOfWeek")} name="dayOfWeek" value={(parsedData.dayOfWeek ?? 0).toString()} onChange={handleChange} data-testid="countdown-day-select">
               <MenuItem value="0">{Locale.label("tasks.conditionDate.sun")}</MenuItem>
               <MenuItem value="1">{Locale.label("tasks.conditionDate.mon")}</MenuItem>
               <MenuItem value="2">{Locale.label("tasks.conditionDate.tues")}</MenuItem>
@@ -895,7 +895,7 @@ export function ElementEdit(props: Props) {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.sermonsEdit.layout")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.sermonsEdit.layout")} name="layout" value={parsedData.layout || "browse"} onChange={handleChange} data-testid="sermons-layout-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.sermonsEdit.layout") }} fullWidth size="small" label={Locale.label("site.sermonsEdit.layout")} name="layout" value={parsedData.layout || "browse"} onChange={handleChange} data-testid="sermons-layout-select">
           <MenuItem value="browse">{Locale.label("site.sermonsEdit.browse")}</MenuItem>
           <MenuItem value="grid">{Locale.label("site.sermonsEdit.grid")}</MenuItem>
           <MenuItem value="list">{Locale.label("site.sermonsEdit.list")}</MenuItem>
@@ -906,7 +906,7 @@ export function ElementEdit(props: Props) {
         <>
           <FormControl fullWidth>
             <InputLabel>{Locale.label("site.sermonsEdit.playlist")}</InputLabel>
-            <Select fullWidth size="small" label={Locale.label("site.sermonsEdit.playlist")} name="playlistId" value={parsedData.playlistId || ""} onChange={handleChange} data-testid="sermons-playlist-select">
+            <Select inputProps={{ "aria-label": Locale.label("site.sermonsEdit.playlist") }} fullWidth size="small" label={Locale.label("site.sermonsEdit.playlist")} name="playlistId" value={parsedData.playlistId || ""} onChange={handleChange} data-testid="sermons-playlist-select">
               <MenuItem value="">{Locale.label("site.sermonsEdit.allPlaylists")}</MenuItem>
               {playlists.map((p) => (<MenuItem key={p.id} value={p.id}>{p.title}</MenuItem>))}
             </Select>
@@ -927,7 +927,7 @@ export function ElementEdit(props: Props) {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.campaignProgressEdit.fund")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.campaignProgressEdit.fund")} name="fundId" value={parsedData.fundId || ""} onChange={handleChange} data-testid="campaign-fund-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.campaignProgressEdit.fund") }} fullWidth size="small" label={Locale.label("site.campaignProgressEdit.fund")} name="fundId" value={parsedData.fundId || ""} onChange={handleChange} data-testid="campaign-fund-select">
           <MenuItem value="">{Locale.label("site.campaignProgressEdit.selectFund")}</MenuItem>
           {funds.map((f) => (<MenuItem key={f.id} value={f.id}>{f.name}</MenuItem>))}
         </Select>
@@ -945,7 +945,7 @@ export function ElementEdit(props: Props) {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.staffGridEdit.group")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.staffGridEdit.group")} name="groupId" value={parsedData.groupId || ""} onChange={handleChange} data-testid="staff-grid-group-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.staffGridEdit.group") }} fullWidth size="small" label={Locale.label("site.staffGridEdit.group")} name="groupId" value={parsedData.groupId || ""} onChange={handleChange} data-testid="staff-grid-group-select">
           <MenuItem value="">{Locale.label("site.staffGridEdit.selectGroup")}</MenuItem>
           {staffGroups.map((g) => (<MenuItem key={g.id} value={g.id}>{g.name}</MenuItem>))}
         </Select>
@@ -953,7 +953,7 @@ export function ElementEdit(props: Props) {
       <Typography variant="body2" color="text.secondary" sx={{ fontStyle: "italic" }}>{Locale.label("site.staffGridEdit.rosterHint")}</Typography>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.staffGridEdit.columns")}</InputLabel>
-        <Select fullWidth size="small" label={Locale.label("site.staffGridEdit.columns")} name="columns" value={(parsedData.columns ?? 3).toString()} onChange={handleChange} data-testid="staff-grid-columns-select">
+        <Select inputProps={{ "aria-label": Locale.label("site.staffGridEdit.columns") }} fullWidth size="small" label={Locale.label("site.staffGridEdit.columns")} name="columns" value={(parsedData.columns ?? 3).toString()} onChange={handleChange} data-testid="staff-grid-columns-select">
           <MenuItem value="2">2</MenuItem>
           <MenuItem value="3">3</MenuItem>
           <MenuItem value="4">4</MenuItem>
@@ -1222,7 +1222,7 @@ export function ElementEdit(props: Props) {
       <>
         <FormControl fullWidth>
           <InputLabel>{Locale.label("site.elements.block")}</InputLabel>
-          <Select fullWidth label={Locale.label("site.elements.block")} name="targetBlockId" value={parsedData.targetBlockId || ""} onChange={handleChange}>
+          <Select inputProps={{ "aria-label": Locale.label("site.elements.block") }} fullWidth label={Locale.label("site.elements.block")} name="targetBlockId" value={parsedData.targetBlockId || ""} onChange={handleChange}>
             {options}
           </Select>
         </FormControl>

@@ -215,7 +215,7 @@ export function AddPageModal(props: Props) {
   };
 
   const getTemplateButton = (key: string, icon: string, text: string) => (
-    <Grid size={3}>
+    <Grid size={{ xs: 6, sm: 3 }}>
       <Button variant={(pageTemplate.toLowerCase() === key) ? "contained" : "outlined"} startIcon={<Icon>{icon}</Icon>} onClick={() => { selectTemplate(key); }} fullWidth data-testid={`template-${key}-button`}>{text}</Button>
     </Grid>
   );
@@ -229,7 +229,7 @@ export function AddPageModal(props: Props) {
   else {
     return (
 
-      <Dialog open={true} onClose={props.onDone} className="dialogForm">
+      <Dialog aria-labelledby="dialogForm-title" open={true} onClose={props.onDone} className="dialogForm" fullWidth>
         <FormCard id="dialogForm" title={(pageTemplate === "link") ? Locale.label("site.addPage.newLink") : Locale.label("site.addPage.newPage")} icon="article" onSave={handleSave} onCancel={handleCancel} data-testid="add-page-modal" isSubmitting={isSubmitting} elevation={0}>
 
           <ErrorMessages errors={errors} />
@@ -268,7 +268,7 @@ export function AddPageModal(props: Props) {
               <Typography sx={{ mt: 2, mb: 1, fontWeight: 600 }}>
                 {Locale.label("site.addPageModal.describe")}
               </Typography>
-              <TextField
+              <TextField slotProps={{ htmlInput: { "aria-label": Locale.label("site.addPage.aiPlaceholder") } }}
                 fullWidth
                 multiline
                 minRows={5}
@@ -289,13 +289,13 @@ export function AddPageModal(props: Props) {
           )}
 
           <Grid container spacing={2} sx={pageTemplate === "ai" ? { mt: 1 } : undefined}>
-            {(pageTemplate !== "link") && <Grid size={(props.mode === "navigation") ? 6 : 12}>
+            {(pageTemplate !== "link") && <Grid size={{ xs: 12, sm: props.mode === "navigation" ? 6 : 12 }}>
               <TextField size="small" fullWidth label={Locale.label("site.addPageModal.pageTitle")} name="title" value={page?.title || ""} onChange={handleChange} onKeyDown={handleKeyDown} placeholder={Locale.label("placeholders.addPage.title")} data-testid="page-title-input" />
             </Grid>}
-            {(pageTemplate === "link") && <Grid size={(props.mode === "navigation") ? 6 : 12}>
+            {(pageTemplate === "link") && <Grid size={{ xs: 12, sm: props.mode === "navigation" ? 6 : 12 }}>
               <TextField size="small" fullWidth label={Locale.label("site.addPageModal.linkUrl")} name="linkUrl" value={link?.url || ""} onChange={handleLinkChange} onKeyDown={handleKeyDown} placeholder={Locale.label("placeholders.addPage.linkUrl")} />
             </Grid>}
-            {(props.mode === "navigation") && <Grid size={6}>
+            {(props.mode === "navigation") && <Grid size={{ xs: 12, sm: 6 }}>
               <TextField size="small" fullWidth label={Locale.label("site.addPageModal.linkText")} name="linkText" value={link?.text || ""} onChange={handleLinkChange} onKeyDown={handleKeyDown} placeholder={Locale.label("placeholders.addPage.linkText")} />
             </Grid>}
           </Grid>

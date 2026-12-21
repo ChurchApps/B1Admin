@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { Box, Button, Table, TableHead, TableRow, TableCell, TableBody, Typography } from "@mui/material";
-import { Add as AddIcon } from "@mui/icons-material";
+import { MailOutline, Add as AddIcon } from "@mui/icons-material";
 import { ApiHelper, Loading, UserHelper, Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import { EmailTemplateEdit } from "./components/EmailTemplateEdit";
-import { PageContainer, Surface, StatusBadge, TextAction, VerbRow, tableScrollSx } from "../components/ui";
+import { PageContainer, EmptyState, Surface, StatusBadge, TextAction, VerbRow, stackedListSx, ErrorState, tableScrollSx } from "../components/ui";
 import { useConfirmDelete } from "../hooks";
 import { SettingsHeader } from "./components/SettingsHeader";
 import { formatDateSafe } from "../helpers/DateFormatHelper";
@@ -22,7 +22,7 @@ export interface EmailTemplateInterface {
 
 export const EmailTemplatesPage: React.FC = () => {
   const [editTemplate, setEditTemplate] = useState<EmailTemplateInterface | null>(null);
-  const templatesQuery = useQuery<EmailTemplateInterface[]>({ queryKey: ["/emailTemplates", "MessagingApi"], placeholderData: [] });
+  const templatesQuery = useQuery<EmailTemplateInterface[]>({ queryKey: ["/emailTemplates", "MessagingApi"] });
   const templates = templatesQuery.data || [];
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
@@ -67,22 +67,21 @@ export const EmailTemplatesPage: React.FC = () => {
           </Box>
         )}
 
-        {templates.length === 0 ? (
-          <Box>
-            <Typography color="text.secondary">{Locale.label("settings.emailTemplatesPage.emptyTitle")}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{Locale.label("settings.emailTemplatesPage.emptyDescription")}</Typography>
-          </Box>
+        {templatesQuery.isLoadingError ? (
+          <ErrorState onRetry={() => templatesQuery.refetch()} />
+        ) : templates.length === 0 ? (
+          <EmptyState icon={<MailOutline />} title={Locale.label("settings.emailTemplatesPage.emptyTitle")} description={Locale.label("settings.emailTemplatesPage.emptyDescription")} />
         ) : (
-          <Surface disablePadding>
+          <Surface disablePadding sx={{ px: { xs: 2, sm: 0 } }}>
             <Box sx={tableScrollSx} role="region" aria-label={Locale.label("settings.emailTemplatesPage.title")} tabIndex={0}>
-              <Table>
+              <Table sx={stackedListSx}>
                 <TableHead>
                   <TableRow>
                     <TableCell>{Locale.label("settings.emailTemplatesPage.name")}</TableCell>
                     <TableCell>{Locale.label("settings.emailTemplatesPage.subject")}</TableCell>
                     <TableCell>{Locale.label("settings.emailTemplatesPage.category")}</TableCell>
                     <TableCell>{Locale.label("settings.emailTemplatesPage.modified")}</TableCell>
-                    <TableCell align="right"></TableCell>
+                    <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>

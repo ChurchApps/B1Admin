@@ -9,7 +9,7 @@ import { AppDatePicker } from "../../components";
 import { CardWithHeader } from "../../components/ui";
 import { clearSiteCache } from "../siteCache";
 
-interface BannerData { text?: string; linkUrl?: string; linkText?: string; backgroundColor?: string; textColor?: string; startDate?: string; endDate?: string; }
+interface BannerData { text?: string; linkUrl?: string; linkText?: string; backgroundColor?: string; textColor?: string; startDate?: string; endDate?: string; scroll?: boolean; }
 interface LauncherAction { label?: string; url?: string; icon?: string; }
 interface LauncherData { actions?: LauncherAction[]; position?: string; color?: string; }
 
@@ -90,6 +90,9 @@ export const SiteWidgetsEdit: React.FC = () => {
             <Grid size={{ xs: 12 }}>
               <TextField fullWidth size="small" label={Locale.label("site.siteWidgets.text")} value={banner.text || ""} onChange={(e) => updateBanner("text", e.target.value)} data-testid="banner-text-input" />
             </Grid>
+            <Grid size={{ xs: 12 }}>
+              <FormControlLabel control={<Checkbox checked={!!banner.scroll} onChange={(e) => setBanner((b) => ({ ...b, scroll: e.target.checked }))} data-testid="banner-scroll-checkbox" />} label={Locale.label("site.siteWidgets.scrollText")} />
+            </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
               <TextField fullWidth size="small" label={Locale.label("site.siteWidgets.linkUrl")} value={banner.linkUrl || ""} onChange={(e) => updateBanner("linkUrl", e.target.value)} />
             </Grid>
@@ -131,7 +134,7 @@ export const SiteWidgetsEdit: React.FC = () => {
                     <Button size="small" variant="outlined" startIcon={<Icon>{action.icon || "add"}</Icon>} onClick={() => setIconPickerIndex(index)} fullWidth>{Locale.label("site.siteWidgets.icon")}</Button>
                   </Grid>
                   <Grid size={{ xs: 1 }}>
-                    <IconButton size="small" onClick={() => removeAction(index)}><Icon>delete</Icon></IconButton>
+                    <IconButton aria-label={Locale.label("common.delete")} size="small" onClick={() => removeAction(index)}><Icon>delete</Icon></IconButton>
                   </Grid>
                 </Grid>
               ))}
@@ -140,7 +143,7 @@ export const SiteWidgetsEdit: React.FC = () => {
                 <Grid size={{ xs: 12, md: 6 }}>
                   <FormControl fullWidth size="small">
                     <InputLabel>{Locale.label("site.siteWidgets.position")}</InputLabel>
-                    <Select label={Locale.label("site.siteWidgets.position")} value={launcher.position || "bottomRight"} onChange={(e) => setLauncher((l) => ({ ...l, position: e.target.value }))} data-testid="launcher-position-select">
+                    <Select inputProps={{ "aria-label": Locale.label("site.siteWidgets.position") }} label={Locale.label("site.siteWidgets.position")} value={launcher.position || "bottomRight"} onChange={(e) => setLauncher((l) => ({ ...l, position: e.target.value }))} data-testid="launcher-position-select">
                       <MenuItem value="bottomRight">{Locale.label("site.siteWidgets.bottomRight")}</MenuItem>
                       <MenuItem value="bottomLeft">{Locale.label("site.siteWidgets.bottomLeft")}</MenuItem>
                     </Select>

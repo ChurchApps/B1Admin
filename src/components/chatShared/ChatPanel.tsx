@@ -44,7 +44,7 @@ export const ChatPanel: React.FC<Props> = ({ onClose, labelPrefix, mode, title, 
 
       <Box sx={{ p: 2, borderTop: 1, borderColor: "divider" }}>
         <Box sx={{ display: "flex", gap: 1 }}>
-          <TextField
+          <TextField slotProps={{ htmlInput: { "aria-label": Locale.label(`${labelPrefix}.placeholderInput`) } }}
             fullWidth
             size="small"
             placeholder={Locale.label(`${labelPrefix}.placeholderInput`)}

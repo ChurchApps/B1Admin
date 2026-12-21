@@ -18,6 +18,15 @@ const toDay = (value?: string | Date | null) => {
   return isNaN(d.getTime()) ? null : d;
 };
 
+// Imports can supply just a calendar date, which SQLite serializes at UTC midnight.
+// Preserve that day, but keep real join timestamps in the viewer's local timezone.
+const joined = (value: Date | string) => {
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return "";
+  const iso = date.toISOString();
+  return DateHelper.prettyDate(iso.endsWith("T00:00:00.000Z") ? (toDay(iso) ?? date) : date);
+};
+
 const pretty = (d: Date) => DateHelper.prettyDate(d);
 
 const ViewAll = ({ label, onClick, testId }: { label: string; onClick: () => void; testId?: string }) => (
@@ -302,12 +311,12 @@ export const PersonGroupsSummary: React.FC<{ personId: string; title?: string }>
               underline="none"
               sx={{ display: "inline-flex", alignItems: "baseline", gap: 1, maxWidth: "100%", borderRadius: "var(--b1-radius-pill)", px: 1.5, py: 0.5, bgcolor: "var(--b1-chip)", color: "var(--b1-on-chip)", fontWeight: 600, typography: "body2", "&:hover": { filter: "brightness(0.97)" } }}>
               {gm.group?.name || Locale.label("people.groups.unknownGroup")}
-              {gm.leader && <Box component="span" sx={{ fontWeight: 400, opacity: 0.75 }}>{Locale.label("people.groups.leader")}</Box>}
+              {gm.leader && <Box component="span" sx={{ fontWeight: 400 }}>{Locale.label("people.groups.leader")}</Box>}
             </Link>
             {gm.group?.categoryName && <Box component="span" sx={{ ml: 1, color: "text.secondary", typography: "body2" }}>{gm.group.categoryName}</Box>}
             {gm.joinDate && (
               <Box component="span" sx={{ ml: 1, color: "text.secondary", typography: "body2" }} data-testid="group-joined-date">
-                {Locale.label("people.groups.joined").replace("{date}", DateHelper.prettyDate(new Date(gm.joinDate)))}
+                {Locale.label("people.groups.joined").replace("{date}", joined(gm.joinDate))}
               </Box>
             )}
           </li>

@@ -33,10 +33,10 @@ export const Arrangement = memo((props: Props) => {
 
   const getKeyOptions = useCallback(
     (originalIndex: number) =>
-      ChordProHelper.keyNames.map((note, index) => (
+      ChordProHelper.keyNamesFor(songDetail?.keySignature).map((note, index) => (
         <MenuItem key={note} value={(index - originalIndex).toString()}>{note}</MenuItem>
       )),
-    []
+    [songDetail?.keySignature]
   );
 
   const handleKeyChange = useCallback((e: SelectChangeEvent) => { setKeyOffset(parseInt(e.target.value)); }, []);
@@ -44,7 +44,7 @@ export const Arrangement = memo((props: Props) => {
   const getKeySelect = useCallback(() => {
     const originalKey = songDetail?.keySignature;
     if (!originalKey) return null;
-    const originalIndex = ChordProHelper.noteMap[originalKey];
+    const originalIndex = ChordProHelper.keyRoot(originalKey);
     if (originalIndex === undefined) return null;
     return (
       <FormControl size="small" sx={{ minWidth: 120, mb: 1 }}>
@@ -57,8 +57,8 @@ export const Arrangement = memo((props: Props) => {
   }, [songDetail?.keySignature, keyOffset, handleKeyChange, getKeyOptions]);
 
   const songDetailId = props.arrangement?.songDetailId || props.songDetailId;
-  const originalIndex = songDetail?.keySignature ? ChordProHelper.noteMap[songDetail.keySignature] : undefined;
-  const useFlats = originalIndex === undefined ? undefined : ChordProHelper.usesFlats(originalIndex + keyOffset);
+  const originalIndex = ChordProHelper.keyRoot(songDetail?.keySignature);
+  const useFlats = originalIndex === undefined ? undefined : ChordProHelper.usesFlatsFor(songDetail?.keySignature, originalIndex + keyOffset);
 
   const loadData = useCallback(async () => {
     if (songDetailId) {
@@ -74,9 +74,6 @@ export const Arrangement = memo((props: Props) => {
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  //<DisplayBox headerText="Keys" headerIcon="music_note">
-  //<PraiseChartsProducts praiseChartsId={songDetail?.praiseChartsId} />
 
   const importLyrics = useCallback(async () => {
     if (!songDetail?.praiseChartsId) return;

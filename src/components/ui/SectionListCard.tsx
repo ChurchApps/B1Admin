@@ -31,10 +31,10 @@ interface SectionListCardProps {
 
 export const SectionListCard: React.FC<SectionListCardProps> = ({ "data-testid": testId, icon, title, count, onAdd, addLabel, addButtonVariant = "outlined", addButtonSize = "medium", addButtonTestId, loading, empty, cardSx, children }) => (
   <Card sx={cardSx} data-testid={testId}>
-    <Stack className="om-head" direction="row" justifyContent="space-between" alignItems="center" spacing={2} sx={{ px: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: 2 }}>
+    <Stack className="om-head" direction="row" justifyContent="space-between" alignItems="center" spacing={{ xs: 1.5, md: 2 }} useFlexGap flexWrap="wrap" sx={{ px: { xs: 2, md: 3 }, pt: { xs: 2, md: 3 }, pb: 2 }}>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
         {React.cloneElement(icon as React.ReactElement<{ className?: string; sx?: SxProps<Theme> }>, { className: "om-icon", sx: { color: "text.secondary", fontSize: 20 } })}
-        <Typography className="om-title" variant="h3" component="h2">{title}</Typography>
+        <Typography className="om-title" variant="h3" component="h2" sx={{ overflowWrap: "anywhere" }}>{title}</Typography>
         {count > 0 && <CountChip count={count} />}
       </Stack>
       {onAdd && (

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Alert, Autocomplete, Box, Button, Dialog, FormControlLabel, Grid, Icon, Stack, Switch, TextField, Typography } from "@mui/material";
 import { ApiHelper, UserHelper, Locale, PersonHelper } from "@churchapps/apphelper";
-import { MarkdownEditor, MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
+import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
+import { MarkdownEditor } from "../../components/ui/RichTextEditors";
 import { DateHelper, Permissions, type PersonInterface } from "@churchapps/helpers";
 import { FormCard } from "../../components/ui";
 import { GalleryModal } from "../../components/gallery";
@@ -93,10 +94,10 @@ export function BlogPostEdit(props: Props) {
   };
 
   return (
-    <Dialog open={true} onClose={props.onDone} className="dialogForm" maxWidth="md" fullWidth PaperProps={{ sx: { "& > .MuiCard-root": { overflowY: "auto" } } }}>
+    <Dialog aria-labelledby="blogPostEdit-title" open={true} onClose={props.onDone} className="dialogForm" maxWidth="md" fullWidth PaperProps={{ sx: { "& > .MuiCard-root": { overflowY: "auto" } } }}>
       <FormCard id="blogPostEdit" title={props.post.id ? Locale.label("site.blogEdit.editPost") : Locale.label("site.blogEdit.newPost")} icon="rss_feed" onSave={handleSave} onCancel={props.onDone} isSubmitting={isSubmitting} elevation={0} stickyFooter data-testid="blog-post-edit">
         {errors.length > 0 && <Alert severity="error" sx={{ mb: 2 }}>{errors.map((m) => <div key={m}>{m}</div>)}</Alert>}
-        <Grid container spacing={2} style={{ minWidth: 500 }}>
+        <Grid container spacing={2}>
           <Grid size={{ xs: 12 }}>
             <TextField size="small" fullWidth label={Locale.label("site.blogEdit.title")} value={post.title || ""} onChange={(ev) => handleTitleChange(ev.target.value)} data-testid="blog-title-input" />
           </Grid>
@@ -107,7 +108,7 @@ export function BlogPostEdit(props: Props) {
             <TextField size="small" fullWidth multiline minRows={2} label={Locale.label("site.blogEdit.excerpt")} value={post.excerpt || ""} onChange={(ev) => setPost((p) => ({ ...p, excerpt: ev.target.value }))} />
           </Grid>
           <Grid size={{ xs: 12 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.5 }}>
+            <Stack direction="row" useFlexGap flexWrap="wrap" justifyContent="space-between" alignItems="center" sx={{ mb: 0.5 }}>
               <Typography variant="body2">{Locale.label("site.blogEdit.content")}</Typography>
               <Button size="small" onClick={() => setShowPreview((v) => !v)} data-testid="blog-preview-toggle">
                 {showPreview ? Locale.label("common.edit") : Locale.label("site.blogEdit.preview")}
@@ -117,16 +118,16 @@ export function BlogPostEdit(props: Props) {
               ? <Box sx={{ maxHeight: 300, overflowY: "auto", border: "1px solid", borderColor: "divider", borderRadius: "var(--b1-radius-control)", p: 2 }}><MarkdownPreviewLight value={post.content || ""} /></Box>
               : <MarkdownEditor value={post.content || ""} onChange={(val) => setPost((p) => ({ ...p, content: val }))} style={{ maxHeight: 300, overflowY: "scroll" }} />}
           </Grid>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Autocomplete freeSolo options={props.categories || []} value={post.category || ""} onInputChange={(_, val) => setPost((p) => ({ ...p, category: val }))} renderInput={(params) => <TextField {...params} size="small" label={Locale.label("site.blogEdit.category")} />} />
           </Grid>
-          <Grid size={{ xs: 6 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <TextField size="small" fullWidth label={Locale.label("site.blogEdit.tags")} value={post.tags || ""} onChange={(ev) => setPost((p) => ({ ...p, tags: ev.target.value }))} helperText={Locale.label("site.blogEdit.tagsHelper")} />
           </Grid>
           <Grid size={{ xs: 12 }}>
             <Typography variant="body2" sx={{ mb: 0.5 }}>{Locale.label("site.blogEdit.author")}</Typography>
             {post.authorId && !showAuthorSearch ? (
-              <Stack direction="row" spacing={2} alignItems="center">
+              <Stack direction="row" useFlexGap flexWrap="wrap" spacing={2} alignItems="center">
                 <Typography variant="body2">{post.authorName || post.authorId}</Typography>
                 <Button size="small" onClick={() => setShowAuthorSearch(true)}>{Locale.label("common.change")}</Button>
                 <Button size="small" color="error" onClick={() => setPost((p) => ({ ...p, authorId: null, authorName: undefined }))}>{Locale.label("common.remove")}</Button>
@@ -137,14 +138,14 @@ export function BlogPostEdit(props: Props) {
           </Grid>
           <Grid size={{ xs: 12 }}>
             <Typography variant="body2" sx={{ mb: 0.5 }}>{Locale.label("site.blogEdit.image")}</Typography>
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack direction="row" useFlexGap flexWrap="wrap" spacing={2} alignItems="center">
               {post.photoUrl && <Box component="img" src={post.photoUrl} alt="" sx={{ height: 48, borderRadius: "var(--b1-radius-control)" }} />}
               <Button size="small" variant="outlined" startIcon={<Icon>image</Icon>} onClick={() => setShowGallery(true)}>{Locale.label("site.blogEdit.selectImage")}</Button>
               {post.photoUrl && <Button size="small" color="error" onClick={() => setPost((p) => ({ ...p, photoUrl: "" }))}>{Locale.label("common.remove")}</Button>}
             </Stack>
           </Grid>
           <Grid size={{ xs: 12 }}>
-            <Stack direction="row" spacing={2} alignItems="center">
+            <Stack direction="row" useFlexGap flexWrap="wrap" spacing={2} alignItems="center">
               <FormControlLabel control={<Switch checked={published} onChange={(ev) => setPublished(ev.target.checked)} data-testid="blog-published-switch" />} label={published ? Locale.label("site.blogEdit.published") : Locale.label("site.blogEdit.draft")} />
               {published && (
                 <AppDatePicker size="small" label={Locale.label("site.blogEdit.publishDate")} value={dateInputValue()} onChange={(ev) => setPost((p) => ({ ...p, publishDate: ev.target.value ? parseLocalDate(ev.target.value) : new Date() }))} InputLabelProps={{ shrink: true }} />

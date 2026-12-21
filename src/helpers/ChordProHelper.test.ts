@@ -89,6 +89,23 @@ describe("ChordProHelper flat spelling", () => {
   });
 });
 
+describe("ChordProHelper minor keys", () => {
+  it("names the picker's keys as minor keys for a minor song", () => {
+    assert.equal(ChordProHelper.isMinorKey("Cm"), true);
+    assert.equal(ChordProHelper.isMinorKey("F# minor"), true);
+    assert.equal(ChordProHelper.isMinorKey("C"), false);
+    assert.equal(ChordProHelper.isMinorKey("Bb major"), false);
+    assert.equal(ChordProHelper.keyNamesFor("Cm")[2], "Dm");
+    assert.equal(ChordProHelper.keyNamesFor("C")[2], "D");
+  });
+
+  it("spells minor keys with flats when their relative major does", () => {
+    assert.equal(ChordProHelper.usesFlatsFor("Cm", ChordProHelper.noteMap.D), true);
+    assert.equal(ChordProHelper.usesFlatsFor("Cm", ChordProHelper.noteMap.E), false);
+    assert.equal(ChordProHelper.usesFlatsFor("C", ChordProHelper.noteMap.D), false);
+  });
+});
+
 describe("ChordProHelper.getTransposition", () => {
   it("moves a chart from the song's key to the plan's key", () => {
     assert.deepEqual(ChordProHelper.getTransposition("G", "A"), { offset: 2, useFlats: false });
@@ -104,5 +121,21 @@ describe("ChordProHelper.getTransposition", () => {
   it("is null when a key is missing or not a key", () => {
     assert.equal(ChordProHelper.getTransposition("", "G"), null);
     assert.equal(ChordProHelper.getTransposition("G", "Default"), null);
+  });
+});
+
+// Issue #1822: a "/" that is not followed by a note (6/9) is part of the chord, not a bass note.
+describe("ChordProHelper chords with a slash in the name", () => {
+  it("transposes a 6/9 chord with the rest of the line", () => {
+    assert.equal(ChordProHelper.transposeChords("[Eb6/9]Holy [Ab]is", 1), "[E6/9]Holy [A]is");
+    assert.equal(ChordProHelper.transposeChords("[C6/9] hello", 2, false), "[D6/9] hello");
+  });
+
+  it("transposes the bass note of a 6/9 slash chord", () => {
+    assert.equal(ChordProHelper.transposeChords("[C6/9/E] hello", 2, false), "[D6/9/F#] hello");
+  });
+
+  it("still transposes ordinary slash chords", () => {
+    assert.equal(ChordProHelper.transposeChords("[G/B] hello", 2, false), "[A/C#] hello");
   });
 });

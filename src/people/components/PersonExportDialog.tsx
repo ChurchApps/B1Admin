@@ -1,3 +1,4 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React, { memo, useEffect, useMemo, useState } from "react";
 import { type AnswerInterface, type FormSubmissionInterface, type PersonInterface, type QuestionInterface } from "@churchapps/helpers";
 import type { WithId } from "../../helpers/Interfaces";
@@ -16,7 +17,6 @@ import {
   Grid,
   Paper,
   Stack,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -301,7 +301,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
               <Loading />
             </Box>
           ) : (
-            <Table size="small">
+            <ScrollableTable label={Locale.label("people.peoplePage.export")} size="small">
               <TableHead>
                 <TableRow>
                   <TableCell>Form</TableCell>
@@ -326,7 +326,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
                   ))
                 )}
               </TableBody>
-            </Table>
+            </ScrollableTable>
           )}
         </Stack>
       </DialogContent>

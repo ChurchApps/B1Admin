@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Kahit Ano"
     },
+    "retry": "Subukan muli",
     "right": "Kanan",
     "save": "I-save",
     "saveChanges": "I-save ang mga pagbabago",
@@ -1714,6 +1715,7 @@
       "allYears": "Lahat ng taon",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Pagdalo para sa",
+      "attendanceLoadFailed": "Hindi ma-load ang pagdalo.",
       "attendanceSaveFailed": "Hindi ma-save ang pagdalo. Pakisubukang muli.",
       "attendanceSaved": "Na-save ang pagdalo.",
       "new": "Bago",
@@ -2577,6 +2579,7 @@
       "allTasks": "Lahat ng gawain",
       "allYears": "Lahat ng taon",
       "attendanceSummary": "{count} sa huling {weeks} linggo",
+      "backTo": "Bumalik sa {name}",
       "cancelled": "Kinansela",
       "email": "Email",
       "emailBounced": "Nag-bounce ang huling email sa address na ito.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Hindi ito ang URL ng iyong channel",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Piliin ang mga tab na ipapakita sa tabi ng iyong live stream",
+      "title": "Mga Setting ng Stream"
+    },
     "subtitle": "Pamahalaan ang iyong library ng sermon at live streams",
     "title": "Mga Sermon"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Suriin ang accessibility",
       "buttonTipIssues": "{count} isyu sa accessibility na dapat suriin",
       "close": "Isara",
+      "contrastLow": "Ang text na {fg} sa background na {bg} ay may contrast ratio na {ratio}:1, mas mababa sa minimum na 4.5:1.",
+      "contrastLowHeading": "Ang kulay ng heading na {fg} sa background na {bg} ay may contrast ratio na {ratio}:1, mas mababa sa minimum na 4.5:1.",
+      "emptyButtonText": "Naka-link ang button na ito sa {url} pero wala itong text label.",
+      "emptyCardText": "Naka-link ang card na ito sa {url} pero wala itong pamagat o text.",
+      "emptyLinkAnchor": "May link na walang nababasang text. Magdagdag ng text para malinaw ang layunin nito.",
       "errorLabel": "Error",
+      "headingMultipleH1": "Higit sa isa ang H1 heading ng page na ito. Gumamit ng iisang H1 bilang pamagat ng page.",
+      "headingNoH1": "Walang H1 heading ang page na ito. Magdagdag ng isang pinakamataas na antas na heading bilang pamagat ng page.",
+      "headingSkipped": "Tumatalon ang antas ng heading mula H{from} papuntang H{to}. Taasan ang mga antas ng heading nang paisa-isa.",
       "highlight": "Ipakita sa page",
+      "missingAltGallery": "Walang alt text ang larawan {n} sa gallery.",
+      "missingAltImage": "Walang alt text ang larawan. Magdagdag ng paglalarawan para maiparating ito ng mga screen reader.",
       "noIssues": "Walang nakitang isyu sa accessibility",
       "noIssuesDetail": "May alt text ang mga imahe, natutugunan ng mga kulay ang minimum na contrast, at maayos ang pagkakasunod-sunod ng mga heading.",
       "pageLevel": "Buong page",

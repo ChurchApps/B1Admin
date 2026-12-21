@@ -7,7 +7,7 @@ import { type DonationBatchInterface } from "@churchapps/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { Table, TableBody, TableCell, TableRow, Box, Link as MuiLink, Stack } from "@mui/material";
 import { Add as AddIcon, ErrorOutline as FailedIcon, Print as PrintIcon, VolunteerActivism as DonationIcon } from "@mui/icons-material";
-import { PageHeader, PageContainer, Surface, EmptyState, ExportButton, HeaderPrimaryButton, HeaderTextButton, PillTabs, ResultsBar, SortableTableHead, StatusBadge, TextAction, YearPills, hoverRowSx, numericCellSx, tableScrollSx, yearOf, yearsFromDates, withCurrentYear } from "../components/ui";
+import { ErrorState, PageHeader, PageContainer, Surface, EmptyState, ExportButton, HeaderPrimaryButton, HeaderTextButton, PillTabs, ResultsBar, SortableTableHead, StatusBadge, TextAction, YearPills, hoverRowSx, numericCellSx, tableScrollSx, yearOf, yearsFromDates, withCurrentYear } from "../components/ui";
 import { useSortableData } from "../hooks";
 import { PermissionDenied } from "../components/PermissionDenied";
 import { Lede } from "./components/GivingParts";
@@ -29,10 +29,7 @@ export const DonationBatchesPage = () => {
   const [eventsOpen, setEventsOpen] = React.useState(false);
 
   // Each batch's totalAmount arrives already converted into the church currency by the Api, so they can be added up.
-  const batches = useQuery<BatchRow[]>({
-    queryKey: ["/donationbatches", "GivingApi"],
-    placeholderData: []
-  });
+  const batches = useQuery<BatchRow[]>({ queryKey: ["/donationbatches", "GivingApi"] });
   const eventLogs = useQuery<{ resolved?: boolean }[]>({ queryKey: ["/eventLog/type/failed", "GivingApi"], placeholderData: [] });
   const gateways = useQuery<{ provider?: string }[]>({ queryKey: ["/gateways", "GivingApi"], placeholderData: [], enabled: canEditDonations() });
 
@@ -196,13 +193,13 @@ export const DonationBatchesPage = () => {
                 sx={{ ml: { md: "auto" }, flexShrink: 0 }}
               />}
             </Stack>
-            {!batches.isLoading && (
+            {batches.isSuccess && (
               <ResultsBar end={tc.active ? <TableColumnsButton tableId="donations.batches" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} lockedIds={["name"]} /> : undefined}>
                 <Lede data-testid="batches-lede">{lede}</Lede>
               </ResultsBar>
             )}
 
-            {batches.isLoading ? <Loading /> : (
+            {batches.isLoading ? <Loading /> : batches.isLoadingError ? <ErrorState bordered={false} onRetry={() => batches.refetch()} /> : (
               <Box sx={tableScrollSx} role="region" aria-label={Locale.label("donations.donations.batches")} tabIndex={0}>
                 <Table sx={{ minWidth: 650 }}>
                   {yearBatches.length > 0 && (

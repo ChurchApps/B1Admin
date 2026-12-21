@@ -383,7 +383,7 @@ export function EditCondition(props: Props) {
     return (
       <FormControl fullWidth>
         <InputLabel>{Locale.label("people.editCondition.value")}</InputLabel>
-        <Select name="value" label={Locale.label("people.editCondition.value")} value={selectValue} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("people.editCondition.value") }} name="value" label={Locale.label("people.editCondition.value")} value={selectValue} onChange={handleChange}>
           {options}
         </Select>
       </FormControl>
@@ -503,7 +503,7 @@ export function EditCondition(props: Props) {
     <>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("people.editCondition.field")}</InputLabel>
-        <Select name="field" label={Locale.label("people.editCondition.field")} type="text" value={condition.field} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("people.editCondition.field") }} name="field" label={Locale.label("people.editCondition.field")} type="text" value={condition.field} onChange={handleChange}>
           <MenuItem key="/person" value="person" disabled>
             {Locale.label("common.person")}
           </MenuItem>
@@ -598,7 +598,7 @@ export function EditCondition(props: Props) {
       </FormControl>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("people.editCondition.operator")}</InputLabel>
-        <Select name="operator" label={Locale.label("people.editCondition.operator")} value={condition.operator} onChange={handleChange}>
+        <Select inputProps={{ "aria-label": Locale.label("people.editCondition.operator") }} name="operator" label={Locale.label("people.editCondition.operator")} value={condition.operator} onChange={handleChange}>
           {getOperatorOptions()}
         </Select>
       </FormControl>

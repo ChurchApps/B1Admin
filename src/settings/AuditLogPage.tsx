@@ -6,7 +6,7 @@ import {
   IconButton, Collapse, CircularProgress
 } from "@mui/material";
 import { Search as SearchIcon, KeyboardArrowDown as ExpandIcon, KeyboardArrowUp as CollapseIcon } from "@mui/icons-material";
-import { ExportButton, PageContainer, Surface, StatusBadge, tableScrollSx, type StatusTone } from "../components/ui";
+import { ErrorState, ExportButton, PageContainer, Surface, StatusBadge, tableScrollSx, type StatusTone } from "../components/ui";
 import { SettingsHeader } from "./components/SettingsHeader";
 import { AppDatePicker } from "../components";
 
@@ -226,7 +226,8 @@ const AuditLogDetails: React.FC<{ log: AuditLog }> = ({ log }) => {
 export const AuditLogPage: React.FC = () => {
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [totalCount, setTotalCount] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -248,6 +249,7 @@ export const AuditLogPage: React.FC = () => {
 
   const fetchLogs = useCallback(async (pageNum: number, limit: number) => {
     setLoading(true);
+    setLoadFailed(false);
     setExpandedId(null);
     try {
       const { category, module, startDate, endDate, entityType, entityId } = appliedFilters.current;
@@ -266,6 +268,7 @@ export const AuditLogPage: React.FC = () => {
       setTotalCount(data.count || 0);
     } catch (e) {
       console.error("Failed to load audit logs:", e);
+      setLoadFailed(true);
       setLogs([]);
       setTotalCount(0);
     } finally {
@@ -331,13 +334,13 @@ export const AuditLogPage: React.FC = () => {
           <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }} useFlexGap flexWrap="wrap" sx={{ p: { xs: 2, md: 3 }, borderBottom: 1, borderColor: "divider" }}>
             <FormControl size="small" sx={{ minWidth: 160 }}>
               <InputLabel>{Locale.label("settings.auditLogPage.module")}</InputLabel>
-              <Select displayEmpty value={module} label={Locale.label("settings.auditLogPage.module")} onChange={(e) => setModule(e.target.value)}>
+              <Select inputProps={{ "aria-label": Locale.label("settings.auditLogPage.module") }} displayEmpty value={module} label={Locale.label("settings.auditLogPage.module")} onChange={(e) => setModule(e.target.value)}>
                 {getModules().map((m) => <MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>)}
               </Select>
             </FormControl>
             <FormControl size="small" sx={{ minWidth: 160 }}>
               <InputLabel>{Locale.label("settings.auditLogPage.category")}</InputLabel>
-              <Select displayEmpty value={category} label={Locale.label("settings.auditLogPage.category")} onChange={(e) => setCategory(e.target.value)}>
+              <Select inputProps={{ "aria-label": Locale.label("settings.auditLogPage.category") }} displayEmpty value={category} label={Locale.label("settings.auditLogPage.category")} onChange={(e) => setCategory(e.target.value)}>
                 {getCategories().map((c) => <MenuItem key={c.value} value={c.value}>{c.label}</MenuItem>)}
               </Select>
             </FormControl>
@@ -351,13 +354,13 @@ export const AuditLogPage: React.FC = () => {
               <Button size="small" onClick={clearRecordFilter}>{Locale.label("settings.auditLogPage.clearRecordFilter", "Show all")}</Button>
             </Stack>
           )}
-          {loading ? <Loading /> : (
+          {loadFailed ? <ErrorState bordered={false} onRetry={() => fetchLogs(page, rowsPerPage)} /> : loading ? <Loading /> : (
             <>
               <TableContainer sx={tableScrollSx} role="region" aria-label={Locale.label("settings.auditLogPage.title")} tabIndex={0}>
                 <Table size="small">
                   <TableHead>
                     <TableRow>
-                      <TableCell sx={{ width: 40 }} />
+                      <TableCell sx={{ width: 40 }}><span className="sr-only">{Locale.label("common.expand")}</span></TableCell>
                       <TableCell>{Locale.label("settings.auditLogPage.date")}</TableCell>
                       <TableCell>{Locale.label("settings.auditLogPage.module")}</TableCell>
                       <TableCell>{Locale.label("settings.auditLogPage.category")}</TableCell>

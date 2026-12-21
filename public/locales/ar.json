@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Any"
     },
+    "retry": "إعادة المحاولة",
     "right": "Right",
     "save": "حفظ",
     "saveChanges": "Save Changes",
@@ -1714,6 +1715,7 @@
       "allYears": "All Years",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "تعذر تحميل الحضور.",
       "attendanceSaveFailed": "تعذر حفظ الحضور. يرجى المحاولة مرة أخرى.",
       "attendanceSaved": "تم حفظ الحضور.",
       "new": "New",
@@ -2577,6 +2579,7 @@
       "allTasks": "كل المهام",
       "allYears": "كل السنوات",
       "attendanceSummary": "{count} من آخر {weeks} أسابيع",
+      "backTo": "العودة إلى {name}",
       "cancelled": "ملغى",
       "email": "البريد الإلكتروني",
       "emailBounced": "ارتد آخر بريد إلكتروني أُرسل إلى هذا العنوان.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - هذا ليس عنوان URL لقناتك",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "اختر علامات التبويب التي تظهر بجانب البث المباشر",
+      "title": "إعدادات البث"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Sermons"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "التحقق من إمكانية الوصول",
       "buttonTipIssues": "{count} من مشكلات إمكانية الوصول للمراجعة",
       "close": "إغلاق",
+      "contrastLow": "نسبة تباين النص {fg} على الخلفية {bg} هي {ratio}:1، وهي أقل من الحد الأدنى 4.5:1.",
+      "contrastLowHeading": "نسبة تباين لون العنوان {fg} على الخلفية {bg} هي {ratio}:1، وهي أقل من الحد الأدنى 4.5:1.",
+      "emptyButtonText": "يرتبط هذا الزر بـ {url} لكنه لا يحتوي على نص.",
+      "emptyCardText": "ترتبط هذه البطاقة بـ {url} لكنها لا تحتوي على عنوان أو نص.",
+      "emptyLinkAnchor": "يوجد رابط بلا نص مقروء. أضف نصًا ليكون الغرض منه واضحًا.",
       "errorLabel": "خطأ",
+      "headingMultipleH1": "تحتوي هذه الصفحة على أكثر من عنوان H1 واحد. استخدم عنوان H1 واحدًا فقط ليكون عنوان الصفحة.",
+      "headingNoH1": "لا تحتوي هذه الصفحة على عنوان H1. أضف عنوانًا واحدًا من المستوى الأعلى ليكون عنوان الصفحة.",
+      "headingSkipped": "ينتقل مستوى العنوان من H{from} إلى H{to} مباشرة. زد مستويات العناوين بمقدار مستوى واحد في كل مرة.",
       "highlight": "إظهار في الصفحة",
+      "missingAltGallery": "صورة المعرض رقم {n} لا تحتوي على نص بديل.",
+      "missingAltImage": "الصورة لا تحتوي على نص بديل. أضف وصفًا حتى تتمكن برامج قراءة الشاشة من نقله.",
       "noIssues": "لم يتم العثور على مشكلات في إمكانية الوصول",
       "noIssuesDetail": "الصور تحتوي على نص بديل، والألوان تفي بالحد الأدنى للتباين، والعناوين مرتبة بشكل صحيح.",
       "pageLevel": "الصفحة بأكملها",

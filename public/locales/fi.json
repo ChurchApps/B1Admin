@@ -611,6 +611,7 @@
     "reportFilterField": {
       "any": "Mikä tahansa"
     },
+    "retry": "Yritä uudelleen",
     "right": "Oikea",
     "save": "Tallenna",
     "saveChanges": "Tallenna muutokset",
@@ -1714,6 +1715,7 @@
       "allYears": "Kaikki vuodet",
       "assignServiceTimeHint": "Assign this group to a service time under People → Attendance → Setup.",
       "attFor": "Attendance for",
+      "attendanceLoadFailed": "Läsnäoloa ei voitu ladata.",
       "attendanceSaveFailed": "Läsnäoloa ei voitu tallentaa. Yritä uudelleen.",
       "attendanceSaved": "Läsnäolo tallennettu.",
       "new": "Uusi",
@@ -2577,6 +2579,7 @@
       "allTasks": "Kaikki tehtävät",
       "allYears": "Kaikki vuodet",
       "attendanceSummary": "{count} viimeisistä {weeks} viikosta",
+      "backTo": "Takaisin: {name}",
       "cancelled": "Peruttu",
       "email": "Sähköposti",
       "emailBounced": "Viimeisin sähköposti tähän osoitteeseen palautui.",
@@ -4050,6 +4053,10 @@
       "youtubeChannelIdHelpPlaceholder": "UCfiDl90gAfZMkgbeCqX1Wi0 - Tämä ei ole kanavasi URL",
       "youtubeId": "YouTube ID"
     },
+    "streamSettings": {
+      "subtitle": "Valitse suoratoiston vieressä näytettävät välilehdet",
+      "title": "Lähetyksen asetukset"
+    },
     "subtitle": "Manage your sermon library and live streams",
     "title": "Saarnaat"
   },
@@ -5163,8 +5170,18 @@
       "buttonTip": "Tarkista saavutettavuus",
       "buttonTipIssues": "{count} saavutettavuusongelmaa tarkistettavana",
       "close": "Sulje",
+      "contrastLow": "Tekstin {fg} kontrastisuhde taustalla {bg} on {ratio}:1, mikä alittaa vähimmäisarvon 4.5:1.",
+      "contrastLowHeading": "Otsikkovärin {fg} kontrastisuhde taustalla {bg} on {ratio}:1, mikä alittaa vähimmäisarvon 4.5:1.",
+      "emptyButtonText": "Tämä painike linkittää osoitteeseen {url}, mutta siinä ei ole tekstiä.",
+      "emptyCardText": "Tämä kortti linkittää osoitteeseen {url}, mutta siinä ei ole otsikkoa eikä tekstiä.",
+      "emptyLinkAnchor": "Linkissä ei ole luettavaa tekstiä. Lisää teksti, jotta sen tarkoitus on selvä.",
       "errorLabel": "Virhe",
+      "headingMultipleH1": "Tällä sivulla on useampi kuin yksi H1-otsikko. Käytä vain yhtä H1-otsikkoa sivun otsikkona.",
+      "headingNoH1": "Tällä sivulla ei ole H1-otsikkoa. Lisää yksi ylimmän tason otsikko sivun otsikoksi.",
+      "headingSkipped": "Otsikkotaso hyppää tasolta H{from} tasolle H{to}. Kasvata otsikkotasoja yksi kerrallaan.",
       "highlight": "Näytä sivulla",
+      "missingAltGallery": "Gallerian kuvasta {n} puuttuu vaihtoehtoinen teksti.",
+      "missingAltImage": "Kuvasta puuttuu vaihtoehtoinen teksti. Lisää kuvaus, jotta ruudunlukuohjelmat voivat välittää sen.",
       "noIssues": "Saavutettavuusongelmia ei löytynyt",
       "noIssuesDetail": "Kuvissa on vaihtoehtoinen teksti, värit täyttävät kontrastin vähimmäisvaatimukset ja otsikot ovat oikeassa järjestyksessä.",
       "pageLevel": "Koko sivu",

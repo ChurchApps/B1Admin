@@ -1,8 +1,9 @@
+import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React, { memo, useCallback, useMemo } from "react";
 import { type GroupInterface, type GroupServiceTimeInterface, type ServiceInterface, type ServiceTimeInterface } from "@churchapps/helpers";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import {
-  Table, TableBody, TableRow, TableCell, FormControl, InputLabel, Select, MenuItem, type SelectChangeEvent,
+  TableBody, TableRow, TableCell, FormControl, InputLabel, Select, MenuItem, type SelectChangeEvent,
   Icon, Snackbar, Alert
 } from "@mui/material";
 import { PersonRemove as PersonRemoveIcon, Add as AddIcon } from "@mui/icons-material";
@@ -97,15 +98,15 @@ export const ServiceTimesEdit = memo((props: Props) => {
   return (
     <div>
       <label>{Locale.label("groups.serviceTimesEdit.srvTimeOp")}</label>
-      <Table>
+      <ScrollableTable label={Locale.label("groups.serviceTimes.services")}>
         <TableBody>{rows}</TableBody>
-      </Table>
+      </ScrollableTable>
       <FormControl fullWidth>
         <InputLabel>{Locale.label("groups.serviceTimesEdit.srvTimeAdd")}</InputLabel>
         <Select
           fullWidth
           label={Locale.label("groups.serviceTimesEdit.srvTimeAdd")}
-          aria-label="serviceTime"
+          inputProps={{ "aria-label": "serviceTime" }}
           data-cy="choose-service-time"
           value={addServiceTimeId}
           onChange={handleChange}

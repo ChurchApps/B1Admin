@@ -24,7 +24,7 @@ export const RecordHeading: React.FC<HeadProps> = ({ id, label, children }) => {
       "&::before": { content: '""', width: "var(--b1-tick-width)", height: 14, borderRadius: "2px", bgcolor: "var(--b1-tick)", flexShrink: 0 }
     };
   return (
-    <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: inRecord ? 2 : 1.5, minHeight: 24 }}>
+    <Stack direction="row" spacing={2} useFlexGap flexWrap="wrap" alignItems="center" sx={{ mb: inRecord ? 2 : 1.5, minHeight: 24 }}>
       <Typography id={id} component="h2" sx={labelSx}>{label}</Typography>
       {children}
     </Stack>
@@ -53,7 +53,8 @@ export const TextAction: React.FC<ActionProps> = ({ onClick, href, to, disabled,
     cursor: disabled ? "default" : "pointer",
     color: disabled ? "text.disabled" : "var(--b1-link)",
     fontFamily: "inherit",
-    verticalAlign: "baseline"
+    verticalAlign: "baseline",
+    "@media (any-pointer: coarse)": { display: "inline-flex", alignItems: "center", minHeight: 32 }
   };
   if (href) return <Link href={href} underline="hover" sx={sx} {...rest}>{children}</Link>;
   if (to && component) return <Link component={component} to={to} underline="hover" sx={sx} {...rest}>{children}</Link>;

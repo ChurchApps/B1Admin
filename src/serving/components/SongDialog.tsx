@@ -119,15 +119,15 @@ export const SongDialog: React.FC<Props> = (props) => {
   }, [arrangementKey, songDetail]);
 
   const getKeyOptions = (originalIndex: number) =>
-    ChordProHelper.keyNames.map((note, index) => (
+    ChordProHelper.keyNamesFor(songDetail?.keySignature).map((note, index) => (
       <MenuItem key={note} value={(index - originalIndex).toString()}>{note}</MenuItem>
     ));
 
-  const originalKeyIndex = songDetail?.keySignature ? ChordProHelper.noteMap[songDetail.keySignature] : undefined;
-  const useFlats = originalKeyIndex === undefined ? undefined : ChordProHelper.usesFlats(originalKeyIndex + keyOffset);
+  const originalKeyIndex = ChordProHelper.keyRoot(songDetail?.keySignature);
+  const useFlats = originalKeyIndex === undefined ? undefined : ChordProHelper.usesFlatsFor(songDetail?.keySignature, originalKeyIndex + keyOffset);
 
   const shownKey = originalKeyIndex !== undefined && keyOffset !== planKeyOffset
-    ? ChordProHelper.keyNames[(((originalKeyIndex + keyOffset) % 12) + 12) % 12]
+    ? ChordProHelper.keyNamesFor(songDetail?.keySignature)[(((originalKeyIndex + keyOffset) % 12) + 12) % 12]
     : (arrangementKey?.keySignature || songDetail?.keySignature);
 
   const handleKeyChange = (e: SelectChangeEvent) => { setKeyOffset(parseInt(e.target.value)); };
@@ -135,7 +135,7 @@ export const SongDialog: React.FC<Props> = (props) => {
   const getKeySelect = () => {
     const originalKey = songDetail?.keySignature;
     if (!originalKey) return null;
-    const originalIndex = ChordProHelper.noteMap[originalKey];
+    const originalIndex = ChordProHelper.keyRoot(originalKey);
     if (originalIndex === undefined) return null;
     return (
       <FormControl size="small" sx={{ minWidth: 120, mb: 1 }}>

@@ -20,35 +20,121 @@ Run B1Admin, the member portal and the API on one host with Docker Compose. The 
 
 ### Docker
 
-For a **new installation**, run this command in an empty directory with Docker Compose v2.24.4 or newer.
+On **Omarchy** or **Ubuntu 24.04**, run this command in a terminal. The installer detects your system, sets up Docker and installs ChurchApps in `/opt/b1church`.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh | bash
-cd b1church
+curl -fsSL https://admin.b1.church/install | sudo bash
 ```
 
-By default this builds all three images from GitHub source. From an existing B1Admin source checkout, run `./deploy/b1 install --build` instead. To build three sibling checkouts, set `API_CONTEXT=../Api` and `B1APP_CONTEXT=../B1App` before the command and save these settings in the generated `.env` before future upgrades. Use the same Docker project name for all commands.
+**Network access.** Ports 80 and 443 are published on all IPv4 interfaces by default. Restrict access to trusted devices with a firewall. Use HTTPS for public access.
 
-Open http://localhost/admin and register a church. The website runs at `/`, the dashboard at `/admin/` and the API at `/api/`. The first church uses `church` by default. To display another church, set `DEFAULT_CHURCH_SLUG` in `.env` to its subdomain and run `docker compose up -d --no-build`. For a public domain, add `--domain church.example.org` at installation. Caddy binds to loopback for localhost installs. Public domain installs open ports 80 and 443 on all IPv4 interfaces for HTTPS. Keep new installations behind a firewall while setting up access and mail. With email disabled, signup returns a one-time login credential without proving mailbox ownership.
+Open the **private setup link** printed at the end on the same computer and register within 30 minutes. Keep the entire link, including the fragment after `#`, private. The new account receives server admin automatically. Set a password and create your church. See **Server Admin → Host management**. If the link expires before anyone registers, run `sudo b1 setup-link`. If you registered through the ordinary URL, use the manual grant below.
 
-The first user owns their church. For server-level access, verify the user's ID and email directly with them, run the following command on the host and have the user sign in again.
+On other Linux systems with Bash, curl, flock, GNU coreutils, tar, Docker Engine and Compose v2.24.4 or newer, run the following in a private directory as the Docker operator. Browser maintenance requires systemd and Python 3.9 or newer. Scheduling uses systemd.
+
+```bash
+curl -fsSL https://admin.b1.church/install | bash
+```
+
+On a system install, use `sudo b1` anywhere in place of `./deploy/b1`. If another program already owns that command, use `sudo /opt/b1church/deploy/b1`. No Docker group membership is required. An interrupted install can be retried with the same command and arguments. Resolve the reported disk, port or network issue first. A completed installation refuses a second bootstrap.
+
+| Task | Command |
+| --- | --- |
+| Check service health, disk, memory and backup status | `sudo b1 doctor` |
+| Check version and containers | `sudo b1 status` |
+| Restart the stack | `sudo b1 restart` |
+| Upgrade | `sudo b1 update` |
+| Reset a password locally, retaining MFA | `sudo b1 reset-password` |
+| Create an initial setup link on an empty installation | `sudo b1 setup-link` |
+| Choose a local snapshot to restore | `sudo b1 restore` |
+| Remove containers and systemd units, keeping volumes, settings and backups | `sudo b1 uninstall` |
+
+A local password reset prompts privately. Use 12 or more characters within 72 UTF-8 bytes. Changing the password revokes that account’s local web sessions and OAuth grants. Other accounts retain their sessions. Protect host shell access and the private setup link. The local `maintenance.jsonl` records CLI starts and browser jobs, including the browser operator and result. Remote maintenance requires HTTPS. Localhost also works.
+
+The installer creates `b1church/`, downloads the stable release manifest from GitHub, and installs the API, Admin and member portal at the same numeric version. It gets the Compose file, Caddyfile and management script from the matching Admin commit. Run all maintenance commands inside `b1church/`. Keep local settings in the private `.env`. Upgrades replace the deployment files. No account, SMTP credentials, domain or API keys are needed to start locally.
+
+Append `-s -- --version X.Y.Z` after `bash` to pin a release, or `-s -- --build` to build from GitHub source. From an existing B1Admin source checkout, run `./deploy/b1 install --build` instead. To build three sibling checkouts, set `API_CONTEXT=../Api` and `B1APP_CONTEXT=../B1App` before the command and save these settings in the generated `.env` before future upgrades. Use the same Docker project name for all commands.
+
+Open the printed Admin address or http://localhost/admin on the server. The default release installer uses the private IPv4 address from the default route when available. Otherwise links default to localhost. If the server has multiple interfaces or its address changes, correct `PUBLIC_URL` in `.env` and run `docker compose up -d --no-build`. The website runs at `/`, Admin at `/admin/` and the API at `/api/`. The first church uses the slug `church` by default. Set `DEFAULT_CHURCH_SLUG` to select another church.
+
+### DNS and HTTPS
+
+1. Reserve a stable address for the server. At your DNS provider create an **A** record with name `church` and the server's public IPv4 address to use `church.example.org`. Only publish an AAAA record if IPv6 is configured and tested end to end.
+2. Route incoming TCP ports 80 and 443 to the server. Forward them on your router if necessary. UDP 443 is optional for HTTP/3. Check the hostname with `getent ahostsv4 church.example.org` from outside the local network.
+3. For a fresh installation use the command below. For an existing installation set `DOMAIN=church.example.org`, `SITE_ADDRESS=church.example.org`, `PUBLIC_URL=https://church.example.org` and `B1_BIND_ADDRESS=0.0.0.0` in the private `.env`. Run `docker compose up -d --no-build` in the same installation folder. Rebuild optional clients after a hostname change.
+4. Caddy obtains and renews certificates. Visit https://church.example.org/admin/ and check the certificate and sign-in from another device. For issuance failures check `./deploy/b1 logs caddy` and verify DNS and port forwarding.
+
+```bash
+curl -fsSL https://admin.b1.church/install | bash -s -- --domain church.example.org
+```
+
+### Accounts and browser maintenance
+
+Without SMTP, registration goes directly to password creation. Use an email address as your login identifier or a unique local alias such as `alex@local.invalid`. A mailbox is unnecessary. This cannot verify an address, deliver invitations or send password resets. Existing in-app alerts remain available. Without mail, self-registration does not automatically claim an existing person's record by email. Prefer SMTP before inviting the congregation.
+
+Church ownership alone does not grant server access. Only registration through the private installer link grants it automatically. For manual access or recovery, verify the account ID and sign-in address shown on the user’s Profile page directly with the owner, run the following command on the host and have the user sign in again.
 
 ```bash
 docker compose exec api node tools/selfhost/grant-admin.mjs USER_ID EMAIL
 ```
 
+Open **Server Admin → Host management** after signing in again. You can check running services, schedule or take a backup, restore a selected snapshot, roll back or upgrade. Restore and rollback discard subsequent changes. During maintenance Admin may disconnect temporarily. Refresh status after reconnection before retrying. The API verifies the signed session and current server-wide grant on each request. Church ownership alone cannot authorize these actions.
+
+The installer enables a separate host service using a private Unix socket shared only with Caddy. No web container needs Docker access. To enable it on an existing installation, update the API, Admin, Caddyfile, Compose file and deploy scripts together, create `.control` as the Docker user before starting Compose, then run `./deploy/b1 manager`. Keep the installation directory private and use the same Docker account for all operations. Check `systemctl --user status 'b1-manager-*'` or omit `--user` for a root install. Use the configured public origin or localhost for browser management. The CLI works independently.
+
+Configure optional integrations over HTTPS or from localhost. Existing secret values are never returned to the form. Replacing an integration writes its complete set of fields to the private host `.env` and restarts the API. Use the host file for values containing apostrophes, backslashes or non-ASCII characters. Keep credentials out of screenshots, logs, source control and support requests. “Configured” indicates saved settings, not a successful provider connection.
+
+- **SMTP** uses the sender address, host, username, password and either port 587 with STARTTLS or 465 with TLS. Test registration with a mailbox you control before relying on delivery.
+- **Pexels, YouTube and Vimeo** enable photo search, video metadata and channel imports. Local templates, manual uploads and manual sermon entry remain available without credentials.
+- **OpenAI or OpenRouter** enables API features that use that provider. The most recently saved provider is selected. The hosted Ask service, site generation and chat widgets are excluded from the self-hosted UI. Bible lookup and Lessons retain their existing hosted services.
+- **Web Push and reCAPTCHA** settings are optional. Configure matching client keys where required. A private key alone does not enable client support.
+
 The image release workflow publishes SQLite bundles under `sqlite-<version>` and `sqlite-stable`. Use `./deploy/b1 install --version X.Y.Z` only after a matching SQLite release is available. Older `stable` images and existing MySQL volumes belong to the previous installation. Keep those deployments, scripts and backups intact until a separate migration is tested. The installer does not convert databases.
+
+### Release operator checks
+
+Run **Release SQLite self-host images** on the reviewed branch. Leave verification enabled for a dry run. To publish a numbered candidate, turn off both verification-only mode and promotion. Tests still run before publication. Use exact commit IDs for all three repositories. The build uses the commits checked out by the verification job.
+
+Before changing the stable channel, check the main installer and run `./deploy/promote.sh X.Y.Z`. This read-only check compares the numbered release manifest to its image digests and checks amd64 and arm64 availability. Try the pinned version from a fresh machine and verify migration and recovery with a test backup. After approval, run the workflow on main with the same version, published set to `numbered`, verification-only off and promotion on. Two clean runners exercise the public installer on AMD64 and ARM64. Only matching, verified manifests can be promoted. To check the default installer afterwards choose `stable` and leave promotion off. This updates the three compatibility tags and finally the shared channel manifest. Check the public default installer once the new manifest is visible.
+
+### Optional web clients
+
+Add `--checkin`, `--transfer` or both to a source installation for separate B1Checkin and B1Transfer sites. See [client installation, DNS and upgrade instructions](deploy/optional-clients.md).
 
 ### Existing SQLite installations
 
-Use `./deploy/b1 upgrade` in the original deployment folder. This installs the latest source for source builds and the configured image version for published bundles. Choose a new published bundle with `./deploy/b1 upgrade X.Y.Z`. Keep the same Compose project and volumes. The API upgrades the shared directory during startup, checks idle churches in the background and applies required changes before serving an older church. This includes release-defined index changes and explicit column conversions. Health checks can pass while background upgrades continue. A separate database command is unnecessary.
+An owner of an older standard SQLite installation in `/opt/b1church` can run the following on Omarchy or Ubuntu 24.04. Keep the original deployment and an independent backup until sign-in, uploads and services have been checked. This replaces deployment files and keeps the existing network binding. MySQL and custom Compose overlays require separate migration.
+
+```bash
+curl -fsSL https://admin.b1.church/install | sudo bash -s -- --migrate
+```
+
+A rollback to the pre-migration snapshot reinstates the old CLI and web proxy. Re-run migration to restore the new management features. Verify backup scheduling after any rollback.
+
+Run `./deploy/b1 upgrade` in the original deployment folder. New release installations follow the stable channel by default. The command downloads the next bundle before downtime, closes public access, takes a snapshot, updates deployment files and waits for the API and both web apps to pass their container checks. On failure it attempts to restore the previous snapshot and release. If power or Docker fails during the upgrade, check `./deploy/b1 status` and use `./deploy/b1 rollback` if necessary. Keep previous images available. Use `./deploy/b1 upgrade stable` to resume tracking stable after pinning.
+
+Older installations and source checkouts keep their existing workflow with manual rollback. Source builds rebuild the configured contexts. Older image installs keep the configured image version. Choose a new published bundle with `./deploy/b1 upgrade X.Y.Z`. Keep the same Compose project and volumes. The API upgrades the shared directory during startup, checks idle churches in the background and applies required changes before serving an older church. This includes release-defined index changes and explicit column conversions. Health checks can pass while background upgrades continue. A separate database command is unnecessary.
 
 ### Backups and recovery
 
+For a second copy, mount an encrypted drive or private network share and create a dedicated directory owned by the Docker operator with mode 700. Run `sudo b1 backup-target /mnt/backup/churchapps`, then `sudo b1 backup`. The destination marker must be present on subsequent runs. If the destination disappears, the local copy stays available and the job reports failure. Run `sudo b1 backup-target off` to stop external copies. Manage retention on the destination separately. Host management warns about failed nightly jobs and schedules overdue by 36 hours.
+
+Check a snapshot with `sudo b1 verify /absolute/path/to/snapshot`. Checksums detect damage. Only restore from trusted storage because snapshots contain executable deployment files, secrets and private records. A restore also reinstates passwords and session state from the snapshot. Reset any compromised credentials again before reopening public access.
+
+For disaster recovery, on a new Omarchy server with empty Docker storage, mount the trusted managed snapshot and use its actual path. Keep the domain and firewall configuration consistent. This pulls the recorded images, restores the volumes and enables the host service and default nightly timer. Reapply any custom schedule or external destination. Verify login and inspect uploaded files before directing public traffic to the replacement server.
+
+```bash
+curl -fsSL https://admin.b1.church/install | sudo bash -s -- --recover /mnt/backup/churchapps/SNAPSHOT
+```
+
+The one-command installer enables a persistent systemd timer at **03:00 local time**. For existing installs, run `./deploy/b1 schedule` once. Change the time in Host management or run `./deploy/b1 schedule 02:30`. Check `systemctl --user list-timers 'b1-backup-*'` and enable `loginctl enable-linger "$USER"` to run while signed out. Root installs use the system timer without `--user`. The timer account needs Docker access without interactive elevation. If scheduling is unavailable the installer warns you. Schedule `/absolute/path/to/b1church/deploy/b1 nightly` with your host scheduler instead.
+
+Nightly backups briefly stop the API while archiving. They keep the latest seven successful runs plus one per earlier week for four weeks under `backups/nightly/`. Manual and pre-upgrade snapshots are separate and retained until you remove them. Monitor available space. **Backups contain secrets in plaintext.** Use encrypted storage and keep encrypted copies off the server for disaster recovery.
+
 - `./deploy/b1 backup` briefly stops the API. Each private `backups/<timestamp>-<id>/` directory contains shared and church databases, SQLite journals, uploads, JWT and encryption keys, configuration and checksums. Encrypt the entire directory before copying it off-host. Retain only the copies you need. Never publish it.
-- `./deploy/b1 upgrade` backs up before pulling or building the next release. Pin a published bundle using `./deploy/b1 upgrade X.Y.Z`. For source builds, record your three source revisions and keep matching images or rebuild them before recovery.
+- `./deploy/b1 upgrade` takes a backup before switching releases. Pin a published bundle using `./deploy/b1 upgrade X.Y.Z`. For source builds, record your three source revisions and keep matching images or rebuild them before recovery.
 - `./deploy/b1 restore backups/<timestamp>-<id>` **replaces all current API data, uploads, keys and configuration**. Use only trusted snapshots. On a fresh host, bring the deployment files, the backup and matching images. Use the same project name. Caddy obtains its own certificates. Verify login, church selection and uploads after recovery.
-- `./deploy/b1 rollback` restores the newest completed snapshot and its recorded release. With source builds the local image tags must already point to the matching source versions. Never run `docker compose down -v` on a live installation.
+- `./deploy/b1 rollback` restores the newest completed manual or pre-upgrade snapshot and its recorded release. With source builds the local image tags must already point to the matching source versions. Never run `docker compose down -v` on a live installation.
 
 For a disposable recovery drill after a source build, run `node deploy/sqlite-smoke.mjs` with Node 24 and Docker access. The test uses a temporary project and loopback port. Pass the source build's Compose project name as the first argument if it differs from `b1church`.
 

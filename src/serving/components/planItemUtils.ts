@@ -87,6 +87,29 @@ export function getNextChildSort(children: PlanItemInterface[] | undefined | nul
 /** Copies a plan item directly below the original. Uses the fractional-sort convention
  * (same as drag-and-drop) via /planItems/sort, which renumbers siblings server-side. */
 export async function duplicatePlanItem(planItem: PlanItemInterface): Promise<void> {
+  if (planItem.itemType === "header" && planItem.id && planItem.planId) {
+    const rules = await ApiHelper.get("/planItemTimes/plan/" + planItem.planId, "DoingApi");
+    const ids = new Map<string, string>();
+    const clone = async (row: PlanItemInterface, parentId: string | null, sort?: number) => {
+      const [saved] = await ApiHelper.post("/planItems", [{ ...row, id: undefined, children: undefined, parentId, sort }], "DoingApi");
+      if (!saved?.id || !row.id) throw new Error("Missing section item");
+      ids.set(row.id, saved.id);
+      for (const child of row.children || []) await clone(child, saved.id, child.sort);
+      return saved;
+    };
+    try {
+      const saved = await clone(planItem, planItem.parentId || null, (planItem.sort || 0) + 0.5);
+      const settings = (rules || []).filter((r: { planItemId: string }) => ids.has(r.planItemId))
+        .map((r: { planItemId: string }) => ({ ...r, id: undefined, planItemId: ids.get(r.planItemId) }));
+      if (settings.length) await ApiHelper.post("/planItemTimes", settings, "DoingApi");
+      await ApiHelper.post("/planItems/sort", saved, "DoingApi");
+    } catch (error) {
+      const created = ids.get(planItem.id);
+      if (created) await ApiHelper.delete("/planItems/" + created, "DoingApi");
+      throw error;
+    }
+    return;
+  }
   const copy = { ...planItem };
   delete copy.id;
   delete copy.children;
@@ -378,7 +401,7 @@ export function buildPositionLabels(positions: PositionInterface[], assignments:
   const result: Record<string, PositionLabel> = {};
   (positions || []).forEach((p) => {
     const names = (people || [])
-      .filter((person) => (assignments || []).some((a) => a.positionId === p.id && a.personId === person.id))
+      .filter((person) => (assignments || []).some((a) => a.status !== "Declined" && a.positionId === p.id && a.personId === person.id))
       .map((person) => person.name?.display)
       .filter(Boolean);
     if (p.id) result[p.id] = names.length > 0 ? { text: names.join(", "), assigned: true } : { text: p.name || "", assigned: false };

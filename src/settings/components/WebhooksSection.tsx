@@ -86,7 +86,7 @@ export const WebhooksSection: React.FC = () => {
                 <TableCell>{Locale.label("settings.webhooksPage.url")}</TableCell>
                 <TableCell sx={numericCellSx}>{Locale.label("settings.webhooksPage.events")}</TableCell>
                 <TableCell>{Locale.label("settings.webhooksPage.status")}</TableCell>
-                <TableCell align="right"></TableCell>
+                <TableCell align="right"><span className="sr-only">{Locale.label("common.actions")}</span></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

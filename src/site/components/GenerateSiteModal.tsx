@@ -161,7 +161,7 @@ export function GenerateSiteModal(props: Props) {
             <Grid size={{ xs: 6 }}>
               <FormControl fullWidth size="small">
                 <InputLabel>{Locale.label("site.generateSite.tone")}</InputLabel>
-                <Select label={Locale.label("site.generateSite.tone")} value={tone} onChange={(e) => setTone(e.target.value)} data-testid="gs-tone">
+                <Select inputProps={{ "aria-label": Locale.label("site.generateSite.tone") }} label={Locale.label("site.generateSite.tone")} value={tone} onChange={(e) => setTone(e.target.value)} data-testid="gs-tone">
                   {TONE_KEYS.map((k) => <MenuItem key={k} value={k}>{Locale.label("site.generateSite.tone_" + k)}</MenuItem>)}
                 </Select>
               </FormControl>

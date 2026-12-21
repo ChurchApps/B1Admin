@@ -1,3 +1,4 @@
+import { collections } from "./collections";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Box } from "@mui/material";
 import type { SectionContentDef, TemplateElementDef } from "./sectionTemplates";
@@ -38,6 +39,7 @@ const buildTheme = (palette?: MiniPalette) => {
   return { resolve: (bg: string) => map[bg] || bg, accent: palette.accent };
 };
 
+const PhoneCtx = React.createContext(false);
 const ThemeCtx = React.createContext(buildTheme());
 
 const STOCK = "https://content.churchapps.org/stockPhotos";
@@ -86,14 +88,21 @@ type MiniAnswers = {
 };
 
 const MiniElement: React.FC<{ def: TemplateElementDef }> = ({ def }) => {
+  const cls = def.answers?.cssClass;
+  const content = <MiniContent def={def} />;
+  return cls ? <div className={String(cls)} style={{ textAlign: def.answers?.buttonLinkAlign === "center" ? "center" : undefined }}>{content}</div> : content;
+};
+
+const MiniContent: React.FC<{ def: TemplateElementDef }> = ({ def }) => {
   const { resolve: resolveBackground, accent } = React.useContext(ThemeCtx);
+  const phone = React.useContext(PhoneCtx);
   const a = (def.answers || {}) as MiniAnswers;
   switch (def.elementType) {
     case "row":
       return (
-        <div style={{ display: "flex", gap: 28, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: phone ? "column" : "row", gap: 28, alignItems: "center" }}>
           {def.elements?.map((col, i) => (
-            <div key={i} style={{ flex: Number(col.answers?.size) || 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
+            <div key={i} className={"rowColumn rowColumn-" + i} style={{ width: phone ? "100%" : undefined, flex: Number(col.answers?.size) || 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 14 }}>
               {col.elements?.map((child, j) => <MiniElement key={j} def={child} />)}
             </div>
           ))}
@@ -132,7 +141,7 @@ const MiniElement: React.FC<{ def: TemplateElementDef }> = ({ def }) => {
       );
     case "textWithPhoto":
       return (
-        <div style={{ display: "flex", gap: 28, alignItems: "center", flexDirection: a.photoPosition === "left" ? "row-reverse" : "row" }}>
+        <div style={{ display: "flex", gap: 28, alignItems: "center", flexDirection: phone ? "column" : a.photoPosition === "left" ? "row-reverse" : "row" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="miniText" style={{ textAlign: a.textAlignment || "left" }} dangerouslySetInnerHTML={{ __html: a.text || "" }} />
           </div>
@@ -148,9 +157,20 @@ const MiniElement: React.FC<{ def: TemplateElementDef }> = ({ def }) => {
           <span style={{ fontSize: 13, opacity: 0.55 }}>▼</span>
         </div>
       );
+    case "calendar":
+      return (
+        <div style={{ display: "flex", flexDirection: phone ? "column" : "row", gap: 16 }}>
+          {["Community supper", "Neighborhood pantry", "Family night"].map((name, i) => (
+            <div key={name} style={{ flex: 1, padding: 16, border: "1px solid " + MOCK_BORDER, borderRadius: 8 }}>
+              <strong style={{ color: accent }}>JUN {7 + i * 7}</strong>
+              <div>{name}</div>
+            </div>
+          ))}
+        </div>
+      );
     case "sermons":
       return (
-        <div style={{ display: "flex", gap: 20 }}>
+        <div style={{ display: "flex", flexDirection: phone ? "column" : "row", gap: 20 }}>
           {SAMPLE_SERMONS.map((s, i) => (
             <div key={i} style={{ flex: 1, minWidth: 0 }}>
               <div style={{ position: "relative", borderRadius: 6, overflow: "hidden" }}>
@@ -175,7 +195,7 @@ const MiniElement: React.FC<{ def: TemplateElementDef }> = ({ def }) => {
               <div style={{ backgroundColor: MOCK_SURFACE, border: `1px solid ${MOCK_BORDER}`, borderRadius: 20, padding: "8px 16px", fontSize: 13, color: MOCK_TEXT_MUTED }}>All Categories ▾</div>
             </div>
           )}
-          <div style={{ display: "flex", gap: 20 }}>
+          <div style={{ display: "flex", flexDirection: phone ? "column" : "row", gap: 20 }}>
             {SAMPLE_GROUPS.map((g, i) => (
               <div key={i} style={{ flex: 1, minWidth: 0, backgroundColor: MOCK_SURFACE, color: MOCK_TEXT, borderRadius: 8, overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.15)" }}>
                 <img src={g.photo} alt="" style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", display: "block" }} />
@@ -209,21 +229,22 @@ const MiniSection: React.FC<{ section: SectionContentDef }> = ({ section }) => {
   const background = resolveBackground(section.section.background);
   const isImage = background.indexOf("/") > -1 && !background.startsWith("linear-gradient");
   const light = section.section.textColor === "light";
-  const styles = section.section.styles?.all || {};
+  const phone = React.useContext(PhoneCtx);
+  const styles = { ...section.section.styles?.all, ...section.section.styles?.[phone ? "mobile" : "desktop"] };
   const padTop = parseInt(styles["padding-top"], 10) || 56;
   const padBottom = parseInt(styles["padding-bottom"], 10) || 56;
 
   const textAlign = (section.section.styles?.all?.["text-align"] as React.CSSProperties["textAlign"]) || "left";
 
   return (
-    <div style={{
+    <div className={String(section.section.answers?.cssClass || "")} style={{
       position: "relative",
-      padding: `${padTop}px 56px ${padBottom}px`,
-      color: light ? MOCK_SURFACE : MOCK_TEXT,
+      padding: `${padTop}px ${phone ? 20 : 56}px ${padBottom}px`,
+      color: light ? resolveBackground("var(--light)") : resolveBackground("var(--dark)"),
       textAlign,
       ...(isImage ? { backgroundImage: `url('${background}')`, backgroundSize: "cover", backgroundPosition: "center" } : { background })
     }}>
-      {isImage && <div style={{ position: "absolute", inset: 0, backgroundColor: MOCK_BLACK, opacity: 0.55 }} />}
+      {isImage && !section.section.answers?.cssClass && <div style={{ position: "absolute", inset: 0, backgroundColor: MOCK_BLACK, opacity: 0.55 }} />}
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 18 }}>
         {section.elements.map((def, i) => <MiniElement key={i} def={def} />)}
       </div>
@@ -237,12 +258,17 @@ interface Props {
   churchName?: string;
   maxHeight: number;
   palette?: MiniPalette;
+  phone?: boolean;
+  fonts?: { heading: string; body: string };
 }
 
-const DESIGN_WIDTH = 800;
 
-export const TemplateMiniRender: React.FC<Props> = ({ sections, navLabels, churchName, maxHeight, palette }) => {
+
+export const TemplateMiniRender: React.FC<Props> = ({ sections, navLabels, churchName, maxHeight, palette, phone = false, fonts }) => {
+  const designWidth = phone ? 390 : 800;
   const theme = buildTheme(palette);
+  const design = collections.find(c => c.theme.palette === palette);
+  const vars = design ? Object.fromEntries(["light", "lightAccent", "accent", "darkAccent", "dark"].map(k => ["--" + k, palette?.[k as keyof MiniPalette]])) : {};
   const outerRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.3);
@@ -250,14 +276,15 @@ export const TemplateMiniRender: React.FC<Props> = ({ sections, navLabels, churc
 
   useLayoutEffect(() => {
     const measure = () => {
-      if (outerRef.current) setScale(outerRef.current.clientWidth / DESIGN_WIDTH);
+      if (outerRef.current) setScale(outerRef.current.clientWidth / designWidth);
       if (innerRef.current) setNaturalHeight(innerRef.current.scrollHeight);
     };
     measure();
     const observer = new ResizeObserver(measure);
     if (outerRef.current) observer.observe(outerRef.current);
+    if (innerRef.current) observer.observe(innerRef.current);
     return () => observer.disconnect();
-  }, [sections]);
+  }, [sections, designWidth]);
 
   const scaledHeight = naturalHeight * scale;
   const height = Math.min(maxHeight, scaledHeight || maxHeight);
@@ -266,9 +293,11 @@ export const TemplateMiniRender: React.FC<Props> = ({ sections, navLabels, churc
   return (
     <Box
       ref={outerRef}
+      aria-hidden="true"
       sx={{
         position: "relative",
         width: "100%",
+        flexShrink: 0,
         height,
         overflow: "hidden",
         borderRadius: "6px",
@@ -277,28 +306,32 @@ export const TemplateMiniRender: React.FC<Props> = ({ sections, navLabels, churc
         backgroundColor: "#fff",
         pointerEvents: "none",
         userSelect: "none",
-        "& .miniText h1": { fontSize: "44px", fontWeight: 700, lineHeight: 1.15, margin: "0 0 14px" },
+        overflowWrap: "anywhere",
+        fontFamily: fonts && '"' + fonts.body + '", sans-serif',
+        "& .miniText :is(h1,h2,h3)": { fontFamily: fonts && '"' + fonts.heading + '", ' + (fonts.heading === "Playfair Display" ? "Georgia, serif" : "sans-serif") },
+        "& .miniText h1": { fontSize: phone ? "34px" : "44px", fontWeight: 700, lineHeight: 1.15, margin: "0 0 14px" },
         "& .miniText h2": { fontSize: "33px", fontWeight: 700, lineHeight: 1.2, margin: "0 0 10px" },
         "& .miniText h3": { fontSize: "25px", fontWeight: 600, lineHeight: 1.3, margin: "0 0 8px" },
         "& .miniText p": { fontSize: "16px", lineHeight: 1.55, margin: "6px 0" }
       }}
     >
-      <ThemeCtx.Provider value={theme}>
-        <div ref={innerRef} style={{ width: DESIGN_WIDTH, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+      <ThemeCtx.Provider value={theme}><PhoneCtx.Provider value={phone}>
+        <div ref={innerRef} style={{ ...vars, width: designWidth, transform: `scale(${scale})`, transformOrigin: "top left" }}>
           {navLabels && navLabels.length > 0 && (
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 32px", backgroundColor: MOCK_SURFACE, borderBottom: `1px solid ${MOCK_DIVIDER}` }}>
+            <div className={design && "nav-" + design.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 32px", backgroundColor: MOCK_SURFACE, borderBottom: `1px solid ${MOCK_DIVIDER}` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{ width: 22, height: 22, borderRadius: "50%", backgroundColor: theme.accent }} />
-                <span style={{ fontSize: 17, fontWeight: 700, color: MOCK_HEADING }}>{churchName || "Your Church"}</span>
+                <span className="wc-name" style={{ fontSize: 17, fontWeight: 700, color: MOCK_HEADING }}>{churchName || "Your Church"}</span>
               </div>
-              <div style={{ display: "flex", gap: 22 }}>
-                {navLabels.map((l, i) => <span key={i} style={{ fontSize: 14, fontWeight: 500, color: i === 0 ? theme.accent : MOCK_BODY }}>{l}</span>)}
-              </div>
+              {phone ? <span style={{ color: theme.accent, fontSize: 24 }}>☰</span> : <div style={{ display: "flex", gap: 22, flexShrink: 0 }}>
+                {navLabels.map((l, i) => <span key={i} className="wc-links" style={{ fontSize: 14, fontWeight: 500, color: i === 0 ? theme.accent : MOCK_BODY }}>{l}</span>)}
+              </div>}
             </div>
           )}
           {sections.map((section, i) => <MiniSection key={i} section={section} />)}
         </div>
-      </ThemeCtx.Provider>
+      </PhoneCtx.Provider></ThemeCtx.Provider>
+      {design?.theme.customCss && <style>{design.theme.customCss}</style>}
       {clipped && <Box sx={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 36, background: "linear-gradient(rgba(255,255,255,0), rgba(255,255,255,0.9))" }} />}
     </Box>
   );

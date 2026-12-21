@@ -1,5 +1,5 @@
 import React from "react";
-import { FormControl, FormControlLabel, Grid, Icon, InputLabel, MenuItem, Select, Snackbar, Stack, Switch, TextField, Tooltip, Typography } from "@mui/material";
+import { Checkbox, FormControl, FormControlLabel, Grid, Icon, InputLabel, ListItemText, MenuItem, Select, Snackbar, Stack, Switch, TextField, Tooltip, Typography } from "@mui/material";
 import { ApiHelper, Locale, UniqueIdHelper, UserHelper, Permissions } from "@churchapps/apphelper";
 import type { GenericSettingInterface, GroupInterface } from "@churchapps/helpers";
 import { FormCard } from "../components/ui/FormCard";
@@ -7,6 +7,21 @@ import { useRequirePermission } from "../hooks";
 import { MobileChrome } from "./components/MobileChrome";
 import { AppInstallLink } from "./components/AppInstallLink";
 import { clearSiteCache } from "../site/siteCache";
+
+// mobileHomeNewsCategory holds "" (all posts), one category name, or a JSON array of two or more names.
+const ALL_NEWS = "__all__";
+const parseNewsCategories = (value?: string): string[] => {
+  const trimmed = (value || "").trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) return [...new Set(parsed.filter((c): c is string => typeof c === "string").map(c => c.trim()).filter(Boolean))];
+    } catch { /* not JSON: a single category name */ }
+  }
+  return [trimmed];
+};
+const serializeNewsCategories = (list: string[]) => (list.length === 0 ? "" : list.length === 1 ? list[0] : JSON.stringify(list));
 
 // The church-wide defaults always hold a value for every field (the Api falls back to "members").
 interface DefaultVisibility { address: string; phoneNumber: string; email: string }
@@ -41,7 +56,7 @@ export const B1MobilePage: React.FC = () => {
   const [votdChurchNameSetting, setVotdChurchNameSetting] = React.useState<GenericSettingInterface | null>(null);
   const [homeVotdImage, setHomeVotdImage] = React.useState(false);
   const [homeVotdImageSetting, setHomeVotdImageSetting] = React.useState<GenericSettingInterface | null>(null);
-  const [newsCategory, setNewsCategory] = React.useState("");
+  const [newsCategories, setNewsCategories] = React.useState<string[]>([]);
   const [newsCategorySetting, setNewsCategorySetting] = React.useState<GenericSettingInterface | null>(null);
   const [postCategories, setPostCategories] = React.useState<string[]>([]);
   const [saving, setSaving] = React.useState(false);
@@ -105,7 +120,7 @@ export const B1MobilePage: React.FC = () => {
     const votdImage = allSettings.find(s => s.keyName === "mobileHomeVotdImage");
     if (votdImage) { setHomeVotdImageSetting(votdImage); setHomeVotdImage(votdImage.value === "true"); }
     const newsCat = allSettings.find(s => s.keyName === "mobileHomeNewsCategory");
-    if (newsCat) { setNewsCategorySetting(newsCat); setNewsCategory(newsCat.value || ""); }
+    if (newsCat) { setNewsCategorySetting(newsCat); setNewsCategories(parseNewsCategories(newsCat.value)); }
     setLoaded(true);
   }, [churchId]);
 
@@ -136,7 +151,7 @@ export const B1MobilePage: React.FC = () => {
       const attendanceHome = toSave(homeAttendanceSetting, "mobileHomeAttendance", homeAttendance ? "true" : "false");
       const formsHome = toSave(homeFormsSetting, "mobileHomeForms", homeForms ? "true" : "false");
       const newsHome = toSave(homeNewsSetting, "mobileHomeNews", homeNews ? "true" : "false");
-      const newsCat = toSave(newsCategorySetting, "mobileHomeNewsCategory", newsCategory);
+      const newsCat = toSave(newsCategorySetting, "mobileHomeNewsCategory", serializeNewsCategories(newsCategories));
       const votdName = toSave(votdChurchNameSetting, "mobileVotdChurchName", votdChurchName ? "true" : "false");
       const votdImage = toSave(homeVotdImageSetting, "mobileHomeVotdImage", homeVotdImage ? "true" : "false");
 
@@ -361,20 +376,30 @@ export const B1MobilePage: React.FC = () => {
           <Grid container spacing={2} sx={{ mt: 1, mb: 1 }}>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FormControl fullWidth size="small">
-                <InputLabel id="mobileHomeNewsCategory" shrink>{Locale.label("mobile.b1MobilePage.newsCategory")}</InputLabel>
-                <Select
+                <InputLabel id="mobileHomeNewsCategory" shrink>{Locale.label("mobile.b1MobilePage.newsCategories")}</InputLabel>
+                <Select<string[]>
                   fullWidth
+                  multiple
                   labelId="mobileHomeNewsCategory"
-                  label={Locale.label("mobile.b1MobilePage.newsCategory")}
+                  label={Locale.label("mobile.b1MobilePage.newsCategories")}
                   name="mobileHomeNewsCategory"
-                  value={newsCategory}
+                  value={newsCategories}
                   displayEmpty
                   notched
-                  onChange={(e) => setNewsCategory(e.target.value)}
+                  renderValue={(selected) => (selected.length === 0 ? Locale.label("mobile.b1MobilePage.newsCategoryAll") : selected.join(", "))}
+                  onChange={(e) => {
+                    const next = Array.isArray(e.target.value) ? e.target.value : [e.target.value];
+                    setNewsCategories(next.includes(ALL_NEWS) ? [] : next);
+                  }}
                   data-testid="mobile-home-news-category">
-                  <MenuItem value="">{Locale.label("mobile.b1MobilePage.newsCategoryAll")}</MenuItem>
-                  {/* Keep a saved category that has no published posts right now. */}
-                  {(newsCategory && !postCategories.includes(newsCategory) ? [newsCategory, ...postCategories] : postCategories).map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+                  <MenuItem value={ALL_NEWS}>{Locale.label("mobile.b1MobilePage.newsCategoryAll")}</MenuItem>
+                  {/* Keep saved categories that have no published posts right now. */}
+                  {[...newsCategories.filter(c => !postCategories.includes(c)), ...postCategories].map(c => (
+                    <MenuItem key={c} value={c}>
+                      <Checkbox size="small" checked={newsCategories.includes(c)} sx={{ p: 0, mr: 1 }} />
+                      <ListItemText primary={c} />
+                    </MenuItem>
+                  ))}
                 </Select>
               </FormControl>
             </Grid>

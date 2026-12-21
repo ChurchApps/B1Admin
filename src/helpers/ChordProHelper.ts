@@ -41,6 +41,23 @@ export class ChordProHelper {
   // Keys whose signatures use flats (Db, Eb, F, Ab, Bb)
   static usesFlats = (keyIndex: number) => [1, 3, 5, 8, 10].includes(((keyIndex % 12) + 12) % 12);
 
+  // Minor key names as musicians usually write them
+  static minorKeyNames = [
+    "Cm", "C#m", "Dm", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m", "Am", "Bbm", "Bm"
+  ];
+
+  // Minor keys whose signatures use flats (Cm, Dm, Ebm, Fm, Gm, Bbm)
+  static minorUsesFlats = (keyIndex: number) => [0, 2, 3, 5, 7, 10].includes(((keyIndex % 12) + 12) % 12);
+
+  // True for a minor key ("Cm", "F# minor").
+  static isMinorKey = (key?: string) => /^\s*[A-G][#b]?\s*(?:m|min|minor)\s*$/i.test(key || "");
+
+  // Key picker names for a song in this key: minor names for a minor key.
+  static keyNamesFor = (key?: string) => (this.isMinorKey(key) ? this.minorKeyNames : this.keyNames);
+
+  // Whether a chart in this key, moved to the key at keyIndex, is spelled with flats.
+  static usesFlatsFor = (key: string | undefined, keyIndex: number) => (this.isMinorKey(key) ? this.minorUsesFlats(keyIndex) : this.usesFlats(keyIndex));
+
   // Semitone of a key's root ("G", "F#m", "Bb"), or undefined when it is not a key.
   static keyRoot = (key?: string) => {
     const m = /^\s*([A-G])([#b]?)\s*(?:m|min|minor|maj|major)?\s*$/i.exec(key || "");
@@ -63,24 +80,13 @@ export class ChordProHelper {
   };
 
   static transposeChords = (line: string, halfSteps: number, useFlats?: boolean) => {
-    return line.replace(/\[[A-G][#b]?[^/\]]*(\/[A-G][#b]?)?\]/g, (chord) => "[" + this.transposeChord(chord.substring(1, chord.length - 1), halfSteps, useFlats) + "]");
+    return line.replace(/\[[A-G][#b]?[^\]]*\]/g, (chord) => "[" + this.transposeChord(chord.substring(1, chord.length - 1), halfSteps, useFlats) + "]");
   };
 
+  // A "/" starts a bass note only when a note follows it ("C/E"); otherwise it is part of the chord ("Eb6/9").
   static transposeChord = (chord: string, steps: number, useFlats?: boolean) => {
-    // Handle slash chords (e.g., "C/E")
     const parts = chord.split("/");
-    const mainChord = parts[0];
-    const bassPart = parts[1] || null;
-
-    // Transpose the main chord.
-    let newChord = this.transposeSingle(mainChord, steps, useFlats);
-
-    // If there is a bass note (in a slash chord), transpose that as well.
-    if (bassPart) {
-      newChord += "/" + this.transposeSingle(bassPart, steps, useFlats);
-    }
-
-    return newChord;
+    return parts.map((part, i) => (i === 0 || /^[A-G][#b]?$/.test(part) ? this.transposeSingle(part, steps, useFlats) : part)).join("/");
   };
 
   // Function to transpose a single note chord (like "C", "C#", "Cm", etc.)
