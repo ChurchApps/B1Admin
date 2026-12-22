@@ -2004,6 +2004,9 @@
     "appThemeEdit": {
       "appCss": "App CSS",
       "appCssHelp": "CSS entered here applies only inside the member app. Your website's Custom CSS does not apply in the app. Tip: start each rule with .mobileAppRoot.",
+      "appJs": "App JavaScript",
+      "appJsHelp": "Scripts entered here run only inside the member app. Use the same format as your website's Custom HTML, with code inside <script> tags. Once you change this box and save, the app runs only what is here and no longer runs the website's Custom HTML.",
+      "appJsInherited": "This is your website's Custom HTML, which the app runs today. It becomes separate from the website once you change it here and save.",
       "darkMode": "Dark Mode",
       "description": "These colors are used by the mobile app, member portal, and check-in kiosk. Leave as defaults or customize to match your branding.",
       "lightMode": "Light Mode",
