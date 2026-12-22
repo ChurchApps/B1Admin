@@ -4758,6 +4758,12 @@
       "noGroups": "No Groups available",
       "none": "None"
     },
+    "directoryDefaultView": {
+      "hint": "Members can switch views. A household lists only the people Show in Directory allows, so children without a matching status are left out.",
+      "households": "Households",
+      "label": "Directory Opens To",
+      "people": "People"
+    },
     "directoryVisibility": {
       "everyone": "Visitors and Above",
       "label": "Show in Directory",

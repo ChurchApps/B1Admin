@@ -1,5 +1,5 @@
 import React from "react";
-import { Checkbox, FormControl, FormControlLabel, Grid, Icon, InputLabel, ListItemText, MenuItem, Select, Snackbar, Stack, Switch, TextField, Tooltip, Typography } from "@mui/material";
+import { Checkbox, FormControl, FormControlLabel, FormHelperText, Grid, Icon, InputLabel, ListItemText, MenuItem, Select, Snackbar, Stack, Switch, TextField, Tooltip, Typography } from "@mui/material";
 import { ApiHelper, Locale, UniqueIdHelper, UserHelper, Permissions } from "@churchapps/apphelper";
 import type { GenericSettingInterface, GroupInterface } from "@churchapps/helpers";
 import { FormCard } from "../components/ui/FormCard";
@@ -32,6 +32,8 @@ export const B1MobilePage: React.FC = () => {
   const [approvalSetting, setApprovalSetting] = React.useState<GenericSettingInterface | null>(null);
   const [directoryVisibility, setDirectoryVisibility] = React.useState("Members");
   const [visibilitySetting, setVisibilitySetting] = React.useState<GenericSettingInterface | null>(null);
+  const [directoryView, setDirectoryView] = React.useState("people");
+  const [directoryViewSetting, setDirectoryViewSetting] = React.useState<GenericSettingInterface | null>(null);
   const [addressSetting, setAddressSetting] = React.useState<GenericSettingInterface | null>(null);
   const [phoneSetting, setPhoneSetting] = React.useState<GenericSettingInterface | null>(null);
   const [emailSetting, setEmailSetting] = React.useState<GenericSettingInterface | null>(null);
@@ -88,6 +90,12 @@ export const B1MobilePage: React.FC = () => {
       setDirectoryVisibility(dirSetting.value || "Members");
     }
 
+    const viewSetting = allSettings.find(s => s.keyName === "directoryDefaultView");
+    if (viewSetting) {
+      setDirectoryViewSetting(viewSetting);
+      setDirectoryView(viewSetting.value === "households" ? "households" : "people");
+    }
+
     // With no saved default the Api treats each field as "members", so show that instead of a blank box.
     const p: DefaultVisibility = { address: "members", phoneNumber: "members", email: "members" };
     const addr = allSettings.find(s => s.keyName === "addressVisibility");
@@ -140,6 +148,7 @@ export const B1MobilePage: React.FC = () => {
       const toSave = (existing: GenericSettingInterface | null, keyName: string, value: string): GenericSettingInterface => ({ ...(existing || { churchId, keyName }), public: 1, value });
       const approval = toSave(approvalSetting, "directoryApprovalGroupId", selectedGroupId);
       const visibility = toSave(visibilitySetting, "directoryVisibility", directoryVisibility);
+      const defaultView = toSave(directoryViewSetting, "directoryDefaultView", directoryView);
       const addrSett = toSave(addressSetting, "addressVisibility", pref.address);
       const phoneSett = toSave(phoneSetting, "phoneVisibility", pref.phoneNumber);
       const emailSett = toSave(emailSetting, "emailVisibility", pref.email);
@@ -156,7 +165,7 @@ export const B1MobilePage: React.FC = () => {
       const votdImage = toSave(homeVotdImageSetting, "mobileHomeVotdImage", homeVotdImage ? "true" : "false");
 
       await ApiHelper.post("/settings", [
-        approval, visibility, addrSett, phoneSett, emailSett, msgAge, hideSignIn, promptText, requestText, tiles, attendanceHome, formsHome, newsHome, newsCat, votdName, votdImage
+        approval, visibility, defaultView, addrSett, phoneSett, emailSett, msgAge, hideSignIn, promptText, requestText, tiles, attendanceHome, formsHome, newsHome, newsCat, votdName, votdImage
       ], "MembershipApi");
       // The app caches these settings, so refresh it for the home-screen prompt to update right away.
       clearSiteCache();
@@ -206,6 +215,22 @@ export const B1MobilePage: React.FC = () => {
                 <MenuItem value="Regular Attendees">{Locale.label("settings.directoryVisibility.regularAttendees")}</MenuItem>
                 <MenuItem value="Everyone">{Locale.label("settings.directoryVisibility.everyone")}</MenuItem>
               </Select>
+            </FormControl>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <FormControl fullWidth size="small">
+              <InputLabel id="directoryDefaultView">{Locale.label("settings.directoryDefaultView.label")}</InputLabel>
+              <Select
+                fullWidth
+                labelId="directoryDefaultView"
+                label={Locale.label("settings.directoryDefaultView.label")}
+                name="directoryDefaultView"
+                value={directoryView}
+                onChange={(e) => setDirectoryView(e.target.value)}>
+                <MenuItem value="people">{Locale.label("settings.directoryDefaultView.people")}</MenuItem>
+                <MenuItem value="households">{Locale.label("settings.directoryDefaultView.households")}</MenuItem>
+              </Select>
+              <FormHelperText>{Locale.label("settings.directoryDefaultView.hint")}</FormHelperText>
             </FormControl>
           </Grid>
         </Grid>
