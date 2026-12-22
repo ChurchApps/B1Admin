@@ -27,6 +27,11 @@ interface Props {
 const OPERATOR_LABELS: Record<string, string> = { "=": "is", "!=": "is not", ">": "greater than", "<": "less than", ">=": "at least", "<=": "at most", contains: "contains", in: "is one of", notIn: "is not one of" };
 const RECUR_OPTIONS = ["daily", "weekly", "monthly", "yearly"];
 
+const isListOperator = (operator: string) => operator === "in" || operator === "notIn";
+const splitList = (value: string) => String(value || "").split(",").map((v) => v.trim()).filter(Boolean);
+// The picked values of an "is one of" row. A name typed into the old free-text box maps to its option, so the rule works once saved again.
+const listValues = (value: string, opts: { value: string; label: string }[]) => splitList(value).map((v) => opts.find((o) => o.value === v)?.value ?? opts.find((o) => o.label.toLowerCase() === v.toLowerCase())?.value ?? v);
+
 const operatorsFor = (type?: string): string[] => {
   switch (type) {
     case "number": return ["=", "!=", ">", "<", ">=", "<="];
@@ -44,6 +49,8 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
   const workflowId = props.workflowId;
   const [stepId, setStepId] = React.useState(props.trigger.stepId || "");
   const [oncePerSubject, setOncePerSubject] = React.useState(props.trigger.oncePerSubject ?? true);
+  // Until the switch is used, a new trigger follows the default for its event.
+  const [onceChosen, setOnceChosen] = React.useState(false);
   const [allowRepeatAfterClose, setAllowRepeatAfterClose] = React.useState(props.trigger.allowRepeatAfterClose ?? false);
   const [active, setActive] = React.useState(props.trigger.active ?? true);
   const [conjunction, setConjunction] = React.useState<"AND" | "OR">("AND");
@@ -89,6 +96,13 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
     });
   }, [eventType]);
 
+  const selectEvent = (value: string) => {
+    setEventType(value);
+    setRows([]);
+    // A donor gives again and again, so a new Donation trigger starts for every gift unless "Only once per person" is switched on.
+    if (!props.trigger.id && !onceChosen) setOncePerSubject(value !== "donation.created");
+  };
+
   const fieldDef = (key: string) => eventDef?.fields.find((f) => f.key === key);
   const optionsForField = (f?: FieldDef) => f?.options || (f?.optionsSource ? dynamicOptions[f.optionsSource] : undefined) || [];
 
@@ -104,6 +118,8 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
       const next = { ...r, ...patch };
       if (patch.field) next.operator = operatorsFor(fieldDef(patch.field)?.type)[0]; // reset op when field changes
       if (patch.field) next.value = "";
+      // "is one of" keeps a list; going back to a single-value operator keeps its first entry.
+      if (patch.operator && !isListOperator(patch.operator) && optionsForField(fieldDef(next.field)).length > 0) next.value = splitList(next.value)[0] || "";
       return next;
     }));
   };
@@ -116,8 +132,12 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
 
   const save = async () => {
     if (kind === "event") {
+      const valueOf = (r: ConditionRow) => {
+        const opts = optionsForField(fieldDef(r.field));
+        return isListOperator(r.operator) && opts.length > 0 ? listValues(r.value, opts).join(",") : r.value;
+      };
       const conditions = rows.length > 0
-        ? JSON.stringify({ type: "group", conjunction, children: rows.map((r) => ({ type: "condition", field: r.field, operator: r.operator, value: r.value })) })
+        ? JSON.stringify({ type: "group", conjunction, children: rows.map((r) => ({ type: "condition", field: r.field, operator: r.operator, value: valueOf(r) })) })
         : null;
       await ApiHelper.post("/workflowTriggers", [{ id: props.trigger.id, name, triggerKind: "event", eventType, recurs: null, workflowId, stepId: stepId || null, conditions, oncePerSubject, allowRepeatAfterClose, active }], "DoingApi");
     } else {
@@ -141,6 +161,20 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
   const renderValueInput = (row: ConditionRow, i: number) => {
     const f = fieldDef(row.field);
     const opts = optionsForField(f);
+    // "is one of" / "is not one of" on a pick-list field: the server compares ids, so the choices are picked, never typed.
+    if (opts.length > 0 && isListOperator(row.operator)) {
+      const selected = listValues(row.value, opts);
+      const labelFor = (v: string) => opts.find((o) => o.value === v)?.label || v;
+      return (
+        <FormControl size="small" sx={{ minWidth: 140, maxWidth: 320 }}>
+          <InputLabel>{Locale.label("tasks.eventTriggers.value")}</InputLabel>
+          <Select multiple inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.value") }} label={Locale.label("tasks.eventTriggers.value")} value={selected} renderValue={(vals) => (vals as string[]).map(labelFor).join(", ")} data-testid={"condition-value-" + i} onChange={(e) => updateRow(i, { value: (e.target.value as string[]).join(",") })}>
+            {opts.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
+            {selected.filter((v) => !opts.some((o) => o.value === v)).map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}
+          </Select>
+        </FormControl>
+      );
+    }
     const useSelect = opts.length > 0 && (row.operator === "=" || row.operator === "!=");
     if (useSelect) {
       return (
@@ -192,7 +226,7 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
           {kind === "event" ? (
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("tasks.eventTriggers.event")}</InputLabel>
-              <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.event") }} label={Locale.label("tasks.eventTriggers.event")} value={eventType} data-testid="trigger-event-select" onChange={(e) => { setEventType(e.target.value); setRows([]); }}>
+              <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.event") }} label={Locale.label("tasks.eventTriggers.event")} value={eventType} data-testid="trigger-event-select" onChange={(e) => selectEvent(e.target.value)}>
                 {props.events.map((ev) => <MenuItem key={ev.eventType} value={ev.eventType}>{ev.label}</MenuItem>)}
               </Select>
             </FormControl>
@@ -261,7 +295,7 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
 
           <Stack direction="row" spacing={3}>
             <Box>
-              <FormControlLabel control={<Switch checked={oncePerSubject} data-testid="trigger-once" onChange={(e) => setOncePerSubject(e.target.checked)} />} label={Locale.label("tasks.eventTriggers.oncePerSubject")} />
+              <FormControlLabel control={<Switch checked={oncePerSubject} data-testid="trigger-once" onChange={(e) => { setOnceChosen(true); setOncePerSubject(e.target.checked); }} />} label={Locale.label("tasks.eventTriggers.oncePerSubject")} />
               {oncePerSubject && (
                 <Box sx={{ pl: 4 }}>
                   <FormControlLabel control={<Checkbox size="small" checked={allowRepeatAfterClose} data-testid="trigger-repeat-after-close" onChange={(e) => setAllowRepeatAfterClose(e.target.checked)} />} label={Locale.label("tasks.eventTriggers.allowRepeatAfterClose")} />

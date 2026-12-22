@@ -10,10 +10,13 @@ import { FundDonations } from "@churchapps/apphelper/donations";
 import { type DonationBatchInterface, type DonationInterface, type FundDonationInterface, type FundInterface, type PersonInterface } from "@churchapps/helpers";
 import { AppDatePicker } from "../../components";
 import { batchOptionLabel, batchOptions } from "./batchOptions";
+import { type DonationDraft } from "./BulkDonationEntry";
 import { CustomSlot, useEditScreenFields, useFormCustomization, requiredOverrideErrors, useCustomValuesSaver } from "../../customizations";
 
 interface Props {
   donationId: string;
+  // A new gift opened from the quick entry panel starts with the donor and values already keyed there.
+  draft?: DonationDraft;
   batchId: string;
   // A new gift starts on the batch date, like the quick entry panel.
   batchDate?: string;
@@ -174,12 +177,17 @@ export const DonationEdit = memo((props: Props) => {
 
   const loadData = useCallback(() => {
     if (UniqueIdHelper.isMissing(props.donationId)) {
-      const initial = { donationDate: props.batchDate || DateHelper.formatHtml5Date(new Date()), batchId: props.batchId, amount: 0, method: "Check" };
+      const draft = props.draft;
+      const initial: EditableDonation = { donationDate: draft?.date || props.batchDate || DateHelper.formatHtml5Date(new Date()), batchId: props.batchId, amount: draft?.amount || 0, method: draft?.method || "Check" };
+      if (draft?.person) { initial.person = draft.person; initial.personId = draft.person.id; }
       setDonation(initial);
-      reset({ date: initial.donationDate, method: "Check", methodDetails: "", memo: "", notes: "" });
-      const fd: FundDonationInterface = { amount: 0, fundId: props.funds[0]?.id };
+      reset({ date: initial.donationDate as string, method: initial.method, methodDetails: draft?.methodDetails || "", memo: draft?.memo || "", notes: draft?.notes || "" });
+      const fd: FundDonationInterface = { amount: draft?.amount || 0, fundId: draft?.fundId || props.funds[0]?.id };
       setFundDonations([fd]);
+      // The quick entry panel already asked who gave; opened any other way, a new gift asks before it can be saved as Anonymous unnoticed.
+      setShowSelectPerson(!draft);
     } else {
+      setShowSelectPerson(false);
       ApiHelper.get("/donations/" + props.donationId, "GivingApi").then(async (data: EditableDonation) => {
         if (!UniqueIdHelper.isMissing(data.personId)) data.person = await ApiHelper.get("/people/" + data.personId!.toString(), "MembershipApi");
         if (data.donationDate) data.donationDate = DateHelper.formatHtml5Date(data.donationDate);
@@ -189,7 +197,7 @@ export const DonationEdit = memo((props: Props) => {
       ApiHelper.get("/funddonations?donationId=" + props.donationId, "GivingApi").then((data: FundDonationInterface[]) => setFundDonations(data));
       ApiHelper.get("/donationbatches", "GivingApi").then((data: DonationBatchInterface[]) => setBatches(data || [])).catch(() => setBatches([]));
     }
-  }, [props.donationId, props.batchId, props.batchDate, props.funds, reset]);
+  }, [props.donationId, props.draft, props.batchId, props.batchDate, props.funds, reset]);
 
   const methodDetailsField = useMemo(() => {
     if (method === "Cash" || detailsO.hidden) return null;
@@ -229,6 +237,8 @@ export const DonationEdit = memo((props: Props) => {
     setFundDonations(fd);
     let totalAmount = 0;
     for (let i = 0; i < fd.length; i++) totalAmount += fd[i].amount || 0;
+    // Adding fund rows in floating point drifts (10.10 + 20.20 = 30.299999999999997). Four places clears the drift in any currency.
+    totalAmount = Math.round(totalAmount * 10000) / 10000;
     if (totalAmount !== donation.amount) setDonation({ ...donation, amount: totalAmount });
   }, [donation]);
 

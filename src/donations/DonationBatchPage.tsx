@@ -1,5 +1,6 @@
 import React from "react";
 import { DonationEdit, Donations, BatchEdit, BulkDonationEntry, CsvImportDialog } from "./components";
+import { type DonationDraft } from "./components/BulkDonationEntry";
 import { ApiHelper, Permissions, DateHelper, Locale, CurrencyHelper } from "@churchapps/apphelper";
 import { type FundInterface, type DonationInterface } from "@churchapps/helpers";
 import { useNavigate, useParams } from "react-router-dom";
@@ -15,6 +16,8 @@ export const DonationBatchPage = () => {
   const params = useParams();
   const navigate = useNavigate();
   const [editDonationId, setEditDonationId] = React.useState("notset");
+  // The gift started in the quick entry panel when the full editor is opened from it.
+  const [draft, setDraft] = React.useState<DonationDraft | undefined>(undefined);
   const [editBatch, setEditBatch] = React.useState(false);
   const [importOpen, setImportOpen] = React.useState(false);
   const [donationsKey, setDonationsKey] = React.useState(0);
@@ -39,7 +42,12 @@ export const DonationBatchPage = () => {
   });
 
   const showEditDonation = (id: string) => {
+    setDraft(undefined);
     setEditDonationId(id);
+  };
+  const openFullEditor = (d: DonationDraft) => {
+    setDraft(d);
+    setEditDonationId("");
   };
   const donationUpdated = () => {
     setEditDonationId("notset");
@@ -74,7 +82,7 @@ export const DonationBatchPage = () => {
 
   const getEditModules = () => {
     const result = [];
-    if (editDonationId !== "notset") result.push(<DonationEdit key="donationEdit" donationId={editDonationId} updatedFunction={donationUpdated} funds={funds.data || []} batchId={batch.data?.id || ""} batchDate={entryDate || batchDate} onDateChange={setEntryDate} currency={currency} />);
+    if (editDonationId !== "notset") result.push(<DonationEdit key="donationEdit" donationId={editDonationId} draft={draft} updatedFunction={donationUpdated} funds={funds.data || []} batchId={batch.data?.id || ""} batchDate={entryDate || batchDate} onDateChange={setEntryDate} currency={currency} />);
     if (editBatch && batch.data?.id) result.push(<BatchEdit key="batchEdit" batch={batch.data} updatedFunction={batchUpdated} deletedFunction={batchDeleted} canDelete={canEditDonations()} />);
     return result;
   };
@@ -176,7 +184,7 @@ export const DonationBatchPage = () => {
                     funds={funds.data || []}
                     currency={currency}
                     updatedFunction={donationUpdated}
-                    onOpenFullEditor={() => showEditDonation("")}
+                    onOpenFullEditor={openFullEditor}
                   />
                 )}
                 {(editDonationId !== "notset" || editBatch) && <Box>{getEditModules()}</Box>}
