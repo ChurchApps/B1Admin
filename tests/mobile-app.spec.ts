@@ -789,6 +789,24 @@ test.describe("B1 Mobile page saves", () => {
       const pub = await (await ctx.get(`${API}/membership/settings/public/${CHURCH_ID}`)).json();
       expect(pub.directoryVisibility).toBe("Regular Attendees");
     });
+
+    test("Directory Opens To saves as a public setting and reloads", async ({ page }) => {
+      const load = async () => ((await (await ctx.get(`${API}/membership/settings`, auth)).json()) as any[]).find(s => s.keyName === "directoryDefaultView");
+      const before = (await load())?.value ?? "people";
+      try {
+        await page.goto("/mobile/b1-mobile");
+        await expect(page.getByLabel("Directory Opens To", { exact: true }).first()).toBeVisible({ timeout: 15000 });
+        await selectMuiByLabel(page, "Directory Opens To", "Households");
+        await saveSettings(page);
+        const pub = await (await ctx.get(`${API}/membership/settings/public/${CHURCH_ID}`)).json();
+        expect(pub.directoryDefaultView).toBe("households");
+        await page.reload();
+        await expect(page.getByLabel("Directory Opens To", { exact: true }).first()).toContainText("Households", { timeout: 15000 });
+      } finally {
+        const row = await load();
+        if (row) await ctx.post(`${API}/membership/settings`, { ...auth, data: [{ ...row, value: before, public: 1 }] });
+      }
+    });
   });
 
   // Saving before the existing settings load would post every setting without its id and
