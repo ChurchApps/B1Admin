@@ -5371,6 +5371,8 @@
       "date": "Date",
       "deleteTitle": "Delete Post",
       "draft": "Draft",
+      "footerInApp": "Also show in the app",
+      "footerInAppDesc": "Shows the same code under each post opened from All news in your church's app. Check a post in the app after you turn this on; code made for a website page may not fit a phone.",
       "footerDesc": "Paste code from a comments service (such as Hyvor Talk, FastComments, or Disqus) to show it below every blog post. You can also use this for a newsletter signup or giving button.",
       "footerLabel": "HTML / script",
       "footerTitle": "Below Every Post",

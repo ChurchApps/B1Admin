@@ -69,4 +69,35 @@ test.describe.serial("Blog Authoring", () => {
       await expect(row).toHaveCount(0, { timeout: 10000 });
     }
   });
+
+  // ChurchAppsSupport#1841: the Below Every Post code can also be shown under posts in the member app.
+  test("Also show in the app is off until ticked and is kept after saving", async ({ page }) => {
+    await (await siblingNav(page)).getByText("Blog", { exact: true }).first().click();
+    await page.waitForURL(/\/site\/blog/, { timeout: 15000 });
+
+    const inApp = page.getByRole("checkbox", { name: "Also show in the app" });
+    const save = page.getByTestId("blog-footer-save");
+    const saved = () => page.waitForResponse((r) => r.url().includes("/content/settings") && r.request().method() === "POST", { timeout: 20000 });
+    await expect(inApp).not.toBeChecked({ timeout: 15000 });
+
+    try {
+      await inApp.check();
+      const done = saved();
+      await save.click();
+      const rows = (await (await done).json()) as { keyName: string, value: string, public: number | boolean }[];
+      const row = rows.find((s) => s.keyName === "blogFooterInApp");
+      expect(row?.value).toBe("true");
+      expect(Boolean(row?.public)).toBe(true);
+
+      await page.reload();
+      await expect(inApp).toBeChecked({ timeout: 15000 });
+    } finally {
+      await inApp.uncheck();
+      const done = saved();
+      await save.click();
+      await done;
+    }
+    await page.reload();
+    await expect(inApp).not.toBeChecked({ timeout: 15000 });
+  });
 });
