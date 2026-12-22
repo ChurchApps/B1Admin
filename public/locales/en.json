@@ -5394,8 +5394,11 @@
       "errSlug": "Please enter a slug.",
       "errSlugTaken": "That web address is already used by another post.",
       "errTitle": "Please enter a title.",
+      "everyone": "Everyone",
       "excerpt": "Excerpt",
       "image": "Image",
+      "members": "Members",
+      "membersHelper": "Only signed-in members can read this post. It is left out of the RSS feed.",
       "newPost": "New Post",
       "preview": "Preview",
       "publishDate": "Publish Date",
@@ -5403,9 +5406,12 @@
       "selectImage": "Select Image",
       "slugHelper": "Auto-fills from the title until you edit it. Address:",
       "slugLabel": "Web address",
+      "staff": "Staff",
+      "staffHelper": "Only signed-in staff can read this post. It is left out of the RSS feed.",
       "tags": "Tags",
       "tagsHelper": "Comma-separated",
-      "title": "Title"
+      "title": "Title",
+      "visibility": "Who can read this"
     },
     "buttonLinkEdit": {
       "alignCenter": "Center",

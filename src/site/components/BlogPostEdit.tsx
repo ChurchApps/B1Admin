@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Autocomplete, Box, Button, Dialog, FormControlLabel, Grid, Icon, Stack, Switch, TextField, Typography } from "@mui/material";
+import { Alert, Autocomplete, Box, Button, Dialog, FormControlLabel, Grid, Icon, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { ApiHelper, UserHelper, Locale, PersonHelper } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 import { MarkdownEditor } from "../../components/ui/RichTextEditors";
@@ -63,6 +63,8 @@ export function BlogPostEdit(props: Props) {
     return DateHelper.formatHtml5Date(d);
   };
 
+  const visibility = post.visibility || "everyone";
+
   const validate = (): string[] => {
     const e: string[] = [];
     if (!post.title || !post.title.trim()) e.push(Locale.label("site.blogEdit.errTitle"));
@@ -82,6 +84,7 @@ export function BlogPostEdit(props: Props) {
       const toSave: PostInterface = {
         ...post,
         slug,
+        visibility,
         publishDate: published ? (post.publishDate || new Date()) : null
       };
       await ApiHelper.post("/posts", [toSave], "ContentApi");
@@ -151,6 +154,23 @@ export function BlogPostEdit(props: Props) {
                 <AppDatePicker size="small" label={Locale.label("site.blogEdit.publishDate")} value={dateInputValue()} onChange={(ev) => setPost((p) => ({ ...p, publishDate: ev.target.value ? parseLocalDate(ev.target.value) : new Date() }))} InputLabelProps={{ shrink: true }} />
               )}
             </Stack>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField
+              select
+              size="small"
+              fullWidth
+              id="post-visibility"
+              label={Locale.label("site.blogEdit.visibility")}
+              value={visibility}
+              onChange={(ev) => setPost((p) => ({ ...p, visibility: ev.target.value }))}
+              helperText={visibility === "everyone" ? undefined : Locale.label(visibility === "staff" ? "site.blogEdit.staffHelper" : "site.blogEdit.membersHelper")}
+              data-testid="post-visibility-select"
+            >
+              <MenuItem value="everyone">{Locale.label("site.blogEdit.everyone")}</MenuItem>
+              <MenuItem value="members">{Locale.label("site.blogEdit.members")}</MenuItem>
+              <MenuItem value="staff">{Locale.label("site.blogEdit.staff")}</MenuItem>
+            </TextField>
           </Grid>
         </Grid>
       </FormCard>

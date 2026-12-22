@@ -72,7 +72,7 @@ export const B1MobilePage: React.FC = () => {
       ApiHelper.get("/settings", "MembershipApi") as Promise<GenericSettingInterface[]>
     ]);
     setGroups(groupsData);
-    ApiHelper.getAnonymous("/posts/public/" + churchId + "/categories", "ContentApi")
+    ApiHelper.get("/posts/public/" + churchId + "/categories", "ContentApi")
       .then((c: string[]) => setPostCategories(Array.isArray(c) ? c : []))
       .catch(() => setPostCategories([]));
 

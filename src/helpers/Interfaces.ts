@@ -395,6 +395,7 @@ export interface PostInterface {
   publishDate?: Date | string | null;
   category?: string;
   tags?: string;
+  visibility?: string;
 }
 
 export interface BlockInterface {

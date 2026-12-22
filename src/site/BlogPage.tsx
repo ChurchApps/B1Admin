@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Box, Link as MuiLink, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
-import { Add as AddIcon } from "@mui/icons-material";
+import { Add as AddIcon, Lock as LockIcon } from "@mui/icons-material";
 import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import { BlogFooterEdit, BlogPostEdit } from "./components";
 import { clearSiteCache } from "./siteCache";
@@ -86,7 +86,14 @@ export const BlogPage = () => {
                   <TableBody>
                     {posts.map((post) => (
                       <TableRow key={post.id}>
-                        <TableCell><Typography variant="body2" sx={{ fontWeight: 600 }}>{post.title}</Typography></TableCell>
+                        <TableCell>
+                          <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} alignItems="center">
+                            <Typography variant="body2" sx={{ fontWeight: 600 }}>{post.title}</Typography>
+                            {(post.visibility === "members" || post.visibility === "staff") && (
+                              <StatusBadge data-testid="post-visibility-chip"><LockIcon sx={{ fontSize: 14 }} />{Locale.label("site.blogEdit." + post.visibility)}</StatusBadge>
+                            )}
+                          </Stack>
+                        </TableCell>
                         <TableCell>
                           <StatusBadge tone={{ draft: "neutral", scheduled: "warning", published: "success" }[postState(post)] as "neutral" | "warning" | "success"}>{Locale.label("site.blog." + postState(post))}</StatusBadge>
                         </TableCell>

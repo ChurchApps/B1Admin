@@ -1014,6 +1014,22 @@ test.describe("B1 Mobile page saves", () => {
       }
     });
 
+    test("a category that only has members posts can be picked for News", async ({ page }) => {
+      const posts = await (await ctx.post(`${API}/content/posts`, {
+        ...auth,
+        data: [{ title: "Zacchaeus Family Letter", slug: `zacchaeus-letter-${Date.now().toString(36)}`, category: "Zacchaeus Family News", content: "For the family.", visibility: "members", publishDate: new Date(Date.now() - 86400000).toISOString() }]
+      })).json();
+      try {
+        await page.goto("/mobile/b1-mobile");
+        await expect(page.getByRole("heading", { name: "Home screen sections" })).toBeVisible({ timeout: 15000 });
+        await page.getByLabel("Show News on Home").check();
+        await page.getByRole("combobox", { name: "Only these categories" }).click();
+        await expect(page.getByRole("option", { name: "Zacchaeus Family News", exact: true })).toBeVisible();
+      } finally {
+        for (const p of posts || []) if (p?.id) await ctx.delete(`${API}/content/posts/${p.id}`, auth);
+      }
+    });
+
     // ChurchAppsSupport#1782: a church can put its name on Verse of the Day pictures members share from the app or website.
     test("church name on shared Verse of the Day images starts off and saves as a public setting", async ({ page }) => {
       await page.goto("/mobile/b1-mobile");

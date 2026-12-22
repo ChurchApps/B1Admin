@@ -26,11 +26,47 @@ test.describe.serial("Blog Authoring", () => {
     await expect(row).toHaveCount(1, { timeout: 10000 });
 
     // Delete the post.
-    await page.locator('[data-testid="delete-post-button"]').first().click();
+    // Other specs create posts too, so delete by row.
+    await page.getByRole("row", { name: new RegExp(TITLE) }).getByTestId("delete-post-button").click();
     const deleteReq = page.waitForResponse((r) => r.url().includes("/content/posts/") && r.request().method() === "DELETE", { timeout: 15000 });
     await page.getByRole("button", { name: "Delete" }).click();
     await deleteReq;
 
     await expect(page.locator("td").getByText(TITLE, { exact: true })).toHaveCount(0, { timeout: 10000 });
+  });
+
+  test("who can read a post is kept on reopen and shown in the list", async ({ page }) => {
+    const MEMBERS_TITLE = "Zerubbabel Members Letter";
+    await (await siblingNav(page)).getByText("Blog", { exact: true }).first().click();
+    await page.waitForURL(/\/site\/blog/, { timeout: 15000 });
+    await page.getByTestId("add-post-button").click();
+    await page.locator('[data-testid="blog-title-input"] input').fill(MEMBERS_TITLE);
+
+    const audience = page.getByRole("combobox", { name: "Who can read this" });
+    await expect(audience).toHaveText("Everyone");
+    await audience.click();
+    await expect(page.getByRole("option")).toHaveText(["Everyone", "Members", "Staff"]);
+    await page.getByRole("option", { name: "Members", exact: true }).click();
+    await expect(page.getByText("It is left out of the RSS feed.")).toBeVisible();
+    await page.getByRole("button", { name: "Save" }).click();
+
+    const row = page.getByRole("row", { name: new RegExp(MEMBERS_TITLE) });
+    try {
+      await expect(row.getByTestId("post-visibility-chip")).toHaveText(/Members$/, { timeout: 10000 });
+      await row.getByTestId("edit-post-button").click();
+      await expect(audience).toHaveText("Members");
+
+      // Back to Everyone removes the chip.
+      await audience.click();
+      await page.getByRole("option", { name: "Everyone", exact: true }).click();
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByTestId("blog-post-edit")).toHaveCount(0);
+      await expect(row.getByTestId("post-visibility-chip")).toHaveCount(0);
+    } finally {
+      if (await page.getByTestId("blog-post-edit").count()) await page.getByRole("button", { name: "Cancel" }).click();
+      await row.getByTestId("delete-post-button").click();
+      await page.getByRole("button", { name: "Delete", exact: true }).last().click();
+      await expect(row).toHaveCount(0, { timeout: 10000 });
+    }
   });
 });
