@@ -1095,16 +1095,13 @@ test.describe("People Management", () => {
       // Wait for modal to mount before clicking confirm.
       const confirmBtn = page.locator('[data-cy="confirm-merge"]');
       await expect(confirmBtn).toBeVisible({ timeout: 20000 });
-      // Wait for DELETE + navigate("/people") after Promise.all resolves.
-      const deleteResponse = page.waitForResponse(
-        (response) => response.url().match(/\/people\/(?!demographics|lists)[^/?#]+/) !== null
-          && response.request().method() === "DELETE"
-          && response.status() === 200,
+      const mergeResponse = page.waitForResponse(
+        (response) => response.url().endsWith("/people/merge") && response.request().method() === "POST" && response.status() === 200,
         { timeout: 30000 }
       );
       const navAfterMerge = page.waitForURL(/\/people(\?|$)/, { timeout: 30000 });
       await confirmBtn.click();
-      await deleteResponse;
+      await mergeResponse;
       await navAfterMerge;
 
       // Wait for the search to finish before asserting the duplicate disappeared.

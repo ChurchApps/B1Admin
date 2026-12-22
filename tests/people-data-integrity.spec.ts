@@ -50,7 +50,7 @@ async function openPerson(page: Page, id: string) {
   await expect(personDetailsEditButton(page).first()).toBeVisible({ timeout: 20000 });
 }
 
-test("merge aborts without deleting when a lookup fails, then merges without duplicate group memberships", async ({ page }) => {
+test("merge reports a failure and changes nothing, then merges without duplicate group memberships", async ({ page }) => {
   test.slow();
   const winner = await createPerson("Mergewin", `Integrity${suffix}`);
   const loser = await createPerson("Mergelose", `Integrity${suffix}`);
@@ -68,22 +68,20 @@ test("merge aborts without deleting when a lookup fails, then merges without dup
   const loserRow = page.locator("#searchResults tr").filter({ hasText: "Mergelose" }).first();
   await expect(loserRow).toBeVisible({ timeout: 20000 });
 
-  await page.route("**/donations?personId=*", (route) => route.fulfill({ status: 500, body: "{}" }));
-  let deleteCalled = false;
-  page.on("request", (r) => { if (r.method() === "DELETE" && r.url().includes(`/people/${loser.id}`)) deleteCalled = true; });
+  await page.route("**/people/merge", (route) => route.fulfill({ status: 500, body: "{}" }));
   await loserRow.locator('[data-testid="select-person-button"]').click();
   await page.locator('[data-cy="confirm-merge"]').click();
   await expect(page.locator("#mergeBox")).toContainText("Unable to save", { timeout: 20000 });
-  expect(deleteCalled).toBe(false);
   const loserStill = await api("get", `/membership/groupmembers?personId=${loser.id}`);
   expect(loserStill).toHaveLength(2);
 
-  await page.unroute("**/donations?personId=*");
+  await page.unroute("**/people/merge");
   await loserRow.locator('[data-testid="select-person-button"]').click();
+  const merged = page.waitForResponse((r) => r.url().endsWith("/people/merge") && r.request().method() === "POST");
   const nav = page.waitForURL(/\/people(\?|$)/, { timeout: 30000 });
   await page.locator('[data-cy="confirm-merge"]').click();
+  expect(await (await merged).json()).toMatchObject({ id: winner.id, removedId: loser.id });
   await nav;
-  expect(deleteCalled).toBe(true);
 
   const winnerGroups: { groupId: string }[] = await api("get", `/membership/groupmembers?personId=${winner.id}`);
   expect(winnerGroups.filter((gm) => gm.groupId === shared.id)).toHaveLength(1);
@@ -118,6 +116,49 @@ test("merge moves the merged person's form submissions to the kept person", asyn
   expect(winnerSubmissions.map((s) => s.id)).toContain(submission.id);
   const loserSubmissions = await api("get", `/membership/formsubmissions?personId=${loser.id}`);
   expect(loserSubmissions).toHaveLength(0);
+});
+
+test("merge keeps note dates and authors and moves confidential notes and blockout dates", async ({ page }) => {
+  test.slow();
+  const winner = await createPerson("Notewin", `Integrity${suffix}`);
+  const loser = await createPerson("Notelose", `Integrity${suffix}`);
+  type Note = { id: string; content: string; timeSent: string; personId: string; displayName: string };
+  const readNotes = async (contentType: string, personId: string) => {
+    const conversations: { messages?: Note[] }[] = await api("get", `/messaging/conversations/messages/${contentType}/${personId}?limit=200`);
+    return { threads: conversations.length, notes: conversations.flatMap((c) => c.messages || []) };
+  };
+  const addNote = async (contentType: string, personId: string, content: string) => {
+    const [conversation] = await api("post", "/messaging/conversations", [{ allowAnonymousPosts: false, contentType, contentId: personId, title: "Notes", visibility: "hidden" }]);
+    await api("post", "/messaging/messages", [{ conversationId: conversation.id, content }]);
+    return conversation.id as string;
+  };
+  const winnerThread = await addNote("person", winner.id, "kept person's note");
+  await api("post", "/membership/people", [{ ...(await api("get", `/membership/people/${winner.id}`)), conversationId: winnerThread }]);
+  await addNote("person", loser.id, "moved note");
+  await addNote("personConfidential", loser.id, "moved confidential note");
+  const [blockout] = await api("post", "/doing/blockoutDates", [{ personId: loser.id, startDate: "2030-01-01", endDate: "2030-01-02" }]);
+  const [original] = (await readNotes("person", loser.id)).notes;
+
+  await openPerson(page, winner.id);
+  await personDetailsEditButton(page).first().click();
+  await page.getByTestId("merge-person-button").click();
+  await page.locator('[name="personAddText"]').fill(`Notelose Integrity${suffix}`);
+  await page.locator("#mergeBox").getByRole("button", { name: "Search" }).click();
+  const loserRow = page.locator("#searchResults tr").filter({ hasText: "Notelose" }).first();
+  await expect(loserRow).toBeVisible({ timeout: 20000 });
+  await loserRow.locator('[data-testid="select-person-button"]').click();
+  const nav = page.waitForURL(/\/people(\?|$)/, { timeout: 30000 });
+  await page.locator('[data-cy="confirm-merge"]').click();
+  await nav;
+
+  const regular = await readNotes("person", winner.id);
+  expect(regular.threads).toBe(1);
+  expect(regular.notes).toHaveLength(2);
+  const moved = regular.notes.find((n) => n.id === original.id);
+  expect(moved).toMatchObject({ content: "moved note", timeSent: original.timeSent, personId: original.personId, displayName: original.displayName });
+  expect((await readNotes("personConfidential", winner.id)).notes.map((n) => n.content)).toEqual(["moved confidential note"]);
+  expect((await readNotes("person", loser.id)).notes).toHaveLength(0);
+  expect((await api("get", `/doing/blockoutDates/${blockout.id}`)).personId).toBe(winner.id);
 });
 
 test("household address update keeps the person's other edits", async ({ page }) => {
