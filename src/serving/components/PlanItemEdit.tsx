@@ -290,6 +290,12 @@ export const PlanItemEdit = (props: Props) => {
             label={Locale.label("common.name")}
             value={searchText}
             onChange={handleSearchChange}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                handleSearch();
+              }
+            }}
             data-testid="song-search-input"
             endAdornment={
               <AppIconButton label={Locale.label("common.search")} icon={<SearchIcon />} edge="end" onClick={handleSearch} data-testid="song-search-button" />
