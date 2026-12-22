@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Os arquivos são salvos no armazenamento conectado da sua igreja (Google Drive). Abra-os pela conta Google que conectou o armazenamento.",
       "fileUploadUnavailable": "O envio de arquivos exige um armazenamento conectado (Google Drive, Dropbox ou OneDrive) em Configurações. Até que ele seja conectado, as pessoas não poderão responder a esta pergunta.",
       "fund": "Fundo",
-      "hasDependents": "Outras perguntas dependem desta, por isso ela não pode ter uma condição própria.",
       "heading": "Título",
       "markdownHelper": "Suporta Markdown: **negrito**, *itálico*, listas e [links](https://example.com).",
       "multiChoice": "Escolha Múltipla",

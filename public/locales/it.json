@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "I file vengono salvati nello spazio di archiviazione collegato della tua chiesa (Google Drive). Aprili dall'account Google che ha collegato lo spazio di archiviazione.",
       "fileUploadUnavailable": "Il caricamento dei file richiede uno spazio di archiviazione collegato (Google Drive, Dropbox o OneDrive) nelle Impostazioni. Finché non è collegato, nessuno può rispondere a questa domanda.",
       "fund": "Fondo",
-      "hasDependents": "Altre domande dipendono da questa, quindi non può avere una condizione propria.",
       "heading": "Intestazione",
       "markdownHelper": "Supporta Markdown: **grassetto**, *corsivo*, elenchi e [link](https://example.com).",
       "multiChoice": "Scelta Multipla",

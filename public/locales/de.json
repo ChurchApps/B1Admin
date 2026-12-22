@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Dateien werden im verbundenen Speicher Ihrer Gemeinde (Google Drive) gespeichert. Öffnen Sie sie über das Google-Konto, mit dem der Speicher verbunden wurde.",
       "fileUploadUnavailable": "Datei-Uploads erfordern verbundenen Speicher (Google Drive, Dropbox oder OneDrive) unter Einstellungen. Solange er nicht verbunden ist, können Personen diese Frage nicht beantworten.",
       "fund": "Fonds",
-      "hasDependents": "Andere Fragen hängen von dieser ab, daher kann sie keine eigene Bedingung haben.",
       "heading": "Überschrift",
       "markdownHelper": "Unterstützt Markdown: **fett**, *kursiv*, Listen und [Links](https://example.com).",
       "multiChoice": "Mehrfachauswahl",

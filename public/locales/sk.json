@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Súbory sa ukladajú do pripojeného úložiska vášho zboru (Google Drive). Otvárajte ich z účtu Google, ktorý úložisko pripojil.",
       "fileUploadUnavailable": "Nahrávanie súborov vyžaduje pripojené úložisko (Google Drive, Dropbox alebo OneDrive) v Nastaveniach. Kým nie je pripojené, ľudia nemôžu na túto otázku odpovedať.",
       "fund": "Fund",
-      "hasDependents": "Od tejto otázky závisia iné otázky, preto nemôže mať vlastnú podmienku.",
       "heading": "Nadpis",
       "markdownHelper": "Podporuje Markdown: **tučné**, *kurzíva*, zoznamy a [odkazy](https://example.com).",
       "multiChoice": "Multiple Choice",

@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Los archivos se guardan en el almacenamiento conectado de su iglesia (Google Drive). Ábralos desde la cuenta de Google que conectó el almacenamiento.",
       "fileUploadUnavailable": "La carga de archivos requiere almacenamiento conectado (Google Drive, Dropbox u OneDrive) en Configuración. Hasta que esté conectado, las personas no podrán responder esta pregunta.",
       "fund": "Fondo",
-      "hasDependents": "Otras preguntas dependen de esta, por lo que no puede tener una condición propia.",
       "heading": "Encabezado",
       "markdownHelper": "Admite Markdown: **negrita**, *cursiva*, listas y [enlaces](https://example.com).",
       "multiChoice": "Elección Múltiple",

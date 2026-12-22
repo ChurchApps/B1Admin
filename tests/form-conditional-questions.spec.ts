@@ -11,6 +11,7 @@ test.describe.serial("Conditional form questions", () => {
   const FORM_NAME = "Zacchaeus Conditional Questions Form";
   const TRIGGER = "Attending the retreat";
   const DEPENDENT = "Guest count";
+  const CHAINED = "Guest names";
   let page: Page;
 
   async function selectMuiOption(openLocator: ReturnType<Page["locator"]>, optionText: string) {
@@ -97,6 +98,34 @@ test.describe.serial("Conditional form questions", () => {
     await editQuestion(DEPENDENT);
     await expect(page.getByTestId("question-show-if-select")).toContainText(TRIGGER);
     await expect(page.getByTestId("question-show-if-value-select")).toContainText("Yes");
+    await page.locator("#questionBox button", { hasText: /^Cancel$/ }).click();
+    await page.locator("#questionBox").waitFor({ state: "hidden", timeout: 10000 });
+  });
+
+  test("a conditional question can be the condition for a later question", async () => {
+    await openForm();
+    await page.getByRole("button", { name: "Add question" }).click();
+    await page.locator('[data-testid="question-title-input"] input').fill(CHAINED);
+    const conditionSelect = page.getByTestId("question-show-if-select");
+    await conditionSelect.click();
+    await expect(page.getByRole("option", { name: TRIGGER })).toBeVisible();
+    await page.getByRole("option", { name: DEPENDENT }).click();
+    await expect(conditionSelect).toContainText(DEPENDENT);
+    await page.locator("#questionBox button", { hasText: /^Save$/ }).click();
+    await page.locator("#questionBox").waitFor({ state: "hidden", timeout: 15000 });
+    await expect(questionRow(CHAINED)).toContainText(`Shown if ${DEPENDENT}`);
+
+    await page.reload();
+    await editQuestion(CHAINED);
+    await expect(conditionSelect).toContainText(DEPENDENT);
+    await page.locator("#questionBox button", { hasText: /^Cancel$/ }).click();
+    await page.locator("#questionBox").waitFor({ state: "hidden", timeout: 10000 });
+
+    // The middle question now has a dependent and still keeps an editable condition.
+    await editQuestion(DEPENDENT);
+    await expect(conditionSelect).toContainText(TRIGGER);
+    await expect(conditionSelect.getByRole("combobox")).toBeEnabled();
+    await expect(conditionSelect.getByRole("combobox")).not.toHaveAttribute("aria-disabled", "true");
     await page.locator("#questionBox button", { hasText: /^Cancel$/ }).click();
     await page.locator("#questionBox").waitFor({ state: "hidden", timeout: 10000 });
   });

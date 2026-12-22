@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Dosyalar kilisenizin bağlı depolama alanına (Google Drive) kaydedilir. Bunları depolamayı bağlayan Google hesabından açın.",
       "fileUploadUnavailable": "Dosya yükleme için Ayarlar'da bağlı bir depolama alanı (Google Drive, Dropbox veya OneDrive) gerekir. Bağlanana kadar kişiler bu soruyu yanıtlayamaz.",
       "fund": "Fund",
-      "hasDependents": "Diğer sorular bu soruya bağlı olduğundan bu sorunun kendi koşulu olamaz.",
       "heading": "Başlık",
       "markdownHelper": "Markdown desteklenir: **kalın**, *italik*, listeler ve [bağlantılar](https://example.com).",
       "multiChoice": "Multiple Choice",

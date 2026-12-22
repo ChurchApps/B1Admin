@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "文件会保存到您教会已连接的存储空间（Google Drive）。请使用连接该存储空间的 Google 帐号打开它们。",
       "fileUploadUnavailable": "文件上传需要在“设置”中连接存储空间（Google Drive、Dropbox 或 OneDrive）。连接之前，用户无法回答此问题。",
       "fund": "基金",
-      "hasDependents": "其他问题依赖于此问题，因此它不能设置自己的条件。",
       "heading": "标题",
       "markdownHelper": "支持 Markdown：**粗体**、*斜体*、列表和 [链接](https://example.com)。",
       "multiChoice": "多项选择",

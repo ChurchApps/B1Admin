@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "파일은 교회에 연결된 저장소(Google Drive)에 저장됩니다. 저장소를 연결한 Google 계정에서 파일을 여세요.",
       "fileUploadUnavailable": "파일 업로드를 사용하려면 설정에서 저장소(Google Drive, Dropbox 또는 OneDrive)를 연결해야 합니다. 연결되기 전까지는 이 질문에 답할 수 없습니다.",
       "fund": "기금",
-      "hasDependents": "다른 질문이 이 질문에 의존하므로 이 질문에는 조건을 설정할 수 없습니다.",
       "heading": "제목",
       "markdownHelper": "Markdown 지원: **굵게**, *기울임꼴*, 목록 및 [링크](https://example.com).",
       "multiChoice": "다중 선택",

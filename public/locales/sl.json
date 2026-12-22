@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Datoteke se shranijo v povezano shrambo vaše cerkve (Google Drive). Odprite jih iz Google računa, ki je povezal shrambo.",
       "fileUploadUnavailable": "Nalaganje datotek zahteva povezano shrambo (Google Drive, Dropbox ali OneDrive) v Nastavitvah. Dokler ni povezana, ljudje na to vprašanje ne morejo odgovoriti.",
       "fund": "Sklad",
-      "hasDependents": "Od tega vprašanja so odvisna druga vprašanja, zato ne more imeti lastnega pogoja.",
       "heading": "Naslov",
       "markdownHelper": "Podpira Markdown: **krepko**, *ležeče*, sezname in [povezave](https://example.com).",
       "multiChoice": "Multiple Choice",

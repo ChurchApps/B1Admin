@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "ファイルは教会が接続したストレージ (Google Drive) に保存されます。ストレージを接続した Google アカウントから開いてください。",
       "fileUploadUnavailable": "ファイルのアップロードには、設定で接続したストレージ (Google Drive、Dropbox、OneDrive) が必要です。接続されるまで、この質問には回答できません。",
       "fund": "献金先",
-      "hasDependents": "他の質問がこの質問に依存しているため、この質問には独自の条件を設定できません。",
       "heading": "見出し",
       "markdownHelper": "Markdown に対応: **太字**、*斜体*、リスト、[リンク](https://example.com)。",
       "multiChoice": "選択式",

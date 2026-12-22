@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Tiedostot tallennetaan seurakuntasi yhdistettyyn tallennustilaan (Google Drive). Avaa ne Google-tilillä, jolla tallennustila yhdistettiin.",
       "fileUploadUnavailable": "Tiedostojen lataus vaatii yhdistetyn tallennustilan (Google Drive, Dropbox tai OneDrive) Asetuksissa. Ennen kuin se on yhdistetty, ihmiset eivät voi vastata tähän kysymykseen.",
       "fund": "Rahasto",
-      "hasDependents": "Muut kysymykset riippuvat tästä, joten sillä ei voi olla omaa ehtoa.",
       "heading": "Otsikko",
       "markdownHelper": "Tukee Markdownia: **lihavointi**, *kursiivi*, luettelot ja [linkit](https://example.com).",
       "multiChoice": "Multiple Choice",
