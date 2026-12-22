@@ -219,6 +219,7 @@ export function AppEdit({ currentTab: currentTabFromProps, updatedFunction = () 
                     </Button>
                   )}
                 </Stack>
+                <FormHelperText data-testid="tab-image-helper">{Locale.label("settings.appEdit.imageHelper")}</FormHelperText>
               </Box>
 
               <Controller

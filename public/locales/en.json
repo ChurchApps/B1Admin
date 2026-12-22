@@ -4483,6 +4483,7 @@
       "externalUrl": "External URL",
       "folder": "Folder",
       "groups": "Specific Groups...",
+      "imageHelper": "Photos are cropped to 16:9 (1280 × 720). Keep words and logos away from the edges.",
       "internalPage": "Internal Page",
       "liveStream": "Live Stream",
       "loggedInUsers": "Logged-in Users",

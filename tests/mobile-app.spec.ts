@@ -224,10 +224,12 @@ test.describe.serial("Mobile tab image", () => {
     await row.getByRole("button", { name: "Edit" }).click();
     await expect(page.locator('input[name="text"]')).toHaveValue(TAB, { timeout: 10000 });
     await expect(page.getByRole("button", { name: "Change Image", exact: true })).toBeVisible();
+    await expect(page.getByTestId("tab-image-helper")).toHaveText("Photos are cropped to 16:9 (1280 × 720). Keep words and logos away from the edges.");
     await page.getByRole("button", { name: "Remove Image", exact: true }).click();
     await expect(page.getByRole("img", { name: "Tab icon" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Remove Image", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Select Image", exact: true })).toBeVisible();
+    await expect(page.getByTestId("tab-image-helper")).toBeVisible();
     const saved = page.waitForResponse(r => r.url().includes("/links") && r.request().method() === "POST" && r.status() === 200, { timeout: 15000 });
     await page.getByRole("button", { name: /Save Tab/i }).click();
     await saved;
