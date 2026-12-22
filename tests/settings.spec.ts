@@ -1398,3 +1398,27 @@ test.describe.serial("Kingdom Funding ACH fee settings", () => {
     await expect(section.getByLabel(/Flat Rate \[ Kingdom Funding \]/)).not.toHaveValue("1");
   });
 });
+
+// ChurchAppsSupport#1866: the help page says Save on Giving refreshes the Stripe connection, so it must reach the Api
+// even when nothing changed. The gateway calls are answered in the page; the demo gateway is not changed.
+test("Saving Giving settings with no changes still refreshes the Stripe connection", async ({ page }) => {
+  const gateway = { id: "GAT00000004", churchId: "CHU00000001", provider: "Stripe", publicKey: "pk_test", payFees: true, currency: "usd" };
+  const posts: Record<string, unknown>[][] = [];
+  await page.route(/\/giving\/gateways$/, async (route) => {
+    if (route.request().method() === "POST") posts.push(route.request().postDataJSON());
+    await route.fulfill({ json: [gateway] });
+  });
+  await page.goto("/settings");
+  await page.locator('[data-testid="settings-section-giving"]').click();
+  const section = page.locator('[data-testid="settings-giving"]');
+  await expect(section).toBeVisible({ timeout: 15000 });
+  await section.locator('[data-testid="small-button-edit"]').dispatchEvent("click");
+  await expect(section.getByLabel("Public Key")).toHaveValue("pk_test", { timeout: 10000 });
+  await expect(section.getByLabel("Secret Key")).toHaveValue("");
+  await section.getByRole("button", { name: "Save" }).click();
+  await expect(section.getByRole("button", { name: "Save" })).toHaveCount(0, { timeout: 15000 });
+
+  expect(posts).toHaveLength(1);
+  expect(posts[0][0]).toMatchObject({ id: "GAT00000004", provider: "Stripe", publicKey: "pk_test" });
+  expect(posts[0][0].privateKey).toBeUndefined();
+});
