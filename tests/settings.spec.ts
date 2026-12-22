@@ -1422,3 +1422,38 @@ test("Saving Giving settings with no changes still refreshes the Stripe connecti
   expect(posts[0][0]).toMatchObject({ id: "GAT00000004", provider: "Stripe", publicKey: "pk_test" });
   expect(posts[0][0].privateKey).toBeUndefined();
 });
+
+// Without its signing key every Kingdom Funding payment update is rejected, so Giving settings say when it is missing.
+// The gateway is answered in the page; the demo gateway is not changed.
+test.describe("Kingdom Funding missing webhook key warning", () => {
+  const openGivingEdit = async (page: Page, gateway: Record<string, unknown>) => {
+    await page.route(/\/giving\/gateways$/, (route) => route.fulfill({ json: [{ id: "GAT00000005", churchId: "CHU00000001", publicKey: "tok_loaded", payFees: true, currency: "usd", ...gateway }] }));
+    await page.goto("/settings");
+    await page.locator('[data-testid="settings-section-giving"]').click();
+    const section = page.locator('[data-testid="settings-giving"]');
+    await expect(section).toBeVisible({ timeout: 15000 });
+    await section.locator('[data-testid="small-button-edit"]').dispatchEvent("click");
+    // The loaded key in the form means the gateway has arrived, so a missing warning is not just a slow page.
+    await expect(section.locator('input[name="publicKey"]')).toHaveValue("tok_loaded", { timeout: 10000 });
+    return section.getByTestId("webhook-key-missing");
+  };
+
+  for (const provider of ["kingdomfunding", "KingdomFunding"]) {
+    test(`warns when the ${provider} gateway has no webhook key`, async ({ page }) => {
+      const warning = await openGivingEdit(page, { provider, webhookKeyConfigured: false });
+      await expect(warning).toBeVisible();
+      await expect(warning).toContainText("The webhook key is missing");
+    });
+  }
+
+  for (const [name, gateway] of [
+    ["a different provider without a key", { provider: "Stripe", webhookKeyConfigured: false }],
+    ["a Kingdom Funding gateway that does not report the key", { provider: "kingdomfunding" }],
+    ["a Kingdom Funding gateway with its key set", { provider: "kingdomfunding", webhookKeyConfigured: true }]
+  ] as const) {
+    test(`does not warn for ${name}`, async ({ page }) => {
+      const warning = await openGivingEdit(page, gateway);
+      await expect(warning).toHaveCount(0);
+    });
+  }
+});
