@@ -1,7 +1,7 @@
 import DOMPurify from "dompurify";
 import { Typography } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
-import { registerElementRenderer } from "@churchapps/apphelper/website";
+import { getElementRenderer, registerElementRenderer } from "@churchapps/apphelper/website";
 import type { ElementInterface } from "../../../helpers";
 
 // Church-authored HTML/JS must never execute on the admin origin, so the editor renders a sanitized copy.
@@ -23,3 +23,22 @@ const SafeRawHTMLElement = ({ element, editing }: { element: ElementInterface; e
 };
 
 registerElementRenderer("rawHTML", (p) => <SafeRawHTMLElement key={p.element.id} element={p.element} editing={!!p.onEdit} />);
+
+const sanitizeValue = (value: unknown): unknown => {
+  if (typeof value === "string") return sanitize(value);
+  return Array.isArray(value) ? value.map(sanitizeValue) : value;
+};
+
+// These built-in renderers print the named answer as HTML. Give them a sanitized copy; the stored answer is left alone.
+const HTML_ANSWERS: Record<string, string> = { text: "text", textWithPhoto: "text", card: "text", faq: "description", iconFeature: "description", table: "contents" };
+
+Object.entries(HTML_ANSWERS).forEach(([elementType, answer]) => {
+  const render = getElementRenderer(elementType);
+  if (!render) return;
+  registerElementRenderer(elementType, (p) => {
+    // A plain table prints its cells as text, so escaping them here would show up on screen.
+    const printsHtml = elementType !== "table" || p.element.answers?.markdown;
+    if (!printsHtml || !p.element.answers?.[answer]) return render(p);
+    return render({ ...p, element: { ...p.element, answers: { ...p.element.answers, [answer]: sanitizeValue(p.element.answers[answer]) } } });
+  });
+});

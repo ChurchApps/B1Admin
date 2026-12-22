@@ -84,7 +84,7 @@ export default defineConfig(({ mode }) => {
     build: {
       // The test fixture pages under tests/fixtures (plain Vite entry points) are only built into the test bundle.
       rollupOptions: testBuild
-        ? { input: { main: path.resolve(__dirname, "index.html"), assignmentConfirmationPreview: path.resolve(__dirname, "tests/fixtures/assignment-confirmation/index.html") } }
+        ? { input: { main: path.resolve(__dirname, "index.html"), assignmentConfirmationPreview: path.resolve(__dirname, "tests/fixtures/assignment-confirmation/index.html"), editorElements: path.resolve(__dirname, "tests/fixtures/editor-elements/index.html") } }
         : undefined,
       chunkSizeWarningLimit: 1000,
       minify: "esbuild",
