@@ -61,6 +61,32 @@ test.describe.serial("Serving Management - Event Triggers", () => {
     await expect(page.getByText("Zacchaeus Trigger")).toHaveCount(0, { timeout: 10000 });
   });
 
+  // ChurchAppsSupport#1759: a donor gives again and again, so a Donation trigger starts for every gift unless the church asks otherwise.
+  test("a new Donation trigger starts with Only once per person off, and Fund is one of picks funds", async () => {
+    await openManager(page);
+    await page.locator('[data-testid="add-event-trigger-button"]').click();
+    const once = page.locator('[data-testid="trigger-once"] input');
+    await page.locator('[data-testid="trigger-event-select"]').click();
+    await page.getByRole("option", { name: /Person.*Created/ }).click();
+    await expect(once).toBeChecked();
+    await page.locator('[data-testid="trigger-event-select"]').click();
+    await page.getByRole("option", { name: /Donation.*Created/ }).click();
+    await expect(once).not.toBeChecked();
+
+    // The rule compares fund ids, so the funds are picked from the list, never typed.
+    await page.locator('[data-testid="add-condition-button"]').click();
+    await page.locator('[data-testid="condition-field-0"]').click();
+    await page.getByRole("option", { name: "Fund", exact: true }).click();
+    await page.locator('[data-testid="condition-operator-0"]').click();
+    await page.getByRole("option", { name: "is one of", exact: true }).click();
+    await page.locator('[data-testid="condition-value-0"]').click();
+    await page.getByRole("option", { name: "General Fund" }).click();
+    await page.getByRole("option", { name: "Building Fund" }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.locator('[data-testid="condition-value-0"]')).toContainText("General Fund, Building Fund");
+    await page.getByRole("button", { name: "Cancel" }).click();
+  });
+
   test("create a form-submission trigger via the manager", async () => {
     await openManager(page);
     await page.locator('[data-testid="add-event-trigger-button"]').click();

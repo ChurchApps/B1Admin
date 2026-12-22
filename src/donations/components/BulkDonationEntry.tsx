@@ -6,6 +6,18 @@ import { type DonationInterface, type FundDonationInterface, type FundInterface,
 import { AppDatePicker } from "../../components";
 import { Surface } from "../../components/ui";
 
+// What was already keyed in the quick entry panel, handed to the full editor so the donor and gift are not lost.
+export interface DonationDraft {
+  person: PersonInterface | null;
+  amount?: number;
+  fundId?: string;
+  date?: string;
+  method?: string;
+  methodDetails?: string;
+  memo?: string;
+  notes?: string;
+}
+
 interface Props {
   batchId: string;
   batchDate?: string;
@@ -13,7 +25,7 @@ interface Props {
   funds: FundInterface[];
   currency?: string;
   updatedFunction: () => void;
-  onOpenFullEditor?: () => void;
+  onOpenFullEditor?: (draft: DonationDraft) => void;
 }
 
 export const BulkDonationEntry = memo((props: Props) => {
@@ -100,6 +112,20 @@ export const BulkDonationEntry = memo((props: Props) => {
 
     setTimeout(() => searchInputRef.current?.focus(), 100);
   }, [amount, methodDetails, selectedPerson, defaultValues, currency, props]);
+
+  const handleOpenFullEditor = useCallback(() => {
+    const amt = parseFloat(amount);
+    props.onOpenFullEditor?.({
+      person: selectedPerson,
+      amount: amt > 0 ? amt : undefined,
+      fundId: defaultValues.fundId,
+      date: defaultValues.date,
+      method: defaultValues.method,
+      methodDetails: defaultValues.method === "Cash" ? "" : methodDetails,
+      memo: defaultValues.memo,
+      notes: defaultValues.notes
+    });
+  }, [amount, methodDetails, selectedPerson, defaultValues, props]);
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
@@ -250,7 +276,7 @@ export const BulkDonationEntry = memo((props: Props) => {
       {props.onOpenFullEditor && (
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
           {Locale.label("donations.bulkEntry.splitFundsHint")}{" "}
-          <Button variant="text" size="small" onClick={props.onOpenFullEditor} data-testid="bulk-donation-full-editor" sx={{ p: 0, minWidth: 0, verticalAlign: "baseline" }}>
+          <Button variant="text" size="small" onClick={handleOpenFullEditor} data-testid="bulk-donation-full-editor" sx={{ p: 0, minWidth: 0, verticalAlign: "baseline" }}>
             {Locale.label("donations.bulkEntry.fullEditor")}
           </Button>
         </Typography>
