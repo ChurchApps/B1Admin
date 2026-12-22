@@ -904,6 +904,129 @@ test.describe("In-kind donations", () => {
   });
 });
 
+// An In-Kind gift may be saved with no amount: the item is required instead, and one zero fund row keeps the gift on statements.
+test.describe("In-kind donations with no amount", () => {
+  test.describe.configure({ retries: 0 });
+  // Not 2025: the statement specs count that year's donors in parallel.
+  const BATCH_DATE = "2024-06-11";
+  const AMOUNT_ERROR = "Enter an amount greater than zero";
+  const ITEM_ERROR = "Describe the item, or enter an amount.";
+  let ctx: APIRequestContext;
+  let auth: { headers: { Authorization: string } };
+  let batchId: string;
+
+  test.beforeAll(async () => {
+    ctx = await request.newContext();
+    auth = await apiAuth(ctx);
+  });
+  test.afterAll(async () => { await ctx.dispose(); });
+
+  test.beforeEach(async () => {
+    batchId = (await (await ctx.post(`${API_BASE}/giving/donationbatches`, { ...auth, data: [{ name: "Zacchaeus No Amount Batch", batchDate: BATCH_DATE }] })).json())[0].id;
+  });
+  test.afterEach(async () => {
+    await ctx.delete(`${API_BASE}/giving/donationbatches/${batchId}`, auth);
+  });
+
+  const fundRows = async (donationId: string) => (await ctx.get(`${API_BASE}/giving/funddonations?donationId=${donationId}`, auth)).json();
+  const isDonationPost = (url: string, method: string) => /\/giving\/donations$/.test(url) && method === "POST";
+  const savedGift = async (page: Page, save: () => Promise<void>) => {
+    const response = page.waitForResponse((r) => isDonationPost(r.url(), r.request().method()));
+    await save();
+    const res = await response;
+    expect(res.ok()).toBeTruthy();
+    return (await res.json())[0];
+  };
+  const expectNoAmountGift = async (gift: any, item: string) => {
+    const saved = await (await ctx.get(`${API_BASE}/giving/donations/${gift.id}`, auth)).json();
+    expect(saved).toMatchObject({ method: "In-Kind", methodDetails: item });
+    expect(Number(saved.amount)).toBe(0);
+    const rows = await fundRows(gift.id);
+    expect(rows).toHaveLength(1);
+    expect(Number(rows[0].amount)).toBe(0);
+    expect(rows[0].fundId).toBeTruthy();
+  };
+  const pickMethod = async (page: Page, select: Locator, method: string) => {
+    await select.getByRole("combobox").click();
+    await page.locator(`[data-value="${method}"]`).click();
+  };
+
+  test("Log a gift saves an in-kind item with no amount, and still needs an item or an amount", async ({ page }) => {
+    const posts: string[] = [];
+    page.on("request", (r) => { if (isDonationPost(r.url(), r.method())) posts.push(r.url()); });
+    await page.goto(`/people/${DONALD_CLARK_ID}`);
+    await page.getByTestId("person-log-gift").first().click();
+    const form = page.getByTestId("log-gift-form");
+    await form.getByLabel("Date").fill(BATCH_DATE);
+    await expect(page.getByTestId("log-gift-save")).toBeEnabled();
+
+    await page.getByTestId("log-gift-save").click();
+    await expect(form.getByText(AMOUNT_ERROR)).toBeVisible();
+
+    await form.getByRole("combobox", { name: "Method" }).click();
+    await page.getByRole("option", { name: "In-Kind" }).click();
+    await page.getByTestId("log-gift-save").click();
+    await expect(form.getByText(ITEM_ERROR)).toBeVisible();
+    await expect(form.getByText(AMOUNT_ERROR)).toHaveCount(0);
+    expect(posts).toHaveLength(0);
+
+    await form.getByRole("textbox", { name: "Item" }).fill("Upright piano");
+    const gift = await savedGift(page, () => page.getByTestId("log-gift-save").click());
+    try {
+      await expectNoAmountGift(gift, "Upright piano");
+      await expect(form).toHaveCount(0);
+    } finally {
+      // The gift lands in whichever batch already has this date, so it is removed on its own.
+      await ctx.delete(`${API_BASE}/giving/donations/${gift.id}`, auth);
+    }
+  });
+
+  test("quick entry saves an in-kind item with no amount, and refuses one with neither or a negative amount", async ({ page }) => {
+    await page.goto(`/donations/batches/${batchId}`);
+    await page.getByTestId("bulk-donation-anonymous").click();
+    await pickMethod(page, page.getByTestId("bulk-donation-method"), "In-Kind");
+    await page.getByTestId("add-donation-submit").click();
+    await expect(page.getByText(ITEM_ERROR)).toBeVisible();
+
+    await page.getByTestId("bulk-donation-method-details").getByRole("textbox").fill("Folding tables");
+    await page.getByTestId("bulk-donation-amount").locator("input").fill("-5");
+    await page.getByTestId("add-donation-submit").click();
+    await expect(page.getByText(AMOUNT_ERROR)).toBeVisible();
+
+    await page.getByTestId("bulk-donation-amount").locator("input").fill("");
+    const gift = await savedGift(page, () => page.getByTestId("add-donation-submit").click());
+    await expectNoAmountGift(gift, "Folding tables");
+  });
+
+  test("full editor saves a no-amount in-kind gift, and clearing an amount keeps the gift in its fund", async ({ page }) => {
+    await page.goto(`/donations/batches/${batchId}`);
+    await page.getByTestId("bulk-donation-anonymous").click();
+    await page.getByTestId("bulk-donation-full-editor").click();
+    const box = page.locator("#donationBox");
+    await pickMethod(page, box.getByTestId("payment-method-select"), "In-Kind");
+    await box.getByRole("button", { name: "Save" }).click();
+    await expect(box.getByText(ITEM_ERROR)).toBeVisible();
+    await box.getByLabel("Item").fill("2014 Honda Civic");
+    const gift = await savedGift(page, () => box.getByRole("button", { name: "Save" }).click());
+    await expectNoAmountGift(gift, "2014 Honda Civic");
+
+    // An estimate recorded earlier can be cleared: the split collapses to one zero row instead of losing every fund row.
+    const estimated = (await (await ctx.post(`${API_BASE}/giving/donations`, {
+      ...auth,
+      data: [{ batchId, donationDate: BATCH_DATE, amount: 500, method: "In-Kind", methodDetails: "Sound board", status: "complete", fundDonations: [{ fundId: GENERAL_FUND_ID, amount: 300 }, { fundId: GENERAL_FUND_ID, amount: 200 }] }]
+    })).json())[0];
+    await page.goto(`/donations/batches/${batchId}`);
+    await page.getByTestId("donation-row-" + estimated.id).getByRole("button", { name: "Edit" }).click();
+    const amounts = box.getByRole("spinbutton");
+    await expect(amounts).toHaveCount(2);
+    await amounts.nth(0).fill("0");
+    await amounts.nth(1).fill("");
+    await savedGift(page, () => box.getByRole("button", { name: "Save" }).click());
+    await expect(box).toHaveCount(0);
+    await expectNoAmountGift(estimated, "Sound board");
+  });
+});
+
 // Mixed-currency totals: gifts keep their own currency, but every dashboard total is converted into the
 // church currency (USD on the demo church) by the Api with its own cached exchange rates. The expected
 // figure is rebuilt here from the Api's read-only rate table, so the spec follows the live rate.

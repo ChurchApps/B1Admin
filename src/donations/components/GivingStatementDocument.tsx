@@ -1,6 +1,7 @@
 import { CurrencyHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { type ChurchInterface, type PersonInterface } from "@churchapps/helpers";
 import { type PledgeProgressRowInterface, type PledgeStatus } from "../../helpers";
+import { isNoAmountInKind, statementMethod } from "./inKindGift";
 import { receiptShowsDisclaimer } from "./receiptRules";
 import { parseStartMonth, statementRangeDates, statementYearLabel } from "../statementPeriod";
 
@@ -167,6 +168,8 @@ export interface FundTotal {
 export interface ContributionRow {
   date: string;
   method: string | undefined;
+  // The item given. Printed only for an In-Kind gift with no amount.
+  methodDetails?: string;
   fund: string | undefined;
   // The donor-facing memo. The gift's internal notes are never passed in.
   memo?: string;
@@ -643,7 +646,7 @@ export const GivingStatementDocument = (props: Props) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {fundTotals.map((ft, idx) => (
+                  {fundTotals.filter((ft) => ft.total).map((ft, idx) => (
                     <tr key={idx} className={idx % 2 === 0 ? "table-row-even" : "table-row-odd"}>
                       <td className="table-cell">{ft.fund}</td>
                       <td className="table-cell align-right">{CurrencyHelper.formatCurrencyWithLocale(ft.total, currency)}</td>
@@ -673,10 +676,10 @@ export const GivingStatementDocument = (props: Props) => {
                   <td className="table-cell">
                     {DateHelper.prettyDate(new Date(detail.date.split("T")[0] + "T00:00:00")).toString()}
                   </td>
-                  <td className="table-cell">{detail.method}</td>
+                  <td className="table-cell">{statementMethod(detail.method, detail.methodDetails, detail.amount)}</td>
                   <td className="table-cell">{detail.fund}</td>
                   {showMemo && <td className="table-cell" data-testid="statement-memo">{detail.memo}</td>}
-                  <td className="table-cell align-right">{CurrencyHelper.formatCurrencyWithLocale(detail.amount, currency)}</td>
+                  <td className="table-cell align-right">{isNoAmountInKind(detail.method, detail.amount) ? "" : CurrencyHelper.formatCurrencyWithLocale(detail.amount, currency)}</td>
                 </tr>
               ))}
               <tr className="table-footer-row">

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Box } from "@mui/material";
 import UserContext from "../UserContext";
 import { GivingStatementDocument, parseStatementSettings } from "./components/GivingStatementDocument";
+import { isNoAmountInKind } from "./components/inKindGift";
 import { usePrintLogo } from "../components/PrintChurchHeader";
 import { useRequirePermission } from "../hooks";
 
@@ -80,7 +81,8 @@ export const PrintDonationReceiptPage = () => {
     const method = [d.method, d.methodDetails].filter(Boolean).join(" - ");
     return (fundDonations.data || []).map((fd) => {
       const fund = ArrayHelper.getOne(funds.data || [], "id", fd.fundId);
-      return { date: d.donationDate || "", method, fund: fund?.name, memo: d.memo, amount: fd.amount || 0, taxDeductible: fund?.taxDeductible !== false };
+      // The document adds the item itself to an In-Kind gift with no amount; every other method is joined here.
+      return { date: d.donationDate || "", method: isNoAmountInKind(d.method, fd.amount) ? d.method : method, methodDetails: d.methodDetails, fund: fund?.name, memo: d.memo, amount: fd.amount || 0, taxDeductible: fund?.taxDeductible !== false };
     });
   }, [donation.data, fundDonations.data, funds.data]);
 

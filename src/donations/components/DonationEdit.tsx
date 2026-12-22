@@ -11,6 +11,7 @@ import { type DonationBatchInterface, type DonationInterface, type FundDonationI
 import { AppDatePicker } from "../../components";
 import { batchOptionLabel, batchOptions } from "./batchOptions";
 import { type DonationDraft } from "./BulkDonationEntry";
+import { isNoAmountInKind } from "./inKindGift";
 import { CustomSlot, useEditScreenFields, useFormCustomization, requiredOverrideErrors, useCustomValuesSaver } from "../../customizations";
 
 interface Props {
@@ -116,8 +117,13 @@ export const DonationEdit = memo((props: Props) => {
 
   const onValid = async (values: DonationFormValues) => {
     // donation.amount follows the fund rows (handleFundDonationsChange), so a gift with nothing in any fund is caught here.
-    if (!((donation.amount || 0) > 0)) {
+    const noAmount = isNoAmountInKind(values.method, donation.amount) && fundDonations.every((fd) => !fd.amount);
+    if (!noAmount && !((donation.amount || 0) > 0)) {
       setSaveError(Locale.label("donations.logGift.amountError", "Enter an amount greater than zero, such as 25.00."));
+      return;
+    }
+    if (noAmount && !values.methodDetails.trim()) {
+      setSaveError(Locale.label("donations.logGift.itemRequired", "Describe the item, or enter an amount."));
       return;
     }
     const errs = [
@@ -138,6 +144,7 @@ export const DonationEdit = memo((props: Props) => {
     const currency = (donation.currency || props.currency || "usd").toLowerCase();
     const donationToSave: DonationInterface & { memo?: string } = extra.applyNative({
       ...donation,
+      ...(noAmount ? { amount: 0 } : {}),
       currency,
       donationDate: values.date ? DateHelper.formatHtml5Date(values.date) : undefined,
       method: values.method,
@@ -149,7 +156,9 @@ export const DonationEdit = memo((props: Props) => {
     try {
       // A new gift carries its fund rows so a Donation trigger sees the funds when it fires.
       const isNew = UniqueIdHelper.isMissing(donation.id);
-      const newFunds = fundDonations.filter((fd) => fd.amount).map((fd) => ({ fundId: fd.fundId, amount: fd.amount, currency: fd.currency || currency }));
+      // Statements are built from fund rows, so an In-Kind gift with no amount keeps its first row at zero.
+      const rows: FundDonationInterface[] = noAmount ? [{ ...(fundDonations[0] || { fundId: props.funds[0]?.id }), amount: 0 }, ...fundDonations.slice(1).map((fd) => ({ ...fd, amount: 0 }))] : fundDonations;
+      const newFunds = rows.filter((fd, i) => fd.amount || (noAmount && i === 0)).map((fd) => ({ fundId: fd.fundId, amount: fd.amount, currency: fd.currency || currency }));
       const data = await ApiHelper.post("/donations", [isNew ? { ...donationToSave, fundDonations: newFunds } : donationToSave], "GivingApi");
       const id = data[0].id;
       setDonation((prev) => ({ ...prev, id }));
@@ -161,8 +170,8 @@ export const DonationEdit = memo((props: Props) => {
       }
       const promises = [];
       const fDonations: FundDonationInterface[] = [];
-      fundDonations.forEach((fd) => {
-        if (fd.amount === undefined || fd.amount === 0) {
+      rows.forEach((fd, i) => {
+        if ((fd.amount === undefined || fd.amount === 0) && !(noAmount && i === 0)) {
           if (!UniqueIdHelper.isMissing(fd.id)) promises.push(ApiHelper.delete("/funddonations/" + fd.id, "GivingApi"));
         } else fDonations.push({ ...fd, donationId: id, currency: fd.currency || currency });
       });
