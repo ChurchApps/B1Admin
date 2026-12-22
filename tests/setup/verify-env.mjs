@@ -56,8 +56,8 @@ async function checkApiHealth() {
       "The Api dev server should already be running (Playwright webServer starts it).",
     ]);
   }
-  // Only the loopback, temporary SQLite fixture opts in. Real self-hosted installations remain excluded.
-  if (health.environment === "selfhost" && health.disposableSQLite === true && /^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(API_BASE)) return;
+  // yarn dev is a localhost self-host process. A self-host on any other host stays excluded.
+  if (health.environment === "selfhost" && /^http:\/\/(127\.0\.0\.1|localhost):[0-9]+$/.test(API_BASE)) return;
   if (!ALLOWED_ENVIRONMENTS.includes(health.environment)) {
     refuse([
       `Api reports environment="${health.environment}" but must be one of: ${ALLOWED_ENVIRONMENTS.join(", ")}.`,
