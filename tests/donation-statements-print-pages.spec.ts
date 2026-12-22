@@ -89,3 +89,60 @@ test.describe.serial("Giving statement donor number", () => {
     await expect(page.getByText("Donor Number", { exact: false })).toHaveCount(0);
   });
 });
+
+// An In-Kind gift saved with no amount prints as the item with an empty amount, and adds nothing to the totals or the fund breakdown.
+// It is dated 2023, a year with no seeded gifts, so the other statement specs keep their counts.
+test.describe("Giving statement in-kind gift with no amount", () => {
+  test.describe.configure({ mode: "serial", retries: 0 });
+  const API = process.env.API_BASE || "http://localhost:8084";
+  const PERSON_ID = "PER00000080"; // Donald Clark
+  const FUND_NAME = "Zebedee In-Kind Fund";
+  let ctx: APIRequestContext;
+  let auth: { headers: { Authorization: string } };
+  let batchId: string;
+  let fundId: string;
+  let noAmountId: string;
+
+  test.beforeAll(async () => {
+    ctx = await pwRequest.newContext();
+    const login = await (await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    const uc = (login.userChurches || []).find((c: any) => c.church?.id === "CHU00000001");
+    auth = { headers: { Authorization: `Bearer ${uc.jwt}` } };
+    const post = async (path: string, data: unknown[]) => (await (await ctx.post(`${API}/giving/${path}`, { ...auth, data })).json())[0].id;
+    fundId = await post("funds", [{ name: FUND_NAME, taxDeductible: true }]);
+    batchId = await post("donationbatches", [{ name: "Zebedee In-Kind Statement", batchDate: "2023-05-07" }]);
+    const gift = { batchId, personId: PERSON_ID, method: "In-Kind", currency: "usd", status: "complete" };
+    noAmountId = await post("donations", [{ ...gift, donationDate: "2023-05-07", amount: 0, methodDetails: "Upright piano", fundDonations: [{ fundId, amount: 0 }] }]);
+    await post("donations", [{ ...gift, donationDate: "2023-05-14", amount: 75, methodDetails: "Office chair", fundDonations: [{ fundId: "FUN00000001", amount: 75 }] }]);
+  });
+
+  test.afterAll(async () => {
+    if (batchId) await ctx.delete(`${API}/giving/donationbatches/${batchId}`, auth);
+    if (fundId) await ctx.delete(`${API}/giving/funds/${fundId}`, auth);
+    await ctx.dispose();
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => { window.print = () => {}; });
+  });
+
+  for (const [name, url] of [["the donor's statement", `/donations/print/${PERSON_ID}?year=2023`], ["Print All", "/donations/print-all?year=2023"]]) {
+    test(`${name} prints the item with an empty amount`, async ({ page }) => {
+      await page.goto(url);
+      const row = page.getByRole("row").filter({ hasText: "Upright piano" });
+      await expect(row.getByRole("cell")).toHaveText([/2023/, "In-Kind - Upright piano", FUND_NAME, ""], { timeout: 15000 });
+      // A gift with an amount prints as before.
+      await expect(page.getByRole("row").filter({ hasText: "$75.00" }).filter({ hasText: "In-Kind" }).getByRole("cell").nth(1)).toHaveText("In-Kind");
+      await expect(page.locator(".total-amount")).toHaveText("$75.00");
+      // Only the contribution row names the fund: the breakdown leaves a zero fund out.
+      await expect(page.getByRole("cell", { name: FUND_NAME })).toHaveCount(1);
+      await expect(page.getByText("$0.00")).toHaveCount(0);
+    });
+  }
+
+  test("the single-gift receipt names the item once with an empty amount", async ({ page }) => {
+    await page.goto(`/donations/receipt/${noAmountId}`);
+    const row = page.getByRole("row").filter({ hasText: "Upright piano" });
+    await expect(row.getByRole("cell")).toHaveText([/2023/, "In-Kind - Upright piano", FUND_NAME, ""], { timeout: 15000 });
+  });
+});

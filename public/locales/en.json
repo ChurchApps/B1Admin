@@ -1142,6 +1142,7 @@
     "logGift": {
       "amountError": "Enter an amount greater than zero, such as 25.00.",
       "batchHint": "Saved to the batch for this date; one is created if needed.",
+      "itemRequired": "Describe the item, or enter an amount.",
       "title": "Log a gift"
     },
     "period": {

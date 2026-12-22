@@ -3,6 +3,7 @@ import { type DonationBatchInterface, type DonationInterface, type FundDonationI
 import { ApiHelper, CurrencyHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { FormControl, FormHelperText, Grid, InputAdornment, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { Sheet } from "../../components/ui";
+import { isNoAmountInKind } from "./inKindGift";
 import { CustomSlot, useEditScreenFields, useFormCustomization, requiredOverrideErrors, useCustomValuesSaver } from "../../customizations";
 
 interface Props {
@@ -65,12 +66,17 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
 
   const handleSave = async () => {
     const amt = Number(amount.replace(/[^0-9.]/g, ""));
-    if (!amt || amt <= 0) {
+    const noAmount = amt === 0 && isNoAmountInKind(method, amt);
+    if (!noAmount && !(amt > 0)) {
       setAmountError(Locale.label("donations.logGift.amountError", "Enter an amount greater than zero, such as 25.00."));
       return;
     }
     setAmountError("");
     setSaveError("");
+    if (noAmount && !methodDetails.trim()) {
+      setSaveError(Locale.label("donations.logGift.itemRequired", "Describe the item, or enter an amount."));
+      return;
+    }
     const errs = [
       ...requiredOverrideErrors([
         { override: method === "Cash" ? { hidden: true } : detailsO, value: methodDetails, label: detailsO.label ?? detailsLabel },
@@ -132,7 +138,7 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
         placeholder={amountO.placeholder}
         value={amount}
         onChange={(e) => setAmount(e.target.value)}
-        required
+        required={method !== "In-Kind"}
         autoFocus
         error={!!amountError}
         helperText={amountError || amountO.helperText || undefined}

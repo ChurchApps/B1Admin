@@ -5,6 +5,7 @@ import { ApiHelper, DateHelper, ErrorMessages, PersonHelper, Locale, Permissions
 import { type DonationInterface, type FundDonationInterface, type FundInterface, type PersonInterface } from "@churchapps/helpers";
 import { AppDatePicker } from "../../components";
 import { Surface } from "../../components/ui";
+import { isNoAmountInKind } from "./inKindGift";
 
 // What was already keyed in the quick entry panel, handed to the full editor so the donor and gift are not lost.
 export interface DonationDraft {
@@ -71,9 +72,15 @@ export const BulkDonationEntry = memo((props: Props) => {
   }, []);
 
   const handleSave = useCallback(async () => {
-    if (!amount || !(parseFloat(amount) > 0)) {
+    const amt = parseFloat(amount) || 0;
+    const noAmount = isNoAmountInKind(defaultValues.method, amt);
+    if (!noAmount && !(amt > 0)) {
       setErrors([Locale.label("donations.logGift.amountError", "Enter an amount greater than zero, such as 25.00.")]);
       amountInputRef.current?.focus();
+      return;
+    }
+    if (noAmount && !methodDetails.trim()) {
+      setErrors([Locale.label("donations.logGift.itemRequired", "Describe the item, or enter an amount.")]);
       return;
     }
     if (savingRef.current) return;
@@ -81,11 +88,11 @@ export const BulkDonationEntry = memo((props: Props) => {
     setErrors([]);
 
     // The fund row rides with the gift so a Donation trigger sees the fund when it fires.
-    const fundDonation: FundDonationInterface = { fundId: defaultValues.fundId, amount: parseFloat(amount), currency };
+    const fundDonation: FundDonationInterface = { fundId: defaultValues.fundId, amount: amt, currency };
     const donation: DonationInterface & { memo?: string; fundDonations: FundDonationInterface[] } = {
       batchId: props.batchId,
       personId: selectedPerson?.id || "",
-      amount: parseFloat(amount),
+      amount: amt,
       donationDate: defaultValues.date,
       method: defaultValues.method,
       methodDetails: methodDetails || undefined,

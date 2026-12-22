@@ -142,6 +142,7 @@ export const PrintAllStatementsPage = () => {
       result.push({
         date: donation.donationDate || "", // yearDonations already drops gifts without a date
         method: donation.method,
+        methodDetails: donation.methodDetails,
         fund: fund?.name,
         memo: donation.memo,
         amount: fd.amount || 0,
