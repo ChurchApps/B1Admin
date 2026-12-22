@@ -82,6 +82,7 @@ export interface PaymentGatewaysInterface {
   publicKey?: string;
   privateKey?: string;
   webhookKey?: string;
+  webhookKeyConfigured?: boolean;
   payFees?: boolean;
   currency?: string;
   enabled?: boolean;

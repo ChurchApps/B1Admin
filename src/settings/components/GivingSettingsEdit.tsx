@@ -153,6 +153,9 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
     if (props.saveTrigger !== null) save();
   }, [props.saveTrigger]);
 
+  // Only Kingdom Funding keeps a signing key the church enters. An Api that doesn't report the key leaves this undefined.
+  const missingWebhookKey = provider.toLowerCase() === "kingdomfunding" && gateway?.provider?.toLowerCase() === "kingdomfunding" && gateway.webhookKeyConfigured === false;
+
   const getKeys = () => {
     if (!descriptor) return null;
     const publicLabel = Locale.label(descriptor.keyLabels.public);
@@ -168,6 +171,11 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
         {descriptor.keyLabels.webhook && (
           <Grid size={{ xs: 12, md: 4 }}>
             <TextField fullWidth label={Locale.label(descriptor.keyLabels.webhook)} placeholder={Locale.label("settings.giving.secretPlaceholder")} type="password" helperText={Locale.label("settings.givingSettingsEdit.webhookKeyHelper")} {...register("webhookKey")} />
+          </Grid>
+        )}
+        {missingWebhookKey && (
+          <Grid size={{ xs: 12 }}>
+            <Alert severity="warning" data-testid="webhook-key-missing">{Locale.label("settings.givingSettingsEdit.webhookKeyMissing")}</Alert>
           </Grid>
         )}
         <Grid size={{ xs: 12 }}>

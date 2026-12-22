@@ -4874,6 +4874,7 @@
       "transFee": "Transaction Fee",
       "webhookKey": "Webhook Key",
       "webhookKeyHelper": "Webhook signing secret from the Kingdom Funding control panel. Required for transaction status updates.",
+      "webhookKeyMissing": "The webhook key is missing, so Kingdom Funding payment updates are being rejected. Enter the key from the Kingdom Funding control panel and save, then use Import Missing Gifts to find any gifts that were missed.",
       "webhookUrlCopied": "Webhook URL copied to clipboard"
     },
     "gradePromotionSettingsEdit": {
