@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiHelper, UserHelper, Locale } from "@churchapps/apphelper";
 import { LinkedAccounts } from "./components/LinkedAccounts";
+import { PushSettings } from "./components/PushSettings";
 import { TwoFactorSettings } from "./components/TwoFactorSettings";
 import { LoadingButton } from "../components";
 import { AppIconButton } from "../components/ui/AppIconButton";
@@ -221,6 +222,7 @@ export const ProfilePage = () => {
             <>
               {saveMessage && <Alert severity={updateProfileMutation.isError ? "error" : "success"}>{saveMessage}</Alert>}
               <InstallAdmin />
+              <PushSettings />
               <LinkedAccounts />
               {!isDemo && <TwoFactorSettings />}
               <Box component="section">

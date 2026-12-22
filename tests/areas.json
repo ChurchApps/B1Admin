@@ -77,6 +77,10 @@
       "src": ["src/settings/**", "src/helpers/emailMergeFields.ts"],
       "specs": ["settings*.spec.ts", "membership-statuses.spec.ts", "register-church-refresh.spec.ts", "webhooks.spec.ts", "audit-log.spec.ts", "developer.spec.ts", "campus.spec.ts", "custom-fields.spec.ts", "ministrystuff-settings.spec.ts", "everyone-role.spec.ts", "import-export.spec.ts", "code-review-settings-donations.spec.ts", "donation-statement-settings.spec.ts", "texting-stop-replies.spec.ts", "text-templates.spec.ts", "checkin-safety.spec.ts"]
     },
+    "pwa": {
+      "src": ["public/sw.js", "public/offline.html", "public/manifest.webmanifest", "src/helpers/AdminPushHelper.ts", "src/helpers/memberAppUrl.ts", "src/components/InstallAdmin.tsx", "src/components/OpenMemberApp.tsx", "src/profile/components/PushSettings.tsx", "src/Login.tsx", "src/Logout.tsx"],
+      "specs": ["pwa.spec.ts", "install-admin.spec.ts"]
+    },
     "profile": {
       "src": ["src/profile/**"],
       "specs": ["profile.spec.ts", "two-factor.spec.ts", "account-deletion-approval.spec.ts"]

@@ -5,6 +5,7 @@ import { EnvironmentHelper } from "./helpers";
 import { DateHelper } from "@churchapps/helpers";
 
 import * as Sentry from "@sentry/react";
+import { registerServiceWorker } from "./helpers/AdminPushHelper";
 import { sentryEnabled } from "./helpers/sentryEnabled";
 
 const originalGetDisplayDuration = DateHelper.getDisplayDuration;
@@ -54,4 +55,5 @@ EnvironmentHelper.init().then(() => {
   const root = createRoot(document.getElementById("root")!);
   //root.render(<React.StrictMode><App /></React.StrictMode>);
   root.render(<App />);
+  registerServiceWorker();
 });
