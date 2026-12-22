@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Tệp được lưu vào bộ nhớ đã kết nối của hội thánh (Google Drive). Hãy mở chúng từ tài khoản Google đã kết nối bộ nhớ.",
       "fileUploadUnavailable": "Tính năng tải tệp lên cần bộ nhớ đã kết nối (Google Drive, Dropbox hoặc OneDrive) trong phần Cài đặt. Cho đến khi kết nối, mọi người không thể trả lời câu hỏi này.",
       "fund": "Fund",
-      "hasDependents": "Có câu hỏi khác phụ thuộc vào câu hỏi này, nên nó không thể có điều kiện riêng.",
       "heading": "Tiêu đề",
       "markdownHelper": "Hỗ trợ Markdown: **đậm**, *nghiêng*, danh sách và [liên kết](https://example.com).",
       "multiChoice": "Multiple Choice",

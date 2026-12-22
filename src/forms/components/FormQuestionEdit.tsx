@@ -89,19 +89,18 @@ export function FormQuestionEdit(props: Props) {
     return Locale.label("forms.formQuestionEdit.fileUploadHelper").replace("{provider}", providerName);
   };
 
-  // One level only: a question others depend on can't be conditional, and a conditional question can't be a trigger.
+  // A trigger must come earlier in the list, which is what keeps chained conditions from looping.
   const getConditionEdit = () => {
     const questions = props.questions || [];
     const ownIndex = questions.findIndex((q) => q.id === watchedQuestion.id);
     const earlier = ownIndex === -1 ? questions : questions.slice(0, ownIndex);
-    const triggers = earlier.filter((q) => q.id && !q.showIf?.questionId && !nonTriggerTypes.includes(q.fieldType || ""));
-    const hasDependents = !!watchedQuestion.id && questions.some((q) => q.showIf?.questionId === watchedQuestion.id);
+    const triggers = earlier.filter((q) => q.id && !nonTriggerTypes.includes(q.fieldType || ""));
     if (triggers.length === 0 && !showIfQuestionId) return null;
     const choices = getConditionChoices(questions.find((q) => q.id === showIfQuestionId));
     return (
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 6 }}>
-          <FormControl fullWidth disabled={hasDependents}>
+          <FormControl fullWidth>
             <InputLabel id="showIfQuestion">{Locale.label("forms.formQuestionEdit.showIf")}</InputLabel>
             <Controller name="showIf.questionId" control={control} render={({ field }) => (
               <Select {...field} value={field.value ?? ""} onChange={(ev) => { field.onChange(ev.target.value); setValue("showIf.value", ""); }} labelId="showIfQuestion" label={Locale.label("forms.formQuestionEdit.showIf")} data-testid="question-show-if-select">
@@ -109,7 +108,7 @@ export function FormQuestionEdit(props: Props) {
                 {triggers.map((q) => <MenuItem key={q.id} value={q.id}>{q.title}</MenuItem>)}
               </Select>
             )} />
-            <FormHelperText>{Locale.label(hasDependents ? "forms.formQuestionEdit.hasDependents" : "forms.formQuestionEdit.showIfHelper")}</FormHelperText>
+            <FormHelperText>{Locale.label("forms.formQuestionEdit.showIfHelper")}</FormHelperText>
           </FormControl>
         </Grid>
         {showIfQuestionId && (

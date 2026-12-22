@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Bestanden worden opgeslagen in de gekoppelde opslag van je kerk (Google Drive). Open ze vanuit het Google-account waarmee de opslag is gekoppeld.",
       "fileUploadUnavailable": "Voor het uploaden van bestanden is gekoppelde opslag (Google Drive, Dropbox of OneDrive) nodig onder Instellingen. Zolang die niet gekoppeld is, kunnen mensen deze vraag niet beantwoorden.",
       "fund": "Fonds",
-      "hasDependents": "Andere vragen zijn afhankelijk van deze vraag, dus deze kan zelf geen voorwaarde hebben.",
       "heading": "Kop",
       "markdownHelper": "Ondersteunt Markdown: **vet**, *cursief*, lijsten en [links](https://example.com).",
       "multiChoice": "Meerkeuze",

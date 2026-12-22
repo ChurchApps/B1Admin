@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "檔案會儲存到您教會已連結的儲存空間（Google Drive）。請使用連結該儲存空間的 Google 帳戶開啟。",
       "fileUploadUnavailable": "檔案上傳需要在「設定」中連結儲存空間（Google Drive、Dropbox 或 OneDrive）。連結之前，使用者無法回答此問題。",
       "fund": "基金",
-      "hasDependents": "其他問題依附於此問題，因此它不能設定自己的條件。",
       "heading": "標題",
       "markdownHelper": "支援 Markdown：**粗體**、*斜體*、清單和 [連結](https://example.com)。",
       "multiChoice": "多項選擇",

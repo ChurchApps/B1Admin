@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Ang mga file ay sine-save sa nakakonektang storage ng iyong simbahan (Google Drive). Buksan ang mga ito mula sa Google account na nagkonekta ng storage.",
       "fileUploadUnavailable": "Kailangan ng nakakonektang storage (Google Drive, Dropbox o OneDrive) sa Settings para sa pag-upload ng file. Hangga't hindi ito nakakonekta, hindi masasagot ng mga tao ang tanong na ito.",
       "fund": "Pondo",
-      "hasDependents": "May ibang tanong na nakadepende rito, kaya hindi ito maaaring magkaroon ng sariling kondisyon.",
       "heading": "Heading",
       "markdownHelper": "Sinusuportahan ang Markdown: **bold**, *italic*, mga listahan at [mga link](https://example.com).",
       "multiChoice": "Maramihang Pagpipilian",

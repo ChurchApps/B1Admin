@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Failai išsaugomi prijungtoje jūsų bažnyčios saugykloje (Google Drive). Atidarykite juos iš „Google“ paskyros, kuri prijungė saugyklą.",
       "fileUploadUnavailable": "Failų įkėlimui reikia prijungti saugyklą (Google Drive, Dropbox arba OneDrive) nustatymuose. Kol ji neprijungta, žmonės negali atsakyti į šį klausimą.",
       "fund": "Fund",
-      "hasDependents": "Nuo šio klausimo priklauso kiti klausimai, todėl jis negali turėti savo sąlygos.",
       "heading": "Antraštė",
       "markdownHelper": "Palaikomas Markdown: **paryškintas**, *kursyvas*, sąrašai ir [nuorodos](https://example.com).",
       "multiChoice": "Multiple Choice",

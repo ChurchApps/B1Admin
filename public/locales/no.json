@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Filer lagres i menighetens tilkoblede lagring (Google Drive). Åpne dem fra Google-kontoen som koblet til lagringen.",
       "fileUploadUnavailable": "Filopplasting krever tilkoblet lagring (Google Drive, Dropbox eller OneDrive) under Innstillinger. Inntil den er koblet til, kan ingen svare på dette spørsmålet.",
       "fund": "Fond",
-      "hasDependents": "Andre spørsmål avhenger av dette, så det kan ikke ha en egen betingelse.",
       "heading": "Overskrift",
       "markdownHelper": "Støtter Markdown: **fet**, *kursiv*, lister og [lenker](https://example.com).",
       "multiChoice": "Flervalg",

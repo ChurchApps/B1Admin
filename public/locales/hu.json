@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "A fájlok a gyülekezet csatlakoztatott tárhelyére (Google Drive) kerülnek. Abból a Google-fiókból nyissa meg őket, amely a tárhelyet csatlakoztatta.",
       "fileUploadUnavailable": "A fájlfeltöltéshez csatlakoztatott tárhely (Google Drive, Dropbox vagy OneDrive) szükséges a Beállításokban. Amíg nincs csatlakoztatva, senki sem tud válaszolni erre a kérdésre.",
       "fund": "Fund",
-      "hasDependents": "Más kérdések ettől a kérdéstől függenek, ezért ennek nem lehet saját feltétele.",
       "heading": "Címsor",
       "markdownHelper": "Markdown használható: **félkövér**, *dőlt*, listák és [linkek](https://example.com).",
       "multiChoice": "Multiple Choice",

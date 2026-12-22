@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Pliki są zapisywane w połączonym magazynie Twojego kościoła (Google Drive). Otwieraj je z konta Google, które połączyło magazyn.",
       "fileUploadUnavailable": "Przesyłanie plików wymaga połączonego magazynu (Google Drive, Dropbox lub OneDrive) w Ustawieniach. Dopóki nie zostanie połączony, nikt nie może odpowiedzieć na to pytanie.",
       "fund": "Fundusz",
-      "hasDependents": "Inne pytania zależą od tego pytania, więc nie może ono mieć własnego warunku.",
       "heading": "Nagłówek",
       "markdownHelper": "Obsługuje Markdown: **pogrubienie**, *kursywa*, listy i [linki](https://example.com).",
       "multiChoice": "Wielokrotny wybór",

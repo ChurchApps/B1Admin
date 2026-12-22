@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "File disimpan di penyimpanan gereja Anda yang terhubung (Google Drive). Buka dari akun Google yang menghubungkan penyimpanan tersebut.",
       "fileUploadUnavailable": "Unggahan file memerlukan penyimpanan yang terhubung (Google Drive, Dropbox, atau OneDrive) di Pengaturan. Sebelum terhubung, orang tidak dapat menjawab pertanyaan ini.",
       "fund": "Dana",
-      "hasDependents": "Pertanyaan lain bergantung pada pertanyaan ini, sehingga pertanyaan ini tidak boleh memiliki kondisi sendiri.",
       "heading": "Judul",
       "markdownHelper": "Mendukung Markdown: **tebal**, *miring*, daftar, dan [tautan](https://example.com).",
       "multiChoice": "Pilihan Ganda",

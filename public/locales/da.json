@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Filer gemmes i din kirkes tilknyttede lager (Google Drive). Åbn dem fra den Google-konto, der tilknyttede lageret.",
       "fileUploadUnavailable": "Filupload kræver tilknyttet lager (Google Drive, Dropbox eller OneDrive) under Indstillinger. Indtil det er tilknyttet, kan folk ikke besvare dette spørgsmål.",
       "fund": "Fond",
-      "hasDependents": "Andre spørgsmål afhænger af dette, så det kan ikke selv have en betingelse.",
       "heading": "Overskrift",
       "markdownHelper": "Understøtter Markdown: **fed**, *kursiv*, lister og [links](https://example.com).",
       "multiChoice": "Multiple choice",

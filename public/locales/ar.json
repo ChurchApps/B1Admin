@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "تُحفظ الملفات في مساحة التخزين المتصلة بكنيستك (Google Drive). افتحها من حساب Google الذي ربط مساحة التخزين.",
       "fileUploadUnavailable": "يتطلب رفع الملفات مساحة تخزين متصلة (Google Drive أو Dropbox أو OneDrive) من الإعدادات. إلى أن يتم ربطها، لا يمكن للأشخاص الإجابة عن هذا السؤال.",
       "fund": "Fund",
-      "hasDependents": "تعتمد أسئلة أخرى على هذا السؤال، لذا لا يمكن أن يكون له شرط خاص به.",
       "heading": "عنوان",
       "markdownHelper": "يدعم Markdown: **غامق**، *مائل*، القوائم و[الروابط](https://example.com).",
       "multiChoice": "Multiple Choice",

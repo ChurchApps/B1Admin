@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Fișierele sunt salvate în spațiul de stocare conectat al bisericii (Google Drive). Deschideți-le din contul Google care a conectat spațiul de stocare.",
       "fileUploadUnavailable": "Încărcarea fișierelor necesită un spațiu de stocare conectat (Google Drive, Dropbox sau OneDrive) din Setări. Până când acesta este conectat, oamenii nu pot răspunde la această întrebare.",
       "fund": "Fond",
-      "hasDependents": "Alte întrebări depind de aceasta, așa că nu poate avea o condiție proprie.",
       "heading": "Titlu",
       "markdownHelper": "Acceptă Markdown: **aldin**, *cursiv*, liste și [linkuri](https://example.com).",
       "multiChoice": "Alegere multiplă",

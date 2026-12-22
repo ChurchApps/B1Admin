@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Filer sparas i kyrkans anslutna lagring (Google Drive). Öppna dem från det Google-konto som anslöt lagringen.",
       "fileUploadUnavailable": "Filuppladdning kräver ansluten lagring (Google Drive, Dropbox eller OneDrive) under Inställningar. Tills den är ansluten kan ingen svara på den här frågan.",
       "fund": "Fond",
-      "hasDependents": "Andra frågor beror på den här, så den kan inte ha ett eget villkor.",
       "heading": "Rubrik",
       "markdownHelper": "Stöder Markdown: **fetstil**, *kursiv*, listor och [länkar](https://example.com).",
       "multiChoice": "Flerval",

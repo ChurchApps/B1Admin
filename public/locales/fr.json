@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Les fichiers sont enregistrés dans le stockage connecté de votre église (Google Drive). Ouvrez-les depuis le compte Google qui a connecté le stockage.",
       "fileUploadUnavailable": "Le téléversement de fichiers nécessite un stockage connecté (Google Drive, Dropbox ou OneDrive) dans les Paramètres. Tant qu'il n'est pas connecté, personne ne peut répondre à cette question.",
       "fund": "Fonds",
-      "hasDependents": "D'autres questions dépendent de celle-ci, elle ne peut donc pas avoir sa propre condition.",
       "heading": "Titre",
       "markdownHelper": "Prend en charge le Markdown : **gras**, *italique*, listes et [liens](https://example.com).",
       "multiChoice": "Choix multiple",

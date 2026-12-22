@@ -1406,7 +1406,6 @@
       "fileUploadHelperDrive": "Files are saved to your church's connected storage (Google Drive). Open them from the Google account that connected storage.",
       "fileUploadUnavailable": "File uploads need connected storage (Google Drive, Dropbox or OneDrive) under Settings. Until it is connected, people cannot answer this question.",
       "fund": "Fund",
-      "hasDependents": "Other questions depend on this one, so it can't have a condition of its own.",
       "heading": "Heading",
       "markdownHelper": "Supports Markdown: **bold**, *italic*, lists and [links](https://example.com).",
       "multiChoice": "Multiple Choice",
