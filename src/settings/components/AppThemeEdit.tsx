@@ -45,6 +45,9 @@ export const AppThemeEdit: React.FC = () => {
   const [setting, setSetting] = React.useState<GenericSettingInterface | null>(null);
   const [appCss, setAppCss] = React.useState("");
   const [cssSetting, setCssSetting] = React.useState<GenericSettingInterface | null>(null);
+  const [appJs, setAppJs] = React.useState("");
+  const [jsSetting, setJsSetting] = React.useState<GenericSettingInterface | null>(null);
+  const [jsEdited, setJsEdited] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [showSaved, setShowSaved] = React.useState(false);
   const [hexDrafts, setHexDrafts] = React.useState<Record<string, string>>({});
@@ -57,6 +60,15 @@ export const AppThemeEdit: React.FC = () => {
       const savedCss = allSettings.find(s => s.keyName === "appCss");
       setCssSetting(savedCss || null);
       setAppCss(savedCss?.value || "");
+      // Until App JavaScript is saved, the member app runs the website's Custom HTML, so show that as the starting point.
+      const savedJs = allSettings.find(s => s.keyName === "appJs");
+      setJsSetting(savedJs || null);
+      setJsEdited(false);
+      if (savedJs) setAppJs(savedJs.value || "");
+      else {
+        const website: { customJS?: string } | null = await ApiHelper.get("/globalStyles", "ContentApi").catch((): null => null);
+        setAppJs(website?.customJS || "");
+      }
       if (themeSetting?.value) {
         setSetting(themeSetting);
         const parsed = JSON.parse(themeSetting.value);
@@ -80,7 +92,10 @@ export const AppThemeEdit: React.FC = () => {
       const c: GenericSettingInterface = cssSetting || { keyName: "appCss", public: 1 };
       c.value = appCss;
       c.public = 1;
-      await ApiHelper.post("/settings", [s, c], "MembershipApi");
+      const rows = [s, c];
+      // Only an edited box becomes its own setting; an untouched one keeps following the website's Custom HTML.
+      if (jsSetting || jsEdited) rows.push({ ...(jsSetting || { keyName: "appJs" }), value: appJs, public: 1 });
+      await ApiHelper.post("/settings", rows, "MembershipApi");
       setShowSaved(true);
       await loadData();
     } catch (error) {
@@ -224,6 +239,27 @@ export const AppThemeEdit: React.FC = () => {
               onChange={e => setAppCss(e.target.value)}
               sx={{ "& textarea": { fontFamily: "monospace" } }}
               slotProps={{ htmlInput: { spellCheck: false, "aria-label": Locale.label("mobile.appThemeEdit.appCss"), "data-testid": "app-css-input" } }}
+            />
+          </AccordionDetails>
+        </Accordion>
+        <Accordion>
+          <AccordionSummary expandIcon={<ExpandMore />}>
+            <Typography variant="h3" component="h3">{Locale.label("mobile.appThemeEdit.appJs")}</Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{Locale.label("mobile.appThemeEdit.appJsHelp")}</Typography>
+            {!jsSetting && !jsEdited && appJs && (
+              <Typography role="status" data-testid="app-js-inherited" variant="body2" sx={{ mb: 2 }}>{Locale.label("mobile.appThemeEdit.appJsInherited")}</Typography>
+            )}
+            <TextField
+              fullWidth
+              multiline
+              minRows={8}
+              maxRows={24}
+              value={appJs}
+              onChange={e => { setAppJs(e.target.value); setJsEdited(true); }}
+              sx={{ "& textarea": { fontFamily: "monospace" } }}
+              slotProps={{ htmlInput: { spellCheck: false, "aria-label": Locale.label("mobile.appThemeEdit.appJs"), "data-testid": "app-js-input" } }}
             />
           </AccordionDetails>
         </Accordion>

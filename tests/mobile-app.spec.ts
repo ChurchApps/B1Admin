@@ -617,6 +617,85 @@ test.describe("App Theme App CSS", () => {
   });
 });
 
+// ChurchAppsSupport#1854: an App JavaScript box on the App Theme page. It starts out showing the website's
+// Custom HTML (what runs in the app until the box is saved) and only becomes its own setting once edited.
+test.describe("App Theme App JavaScript", () => {
+  test.describe.configure({ mode: "serial" });
+  const SITE_JS = "<script>window.fromWebsite = true;</script>";
+  const APP_JS = "<script>window.fromApp = true;</script>";
+
+  async function admin() {
+    const ctx = await pwRequest.newContext();
+    return { ctx, auth: { headers: { Authorization: "Bearer " + await apiLogin(ctx) } } };
+  }
+
+  async function savedAppJs() {
+    const { ctx, auth } = await admin();
+    const row = ((await (await ctx.get(`${API}/membership/settings`, auth)).json()) as { id: string, keyName: string, value: string }[]).find(s => s.keyName === "appJs");
+    await ctx.dispose();
+    return row;
+  }
+
+  async function reset(websiteJs: string | null) {
+    const { ctx, auth } = await admin();
+    const row = ((await (await ctx.get(`${API}/membership/settings`, auth)).json()) as { id: string, keyName: string }[]).find(s => s.keyName === "appJs");
+    if (row) await ctx.delete(`${API}/membership/settings/${row.id}`, auth);
+    const styles = await (await ctx.get(`${API}/content/globalStyles`, auth)).json();
+    await ctx.post(`${API}/content/globalStyles`, { ...auth, data: [{ ...styles, customJS: websiteJs }] });
+    await ctx.dispose();
+  }
+
+  async function openAppJs(page: Page) {
+    await page.goto("/mobile/theme");
+    await page.getByRole("button", { name: /^App JavaScript$/ }).click();
+    const box = page.getByTestId("app-js-input");
+    await expect(box).toBeVisible({ timeout: 15000 });
+    return box;
+  }
+
+  async function save(page: Page) {
+    const saved = page.waitForResponse((r) => r.url().includes("/settings") && r.request().method() === "POST" && r.status() === 200, { timeout: 15000 });
+    await page.getByRole("button", { name: /^Save$/ }).click();
+    await saved;
+    await expect(page.locator(".MuiSnackbar-root").getByText("Saved", { exact: true })).toBeVisible({ timeout: 10000 });
+  }
+
+  test.beforeAll(async () => { await reset(SITE_JS); });
+  test.afterAll(async () => { await reset(null); });
+
+  test("starts with the website's Custom HTML and saving the page untouched keeps following the website", async ({ page }) => {
+    const box = await openAppJs(page);
+    await expect(box).toHaveValue(SITE_JS);
+    await expect(page.getByTestId("app-js-inherited")).toBeVisible();
+    await save(page);
+    expect(await savedAppJs()).toBeUndefined();
+  });
+
+  test("an edited App JavaScript box saves as its own public setting and stays after a reload", async ({ page }) => {
+    let box = await openAppJs(page);
+    await box.fill(APP_JS);
+    await save(page);
+    box = await openAppJs(page);
+    await expect(box).toHaveValue(APP_JS);
+    await expect(page.getByTestId("app-js-inherited")).toHaveCount(0);
+
+    // The member app reads it from the church's public settings.
+    const ctx = await pwRequest.newContext();
+    const pub = await (await ctx.get(`${API}/membership/settings/public/${CHURCH_ID}`)).json();
+    expect(pub.appJs).toBe(APP_JS);
+    await ctx.dispose();
+  });
+
+  test("clearing the box saves it empty and does not go back to the website's Custom HTML", async ({ page }) => {
+    let box = await openAppJs(page);
+    await box.fill("");
+    await save(page);
+    box = await openAppJs(page);
+    await expect(box).toHaveValue("");
+    expect((await savedAppJs())?.value).toBe("");
+  });
+});
+
 test.describe("B1 Mobile page saves", () => {
   test.describe.configure({ mode: "serial" });
 
