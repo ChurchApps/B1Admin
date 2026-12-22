@@ -64,8 +64,9 @@ test.describe("Serving - plan songs use the chosen arrangement", () => {
 
     await page.getByRole("button", { name: "Add Item" }).first().click();
     await page.getByRole("menuitem").filter({ hasText: "Song" }).click();
-    await page.getByTestId("song-search-input").locator("input").fill("Amazing Grace");
-    await page.getByTestId("song-search-button").click();
+    const search = page.getByTestId("song-search-input").locator("input");
+    await search.fill("Amazing Grace");
+    await search.press("Enter");
     const chip = page.getByRole("dialog").locator(".MuiChip-root").first();
     await expect(chip).toBeVisible({ timeout: 10000 });
     await chip.click();
