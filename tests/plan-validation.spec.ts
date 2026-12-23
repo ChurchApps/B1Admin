@@ -112,15 +112,27 @@ test.describe("plan validation blockouts and notified line", () => {
     const plan = await createPlan("Failed notify plan");
     try {
       expect((await ctx.post(`${API}/doing/assignments`, { ...auth, data: [{ positionId: plan.positionId, personId: DONALD_CLARK }] })).ok()).toBeTruthy();
-      let saves = 0;
-      page.on("request", (r) => { if (r.method() === "POST" && r.url().endsWith("/doing/assignments")) saves++; });
-      await page.route("**/messaging/notifications/create", (route) => route.fulfill({ status: 500, contentType: "application/json", body: "{}" }));
+      await page.route(`**/doing/plans/${plan.planId}/sendRequests`, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ sent: 0, failed: [DONALD_CLARK], unsaved: [] }) }));
       await page.goto(`/serving/plans/${plan.planId}/team`);
       const notify = page.getByRole("button", { name: /^Notify 1/ });
       await notify.click({ timeout: 15000 });
       await expect(page.getByTestId("plan-serving").getByRole("alert")).toContainText(/Could not notify (Mr\. )?Donald Clark/);
       await expect(notify).toBeVisible();
-      expect(saves).toBe(0);
+    } finally {
+      await ctx.delete(`${API}/doing/plans/${plan.planId}`, auth);
+    }
+  });
+
+  test("a request goes through the plan, not the messaging permission, and marks the volunteer notified", async ({ page }) => {
+    const plan = await createPlan("Notify plan");
+    try {
+      expect((await ctx.post(`${API}/doing/assignments`, { ...auth, data: [{ positionId: plan.positionId, personId: DONALD_CLARK }] })).ok()).toBeTruthy();
+      let messagingCalls = 0;
+      page.on("request", (r) => { if (r.url().includes("/messaging/notifications/create")) messagingCalls++; });
+      await page.goto(`/serving/plans/${plan.planId}/team`);
+      await page.getByRole("button", { name: /^Notify 1/ }).click({ timeout: 15000 });
+      await expect(page.getByText("All volunteers notified.")).toBeVisible({ timeout: 15000 });
+      expect(messagingCalls).toBe(0);
     } finally {
       await ctx.delete(`${API}/doing/plans/${plan.planId}`, auth);
     }
