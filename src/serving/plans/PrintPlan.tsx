@@ -175,7 +175,8 @@ export const PrintPlan = () => {
       ApiHelper.get("/positions/plan/" + params.id, "DoingApi"),
       ApiHelper.get("/planItems/plan/" + params.id?.toString(), "DoingApi"),
       ApiHelper.get("/times/plan/" + params.id, "DoingApi"),
-      ApiHelper.get("/planItemTimes/plan/" + params.id, "DoingApi"),
+      // Without the exclusions the order still prints, just with every item in every service (ChurchAppsSupport#1127).
+      ApiHelper.get("/planItemTimes/plan/" + params.id, "DoingApi").catch((): PlanItemTimeInterface[] => []),
       ApiHelper.get("/assignments/plan/" + params.id, "DoingApi")
     ];
 
