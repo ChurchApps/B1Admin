@@ -3422,12 +3422,11 @@
       "needed": "needed.",
       "notNotifiedCount": "{count} not notified",
       "notify": "Notify",
-      "notifyFailed": "Could not notify {names}. Check that your role can send notifications, then try again.",
+      "notifyFailed": "Could not notify {names}. Please try again.",
       "notifySaveFailed": "The requests were sent, but the plan could not be updated to show it. Volunteers may still be listed as not notified.",
       "overMaxPerMonth": "is scheduled",
       "penciledIn": "Penciled in — volunteers can't see these assignments yet.",
       "person": "person",
-      "pleaseConfirm": "Please log in and confirm.",
       "ppl": "people",
       "prefTimeMismatch": "prefers serving at",
       "publish": "Publish Plan",
@@ -3437,6 +3436,7 @@
       "publishFailed": "The plan could not be published. Please try again.",
       "publishNotify": "Publish & Notify",
       "publishNotifyConfirm": "Publish this plan and notify {count} volunteers of their assignments? Notifications are sent immediately.",
+      "requestsFailed": "The requests could not be sent. Please try again.",
       "review": "Review",
       "timeCon": "Time conflict between",
       "timeCon2": "Time conflict at",
@@ -3445,8 +3445,7 @@
       "val": "Validation",
       "valPlan": "Plan is valid.",
       "vol": "volunteer(s)",
-      "volNotif": "All volunteers notified.",
-      "volReq": "Volunteer Requests: "
+      "volNotif": "All volunteers notified."
     },
     "plansPage": {
       "addMinistry": "Add Ministry",
