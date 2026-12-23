@@ -60,7 +60,7 @@ test.describe("Failed recurring gifts", () => {
 
   test("lists the failed gift and offers a retry", async ({ page }) => {
     await page.goto("/donations/failed");
-    await expect(page.locator("#page-header-title")).toContainText("Failed Recurring Gifts", { timeout: 15000 });
+    await expect(page.locator("#page-header-title")).toContainText("Failed Gifts", { timeout: 15000 });
 
     const row = page.locator(`[data-testid="failed-donation-${donationId}"]`);
     await expect(row).toBeVisible({ timeout: 15000 });

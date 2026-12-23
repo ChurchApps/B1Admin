@@ -3,7 +3,7 @@ import React, { memo, useCallback, useMemo } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { PersonAdd } from "../../components";
-import { ApiHelper, DateHelper, UniqueIdHelper, PersonHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, CurrencyHelper, DateHelper, UniqueIdHelper, PersonHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import { FormCard, LoadingButton, TextAction } from "../../components/ui";
 import { useConfirmDelete } from "../../hooks";
 import { FundDonations } from "@churchapps/apphelper/donations";
@@ -11,6 +11,7 @@ import { type DonationBatchInterface, type DonationInterface, type FundDonationI
 import { AppDatePicker } from "../../components";
 import { batchOptionLabel, batchOptions } from "./batchOptions";
 import { type DonationDraft } from "./BulkDonationEntry";
+import { isRefundRow } from "../types";
 import { isNoAmountInKind } from "./inKindGift";
 import { CustomSlot, useEditScreenFields, useFormCustomization, requiredOverrideErrors, useCustomValuesSaver } from "../../customizations";
 
@@ -43,6 +44,8 @@ export const DonationEdit = memo((props: Props) => {
   "use no memo"; // compiler caches register() results, breaking RHF field re-registration after reset()
   const [donation, setDonation] = React.useState<EditableDonation>({});
   const [fundDonations, setFundDonations] = React.useState<FundDonationInterface[]>([]);
+  // Rows the gateway refund wrote. They are shown, never edited, and still count toward the gift's amount.
+  const [refundRows, setRefundRows] = React.useState<FundDonationInterface[]>([]);
   const [showSelectPerson, setShowSelectPerson] = React.useState(false);
   const [refunding, setRefunding] = React.useState(false);
   const [refundError, setRefundError] = React.useState("");
@@ -193,9 +196,11 @@ export const DonationEdit = memo((props: Props) => {
       reset({ date: initial.donationDate as string, method: initial.method, methodDetails: draft?.methodDetails || "", memo: draft?.memo || "", notes: draft?.notes || "" });
       const fd: FundDonationInterface = { amount: draft?.amount || 0, fundId: draft?.fundId || props.funds[0]?.id };
       setFundDonations([fd]);
+      setRefundRows([]);
       // The quick entry panel already asked who gave; opened any other way, a new gift asks before it can be saved as Anonymous unnoticed.
       setShowSelectPerson(!draft);
     } else {
+      setRefundRows([]);
       setShowSelectPerson(false);
       ApiHelper.get("/donations/" + props.donationId, "GivingApi").then(async (data: EditableDonation) => {
         if (!UniqueIdHelper.isMissing(data.personId)) data.person = await ApiHelper.get("/people/" + data.personId!.toString(), "MembershipApi");
@@ -203,7 +208,10 @@ export const DonationEdit = memo((props: Props) => {
         setDonation(data);
         reset({ date: (data.donationDate as string) || "", method: data.method || "Check", methodDetails: data.methodDetails || "", memo: data.memo || "", notes: data.notes || "" });
       });
-      ApiHelper.get("/funddonations?donationId=" + props.donationId, "GivingApi").then((data: FundDonationInterface[]) => setFundDonations(data));
+      ApiHelper.get("/funddonations?donationId=" + props.donationId, "GivingApi").then((data: FundDonationInterface[]) => {
+        setFundDonations(data.filter((fd) => !isRefundRow(fd)));
+        setRefundRows(data.filter(isRefundRow));
+      });
       ApiHelper.get("/donationbatches", "GivingApi").then((data: DonationBatchInterface[]) => setBatches(data || [])).catch(() => setBatches([]));
     }
   }, [props.donationId, props.draft, props.batchId, props.batchDate, props.funds, reset]);
@@ -245,11 +253,11 @@ export const DonationEdit = memo((props: Props) => {
   const handleFundDonationsChange = useCallback((fd: FundDonationInterface[]) => {
     setFundDonations(fd);
     let totalAmount = 0;
-    for (let i = 0; i < fd.length; i++) totalAmount += fd[i].amount || 0;
+    for (const row of [...fd, ...refundRows]) totalAmount += row.amount || 0;
     // Adding fund rows in floating point drifts (10.10 + 20.20 = 30.299999999999997). Four places clears the drift in any currency.
     totalAmount = Math.round(totalAmount * 10000) / 10000;
     if (totalAmount !== donation.amount) setDonation({ ...donation, amount: totalAmount });
-  }, [donation]);
+  }, [donation, refundRows]);
 
   const handlePersonSelect = useCallback((ev: React.MouseEvent) => { ev.preventDefault(); setShowSelectPerson(true); }, []);
   const handleAnonymousSelect = useCallback((ev: React.MouseEvent) => { ev.preventDefault(); handlePersonAdd(null); }, [handlePersonAdd]);
@@ -317,6 +325,13 @@ export const DonationEdit = memo((props: Props) => {
         </Grid>
         {methodDetailsField}
         <FundDonations fundDonations={fundDonations} funds={props.funds} updatedFunction={handleFundDonationsChange} currency={props?.currency} />
+        {refundRows.length > 0 && (
+          <Alert severity="info" data-testid="donation-refunded-amount">
+            {Locale.label("donations.donationEdit.partlyRefunded")
+              .replace("{refunded}", CurrencyHelper.formatCurrencyWithLocale(-refundRows.reduce((sum, fd) => sum + (fd.amount || 0), 0), donation.currency || props.currency || "usd"))
+              .replace("{amount}", CurrencyHelper.formatCurrencyWithLocale(donation.amount || 0, donation.currency || props.currency || "usd"))}
+          </Alert>
+        )}
         {!memoO.hidden && <TextField fullWidth label={memoO.label ?? Locale.label("donations.donationEdit.memo")} placeholder={memoO.placeholder} helperText={memoO.helperText} inputProps={memoO.readOnly ? { readOnly: true } : undefined} data-testid="donation-memo-input" {...register("memo")} />}
         {!notesO.hidden && <TextField fullWidth label={notesO.label ?? Locale.label("donations.donationEdit.notesInternal")} data-cy="note" multiline placeholder={notesO.placeholder ?? Locale.label("placeholders.donation.notes")} helperText={notesO.helperText} inputProps={notesO.readOnly ? { readOnly: true } : undefined} data-testid="donation-notes-input" aria-label={Locale.label("donations.donationEdit.ariaNotes")} {...register("notes")} />}
         <CustomSlot screenId="donation.edit" slot="fields.extra" layout="grid" context={extra.slotContext} wrap={(c) => <Grid container spacing={2}>{c}</Grid>} />

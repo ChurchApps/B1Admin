@@ -10,7 +10,7 @@ import { CsvVerb } from "./GivingParts";
 import UserContext from "../../UserContext";
 import { BatchPrintDocument, getFundTotals, setEnteredByName } from "./BatchPrintDocument";
 import { loadPeopleNames } from "../loadPeopleNames";
-import { type DonationRecord } from "../types";
+import { isReceived, isRefundRow, type DonationRecord } from "../types";
 import { usePrintLogo } from "../../components/PrintChurchHeader";
 import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, useTableCustomization, exportHeadersWithCustom } from "../../customizations";
 
@@ -125,7 +125,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
 
   const getHeaderActions = React.useCallback(() => {
     if (funds.length === 0 || !donations) return null;
-    const donationIds = donations.filter((d) => d.status !== "refunded").map((d) => d.id || "");
+    const donationIds = donations.filter(isReceived).map((d) => d.id || "");
     const qboRows = buildQboJournalRows(batch, donationIds, fundDonations, funds, currency, rates);
     return (
       <VerbRow>
@@ -143,7 +143,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
   const donationsTotal = React.useMemo(() => {
     if (!donations || donations.length === 0) return 0;
     return donations.reduce((sum, donation) => {
-      if (donation.status === "refunded") return sum;
+      if (!isReceived(donation)) return sum;
       return sum + CurrencyHelper.convertAmount(donation.amount || 0, donation.currency || currency, currency, rates);
     }, 0);
   }, [donations, currency, rates]);
@@ -207,6 +207,8 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
 
       const isPending = d.status === "pending";
       const isRefunded = d.status === "refunded";
+      const isFailed = d.status === "failed";
+      const isPartlyRefunded = !isRefunded && fundDonations.some((fd) => fd.donationId === d.id && isRefundRow(fd));
       const builtInCells: Record<string, React.ReactNode> = {
         method: (
           <TableCell key="method">
@@ -214,6 +216,8 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
               <Typography variant="body2" sx={{ fontWeight: 600 }}>{[d.method, d.methodDetails].filter(Boolean).join(" - ") || "—"}</Typography>
               {isPending && <StatusBadge tone="warning">{Locale.label("donations.donations.pending")}</StatusBadge>}
               {isRefunded && <StatusBadge>{Locale.label("donations.donations.refunded")}</StatusBadge>}
+              {isPartlyRefunded && <StatusBadge>{Locale.label("donations.donations.partlyRefunded")}</StatusBadge>}
+              {isFailed && <StatusBadge tone="danger">{Locale.label("donations.donations.failedGift")}</StatusBadge>}
             </Stack>
           </TableCell>
         ),
@@ -245,7 +249,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
         ),
         amount: (
           <TableCell key="amount" align="right" sx={numericCellSx}>
-            <Typography variant="body2" sx={{ fontWeight: 600, color: isPending ? "warning.main" : isRefunded ? "text.disabled" : "text.primary", textDecoration: isRefunded ? "line-through" : undefined }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, color: isPending ? "warning.main" : isRefunded || isFailed ? "text.disabled" : "text.primary", textDecoration: isRefunded || isFailed ? "line-through" : undefined }}>
               {CurrencyHelper.formatCurrencyWithLocale(d.amount || 0, d.currency || currency)}
             </Typography>
           </TableCell>
@@ -257,7 +261,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
         )
       };
       rows.push(
-        <TableRow key={i} sx={{ ...hoverRowSx, opacity: isPending || isRefunded ? 0.8 : 1 }} data-testid={"donation-row-" + d.id}>
+        <TableRow key={i} sx={{ ...hoverRowSx, opacity: isPending || isRefunded || isFailed ? 0.8 : 1 }} data-testid={"donation-row-" + d.id}>
           {tc.columns.map((c) => (c.builtIn ? builtInCells[c.id] ?? <TableCell key={c.id} /> : <CustomCell key={c.id} tc={tc} row={d} col={c} />))}
           {tc.rowActions.length > 0 && <TableCell key={ROW_ACTIONS_COLUMN} align="right">{tc.renderRowActions(d)}</TableCell>}
         </TableRow>
@@ -305,7 +309,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
 
     return rows;
   }, [
-    donations, props.funds.length, canEdit, editFunction, navigate, donationsTotal, isConverted, currency, tc
+    donations, fundDonations, props.funds.length, canEdit, editFunction, navigate, donationsTotal, isConverted, currency, tc
   ]);
 
   const getPrintContent = React.useCallback(() => {

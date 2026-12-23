@@ -1,9 +1,9 @@
 import React from "react";
 import { flushSync } from "react-dom";
-import { TextField, Typography, Alert, Chip, Stack, Box, FormControl, InputLabel, MenuItem, Select } from "@mui/material";
+import { TextField, Typography, Alert, Chip, Stack, Box, FormControl, InputLabel, MenuItem, Select, LinearProgress } from "@mui/material";
 import type { SelectChangeEvent } from "@mui/material";
 import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
-import { useSendDialog } from "./useSendDialog";
+import { useSendDialog, type SendJob } from "./useSendDialog";
 import { SendDialogShell } from "./SendDialogShell";
 import { withBase } from "../../helpers/basePath";
 
@@ -53,7 +53,7 @@ interface PreviewData {
   noPhoneCount: number;
 }
 
-interface SendResult {
+interface SendResult extends SendJob {
   totalMembers: number;
   recipientCount: number;
   successCount: number;
@@ -163,7 +163,13 @@ export const SendTextDialog: React.FC<Props> = (props) => {
       : Locale.label("groups.sendTextDialog.sentSummarySingular");
     return (
       <>
-        <Alert severity={result.failCount === 0 ? "success" : "warning"} sx={{ mt: 1 }}>
+        {result.finished === false && (
+          <Box sx={{ mt: 1, mb: 2 }} data-testid="send-progress">
+            <LinearProgress variant="determinate" value={result.recipientCount ? ((result.recipientCount - (result.pendingCount || 0)) / result.recipientCount) * 100 : 0} aria-label={Locale.label("groups.sendTextDialog.sending")} />
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{Locale.label("groups.sendTextDialog.sendingInBackground").replace("{count}", (result.pendingCount || 0).toString())}</Typography>
+          </Box>
+        )}
+        <Alert severity={result.finished === false ? "info" : result.failCount === 0 ? "success" : "warning"} sx={{ mt: 1 }}>
           {sentSummary.replace("{successCount}", result.successCount.toString()).replace("{recipientCount}", result.recipientCount.toString())}
           {result.failCount > 0 && <><br />{Locale.label("groups.sendTextDialog.sendFailedDetail").replace("{count}", result.failCount.toString())}</>}
         </Alert>
