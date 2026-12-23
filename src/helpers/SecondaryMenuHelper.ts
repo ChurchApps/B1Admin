@@ -1,6 +1,7 @@
 import { Locale, UserHelper, Permissions } from "@churchapps/apphelper";
 import { hasPlansEditAccess } from "./PlanPermissionHelper";
 import { canSeeBatches } from "../donations/batchAccess";
+import { canEditContent, canOpenRegistrations, canResolveApprovals } from "./calendarAccess";
 
 export interface SecondaryMenuData {
   formPermission?: boolean;
@@ -184,13 +185,13 @@ export class SecondaryMenuHelper {
     const menuItems: MenuItem[] = [];
     let label: string = Locale.label("helpers.secondaryMenuHelper.calendars");
 
-    if (UserHelper.checkAccess(Permissions.contentApi.content.edit)) {
+    if (canEditContent()) {
       menuItems.push({ url: "/calendars", label: Locale.label("helpers.secondaryMenuHelper.calendars"), icon: "calendar_month" });
       menuItems.push({ url: "/calendars/availability", label: Locale.label("helpers.secondaryMenuHelper.availability"), icon: "event_note" });
       menuItems.push({ url: "/calendars/rooms", label: Locale.label("helpers.secondaryMenuHelper.roomsResources"), icon: "meeting_room" });
-      menuItems.push({ url: "/calendars/approvals", label: Locale.label("helpers.secondaryMenuHelper.approvals"), icon: "event_available" });
-      menuItems.push({ url: "/registrations", label: Locale.label("helpers.secondaryMenuHelper.registrations"), icon: "how_to_reg" });
     }
+    if (canResolveApprovals()) menuItems.push({ url: "/calendars/approvals", label: Locale.label("helpers.secondaryMenuHelper.approvals"), icon: "event_available" });
+    if (canOpenRegistrations()) menuItems.push({ url: "/registrations", label: Locale.label("helpers.secondaryMenuHelper.registrations"), icon: "how_to_reg" });
 
     if (path.startsWith("/registrations")) label = Locale.label("helpers.secondaryMenuHelper.registrations");
     else if (path.startsWith("/calendars/availability")) label = Locale.label("helpers.secondaryMenuHelper.availability");
