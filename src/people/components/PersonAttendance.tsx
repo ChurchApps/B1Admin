@@ -100,12 +100,12 @@ export const PersonAttendance: React.FC<Props> = memo((props) => {
       <Table>
         <TableHead>
           <TableRow>
-            {headCell("Date", "date")}
-            {hasCampus && headCell("Campus", "campus")}
-            {hasService && headCell("Service", "service")}
-            {hasTime && headCell("Time", "time")}
+            {headCell(Locale.label("people.personAttendance.date"), "date")}
+            {hasCampus && headCell(Locale.label("attendance.attendancePage.campus"), "campus")}
+            {hasService && headCell(Locale.label("attendance.attendancePage.service"), "service")}
+            {hasTime && headCell(Locale.label("attendance.attendancePage.time"), "time")}
             {checkinColumns.map(c => headCell(c.label(), c.key))}
-            {hasGroup && headCell("Group", "group")}
+            {hasGroup && headCell(Locale.label("attendance.attendancePage.group"), "group")}
           </TableRow>
         </TableHead>
         <TableBody>
@@ -147,9 +147,9 @@ export const PersonAttendance: React.FC<Props> = memo((props) => {
 
   // Only surface a filter when there's more than one value to choose between.
   const filterDefs = [
-    { label: "Service", all: "All Services", value: serviceFilter, set: setServiceFilter, options: serviceNames.map(n => ({ value: n, label: n })) },
-    { label: "Time", all: "All Times", value: serviceTimeFilter, set: setServiceTimeFilter, options: serviceTimeNames.map(n => ({ value: n, label: n })) },
-    { label: "Group", all: "All Groups", value: groupFilter, set: setGroupFilter, options: groupOptions.map(g => ({ value: g.id, label: g.name })) }
+    { label: Locale.label("attendance.attendancePage.service"), all: Locale.label("people.personAttendance.allServices"), value: serviceFilter, set: setServiceFilter, options: serviceNames.map(n => ({ value: n, label: n })) },
+    { label: Locale.label("attendance.attendancePage.time"), all: Locale.label("people.personAttendance.allTimes"), value: serviceTimeFilter, set: setServiceTimeFilter, options: serviceTimeNames.map(n => ({ value: n, label: n })) },
+    { label: Locale.label("attendance.attendancePage.group"), all: Locale.label("people.personAttendance.allGroups"), value: groupFilter, set: setGroupFilter, options: groupOptions.map(g => ({ value: g.id, label: g.name })) }
   ];
   const filterControls = filterDefs
     .filter(f => f.options.length > 1)
@@ -191,14 +191,14 @@ export const PersonAttendance: React.FC<Props> = memo((props) => {
           {churchName && <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{churchName}</Typography>}
         </PrintChurchHeader>
         <Typography variant="h5" sx={{ fontWeight: 500 }}>
-          {props.personName ? `${props.personName} — Attendance` : "Attendance"}
+          {props.personName ? Locale.label("people.personAttendance.printTitle").replace("{name}", props.personName) : Locale.label("attendance.attendancePage.att")}
         </Typography>
       </Box>
       <Card>
         <Box className="attendance-no-print" sx={{ p: 2, borderBottom: 1, borderColor: "divider" }}>
           <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
             <Stack direction="row" spacing={1} alignItems="center">
-              <Typography variant="h3" component="h2">Attendance</Typography>
+              <Typography variant="h3" component="h2">{Locale.label("attendance.attendancePage.att")}</Typography>
               {records.length > 0 && <CountChip count={records.length} />}
             </Stack>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>

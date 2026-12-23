@@ -38,7 +38,7 @@ export function ColorPicker(props: Props) {
       const v = values[i];
       const style: React.CSSProperties = { backgroundColor: c, width: "100%", height: (props.color === v) ? 20 : 12, display: "block" };
       if (c === "#FFFFFF" || v === "var(--light)") style.border = "1px solid #999";
-      result.push(<td key={`${listKey}-${v}`}><a href="about:blank" style={style} onClick={(e) => { e.preventDefault(); props.updatedCallback(v); }} data-testid={`color-option-${listKey}-${i}`} aria-label={`Select color ${v}`}>&nbsp;</a></td>);
+      result.push(<td key={`${listKey}-${v}`}><a href="about:blank" style={style} onClick={(e) => { e.preventDefault(); props.updatedCallback(v); }} data-testid={`color-option-${listKey}-${i}`} aria-label={Locale.label("site.colorPicker.selectColorAria").replace("{color}", v)}>&nbsp;</a></td>);
     });
     return (<table style={{ width: "100%", marginTop: 10 }} key={listKey}>
       <tbody>
@@ -55,7 +55,7 @@ export function ColorPicker(props: Props) {
       <HexColorPicker key="colorPicker" color={props.color} onChange={(color) => { if (color !== "#000000") props.updatedCallback(color); }} />
       {getGrayOptions()}
       {getThemeOptions()}
-      <TextField key="backgroundText" fullWidth size="small" label={Locale.label("site.colorPicker.color")} name="background" value={props.color} onChange={handleChange} placeholder={Locale.label("site.colorPicker.placeholder")} data-testid="color-input" aria-label="Enter color value" />
+      <TextField key="backgroundText" fullWidth size="small" label={Locale.label("site.colorPicker.color")} name="background" value={props.color} onChange={handleChange} placeholder={Locale.label("site.colorPicker.placeholder")} data-testid="color-input" aria-label={Locale.label("site.colorPicker.enterColorAria")} />
     </>
   );
 }

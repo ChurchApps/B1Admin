@@ -165,7 +165,7 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
                 >
                   {Locale.label("songs.search.viewOnWorshipCommons")}
                 </Button>
-                <AppIconButton label={`Select ${song.title}`} icon={<AddIcon />} tone="card" intent="add" />
+                <AppIconButton label={Locale.label("songs.search.selectAria").replace("{title}", song.title)} icon={<AddIcon />} tone="card" intent="add" />
               </Stack>
             </Box>
           ))}
@@ -223,7 +223,7 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
                 )}
               </Box>
 
-              <AppIconButton label={`Select ${songDetail.title}`} icon={<AddIcon />} tone="card" intent="add" />
+              <AppIconButton label={Locale.label("songs.search.selectAria").replace("{title}", songDetail.title || "")} icon={<AddIcon />} tone="card" intent="add" />
             </Stack>
           </Box>
         ))}

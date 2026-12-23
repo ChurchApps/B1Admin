@@ -5,6 +5,7 @@ import { Box, Table, TableBody, TableCell, TableRow, TableHead, Typography } fro
 import { PrintLightTheme } from "../../components/PrintLightTheme";
 import { PrintChurchHeader } from "../../components/PrintChurchHeader";
 import { isReceived, type DonationRecord } from "../types";
+import { paymentMethodLabel } from "../../helpers/enumLabels";
 
 interface Props {
   churchName?: string;
@@ -38,7 +39,7 @@ export const setEnteredByName = (d: DonationRecord, people: PersonInterface[]) =
 export const BatchPrintDocument: React.FC<Props> = ({ churchName, logoUrl, batch, donations, fundDonations, funds, currency, rates, className }) => {
   const donationIds = donations.filter(isReceived).map((d) => d.id || "");
   const fundTotals = Array.from(getFundTotals(donationIds, fundDonations, currency, rates).entries())
-    .map(([fundId, amount]) => ({ name: ArrayHelper.getOne(funds, "id", fundId)?.name || "Unknown Fund", amount }))
+    .map(([fundId, amount]) => ({ name: ArrayHelper.getOne(funds, "id", fundId)?.name || Locale.label("donations.batchPrint.unknownFund"), amount }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const donationsTotal = donations.reduce((sum, d) => {
     if (!isReceived(d)) return sum;
@@ -78,7 +79,7 @@ export const BatchPrintDocument: React.FC<Props> = ({ churchName, logoUrl, batch
                     {d.person?.name.display || Locale.label("donations.donations.anon")}
                     {d.enteredByName && <Typography variant="caption" sx={{ display: "block" }}>{Locale.label("donations.donations.enteredBy").replace("{name}", d.enteredByName)}</Typography>}
                   </TableCell>
-                  <TableCell>{[d.method, d.methodDetails].filter(Boolean).join(" - ")}</TableCell>
+                  <TableCell>{[paymentMethodLabel(d.method), d.methodDetails].filter(Boolean).join(" - ")}</TableCell>
                   <TableCell>{d.notes || ""}</TableCell>
                   <TableCell>
                     {d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}

@@ -56,7 +56,7 @@ export const StockPhotos: React.FC<Props> = (props: Props) => {
         <a href="about:blank" onClick={(e) => { e.preventDefault(); props.onStockSelect(p.large); }}>
           <img
             src={p.thumbnail}
-            alt="stock"
+            alt={Locale.label("stockPhotos.stockPhoto")}
             style={{
               width: "100%",
               height: "auto",
@@ -81,7 +81,7 @@ export const StockPhotos: React.FC<Props> = (props: Props) => {
         <a href="about:blank" onClick={(e) => { e.preventDefault(); props.onSelect(contentRoot + "/" + img); }}>
           <img
             src={contentRoot + "/" + img}
-            alt="stock"
+            alt={Locale.label("stockPhotos.stockPhoto")}
             style={{
               width: "100%",
               height: "auto",
@@ -96,7 +96,7 @@ export const StockPhotos: React.FC<Props> = (props: Props) => {
   };
 
   return (<>
-    <TextField fullWidth name="personAddText" label="Search Term" value={searchText} onChange={handleChange}
+    <TextField fullWidth name="personAddText" label={Locale.label("stockPhotos.searchTerm")} value={searchText} onChange={handleChange}
       InputProps={{ endAdornment: <AppIconButton label={Locale.label("common.search")} icon={<SearchIcon />} id="searchButton" data-testid="search-button" onClick={handleSearch} /> }}
     />
     {matches.length > 0 && <>

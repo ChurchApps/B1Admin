@@ -1,5 +1,6 @@
 import { DateHelper } from "@churchapps/apphelper";
 import type { ColumnInterface } from "@churchapps/helpers";
+import { serverLabel } from "../../helpers/serverLabels";
 
 // One row of a report's result table, keyed by column value.
 export type ReportRow = Record<string, string | number | boolean | Date | null | undefined>;
@@ -50,6 +51,8 @@ export class ReportHelper {
         }
         break;
     }
+    // Built-in statuses are stored in English; a church's own status names show as typed.
+    if (column.header === "Membership Status") return serverLabel(result);
     return result;
   };
 }

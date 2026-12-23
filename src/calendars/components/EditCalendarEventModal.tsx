@@ -25,6 +25,7 @@ import { useTheme } from "@mui/material/styles";
 import { Loading, EventHelper, ApiHelper, Locale } from "@churchapps/apphelper";
 import { type GroupInterface, type EventInterface } from "@churchapps/helpers";
 import { applyWeekStart } from "../../hooks";
+import { getCalendarLocaleProps } from "../../helpers/uiLocale";
 
 interface Props {
   churchId: string;
@@ -184,6 +185,7 @@ export function EditCalendarEventModal(props: Props) {
             </Typography>
             <Calendar
               localizer={localizer}
+              {...getCalendarLocaleProps()}
               views={["month", "week", "day"]}
               events={expandedGroupEvents}
               startAccessor="start"

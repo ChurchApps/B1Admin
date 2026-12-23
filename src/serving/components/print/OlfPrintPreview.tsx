@@ -57,7 +57,7 @@ export const OlfPrintPreview: React.FC<Props> = (props: Props) => {
           onChange={(_, newValue) => {
             setFormat(newValue);
           }}
-          aria-label="print format tabs"
+          aria-label={Locale.label("plans.olfPrint.formatTabs")}
         >
           <Tab label="Lessons.church" value="lessons.church" />
           <Tab label={Locale.label("plans.printPreview.colorCoded") || "Color Coded"} value="colorCoded" />

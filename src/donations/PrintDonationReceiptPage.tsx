@@ -9,6 +9,7 @@ import { GivingStatementDocument, parseStatementSettings } from "./components/Gi
 import { isNoAmountInKind } from "./components/inKindGift";
 import { usePrintLogo } from "../components/PrintChurchHeader";
 import { useRequirePermission } from "../hooks";
+import { paymentMethodLabel } from "../helpers/enumLabels";
 
 // One gift printed in the giving statement's style, for a cheque, event payment or visiting organization's donation.
 export const PrintDonationReceiptPage = () => {
@@ -78,7 +79,7 @@ export const PrintDonationReceiptPage = () => {
   const contributions = useMemo(() => {
     const d = donation.data;
     if (!d) return [];
-    const method = [d.method, d.methodDetails].filter(Boolean).join(" - ");
+    const method = [paymentMethodLabel(d.method), d.methodDetails].filter(Boolean).join(" - ");
     return (fundDonations.data || []).map((fd) => {
       const fund = ArrayHelper.getOne(funds.data || [], "id", fd.fundId);
       // The document adds the item itself to an In-Kind gift with no amount; every other method is joined here.

@@ -59,10 +59,10 @@ export interface CustomFieldInputProps {
 /** A message when a value breaks required/validation rules, else null. */
 export const validateInputValue = (value: unknown, opts: { required?: boolean; validation?: CustomFieldValidation; input?: InputType; label?: string }): string | null => {
   const text = asText(value).trim();
-  const label = opts.label || "This field";
+  const label = opts.label || Locale.label("customizations.thisField");
   const isBool = opts.input === "checkbox" || opts.input === "switch" || opts.input === "consentCheckbox" || opts.input === "yesNo";
   const empty = text === "" || (opts.input === "multiSelect" && toList(text).length === 0) || ((opts.input === "consentCheckbox" || opts.input === "checkbox") && opts.required && toBoolean(text) !== true);
-  if (opts.required && empty) return `${label} is required`;
+  if (opts.required && empty) return Locale.label("common.fieldRequired").replace("{label}", label);
   if (text === "" || isBool) return null;
   const v = opts.validation;
   if (!v) return null;
@@ -70,15 +70,15 @@ export const validateInputValue = (value: unknown, opts: { required?: boolean; v
   const numeric = ["number", "decimal", "currency", "rating", "slider"].includes(opts.input || "");
   if (numeric) {
     const n = Number(text);
-    if (!Number.isFinite(n)) return fail(`${label} must be a number`);
-    if (v.min !== undefined && n < v.min) return fail(`${label} must be at least ${v.min}`);
-    if (v.max !== undefined && n > v.max) return fail(`${label} must be at most ${v.max}`);
+    if (!Number.isFinite(n)) return fail(Locale.label("customizations.mustBeNumber").replace("{label}", label));
+    if (v.min !== undefined && n < v.min) return fail(Locale.label("customizations.atLeast").replace("{label}", label).replace("{min}", v.min.toString()));
+    if (v.max !== undefined && n > v.max) return fail(Locale.label("customizations.atMost").replace("{label}", label).replace("{max}", v.max.toString()));
   }
-  if (v.minLength !== undefined && text.length < v.minLength) return fail(`${label} must be at least ${v.minLength} characters`);
-  if (v.maxLength !== undefined && text.length > v.maxLength) return fail(`${label} must be at most ${v.maxLength} characters`);
+  if (v.minLength !== undefined && text.length < v.minLength) return fail(Locale.label("customizations.minLength").replace("{label}", label).replace("{min}", v.minLength.toString()));
+  if (v.maxLength !== undefined && text.length > v.maxLength) return fail(Locale.label("customizations.maxLength").replace("{label}", label).replace("{max}", v.maxLength.toString()));
   if (v.pattern) {
     try {
-      if (!new RegExp(v.pattern).test(text)) return fail(`${label} isn't in the expected format`);
+      if (!new RegExp(v.pattern).test(text)) return fail(Locale.label("customizations.badFormat").replace("{label}", label));
     } catch { /* the validator rejects bad patterns; ignore here */ }
   }
   return null;
@@ -117,7 +117,7 @@ const PersonLookup: React.FC<CustomFieldInputProps> = (props) => {
       onInputChange={(_, v, reason) => { if (reason === "input") setTerm(v); }}
       onChange={(_, v) => props.onChange(v?.id || "")}
       disabled={props.readOnly}
-      noOptionsText={term.trim().length < 2 ? "Type a name to search" : Locale.label("common.noResults", "No results")}
+      noOptionsText={term.trim().length < 2 ? Locale.label("customizations.typeToSearch") : Locale.label("common.noResults", "No results")}
       renderInput={(params) => <TextField {...params} fullWidth label={props.label} placeholder={props.placeholder} required={props.required} error={!!props.error} helperText={props.error || props.helperText} inputProps={{ ...params.inputProps, "data-testid": props.name ? `custom-input-${props.name}` : undefined }} />}
     />
   );
@@ -186,7 +186,7 @@ export const CustomFieldInput: React.FC<CustomFieldInputProps> = (props) => {
     case "url":
       return <TextField {...common} type="url" placeholder={placeholder || "https://"} value={text} onChange={(e) => onChange(e.target.value)} slotProps={htmlInput()} />;
     case "file":
-      return <TextField {...common} type="url" placeholder={placeholder || "https://"} helperText={helper || "Link to the file (e.g. a shared document URL)"} value={text} onChange={(e) => onChange(e.target.value)} slotProps={htmlInput()} />;
+      return <TextField {...common} type="url" placeholder={placeholder || "https://"} helperText={helper || Locale.label("customizations.fileLinkHelp")} value={text} onChange={(e) => onChange(e.target.value)} slotProps={htmlInput()} />;
     case "phone":
       return (
         <React.Suspense fallback={<TextField {...common} type="tel" value={text} onChange={(e) => onChange(e.target.value)} slotProps={htmlInput()} />}>

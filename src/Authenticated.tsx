@@ -15,6 +15,7 @@ import { hasAllGroupsAccess, hasPlansEditAccess } from "./helpers";
 import { churchBrandColor } from "./helpers/Themes";
 import { WorshipDayHelper } from "./helpers/WorshipDayHelper";
 import { CustomProvidersHelper } from "./helpers/CustomProvidersHelper";
+import { getDefaultRegion } from "./helpers/uiLocale";
 import { useThemeMode } from "./ThemeContext";
 import { CustomizationProvider } from "./customizations/CustomizationContext";
 
@@ -134,14 +135,14 @@ export const Authenticated: React.FC = () => {
     ApiHelper.getAnonymous("/settings/public/" + churchId, "MembershipApi")
       .then((settings: { region?: string; worshipDay?: string; appTheme?: string; primaryColor?: string; customContentProviders?: string }) => {
         if (cancelled) return;
-        DateHelper.setLocale(settings?.region);
+        DateHelper.setLocale(settings?.region || getDefaultRegion());
         WorshipDayHelper.set(settings?.worshipDay);
         setBrandColor(churchBrandColor(settings));
         CustomProvidersHelper.applyChurchCustomProviders(churchId, settings?.customContentProviders).catch(() => {});
       })
       .catch(() => {
         if (!cancelled) {
-          DateHelper.setLocale(null);
+          DateHelper.setLocale(getDefaultRegion());
           WorshipDayHelper.set(null);
           CustomProvidersHelper.applyChurchCustomProviders(churchId, null).catch(() => {});
         }

@@ -77,7 +77,7 @@ export const ServiceTimesEdit = memo((props: Props) => {
 
       const exists = groupServiceTimes.some(gst => gst.serviceTimeId === addServiceTimeId);
       if (exists) {
-        setErrorToast("This service time is already added to the group.");
+        setErrorToast(Locale.label("groups.serviceTimesEdit.alreadyAdded"));
         return;
       }
 

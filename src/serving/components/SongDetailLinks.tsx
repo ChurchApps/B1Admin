@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { Stack } from "@mui/material";
 
 interface SongDetailInterface {
@@ -64,7 +64,7 @@ export const SongDetailLinks: React.FC<Props> = (props) => {
   return (
     <>
       <hr />
-      <h4>Links</h4>
+      <h4>{Locale.label("plans.songs.links")}</h4>
       <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
         {songDetailLinks?.map((sd) => <React.Fragment key={sd.id}>{getLink(sd)}</React.Fragment>)}
         {props.songDetail?.praiseChartsId && (

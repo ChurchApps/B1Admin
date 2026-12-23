@@ -4,6 +4,7 @@ import { type ConditionInterface } from "@churchapps/helpers";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, FormControl, InputLabel, Select, MenuItem, TextField, Stack, Typography, FormControlLabel, Switch, Checkbox, IconButton, Box, ToggleButtonGroup, ToggleButton, Chip } from "@mui/material";
 import { Delete as DeleteIcon, Add as AddIcon } from "@mui/icons-material";
 import { ConditionEdit } from "../../components/conditions/ConditionEdit";
+import { serverLabel } from "../../../../helpers/serverLabels";
 
 interface FieldDef { key: string; label: string; type: string; options?: { value: string; label: string }[]; optionsSource?: string }
 interface EventDef { eventType: string; label: string; recordType: string; fields: FieldDef[] }
@@ -24,7 +25,22 @@ interface Props {
   onSave: () => void;
 }
 
-const OPERATOR_LABELS: Record<string, string> = { "=": "is", "!=": "is not", ">": "greater than", "<": "less than", ">=": "at least", "<=": "at most", contains: "contains", in: "is one of", notIn: "is not one of" };
+const operatorLabel = (operator: string) => {
+  switch (operator) {
+    case "=": return Locale.label("tasks.eventTriggers.opIs");
+    case "!=": return Locale.label("tasks.eventTriggers.opIsNot");
+    case ">": return Locale.label("tasks.eventTriggers.opGreater");
+    case "<": return Locale.label("tasks.eventTriggers.opLess");
+    case ">=": return Locale.label("tasks.eventTriggers.opAtLeast");
+    case "<=": return Locale.label("tasks.eventTriggers.opAtMost");
+    case "contains": return Locale.label("tasks.eventTriggers.opContains");
+    case "in": return Locale.label("tasks.eventTriggers.opIn");
+    case "notIn": return Locale.label("tasks.eventTriggers.opNotIn");
+    default: return operator;
+  }
+};
+// Fixed choices come from the Api in English; funds, groups, forms and the like carry the church's own names.
+const optionLabel = (field: { optionsSource?: string } | undefined, option: { label: string }) => (field?.optionsSource ? option.label : serverLabel(option.label));
 const RECUR_OPTIONS = ["daily", "weekly", "monthly", "yearly"];
 
 const isListOperator = (operator: string) => operator === "in" || operator === "notIn";
@@ -164,12 +180,12 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
     // "is one of" / "is not one of" on a pick-list field: the server compares ids, so the choices are picked, never typed.
     if (opts.length > 0 && isListOperator(row.operator)) {
       const selected = listValues(row.value, opts);
-      const labelFor = (v: string) => opts.find((o) => o.value === v)?.label || v;
+      const labelFor = (v: string) => { const opt = opts.find((o) => o.value === v); return opt ? optionLabel(f, opt) : v; };
       return (
         <FormControl size="small" sx={{ minWidth: 140, maxWidth: 320 }}>
           <InputLabel>{Locale.label("tasks.eventTriggers.value")}</InputLabel>
           <Select multiple inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.value") }} label={Locale.label("tasks.eventTriggers.value")} value={selected} renderValue={(vals) => (vals as string[]).map(labelFor).join(", ")} data-testid={"condition-value-" + i} onChange={(e) => updateRow(i, { value: (e.target.value as string[]).join(",") })}>
-            {opts.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
+            {opts.map((o) => <MenuItem key={o.value} value={o.value}>{optionLabel(f, o)}</MenuItem>)}
             {selected.filter((v) => !opts.some((o) => o.value === v)).map((v) => <MenuItem key={v} value={v}>{v}</MenuItem>)}
           </Select>
         </FormControl>
@@ -181,7 +197,7 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
         <FormControl size="small" sx={{ minWidth: 140 }}>
           <InputLabel>{Locale.label("tasks.eventTriggers.value")}</InputLabel>
           <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.value") }} label={Locale.label("tasks.eventTriggers.value")} value={row.value} data-testid={"condition-value-" + i} onChange={(e) => updateRow(i, { value: e.target.value })}>
-            {opts.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
+            {opts.map((o) => <MenuItem key={o.value} value={o.value}>{optionLabel(f, o)}</MenuItem>)}
           </Select>
         </FormControl>
       );
@@ -227,7 +243,7 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
             <FormControl fullWidth size="small">
               <InputLabel>{Locale.label("tasks.eventTriggers.event")}</InputLabel>
               <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.event") }} label={Locale.label("tasks.eventTriggers.event")} value={eventType} data-testid="trigger-event-select" onChange={(e) => selectEvent(e.target.value)}>
-                {props.events.map((ev) => <MenuItem key={ev.eventType} value={ev.eventType}>{ev.label}</MenuItem>)}
+                {props.events.map((ev) => <MenuItem key={ev.eventType} value={ev.eventType}>{serverLabel(ev.label)}</MenuItem>)}
               </Select>
             </FormControl>
           ) : (
@@ -259,13 +275,13 @@ export const TriggerEditDialog: React.FC<Props> = (props) => {
                     <FormControl size="small" sx={{ minWidth: 180 }}>
                       <InputLabel>{Locale.label("tasks.eventTriggers.field")}</InputLabel>
                       <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.field") }} label={Locale.label("tasks.eventTriggers.field")} value={row.field} data-testid={"condition-field-" + i} onChange={(e) => updateRow(i, { field: e.target.value })}>
-                        {(eventDef?.fields || []).map((f) => <MenuItem key={f.key} value={f.key}>{f.label}</MenuItem>)}
+                        {(eventDef?.fields || []).map((f) => <MenuItem key={f.key} value={f.key}>{serverLabel(f.label)}</MenuItem>)}
                       </Select>
                     </FormControl>
                     <FormControl size="small" sx={{ minWidth: 130 }}>
                       <InputLabel>{Locale.label("tasks.eventTriggers.operator")}</InputLabel>
                       <Select inputProps={{ "aria-label": Locale.label("tasks.eventTriggers.operator") }} label={Locale.label("tasks.eventTriggers.operator")} value={row.operator} data-testid={"condition-operator-" + i} onChange={(e) => updateRow(i, { operator: e.target.value })}>
-                        {operatorsFor(fieldDef(row.field)?.type).map((op) => <MenuItem key={op} value={op}>{OPERATOR_LABELS[op] || op}</MenuItem>)}
+                        {operatorsFor(fieldDef(row.field)?.type).map((op) => <MenuItem key={op} value={op}>{operatorLabel(op)}</MenuItem>)}
                       </Select>
                     </FormControl>
                     {renderValueInput(row, i)}

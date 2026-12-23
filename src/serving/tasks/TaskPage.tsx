@@ -19,6 +19,7 @@ import { useConfirmDelete } from "../../hooks";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Assignment as AssignmentIcon, Edit as EditIcon } from "@mui/icons-material";
 import { CustomSlot, useCustomizations, useEditScreenFields, type SlotContext } from "../../customizations";
+import { taskStatusLabel } from "../../helpers/enumLabels";
 
 export const TaskPage = () => {
   const params = useParams();
@@ -198,7 +199,7 @@ export const TaskPage = () => {
           </Box>
         )}
       <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
-        <StatusBadge tone={open ? "warning" : "success"} data-testid="task-status">{task.data.status}</StatusBadge>
+        <StatusBadge tone={open ? "warning" : "success"} data-testid="task-status">{taskStatusLabel(task.data.status)}</StatusBadge>
         <Typography sx={quiet}>
           {Locale.label("tasks.taskPage.created")} {DateHelper.prettyDateTime(DateHelper.toDateTime(task.data.dateCreated))} {Locale.label("tasks.taskPage.by")} {task.data.createdByLabel}
         </Typography>

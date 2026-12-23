@@ -1,5 +1,5 @@
 import type { InlineStylesInterface, StyleOption } from "../../../helpers";
-import { allStyleOptions } from "../../../helpers";
+import { getStyleOptions } from "../../../helpers";
 import React from "react";
 import { StyleEdit } from "./StyleEdit";
 import { Grid } from "@mui/material";
@@ -15,7 +15,7 @@ export const StyleList: React.FC<Props> = (props) => {
   const [editStyle, setEditStyle] = React.useState<{ platform: string; name: string; value: string } | null>(null);
 
   const options: StyleOption[] = [];
-  allStyleOptions.forEach((o) => {
+  getStyleOptions().forEach((o) => {
     const base = o.key.split("-")[0];
     if (props.fields.indexOf(base) > -1) options.push(o);
   });

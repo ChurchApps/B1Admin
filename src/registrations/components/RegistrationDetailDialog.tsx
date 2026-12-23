@@ -187,8 +187,23 @@ export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, type
     onChanged?.();
   };
 
+  const kindLabel = (p: RegistrationPaymentInterface) => {
+    const kind = p.kind === "payment" ? Locale.label("registrations.commerce.kindPayment") : p.kind === "refund" ? Locale.label("registrations.commerce.kindRefund") : p.kind || "";
+    return p.status === "pending" ? Locale.label("registrations.commerce.pendingKind").replace("{kind}", kind) : kind;
+  };
+
+  const methodLabel = (method?: string) => {
+    switch (method) {
+      case "cash": return Locale.label("registrations.commerce.methodCash");
+      case "check": return Locale.label("registrations.commerce.methodCheck");
+      case "card": return Locale.label("registrations.commerce.methodCard");
+      case "other": return Locale.label("registrations.commerce.methodOther");
+      default: return method;
+    }
+  };
+
   const paymentLabel = (p: RegistrationPaymentInterface) => {
-    const parts = [p.method, p.provider].filter(Boolean).join(" / ");
+    const parts = [methodLabel(p.method), p.provider].filter(Boolean).join(" / ");
     return !p.provider && p.transactionId ? `${parts} #${p.transactionId}` : parts;
   };
 
@@ -276,7 +291,7 @@ export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, type
                         <TableRow key={p.id || i} data-testid="registration-payment-row">
                           <TableCell align="right">{p.kind === "refund" ? `-${money(p.amount)}` : money(p.amount)}</TableCell>
                           <TableCell>{paymentLabel(p)}</TableCell>
-                          <TableCell>{p.status === "pending" ? `${p.kind} (${p.status})` : p.kind}</TableCell>
+                          <TableCell>{kindLabel(p)}</TableCell>
                           <TableCell>{formatDateSafe(p.createdDate)}</TableCell>
                           {canPay && (
                             <TableCell align="right">

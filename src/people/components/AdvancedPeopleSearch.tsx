@@ -41,7 +41,7 @@ import {
   Assignment as CustomFieldIcon
 } from "@mui/icons-material";
 import { useMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
-import { GRADE_OPTIONS } from "../../helpers/GradeOptions";
+import { GRADE_OPTIONS, gradeLabel } from "../../helpers/GradeOptions";
 import { getGroupCategories, getGroupIdsForCategory, isAnyFundOperator, isNotDonatedOperator } from "./listRules";
 import { type PersonFieldInterface } from "../../helpers/Interfaces";
 import { AppDatePicker } from "../../components";
@@ -288,7 +288,7 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
           operators: ["in", "notIn"],
           operatorLabels: { in: Locale.label("people.editCondition.isAnyOf"), notIn: Locale.label("people.editCondition.isNoneOf") },
           multiple: true,
-          options: GRADE_OPTIONS.map((g) => ({ value: g, label: g }))
+          options: GRADE_OPTIONS.map((g) => ({ value: g, label: gradeLabel(g) }))
         },
         { key: "school", label: Locale.label("person.school"), type: "text", operators: ["contains", "equals", "startsWith", "endsWith"] }
       ],

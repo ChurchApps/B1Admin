@@ -1,4 +1,5 @@
 import type { SessionInterface as BaseSessionInterface, ServiceTimeInterface, QuestionInterface } from "@churchapps/helpers";
+import { Locale } from "@churchapps/apphelper";
 
 export type { FormSubmissionInterface, QuestionInterface } from "@churchapps/helpers";
 export type QuestionChoiceInterface = NonNullable<QuestionInterface["choices"]>[number];
@@ -444,11 +445,11 @@ export interface StyleOption {
   options?: string[];
 }
 
-export const allStyleOptions: StyleOption[] = [
-  { label: "Border Color", key: "border-color", type: "color", default: "#FF0000" },
-  { label: "Border Radius", key: "border-radius", type: "px", default: "5" },
+export const getStyleOptions = (): StyleOption[] => [
+  { label: Locale.label("site.styleOptions.borderColor"), key: "border-color", type: "color", default: "#FF0000" },
+  { label: Locale.label("site.styleOptions.borderRadius"), key: "border-radius", type: "px", default: "5" },
   {
-    label: "Border Style",
+    label: Locale.label("site.styleOptions.borderStyle"),
     key: "border-style",
     type: "select",
     default: "solid",
@@ -456,30 +457,30 @@ export const allStyleOptions: StyleOption[] = [
       "none", "solid", "dotted", "dashed", "double", "groove", "ridge", "inset", "outset"
     ]
   },
-  { label: "Border Width", key: "border-width", type: "px", default: "1" },
-  { label: "Background Color", key: "background-color", type: "color", default: "#FF0000" },
-  { label: "Color", key: "color", type: "color", default: "#FF0000" },
-  { label: "Font Family", key: "font-family", type: "text", default: "Roboto" },
-  { label: "Font Size", key: "font-size", type: "px", default: "14" },
-  { label: "Font Style", key: "font-style", type: "select", default: "italic", options: ["normal", "italic"] },
-  { label: "Height", key: "height", type: "px", default: 500 },
-  { label: "Line Height", key: "line-height", type: "px", default: "14" },
-  { label: "Margin", key: "margin", type: "px", default: 0 },
-  { label: "Margin Left", key: "margin-left", type: "px", default: 0 },
-  { label: "Margin Right", key: "margin-right", type: "px", default: 0 },
-  { label: "Margin Top", key: "margin-top", type: "px", default: 0 },
-  { label: "Margin Bottom", key: "margin-bottom", type: "px", default: 0 },
-  { label: "Max Width", key: "max-width", type: "px", default: 500 },
-  { label: "Max Height", key: "max-height", type: "px", default: 500 },
-  { label: "Min Width", key: "min-width", type: "px", default: 500 },
-  { label: "Min Height", key: "min-height", type: "px", default: 500 },
-  { label: "Padding", key: "padding", type: "px", default: 0 },
-  { label: "Padding Left", key: "padding-left", type: "px", default: 0 },
-  { label: "Padding Right", key: "padding-right", type: "px", default: 0 },
-  { label: "Padding Top", key: "padding-top", type: "px", default: 0 },
-  { label: "Padding Bottom", key: "padding-bottom", type: "px", default: 0 },
-  { label: "Text Shadow", key: "text-shadow", type: "text-shadow", default: "1px 1px 2px black;" },
-  { label: "Width", key: "width", type: "px", default: 500 }
+  { label: Locale.label("site.styleOptions.borderWidth"), key: "border-width", type: "px", default: "1" },
+  { label: Locale.label("site.styleOptions.backgroundColor"), key: "background-color", type: "color", default: "#FF0000" },
+  { label: Locale.label("site.styleOptions.color"), key: "color", type: "color", default: "#FF0000" },
+  { label: Locale.label("site.styleOptions.fontFamily"), key: "font-family", type: "text", default: "Roboto" },
+  { label: Locale.label("site.styleOptions.fontSize"), key: "font-size", type: "px", default: "14" },
+  { label: Locale.label("site.styleOptions.fontStyle"), key: "font-style", type: "select", default: "italic", options: ["normal", "italic"] },
+  { label: Locale.label("site.styleOptions.height"), key: "height", type: "px", default: 500 },
+  { label: Locale.label("site.styleOptions.lineHeight"), key: "line-height", type: "px", default: "14" },
+  { label: Locale.label("site.styleOptions.margin"), key: "margin", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.marginLeft"), key: "margin-left", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.marginRight"), key: "margin-right", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.marginTop"), key: "margin-top", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.marginBottom"), key: "margin-bottom", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.maxWidth"), key: "max-width", type: "px", default: 500 },
+  { label: Locale.label("site.styleOptions.maxHeight"), key: "max-height", type: "px", default: 500 },
+  { label: Locale.label("site.styleOptions.minWidth"), key: "min-width", type: "px", default: 500 },
+  { label: Locale.label("site.styleOptions.minHeight"), key: "min-height", type: "px", default: 500 },
+  { label: Locale.label("site.styleOptions.padding"), key: "padding", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.paddingLeft"), key: "padding-left", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.paddingRight"), key: "padding-right", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.paddingTop"), key: "padding-top", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.paddingBottom"), key: "padding-bottom", type: "px", default: 0 },
+  { label: Locale.label("site.styleOptions.textShadow"), key: "text-shadow", type: "text-shadow", default: "1px 1px 2px black;" },
+  { label: Locale.label("site.styleOptions.width"), key: "width", type: "px", default: 500 }
 ];
 
 export interface FeedActionInterface {

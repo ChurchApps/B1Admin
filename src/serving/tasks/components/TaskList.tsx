@@ -13,6 +13,7 @@ import { TaskDue } from "./TaskDue";
 import { canViewWorkflows } from "../workflows/permissions";
 import { useSortableData } from "../../../hooks/useSortableData";
 import { CustomCell, TableColumnsButton, useTableCustomization } from "../../../customizations";
+import { taskStatusLabel } from "../../../helpers/enumLabels";
 
 interface Props {
   status: string;
@@ -136,7 +137,7 @@ export const TaskList = memo((props: Props) => {
           </TableCell>
         );
       case "status":
-        return <TableCell align="right"><StatusBadge tone={task.status === "Open" ? "warning" : "success"}>{task.status}</StatusBadge></TableCell>;
+        return <TableCell align="right"><StatusBadge tone={task.status === "Open" ? "warning" : "success"}>{taskStatusLabel(task.status)}</StatusBadge></TableCell>;
       default:
         return <TableCell />;
     }

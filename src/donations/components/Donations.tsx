@@ -13,6 +13,7 @@ import { loadPeopleNames } from "../loadPeopleNames";
 import { isReceived, isRefundRow, type DonationRecord } from "../types";
 import { usePrintLogo } from "../../components/PrintChurchHeader";
 import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, useTableCustomization, exportHeadersWithCustom } from "../../customizations";
+import { paymentMethodLabel } from "../../helpers/enumLabels";
 
 interface Props {
   batch: DonationBatchInterface;
@@ -213,7 +214,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
         method: (
           <TableCell key="method">
             <Stack direction="row" spacing={1} alignItems="center">
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>{[d.method, d.methodDetails].filter(Boolean).join(" - ") || "—"}</Typography>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>{[paymentMethodLabel(d.method), d.methodDetails].filter(Boolean).join(" - ") || "—"}</Typography>
               {isPending && <StatusBadge tone="warning">{Locale.label("donations.donations.pending")}</StatusBadge>}
               {isRefunded && <StatusBadge>{Locale.label("donations.donations.refunded")}</StatusBadge>}
               {isPartlyRefunded && <StatusBadge>{Locale.label("donations.donations.partlyRefunded")}</StatusBadge>}

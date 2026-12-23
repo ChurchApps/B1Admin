@@ -10,6 +10,7 @@ import { EditCalendarEventModal } from "./EditCalendarEventModal";
 import { DisplayCalendarEventModal } from "./DisplayCalendarEventModal";
 import { EnvironmentHelper } from "../../helpers/EnvironmentHelper";
 import { useFirstDayOfWeek, applyWeekStart } from "../../hooks";
+import { getCalendarLocaleProps } from "../../helpers/uiLocale";
 
 interface Props {
   events: CuratedEventWithEventInterface[];
@@ -148,6 +149,7 @@ export function CuratedEventCalendar(props: Props) {
       }}>
         <Calendar
           localizer={localizer}
+          {...getCalendarLocaleProps()}
           events={expandedEvents}
           startAccessor="start"
           endAccessor="end"

@@ -35,19 +35,19 @@ export function RowMobileOrder(props: Props) {
       result.push(<TableRow key={idx}>
         <TableCell>{idx + 1}</TableCell>
         <TableCell>
-          <Select name="width" fullWidth size="small" value={order} onChange={(e) => handleColumnChange(e, index)} data-testid={`mobile-order-select-${index}`} inputProps={{ "aria-label": `Select mobile order for column ${index + 1}` }}>
-            <MenuItem value="1" data-testid="mobile-order-1" aria-label="Order 1">1</MenuItem>
-            <MenuItem value="2" data-testid="mobile-order-2" aria-label="Order 2">2</MenuItem>
-            <MenuItem value="3" data-testid="mobile-order-3" aria-label="Order 3">3</MenuItem>
-            <MenuItem value="4" data-testid="mobile-order-4" aria-label="Order 4">4</MenuItem>
-            <MenuItem value="5" data-testid="mobile-order-5" aria-label="Order 5">5</MenuItem>
-            <MenuItem value="6" data-testid="mobile-order-6" aria-label="Order 6">6</MenuItem>
-            <MenuItem value="7" data-testid="mobile-order-7" aria-label="Order 7">7</MenuItem>
-            <MenuItem value="8" data-testid="mobile-order-8" aria-label="Order 8">8</MenuItem>
-            <MenuItem value="9" data-testid="mobile-order-9" aria-label="Order 9">9</MenuItem>
-            <MenuItem value="10" data-testid="mobile-order-10" aria-label="Order 10">10</MenuItem>
-            <MenuItem value="11" data-testid="mobile-order-11" aria-label="Order 11">11</MenuItem>
-            <MenuItem value="12" data-testid="mobile-order-12" aria-label="Order 12">12</MenuItem>
+          <Select name="width" fullWidth size="small" value={order} onChange={(e) => handleColumnChange(e, index)} data-testid={`mobile-order-select-${index}`} inputProps={{ "aria-label": Locale.label("site.rowMobileOrder.selectAria").replace("{number}", String(index + 1)) }}>
+            <MenuItem value="1" data-testid="mobile-order-1" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "1")}>1</MenuItem>
+            <MenuItem value="2" data-testid="mobile-order-2" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "2")}>2</MenuItem>
+            <MenuItem value="3" data-testid="mobile-order-3" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "3")}>3</MenuItem>
+            <MenuItem value="4" data-testid="mobile-order-4" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "4")}>4</MenuItem>
+            <MenuItem value="5" data-testid="mobile-order-5" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "5")}>5</MenuItem>
+            <MenuItem value="6" data-testid="mobile-order-6" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "6")}>6</MenuItem>
+            <MenuItem value="7" data-testid="mobile-order-7" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "7")}>7</MenuItem>
+            <MenuItem value="8" data-testid="mobile-order-8" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "8")}>8</MenuItem>
+            <MenuItem value="9" data-testid="mobile-order-9" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "9")}>9</MenuItem>
+            <MenuItem value="10" data-testid="mobile-order-10" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "10")}>10</MenuItem>
+            <MenuItem value="11" data-testid="mobile-order-11" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "11")}>11</MenuItem>
+            <MenuItem value="12" data-testid="mobile-order-12" aria-label={Locale.label("site.rowMobileOrder.orderAria").replace("{number}", "12")}>12</MenuItem>
           </Select>
         </TableCell>
       </TableRow>);

@@ -6,6 +6,7 @@ import { Bolt as TriggerIcon, Schedule as ScheduleIcon, Add as AddIcon, Delete a
 import { AppIconButton } from "../../../../components/ui/AppIconButton";
 import { TriggerEditDialog, type WorkflowTriggerInterface } from "./TriggerEditDialog";
 import { TriggerExecutionsPanel } from "./TriggerExecutionsPanel";
+import { serverLabel } from "../../../../helpers/serverLabels";
 
 interface EventDef { eventType: string; label: string; recordType: string; fields: { key: string; label: string; type: string; options?: { value: string; label: string }[]; optionsSource?: string }[] }
 
@@ -36,7 +37,7 @@ export const WorkflowTriggersManager: React.FC<Props> = (props) => {
 
   React.useEffect(() => { load(); }, [props.workflowId]);
 
-  const eventLabel = (eventType?: string) => events.find((e) => e.eventType === eventType)?.label || eventType;
+  const eventLabel = (eventType?: string) => serverLabel(events.find((e) => e.eventType === eventType)?.label) || eventType;
 
   const conditionSummary = (json?: string) => {
     if (!json) return Locale.label("tasks.eventTriggers.noConditions");

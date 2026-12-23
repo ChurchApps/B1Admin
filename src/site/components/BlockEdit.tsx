@@ -54,15 +54,15 @@ export function BlockEdit(props: Props) {
         {summaryErrors.length > 0 && <Alert severity="error" sx={{ mb: 2 }}>{summaryErrors.map((msg) => <div key={msg}>{msg}</div>)}</Alert>}
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField fullWidth label={Locale.label("site.blockEdit.name")} placeholder={Locale.label("placeholders.block.name")} data-testid="block-name-input" aria-label="Block name" error={!!e.name} helperText={e.name?.message} {...register("name", { required: Locale.label("site.blockEdit.errName") })} />
+            <TextField fullWidth label={Locale.label("site.blockEdit.name")} placeholder={Locale.label("placeholders.block.name")} data-testid="block-name-input" aria-label={Locale.label("site.blockEdit.nameAria")} error={!!e.name} helperText={e.name?.message} {...register("name", { required: Locale.label("site.blockEdit.errName") })} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth>
               <InputLabel>{Locale.label("site.blockEdit.blockType")}</InputLabel>
               <Controller name="blockType" control={control} render={({ field }) => (
-                <Select {...field} fullWidth label={Locale.label("site.blockEdit.blockType")} data-testid="block-type-select" inputProps={{ "aria-label": "Select block type" }}>
-                  <MenuItem value="elementBlock" data-testid="block-type-element" aria-label="Element block type">{Locale.label("site.blockEdit.elementBlock")}</MenuItem>
-                  <MenuItem value="sectionBlock" data-testid="block-type-section" aria-label="Section block type">{Locale.label("site.blockEdit.sectionBlock")}</MenuItem>
+                <Select {...field} fullWidth label={Locale.label("site.blockEdit.blockType")} data-testid="block-type-select" inputProps={{ "aria-label": Locale.label("site.blockEdit.typeAria") }}>
+                  <MenuItem value="elementBlock" data-testid="block-type-element" aria-label={Locale.label("site.blockEdit.elementTypeAria")}>{Locale.label("site.blockEdit.elementBlock")}</MenuItem>
+                  <MenuItem value="sectionBlock" data-testid="block-type-section" aria-label={Locale.label("site.blockEdit.sectionTypeAria")}>{Locale.label("site.blockEdit.sectionBlock")}</MenuItem>
                 </Select>
               )} />
             </FormControl>

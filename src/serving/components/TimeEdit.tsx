@@ -8,6 +8,7 @@ import { type TimeInterface } from "@churchapps/helpers";
 import { ApiHelper, DateHelper, ErrorMessages, Locale } from "@churchapps/apphelper";
 import { FormCard } from "../../components/ui";
 import { useConfirmDelete, useFirstDayOfWeek, applyWeekStart } from "../../hooks";
+import { getDayjsLocale } from "../../helpers/uiLocale";
 
 interface Props {
   time: TimeInterface;
@@ -135,7 +136,7 @@ export const TimeEdit = (props: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller name="startTime" control={control} rules={{ required: Locale.label("plans.timeEdit.startReq") }} render={({ field }) => (
-              <LocalizationProvider dateAdapter={AdapterDayjs} key={firstDayOfWeek}>
+              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={getDayjsLocale()} key={firstDayOfWeek}>
                 {/* MUI picker instead of native input: Chromium can render the native datetime popup off-screen on multi-monitor setups */}
                 <DateTimePicker
                   label={Locale.label("plans.timeEdit.timeStart")}
@@ -148,7 +149,7 @@ export const TimeEdit = (props: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller name="endTime" control={control} rules={{ required: Locale.label("plans.timeEdit.endReq") }} render={({ field }) => (
-              <LocalizationProvider dateAdapter={AdapterDayjs} key={firstDayOfWeek}>
+              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={getDayjsLocale()} key={firstDayOfWeek}>
                 <DateTimePicker
                   label={Locale.label("plans.timeEdit.timeEnd")}
                   value={field.value ? dayjs(field.value) : null}

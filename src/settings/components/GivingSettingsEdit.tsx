@@ -249,8 +249,7 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
         </Grid>
         {provider && !knownProvider && (
           <Grid size={{ xs: 12 }}>
-            {/* ponytail: admin-only misconfiguration warning — intentionally not localized (rare, English-only edge). */}
-            <Alert severity="warning">This church is configured with an unrecognized payment provider (&quot;{provider}&quot;). Please reselect a provider above.</Alert>
+            <Alert severity="warning">{Locale.label("settings.givingSettingsEdit.unknownProvider").replace("{provider}", provider)}</Alert>
           </Grid>
         )}
         {descriptor && (descriptor.setupInstructionsKey || signupHref) && (

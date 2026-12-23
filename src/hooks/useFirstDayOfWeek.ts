@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import updateLocale from "dayjs/plugin/updateLocale";
 import { ApiHelper, UserHelper } from "@churchapps/apphelper";
+import { getDayjsLocale } from "../helpers/uiLocale";
 import type { ChurchInterface } from "@churchapps/helpers";
 
 dayjs.extend(updateLocale);
@@ -13,7 +14,10 @@ const clamp = (value: unknown) => {
 
 // Sets the dayjs week start; call before constructing a dayjsLocalizer.
 export const applyWeekStart = (firstDayOfWeek: unknown) => {
-  dayjs.updateLocale("en", { weekStart: clamp(firstDayOfWeek) });
+  const weekStart = clamp(firstDayOfWeek);
+  dayjs.updateLocale("en", { weekStart });
+  const locale = getDayjsLocale();
+  if (locale) dayjs.updateLocale(locale, { weekStart });
 };
 
 // Login omits firstDayOfWeek from the church payload, so fall back to the full church record.

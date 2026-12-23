@@ -105,7 +105,7 @@ test.describe("Universal audit log + undoable batches", () => {
 
     const row = page.locator("table tbody tr").filter({ hasText: personId }).filter({ hasText: "Person Saved" }).first();
     await expect(row).toBeVisible({ timeout: 10000 });
-    await expect(row).toContainText("membership");
+    await expect(row).toContainText("People");
     await row.getByRole("button", { name: "Details" }).click();
 
     await expect(page.getByText("Changes", { exact: true })).toBeVisible({ timeout: 10000 });

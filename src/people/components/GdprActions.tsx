@@ -84,7 +84,7 @@ export const GdprActions: React.FC<Props> = (props) => {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setAnonymizeOpen(false)} disabled={anonymizing}>Cancel</Button>
+          <Button onClick={() => setAnonymizeOpen(false)} disabled={anonymizing}>{Locale.label("common.cancel")}</Button>
           <Button onClick={handleAnonymize} color="error" disabled={confirmText !== "ANONYMIZE" || anonymizing}>
             {anonymizing ? Locale.label("people.gdprActions.anonymizing") : Locale.label("people.gdprActions.anonymize")}
           </Button>

@@ -4,6 +4,39 @@ import { Close as CloseIcon, Restore as RestoreIcon } from "@mui/icons-material"
 import { Locale, DateHelper } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 
+// Snapshot descriptions are saved in English with the page history, so they are translated when shown.
+const descriptionLabel = (description: string) => {
+  switch (description) {
+    case "Initial state": return Locale.label("site.historyPanel.initialState");
+    case "Before adding section": return Locale.label("site.historyPanel.beforeAddingSection");
+    case "After adding section": return Locale.label("site.historyPanel.afterAddingSection");
+    case "After adding element": return Locale.label("site.historyPanel.afterAddingElement");
+    case "Before adjusting spacing": return Locale.label("site.historyPanel.beforeAdjustingSpacing");
+    case "After adjusting spacing": return Locale.label("site.historyPanel.afterAdjustingSpacing");
+    case "Before AI rewrite": return Locale.label("site.historyPanel.beforeAIRewrite");
+    case "After AI rewrite": return Locale.label("site.historyPanel.afterAIRewrite");
+    case "Before deleting element": return Locale.label("site.historyPanel.beforeDeletingElement");
+    case "After deleting element": return Locale.label("site.historyPanel.afterDeletingElement");
+    case "Before deleting section": return Locale.label("site.historyPanel.beforeDeletingSection");
+    case "After deleting section": return Locale.label("site.historyPanel.afterDeletingSection");
+    case "Before discarding unpublished changes": return Locale.label("site.historyPanel.beforeDiscardingUnpublishedChanges");
+    case "After discarding unpublished changes": return Locale.label("site.historyPanel.afterDiscardingUnpublishedChanges");
+    case "Before duplicating element": return Locale.label("site.historyPanel.beforeDuplicatingElement");
+    case "After duplicating element": return Locale.label("site.historyPanel.afterDuplicatingElement");
+    case "Before duplicating section": return Locale.label("site.historyPanel.beforeDuplicatingSection");
+    case "After duplicating section": return Locale.label("site.historyPanel.afterDuplicatingSection");
+    case "After editing element": return Locale.label("site.historyPanel.afterEditingElement");
+    case "After editing section": return Locale.label("site.historyPanel.afterEditingSection");
+    case "Before moving element": return Locale.label("site.historyPanel.beforeMovingElement");
+    case "After moving element": return Locale.label("site.historyPanel.afterMovingElement");
+    case "Before moving section": return Locale.label("site.historyPanel.beforeMovingSection");
+    case "After moving section": return Locale.label("site.historyPanel.afterMovingSection");
+    case "Before switching layout": return Locale.label("site.historyPanel.beforeSwitchingLayout");
+    case "After switching layout": return Locale.label("site.historyPanel.afterSwitchingLayout");
+    default: return description;
+  }
+};
+
 interface HistoryEntry {
   description: string;
   timestamp: number;
@@ -76,7 +109,7 @@ export function HistoryPanel({ open, onClose, history, currentIndex, onRestore }
                           <Icon fontSize="small" sx={{ color: isCurrentState ? "primary.main" : "text.secondary" }}>
                             {isCurrentState ? "radio_button_checked" : isFutureState ? "radio_button_unchecked" : "history"}
                           </Icon>
-                          <span>{entry.description}</span>
+                          <span>{descriptionLabel(entry.description)}</span>
                           {isCurrentState && (
                             <Typography variant="caption" color="primary" sx={{ ml: 1 }}>
                               {Locale.label("site.historyPanel.current")}

@@ -67,7 +67,7 @@ export const ActionDialog: React.FC<Props> = (props) => {
         />
       </DialogContent>
       <DialogActions>
-        <Button variant="outlined" onClick={props.onClose}>Close</Button>
+        <Button variant="outlined" onClick={props.onClose}>{Locale.label("common.close")}</Button>
       </DialogActions>
     </Dialog>
   );

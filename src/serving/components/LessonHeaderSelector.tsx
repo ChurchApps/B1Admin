@@ -379,7 +379,7 @@ export const LessonHeaderSelector: React.FC<LessonHeaderSelectorProps> = ({
                 <Typography variant="body2" color="text.secondary">
                   {Locale.label("plans.lessonHeaderSelector.description") || "Select a header or section to add:"}
                   <Typography component="span" sx={{ fontWeight: 600, ml: 1, color: "primary.main" }}>
-                    {instructions.name || "Content"}
+                    {instructions.name || Locale.label("plans.actionSelector.fallbackContent")}
                   </Typography>
                 </Typography>
               </Box>

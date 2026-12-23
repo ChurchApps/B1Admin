@@ -4,6 +4,7 @@ import React from "react";
 import type { ReportOutputInterface, ReportResultInterface } from "@churchapps/helpers";
 import { Table, TableBody, TableRow, TableCell, TableHead } from "@mui/material";
 import { ReportHelper } from "./ReportHelper";
+import { serverLabel } from "../../helpers/serverLabels";
 
 interface Props {
   reportResult: ReportResultInterface;
@@ -16,7 +17,7 @@ export const TableReport = (props: Props) => {
     props.output.columns.forEach((c, i) => {
       result.push(
         <TableCell key={i} style={{ fontWeight: "bold" }}>
-          {c.header}
+          {serverLabel(c.header)}
         </TableCell>
       );
     });

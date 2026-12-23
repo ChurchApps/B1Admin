@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, type SxProps, type Theme } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import type { ApiListType } from "@churchapps/helpers";
 import { SCREEN_REGISTRY, setNestedValue, type EntityType, type Scope, type SlotBlock } from "@churchapps/customizations";
 import { useCustomizations } from "../CustomizationContext";
@@ -47,7 +47,7 @@ const NATIVE_SAVERS: Partial<Record<EntityType, [string, ApiListType]>> = {
 /** Apply "<entityType>.a.b" values (booleans/numbers coerced) to a copy of the record and post it to the record's own endpoint. */
 export const saveNativeFields = async (entityType: EntityType, record: unknown, native: Record<string, unknown>) => {
   const target = NATIVE_SAVERS[entityType];
-  if (!target || !record || typeof record !== "object") throw new Error("These fields can't be saved here");
+  if (!target || !record || typeof record !== "object") throw new Error(Locale.label("customizations.cannotSaveHere"));
   const copy = JSON.parse(JSON.stringify(record));
   for (const [path, value] of Object.entries(native)) {
     const segs = path.split(".");
@@ -81,9 +81,9 @@ export const useBlockContextValue = (screenId: string, context: SlotContext, nee
 
   const { record, onSaved, onSaveNative } = context;
   const saveValues = React.useCallback(async (customUpdates: Record<string, unknown>, native: Record<string, unknown>) => {
-    if (!entityType) throw new Error("Nothing to save to");
+    if (!entityType) throw new Error(Locale.label("customizations.nothingToSaveTo"));
     if (Object.keys(customUpdates).length) {
-      if (!entityId) throw new Error("Save the record first");
+      if (!entityId) throw new Error(Locale.label("customizations.saveRecordFirst"));
       await saveCustomFieldValues(entityType, entityId, customUpdates);
       invalidateCustomValues(queryClient, entityType);
     }

@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { getProvider, navigateToPath, type Instructions } from "@churchapps/content-providers";
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { ContentProviderAuthHelper } from "../../helpers/ContentProviderAuthHelper";
 import { findByRelatedId } from "../components/planItemUtils";
 import { DIRECT_LINK_PROVIDER_IDS, resolvePlayableFile } from "../servingProviders";
@@ -138,7 +138,7 @@ export function useProviderContent(params: UseProviderContentParams): UseProvide
       try {
         const provider = getProvider(providerId);
         if (!provider) {
-          setErrorIfCurrent(`Provider ${providerId} not found`);
+          setErrorIfCurrent(Locale.label("plans.providerContent.providerNotFound").replace("{id}", providerId));
           setLoadingIfCurrent(false);
           return;
         }
@@ -175,7 +175,7 @@ export function useProviderContent(params: UseProviderContentParams): UseProvide
         }
 
         if (!instructions) {
-          setErrorIfCurrent("Could not load content from provider");
+          setErrorIfCurrent(Locale.label("plans.providerContent.loadFromProviderFailed"));
           setLoadingIfCurrent(false);
           return;
         }
@@ -244,11 +244,11 @@ export function useProviderContent(params: UseProviderContentParams): UseProvide
             });
           }
         } else {
-          setErrorIfCurrent("Content not found at specified path");
+          setErrorIfCurrent(Locale.label("plans.providerContent.notFound"));
         }
       } catch (err) {
         console.error("Error fetching provider content:", err);
-        setErrorIfCurrent(err instanceof Error ? err.message : "Failed to load content");
+        setErrorIfCurrent(err instanceof Error ? err.message : Locale.label("plans.providerContent.loadFailed"));
       } finally {
         setLoadingIfCurrent(false);
       }

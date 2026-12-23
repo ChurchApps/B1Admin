@@ -1,4 +1,5 @@
 import React from "react";
+import { Locale } from "@churchapps/apphelper";
 import { Breadcrumbs as MuiBreadcrumbs, Link, Typography } from "@mui/material";
 import { NavigateNext as NavigateNextIcon, Home as HomeIcon } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
@@ -35,7 +36,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items, showHome = true
       sx={{ color: c.text, fontSize: "0.875rem", "& .MuiBreadcrumbs-separator": { mx: 0.5 } }}
     >
       {showHome && (
-        <Link component="button" onClick={(e) => handleClick(e, "/")} aria-label="Home" sx={{ ...linkReset, color: c.link, "&:hover": { color: c.hover, textDecoration: "underline" } }}>
+        <Link component="button" onClick={(e) => handleClick(e, "/")} aria-label={Locale.label("common.home")} sx={{ ...linkReset, color: c.link, "&:hover": { color: c.hover, textDecoration: "underline" } }}>
           <HomeIcon sx={{ fontSize: 18, mr: 0.5 }} />
         </Link>
       )}

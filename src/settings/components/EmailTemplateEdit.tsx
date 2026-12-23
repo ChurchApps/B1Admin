@@ -6,6 +6,7 @@ import type { SelectChangeEvent } from "@mui/material";
 import { ApiHelper, ErrorMessages, UserHelper, Locale } from "@churchapps/apphelper";
 import { FormCard } from "../../components/ui";
 import { HtmlEditor } from "../../components/ui/RichTextEditors";
+import { emailCategoryLabel } from "../../helpers/enumLabels";
 import { appendMergeFieldToHtml, insertIntoFocusedEditor, keepFocus } from "../../helpers/emailMergeFields";
 import type { EmailTemplateInterface } from "../EmailTemplatesPage";
 
@@ -164,7 +165,7 @@ export const EmailTemplateEdit: React.FC<Props> = ({ template, onSave, onCancel,
               <InputLabel>{Locale.label("settings.emailTemplateEdit.category")}</InputLabel>
               <Controller name="category" control={control} render={({ field }) => (
                 <Select inputProps={{ "aria-label": Locale.label("settings.emailTemplateEdit.category") }} {...field} label={Locale.label("settings.emailTemplateEdit.category")} onChange={(ev: SelectChangeEvent) => field.onChange(ev.target.value)}>
-                  {CATEGORIES.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
+                  {CATEGORIES.map(c => <MenuItem key={c} value={c}>{emailCategoryLabel(c)}</MenuItem>)}
                 </Select>
               )} />
             </FormControl>
@@ -298,7 +299,7 @@ export const EmailTemplateEdit: React.FC<Props> = ({ template, onSave, onCancel,
             <iframe
               sandbox=""
               srcDoc={getPreviewHtml()}
-              title="Email preview"
+              title={Locale.label("settings.emailTemplateEdit.previewFrame")}
               style={{ width: "100%", minHeight: 300, border: "none" }}
             />
           </Box>

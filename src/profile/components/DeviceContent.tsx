@@ -63,7 +63,7 @@ export const DeviceContent = (props: Props) => {
                 onChange={handleChange}
                 checked={!!ArrayHelper.getOne(contents, "contentId", c.id)}
                 data-testid={`classroom-checkbox-${c.id}`}
-                slotProps={{ input: { "aria-label": `Classroom ${c.name}` } }}
+                slotProps={{ input: { "aria-label": Locale.label("profile.deviceContent.classroomAria").replace("{name}", c.name || "") } }}
               />
             }
             label={c.name}

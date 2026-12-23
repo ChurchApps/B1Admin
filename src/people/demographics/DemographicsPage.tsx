@@ -8,6 +8,8 @@ import { Loading, Locale } from "@churchapps/apphelper";
 import { ErrorState, HeaderTextButton, PageContainer, PageHeader } from "../../components/ui";
 import { AgeChart } from "./components/AgeChart";
 import { DonutChart } from "./components/DonutChart";
+import { genderLabel, maritalStatusLabel } from "../../helpers/enumLabels";
+import { membershipStatusLabel } from "../helpers/MembershipStatusOptions";
 
 interface DemographicsData {
   total: number;
@@ -26,6 +28,8 @@ export const DemographicsPage = memo(() => {
   const navigate = useNavigate();
 
   const valueFor = (name: string) => (name === "Unassigned" ? "" : name);
+
+  const labelWith = (label: (value?: string) => string) => (name: string) => (name === "Unassigned" ? Locale.label("people.demographics.unassigned") : label(name));
 
   const drillTo = useCallback((conditions: SearchCondition[]) => {
     navigate("/people", { state: { searchConditions: conditions } });
@@ -72,17 +76,17 @@ export const DemographicsPage = memo(() => {
               <AgeChart title={Locale.label("people.demographics.age")} data={data.ageGroups} onSelect={drillToAge} />
             </Grid>
             <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-              <DonutChart title={Locale.label("people.demographics.membershipStatus")} data={data.membershipStatus} onSelect={drillToField("membershipStatus")} />
+              <DonutChart title={Locale.label("people.demographics.membershipStatus")} data={data.membershipStatus} onSelect={drillToField("membershipStatus")} labelFor={labelWith(membershipStatusLabel)} />
             </Grid>
             <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-              <DonutChart title={Locale.label("people.demographics.gender")} data={data.gender} onSelect={drillToField("gender")} />
+              <DonutChart title={Locale.label("people.demographics.gender")} data={data.gender} onSelect={drillToField("gender")} labelFor={labelWith(genderLabel)} />
             </Grid>
             <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-              <DonutChart title={Locale.label("people.demographics.maritalStatus")} data={data.maritalStatus} onSelect={drillToField("maritalStatus")} />
+              <DonutChart title={Locale.label("people.demographics.maritalStatus")} data={data.maritalStatus} onSelect={drillToField("maritalStatus")} labelFor={labelWith(maritalStatusLabel)} />
             </Grid>
             {data.campus && data.campus.length > 0 && (
               <Grid size={{ xs: 12, md: 6, lg: 4 }}>
-                <DonutChart title={Locale.label("people.demographics.campus")} data={data.campus.map((c) => ({ name: c.name, count: c.count }))} onSelect={drillToCampus} />
+                <DonutChart title={Locale.label("people.demographics.campus")} data={data.campus.map((c) => ({ name: c.name, count: c.count }))} onSelect={drillToCampus} labelFor={labelWith((name) => name || "")} />
               </Grid>
             )}
           </Grid>

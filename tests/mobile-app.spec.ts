@@ -262,7 +262,7 @@ test.describe.serial("Mobile Requests tab", () => {
     await selectMuiByLabel(page, "Visibility", "Logged-in Users");
     await page.getByRole("button", { name: /Save Tab/i }).click();
     const row = await findTabRow(page, TAB);
-    await expect(row.getByText("requests", { exact: true })).toBeVisible();
+    await expect(row.getByText("Requests", { exact: true })).toBeVisible();
     await row.getByRole("button", { name: "Edit" }).click();
     await expect(page.locator('input[name="text"]')).toHaveValue(TAB, { timeout: 10000 });
     await expect(page.getByLabel("Tab Type")).toHaveText("Requests");
@@ -303,7 +303,7 @@ test.describe.serial("Mobile Songs tab", () => {
     await selectMuiByLabel(page, "Visibility", "Logged-in Users");
     await page.getByRole("button", { name: /Save Tab/i }).click();
     const row = await findTabRow(page, TAB);
-    await expect(row.getByText("songs", { exact: true })).toBeVisible();
+    await expect(row.getByText("Songs", { exact: true })).toBeVisible();
     await row.getByRole("button", { name: "Edit" }).click();
     await expect(page.locator('input[name="text"]')).toHaveValue(TAB, { timeout: 10000 });
     await expect(page.getByLabel("Tab Type")).toHaveText("Songs");

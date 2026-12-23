@@ -13,7 +13,7 @@ import { useMountedState } from "@churchapps/apphelper";
 import { MarkdownEditor } from "../../components/ui/RichTextEditors";
 import { GroupLabelsEdit } from "./GroupLabelsEdit";
 import { CampusSelect } from "../../components/CampusSelect";
-import { GRADE_OPTIONS } from "../../helpers/GradeOptions";
+import { GRADE_OPTIONS, gradeLabel } from "../../helpers/GradeOptions";
 import { CustomSlot, requiredOverrideErrors, useEditScreenFields, useFormCustomization, type ResolvedFieldOverride } from "../../customizations";
 
 // Every field is a string in the form (booleans as "true"/"false", numbers as text).
@@ -497,7 +497,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                   <Controller name="minGrade" control={control} render={({ field }) => (
                     <Select {...field} value={field.value ?? ""} id="minGrade" labelId="minGrade-label" label={Locale.label("groups.groupDetailsEdit.minGrade")} data-testid="min-grade-select">
                       <MenuItem value="">{Locale.label("groups.groupDetailsEdit.noLimit")}</MenuItem>
-                      {GRADE_OPTIONS.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+                      {GRADE_OPTIONS.map((g) => <MenuItem key={g} value={g}>{gradeLabel(g)}</MenuItem>)}
                     </Select>
                   )} />
                 </FormControl>
@@ -508,7 +508,7 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
                   <Controller name="maxGrade" control={control} render={({ field }) => (
                     <Select {...field} value={field.value ?? ""} id="maxGrade" labelId="maxGrade-label" label={Locale.label("groups.groupDetailsEdit.maxGrade")} data-testid="max-grade-select">
                       <MenuItem value="">{Locale.label("groups.groupDetailsEdit.noLimit")}</MenuItem>
-                      {GRADE_OPTIONS.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+                      {GRADE_OPTIONS.map((g) => <MenuItem key={g} value={g}>{gradeLabel(g)}</MenuItem>)}
                     </Select>
                   )} />
                 </FormControl>

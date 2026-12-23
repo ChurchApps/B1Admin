@@ -15,7 +15,7 @@ const requiredRule = (o: ResolvedFieldOverride, nativeRequired: boolean, message
   if (o.required === undefined) return nativeRequired ? { required: message } : {};
   return o.required ? { required: message } : {};
 };
-const requiredMessage = (label: string) => `${label} is required`;
+const requiredMessage = (label: string) => Locale.label("common.fieldRequired").replace("{label}", label);
 
 interface Props {
   campaign: CampaignInterface;

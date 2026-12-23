@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Dialog, DialogContent, DialogTitle, IconButton, Link, ListItemIcon, ListItemText, Menu, MenuItem, Stack, Tooltip } from "@mui/material";
 import { Close as CloseIcon, ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { fillTemplate, fillUrlTemplate, isSafeActionUrl, type ActionBlock, type ActionGroupBlock, type Scope } from "@churchapps/customizations";
 import { ConfirmDialog } from "../../components/ui";
 import { useCustomizations } from "../CustomizationContext";
@@ -47,7 +47,7 @@ export const ActionRunner: React.FC<RunnerProps> = ({ action, scope, children })
         case "openUrl": {
           const url = fillUrlTemplate(action.url || "", scope).trim();
           const check = isSafeActionUrl(url, allowedHosts);
-          if (!check.safe) { notify(check.reason || "This link isn't allowed", "error"); return; }
+          if (!check.safe) { notify(check.reason || Locale.label("customizations.linkNotAllowed"), "error"); return; }
           if (url.startsWith("/") && !url.startsWith("//") && action.target !== "_blank") { navigate(url); return; }
           if (action.target === "_self") window.location.assign(url);
           else window.open(url, "_blank", "noopener,noreferrer");
@@ -56,38 +56,38 @@ export const ActionRunner: React.FC<RunnerProps> = ({ action, scope, children })
         case "navigate": {
           // fillUrlTemplate URL-encodes each {expr}, so a value can't add "/../" segments or a query of its own.
           const to = fillUrlTemplate(action.to || "", scope).trim();
-          if (!isSafeAppPath(to)) { notify("Only in-app paths can be opened", "error"); return; }
+          if (!isSafeAppPath(to)) { notify(Locale.label("customizations.inAppOnly"), "error"); return; }
           navigate(to);
           return;
         }
         case "copyToClipboard": {
           const text = fillTemplate(action.text || "", scope);
           await navigator.clipboard.writeText(text);
-          notify("Copied to clipboard");
+          notify(Locale.label("customizations.copied"));
           return;
         }
         case "openModal":
           setModalOpen(true);
           return;
         case "startWorkflow": {
-          if (ctx?.entityType !== "person" || !ctx.entityId || !action.workflowId) { notify("Workflows can only start from a person", "error"); return; }
+          if (ctx?.entityType !== "person" || !ctx.entityId || !action.workflowId) { notify(Locale.label("customizations.workflowNeedsPerson"), "error"); return; }
           setBusy(true);
           await ApiHelper.post("/tasks/addToWorkflow", { workflowId: action.workflowId, associatedWith: { type: "person", id: ctx.entityId, label: personLabel(scope) } }, "DoingApi");
-          notify("Added to workflow");
+          notify(Locale.label("customizations.addedToWorkflow"));
           return;
         }
         case "triggerWebhook": {
-          if (!ctx?.entityType || !ctx.entityId || !action.webhookKey) { notify("This action needs a record", "error"); return; }
+          if (!ctx?.entityType || !ctx.entityId || !action.webhookKey) { notify(Locale.label("customizations.needsRecord"), "error"); return; }
           setBusy(true);
           await ApiHelper.post("/customizations/trigger-webhook", { webhookKey: action.webhookKey, entityType: ctx.entityType, entityId: ctx.entityId, actionLabel: action.label }, "MembershipApi");
-          notify(`${action.label}: sent`);
+          notify(Locale.label("customizations.sent").replace("{label}", action.label));
           return;
         }
         default:
           return;
       }
     } catch (e) {
-      notify(e instanceof Error && e.message ? e.message : "Something went wrong", "error");
+      notify(e instanceof Error && e.message ? e.message : Locale.label("customizations.somethingWrong"), "error");
     } finally {
       setBusy(false);
     }
@@ -118,7 +118,7 @@ export const ActionRunner: React.FC<RunnerProps> = ({ action, scope, children })
         <Dialog open onClose={() => setModalOpen(false)} fullWidth maxWidth={modal.maxWidth || "sm"} data-testid={`${actionTestId(action)}-modal`}>
           <DialogTitle sx={{ pr: 6 }}>
             {fillTemplate(modal.title || "", scope)}
-            <IconButton aria-label="Close" onClick={() => setModalOpen(false)} sx={{ position: "absolute", right: 8, top: 8 }}><CloseIcon /></IconButton>
+            <IconButton aria-label={Locale.label("common.close")} onClick={() => setModalOpen(false)} sx={{ position: "absolute", right: 8, top: 8 }}><CloseIcon /></IconButton>
           </DialogTitle>
           <DialogContent>
             <BlockContext.Provider value={{ ...ctx, onFormSaved: () => setModalOpen(false) }}>
@@ -179,7 +179,7 @@ export const ActionGroup: React.FC<{ block: ActionGroupBlock; scope: Scope }> = 
   return (
     <>
       <Button size="small" variant="outlined" startIcon={block.icon ? <CustomIcon name={block.icon} fontSize="small" /> : undefined} endIcon={<ExpandMoreIcon />} onClick={(e) => { e.stopPropagation(); setAnchor(e.currentTarget); }} data-testid={testId}>
-        {block.label || "Actions"}
+        {block.label || Locale.label("common.actions")}
       </Button>
       {/* Menu items stay mounted while their dialogs are open, so keepMounted. */}
       <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)} keepMounted onClick={(e) => e.stopPropagation()}>

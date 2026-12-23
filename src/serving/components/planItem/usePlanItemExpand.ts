@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { navigateToPath, type Instructions, type InstructionItem } from "@churchapps/content-providers";
 import { type PlanItemInterface } from "../../../helpers";
 import { findThumbnailRecursive, findByRelatedId, getExpandedSectionPath, findRowForChild } from "../planItemUtils";
@@ -142,7 +142,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
       return first;
     } catch (error) {
       console.error("Error expanding section:", error);
-      if (onError) onError("Failed to expand section");
+      if (onError) onError(Locale.label("plans.planItem.expandFailed"));
       return null;
     } finally {
       setIsExpanding(false);
@@ -186,7 +186,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
       if (onChange) onChange();
     } catch (error) {
       console.error("Error collapsing section:", error);
-      if (onError) onError("Failed to collapse section");
+      if (onError) onError(Locale.label("plans.planItem.collapseFailed"));
     }
   }, [collapseItems, ministryId, onChange, onError]);
 
@@ -213,7 +213,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
       if (onChange) onChange();
     } catch (error) {
       console.error("Error restoring original content:", error);
-      if (onError) onError("Failed to restore original content");
+      if (onError) onError(Locale.label("plans.planItem.restoreFailed"));
     }
   }, [planItem, ministryId, onChange, onError]);
 
@@ -267,7 +267,7 @@ export function usePlanItemExpand(options: ExpandOptions): ExpandResult {
       if (onChange) onChange();
     } catch (error) {
       console.error("Error saving section edits:", error);
-      if (onError) onError("Failed to save section changes");
+      if (onError) onError(Locale.label("plans.planItem.saveSectionFailed"));
     }
   }, [
     planItem, collapseItems, associatedProviderId, associatedContentPath, ministryId, createActionItems, replaceSectionWith, onChange, onError

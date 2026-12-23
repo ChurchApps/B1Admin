@@ -8,6 +8,7 @@ import { ArrayHelper, ConversationStore, CurrencyHelper, DateHelper, Loading, Lo
 import { RecordHeading, StatusBadge, TextAction, VerbRow, numericCellSx, tableScrollSx } from "../../components/ui";
 import { type PersonFormOption } from "./PersonForms";
 import { type DecisionNotification, reasonFor } from "../requestRejection";
+import { taskStatusLabel } from "../../helpers/enumLabels";
 
 const WEEKS = 13;
 
@@ -603,7 +604,7 @@ export const PersonTasksSummary: React.FC<TasksProps> = ({ personId, onViewAll, 
                       <Link component={RouterLink} to={"/serving/tasks/" + t.id} variant="body2">{t.title || "—"}</Link>
                       {detail && <Typography variant="body2" color="text.secondary">{detail}</Typography>}
                     </TableCell>
-                    <TableCell align="right"><StatusBadge tone={t.status === "Open" ? "warning" : "success"}>{t.status}</StatusBadge></TableCell>
+                    <TableCell align="right"><StatusBadge tone={t.status === "Open" ? "warning" : "success"}>{taskStatusLabel(t.status)}</StatusBadge></TableCell>
                   </TableRow>
                 );
               })}
