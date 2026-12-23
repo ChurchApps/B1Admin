@@ -151,8 +151,9 @@ test.describe.serial("Serving Reminders", () => {
     await ctx.dispose();
   });
 
-  // Demo church has a seeded texting provider, so the Text channel is offered.
   test("admin adds Text as a reminder channel and it persists", async () => {
+    // The demo texting provider is seeded disabled, which hides the Text options.
+    await page.route("**/messaging/texting/status", (route) => route.fulfill({ json: { enabled: true } }));
     await page.goto("/serving/plans");
     await page.waitForURL(/\/serving\/plans/, { timeout: 15000 });
     await openPlanTypeEditor(page);

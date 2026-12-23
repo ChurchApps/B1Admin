@@ -279,9 +279,12 @@ test.describe("Attendance Management", () => {
       await expect(chartBg).toBeAttached({ timeout: 15000 });
       await page.emulateMedia({ media: "print" });
 
-      const color = await cell.evaluate((n) => getComputedStyle(n).color);
-      const [r, g, b] = (color.match(/\d+/g) || []).map(Number);
-      expect(Math.max(r, g, b), `text color ${color}`).toBeLessThan(110);
+      // The report re-renders for print, so a cell read mid-swap has no computed color.
+      await expect.poll(async () => {
+        const color = await cell.evaluate((n) => getComputedStyle(n).color);
+        const [r, g, b] = (color.match(/\d+/g) || []).map(Number);
+        return Math.max(r, g, b);
+      }, { message: "brightest text color channel" }).toBeLessThan(110);
       await expect(box.locator('[data-testid="print-church-logo"]')).toBeVisible();
       const fill = await chartBg.evaluate((n) => getComputedStyle(n).fill);
       expect(fill, "chart background").not.toBe("rgb(30, 30, 30)");

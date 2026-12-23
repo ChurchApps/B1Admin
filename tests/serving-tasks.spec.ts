@@ -254,6 +254,8 @@ test("turning the task reminder off after Send now clears the sent line", async 
 // ChurchAppsSupport#1600: with Text checked, Send now says how many texts went out and how many were skipped.
 // Donald Clark never turned Text messages on, so his text is skipped.
 test("Send now with Text reports texts sent and skipped", async ({ page }) => {
+  // The demo texting provider is seeded disabled, which hides the Text options.
+  await page.route("**/messaging/texting/status", (route) => route.fulfill({ json: { enabled: true } }));
   await page.goto("/serving/tasks/TSK00000003");
   await page.locator('[data-testid="task-assign"]').click();
   const donald = await pickAssignee(page, "Donald Clark");

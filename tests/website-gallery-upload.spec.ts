@@ -22,6 +22,9 @@ async function galleryApi() {
   };
 }
 
+// Both upload tests count the images in one shared folder.
+test.describe.configure({ mode: "serial" });
+
 test("uploads a group photo through the gallery on disk storage", async ({ page }) => {
   const api = await galleryApi();
   const before = await api.list();

@@ -27,6 +27,8 @@ async function hideChatWidgets(page: Page) {
 
 export async function login(page: Page) {
   await hideChatWidgets(page);
+  // Saving a site page pings the B1App site, which this suite does not run.
+  await page.context().route("**/api/revalidate/**", (route) => route.fulfill({ status: 200, body: "{}" }));
   await page.goto("/");
 
   const emailInput = page.locator('input[type="email"]');

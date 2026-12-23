@@ -26,7 +26,7 @@ export const DeviceContent = (props: Props) => {
   const loadData = () => {
     ApiHelper.get("/classrooms", "LessonsApi").then((data: ClassroomInterface[]) => {
       setClassRooms(data);
-    });
+    }).catch(() => { /* Lessons.church is optional here; the screen still works without its classrooms */ });
     ApiHelper.get("/deviceContents/deviceId/" + props.device.id, "MessagingApi").then((data: DeviceContentInterface[]) => {
       setContents(data);
     });
