@@ -183,9 +183,11 @@ test.describe.serial("Serving — Editable Scheduling Matrix", () => {
     await expect(page.getByText(/Emailed|No assigned/)).toBeVisible({ timeout: 10000 });
   });
 
-  // Demo church has a seeded texting provider. The preview is real; the send is stubbed so no SMS leaves the machine.
+  // The preview is real; the send is stubbed so no SMS leaves the machine.
   test("'Text Volunteers' previews who will get the text and sends it for the date range", async () => {
     let payload: any = null;
+    // The demo texting provider is seeded disabled, which hides the Text options.
+    await page.route("**/messaging/texting/status", (route) => route.fulfill({ json: { enabled: true } }));
     await page.route("**/plans/textRange", async (route) => {
       if (route.request().method() !== "POST") return route.continue();
       payload = route.request().postDataJSON();

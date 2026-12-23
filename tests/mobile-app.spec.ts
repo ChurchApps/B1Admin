@@ -455,7 +455,7 @@ test.describe.serial("Mobile tab folders", () => {
     await createChild(CHILD_A, "My Groups");
     await createChild(CHILD_B, "Member Directory");
     await expect(await findTabRow(page, FOLDER)).toContainText("Folder · 2 tabs");
-    for (const name of [CHILD_A, CHILD_B]) await expect((await findTabRow(page, name)).locator("[data-nested]").first()).toHaveAttribute("data-nested", "true");
+    for (const name of [CHILD_A, CHILD_B]) await expect(await findTabRow(page, name)).toHaveAttribute("data-nested", "true");
     const names = await tabNames();
     const folderAt = names.indexOf(FOLDER);
     expect([names[folderAt + 1], names[folderAt + 2]].sort()).toEqual([CHILD_A, CHILD_B].sort());
@@ -506,7 +506,7 @@ test.describe.serial("Mobile tab folders", () => {
     await page.reload();
     for (const name of [CHILD_A, CHILD_B]) {
       const row = await findTabRow(page, name);
-      await expect(row.locator("[data-nested]").first()).toHaveAttribute("data-nested", "false");
+      await expect(row).toHaveAttribute("data-nested", "false");
       await row.getByRole("button", { name: "Edit" }).click();
       await expect(page.getByLabel("Parent tab", { exact: true })).toHaveText("None (top level)", { timeout: 10000 });
       await page.getByRole("button", { name: /^Cancel$/ }).click();

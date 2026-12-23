@@ -62,7 +62,8 @@ export default defineConfig({
         REACT_APP_STAGE: "dev",
         REACT_APP_API_BASE: apiBase,
         REACT_APP_CONTENT_ROOT: process.env.REACT_APP_CONTENT_ROOT || apiBase + "/content",
-        REACT_APP_MESSAGING_API_SOCKET: messagingSocket
+        REACT_APP_MESSAGING_API_SOCKET: messagingSocket,
+        REACT_APP_LESSONS_API: process.env.LESSONS_API_BASE || "http://localhost:8090"
       },
       url: baseURL,
       reuseExistingServer: useDevServer,

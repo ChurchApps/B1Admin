@@ -201,9 +201,6 @@ test.describe.serial("Group Management", () => {
       const validatePerson = page.locator('[id="groupMemberTable"]').getByText("Donald Clark");
       await expect(validatePerson).toHaveCount(1);
       await dismissSendInviteIfPresent(page, 500);
-      const removeBtn = page.locator('[data-testid^="remove-member-button-"]').last();
-      await removeBtn.click();
-      await confirmDelete(page);
     });
 
     test("should delete advanced add conditions", async () => {
@@ -235,11 +232,12 @@ test.describe.serial("Group Management", () => {
       await openSeedMembers(page);
       await expect(page).toHaveURL(/\/groups\/(?!health|pending)[^/?#]+/);
 
-      const removeBtn = page.locator('[data-testid^="remove-member-button-"]').last();
-      await removeBtn.click();
+      // Added by "should advanced add people"; the table sorts by last name, so find the row by name.
+      const member = page.locator("#groupMemberTable tr").filter({ hasText: "Donald Clark" });
+      await expect(member).toHaveCount(1, { timeout: 10000 });
+      await member.locator('[data-testid^="remove-member-button-"]').click();
       await confirmDelete(page);
-      const validateRemoval = page.locator('[id="groupMemberTable"]').getByText("Donald Clark");
-      await expect(validateRemoval).toHaveCount(0, { timeout: 10000 });
+      await expect(member).toHaveCount(0, { timeout: 10000 });
     });
 
     test("should toggle member leader status", async () => {

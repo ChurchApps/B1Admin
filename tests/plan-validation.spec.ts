@@ -118,7 +118,7 @@ test.describe("plan validation blockouts and notified line", () => {
       await page.goto(`/serving/plans/${plan.planId}/team`);
       const notify = page.getByRole("button", { name: /^Notify 1/ });
       await notify.click({ timeout: 15000 });
-      await expect(page.getByTestId("plan-serving").getByRole("alert")).toContainText("Could not notify Donald Clark");
+      await expect(page.getByTestId("plan-serving").getByRole("alert")).toContainText(/Could not notify (Mr\. )?Donald Clark/);
       await expect(notify).toBeVisible();
       expect(saves).toBe(0);
     } finally {

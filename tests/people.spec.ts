@@ -1656,7 +1656,9 @@ loggedInTest.describe("Person date added and record dates", () => {
 
   loggedInTest("the Groups card shows the date the person joined each group", async ({ page }) => {
     await page.goto("/people/PER00000080");
-    await expect(page.getByTestId("group-joined-date").first()).toHaveText(/^Joined .*2024/, { timeout: 15000 });
+    // Other specs add Donald to more groups, so read the seeded one.
+    const ushers = page.getByRole("listitem").filter({ hasText: "Ushers Ministry" });
+    await expect(ushers.getByTestId("group-joined-date")).toHaveText(/^Joined .*2024/, { timeout: 15000 });
   });
 
   loggedInTest("a form filled out once shows its submission date", async ({ page }) => {
