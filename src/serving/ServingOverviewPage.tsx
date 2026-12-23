@@ -1,7 +1,7 @@
 import React from "react";
 import { ApiHelper, ArrayHelper, DateHelper, Loading, Locale, Permissions, UserHelper, type PersonInterface } from "@churchapps/apphelper";
 import { type AssignmentInterface, type BlockoutDateInterface, type GroupMemberInterface, type PositionInterface } from "@churchapps/helpers";
-import { Alert, Box, Dialog, DialogContent, DialogTitle, FormControl, IconButton, InputLabel, MenuItem, Select, Snackbar, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
+import { Alert, Box, ButtonBase, Dialog, DialogContent, DialogTitle, FormControl, IconButton, InputLabel, MenuItem, Select, Snackbar, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tooltip } from "@mui/material";
 import { ArrowBack as BackIcon, AutoFixHigh as AutoIcon, Block as DeclinedIcon, Close as CloseIcon, Clear as ClearIcon, HourglassEmpty as PendingIcon, MailOutline as EmailIcon, Sms as SmsIcon } from "@mui/icons-material";
 import { ErrorState, EmptyState, ExportButton, HeaderPrimaryButton, HeaderSecondaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, StatusBadge, Surface } from "../components/ui";
 import { hasPlansEditAccess } from "../helpers";
@@ -375,18 +375,19 @@ export const ServingOverviewPage = () => {
                 <TableHead>
                   <TableRow>
                     <TableCell sx={{ position: "sticky", left: 0, zIndex: 3, backgroundColor: "background.paper", minWidth: 200 }}>{Locale.label("plans.servingOverviewPage.position")}</TableCell>
-                    {dates.map(d => (
-                      <TableCell key={d} sx={{ textAlign: "center", whiteSpace: "nowrap" }}>{formatShortDate(d)}</TableCell>
+                    {dates.map((d, col) => (
+                      <TableCell key={d} id={"matrix-col-" + col} sx={{ textAlign: "center", whiteSpace: "nowrap" }}>{formatShortDate(d)}</TableCell>
                     ))}
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {displayRows.map(row => (
+                  {displayRows.map((row, rowIndex) => (
                     <TableRow key={row.position}>
-                      <TableCell sx={{ fontWeight: 600, position: "sticky", left: 0, backgroundColor: "background.paper", zIndex: 1 }}>
+                      <TableCell id={"matrix-row-" + rowIndex} sx={{ fontWeight: 600, position: "sticky", left: 0, backgroundColor: "background.paper", zIndex: 1 }}>
                         <span style={{ color: "var(--b1-muted)" }}>{row.categoryName ? row.categoryName + ": " : ""}</span>{row.positionName}
                       </TableCell>
-                      {dates.map(d => {
+                      {dates.map((d, col) => {
+                        const cellId = `matrix-cell-${rowIndex}-${col}`;
                         const cell = row.cells[d];
                         const isActive = row.activeDates.has(d);
                         const filled = cell ? cellFilled(cell) : 0;
@@ -413,7 +414,10 @@ export const ServingOverviewPage = () => {
                               cursor: isActive && canEdit ? "pointer" : undefined
                             }}
                           >
-                            {content}
+                            {/* The click bubbles to the cell; the button makes it reachable by keyboard and named by its position and date. */}
+                            {isActive && canEdit
+                              ? <ButtonBase id={cellId} component="button" type="button" aria-haspopup="dialog" aria-labelledby={`matrix-row-${rowIndex} matrix-col-${col} ${cellId}`} focusRipple sx={{ font: "inherit", color: "inherit", whiteSpace: "inherit", minWidth: 24 }}>{content}</ButtonBase>
+                              : content}
                           </TableCell>
                         );
                       })}

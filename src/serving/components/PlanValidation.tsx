@@ -316,6 +316,39 @@ export const PlanValidation = (props: Props) => {
     return pending;
   };
 
+  // Only people whose request went out are marked notified, so anyone missed stays pending for the next try.
+  const sendNotifications = async (pending: AssignmentInterface[]) => {
+    const failed: AssignmentInterface[] = [];
+    const sent: AssignmentInterface[] = [];
+    await Promise.all(pending.map(async (a) => {
+      const position: PositionInterface | null = ArrayHelper.getOne(props.positions, "id", a.positionId);
+      const data: CreateNotificationRequest = {
+        peopleIds: [a.personId],
+        contentType: "assignment",
+        contentId: props.plan.id,
+        message: Locale.label("plans.planValidation.volReq") + props.plan.name + (position?.name ? " - " + position.name : "") + "." + Locale.label("plans.planValidation.pleaseConfirm"),
+        link: CommonEnvironmentHelper.B1Root.replace("{key}", UserHelper.currentUserChurch.church.subDomain || "") + "/mobile/plans/" + props.plan.id
+      };
+      try {
+        await ApiHelper.post("/notifications/create", data, "MessagingApi");
+        sent.push({ ...a, notified: new Date() });
+      } catch {
+        failed.push(a);
+      }
+    }));
+    if (failed.length > 0) {
+      const names = ArrayHelper.getUniqueValues(failed, "personId").map((id: string) => ArrayHelper.getOne(props.people, "id", id)?.name?.display || Locale.label("person.unknown"));
+      setNotificationError(Locale.label("plans.planValidation.notifyFailed", "Could not notify {names}. Check that your role can send notifications, then try again.").replace("{names}", names.join(", ")));
+    }
+    if (sent.length > 0) {
+      try {
+        await ApiHelper.post("/assignments", sent, "DoingApi");
+      } catch {
+        setNotificationError(Locale.label("plans.planValidation.notifySaveFailed", "The requests were sent, but the plan could not be updated to show it. Volunteers may still be listed as not notified."));
+      }
+    }
+  };
+
   const notifying = React.useRef(false);
   const notify = () => {
     if (notifying.current) return;
@@ -328,22 +361,7 @@ export const PlanValidation = (props: Props) => {
         .finally(() => { notifying.current = false; });
       return;
     }
-    const pending = getPendingNotifications();
-    const promises: Promise<unknown>[] = [];
-    pending.forEach((a) => {
-      const position: PositionInterface | null = ArrayHelper.getOne(props.positions, "id", a.positionId);
-      a.notified = new Date();
-      const data: CreateNotificationRequest = {
-        peopleIds: [a.personId],
-        contentType: "assignment",
-        contentId: props.plan.id,
-        message: Locale.label("plans.planValidation.volReq") + props.plan.name + (position?.name ? " - " + position.name : "") + "." + Locale.label("plans.planValidation.pleaseConfirm"),
-        link: CommonEnvironmentHelper.B1Root.replace("{key}", UserHelper.currentUserChurch.church.subDomain || "") + "/mobile/plans/" + props.plan.id
-      };
-      promises.push(ApiHelper.post("/notifications/create", data, "MessagingApi"));
-    });
-    promises.push(ApiHelper.post("/assignments", pending, "DoingApi"));
-    Promise.all(promises).then(props.onUpdate).finally(() => { notifying.current = false; });
+    sendNotifications(getPendingNotifications()).then(props.onUpdate).finally(() => { notifying.current = false; });
   };
 
   const publish = () => {
@@ -352,7 +370,7 @@ export const PlanValidation = (props: Props) => {
       const pending = getPendingNotifications();
       if (pending.length > 0) notify();
       else props.onUpdate();
-    });
+    }).catch(() => setNotificationError(Locale.label("plans.planValidation.publishFailed", "The plan could not be published. Please try again.")));
   };
 
   const handlePublishClick = async () => {
