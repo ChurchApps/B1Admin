@@ -1,4 +1,5 @@
 import { InstallAdmin } from "./InstallAdmin";
+import { OpenMemberApp } from "./OpenMemberApp";
 import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import React, { useEffect, useMemo } from "react";
 
@@ -200,7 +201,7 @@ export const Header: React.FC = () => {
         context={context!}
         appName={"B1Admin"}
         onNavigate={handleNavigate}
-        userMenuExtras={<><InstallAdmin /><ThemeMenuControls /></>}
+        userMenuExtras={<><OpenMemberApp /><InstallAdmin /><ThemeMenuControls /></>}
       />
       <CommandPalette menu={paletteMenu} label={getPrimaryLabel()} page={secondaryMenu.label} />
     </>

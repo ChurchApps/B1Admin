@@ -6,6 +6,7 @@ import { type UserInterface, type LoginUserChurchInterface, type PersonInterface
 import UserContext from "./UserContext";
 import { LoginPage } from "@churchapps/apphelper/login";
 import { Alert } from "@mui/material";
+import { turnOffPush } from "./helpers/AdminPushHelper";
 import { LoginHeroPanel } from "./components/LoginHeroPanel";
 
 export const Login: React.FC = () => {
@@ -18,6 +19,10 @@ export const Login: React.FC = () => {
   const search = new URLSearchParams(window.location.search);
   const forceLogin = search.get("forceLogin") === "1";
   const forceLoginCleared = React.useRef(false);
+  const signingOut = search.get("action") === "logout";
+
+  // A signed-out device must stop showing this person's alerts.
+  React.useEffect(() => { if (signingOut) void turnOffPush(); }, [signingOut]);
 
   React.useEffect(() => {
     if (forceLogin && !forceLoginCleared.current) {

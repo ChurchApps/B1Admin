@@ -9,6 +9,7 @@ import { NotFound } from "./components/NotFound";
 import { ApiHelper, DateHelper, NotificationService, Permissions, UserHelper } from "@churchapps/apphelper";
 import { Box } from "@mui/material";
 import { PageSkeleton } from "./components/ui/PageSkeleton";
+import { refreshPushEnrollment } from "./helpers/AdminPushHelper";
 import UserContext from "./UserContext";
 import { hasAllGroupsAccess, hasPlansEditAccess } from "./helpers";
 import { churchBrandColor } from "./helpers/Themes";
@@ -124,6 +125,7 @@ export const Authenticated: React.FC = () => {
     if (lastChurchId.current && churchId && lastChurchId.current !== churchId) queryClient.clear();
     lastChurchId.current = churchId;
   }, [churchId, queryClient]);
+  React.useEffect(() => { if (churchId) void refreshPushEnrollment(); }, [churchId]);
   const [regionChurchId, setRegionChurchId] = React.useState<string | null>(null);
   const { setBrandColor } = useThemeMode();
   React.useEffect(() => {
