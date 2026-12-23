@@ -4331,11 +4331,22 @@
       "tabAssets": "Assets",
       "tabQueue": "Queue",
       "tabReports": "Reports",
+      "tabWriters": "Writers",
       "triageScore": "Triage score",
       "unchangedFiles": "Unchanged files",
       "unpublish": "Unpublish",
       "unpublishConfirm": "Unpublish {name}? Churches stop finding it until you republish it.",
-      "viewOnWorshipCommons": "View on WorshipCommons"
+      "viewOnWorshipCommons": "View on WorshipCommons",
+      "writerAdd": "Link an account to “{name}”",
+      "writerLink": "Link account",
+      "writerLinkHint": "The linked account can edit this writer's bio, links and support links. Check that it belongs to the writer first.",
+      "writerLinkTitle": "Link an account to {name}",
+      "writerNotLinked": "No account linked",
+      "writersHint": "A linked account can edit its own writer page. Someone who publishes a song they wrote alone is linked automatically; link co-writers here.",
+      "writerSearch": "Search writers",
+      "writersNone": "No writer by that name yet. Type the full name as it is on the song credit.",
+      "writerUnlink": "Unlink",
+      "writerUnlinkConfirm": "Unlink {user} from {name}? The bio and links stay on the page, but that account can no longer edit them."
     },
     "impersonateTab": {
       "confirmMessage": "You will be logged out of your own session and signed in as {email}. To return to your account, log out and back in.",
