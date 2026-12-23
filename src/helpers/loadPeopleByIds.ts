@@ -6,5 +6,7 @@ import type { PersonInterface } from "@churchapps/helpers";
 export const loadPeopleByIds = async (ids: (string | undefined | null)[], get: (path: string) => Promise<PersonInterface[]>) => {
   const unique = Array.from(new Set(ids.filter((id): id is string => !!id)));
   const pages = await mapLimit(chunk(unique, 200), 4, (ids) => get("/people/ids?ids=" + ids.map(encodeURIComponent).join(",")));
-  return pages.flat();
+  const people = pages.flat();
+  // The Api sorts each page by last then first name; sort again so the pages read as one list.
+  return pages.length > 1 ? people.sort((a, b) => (a.name?.last || "").localeCompare(b.name?.last || "") || (a.name?.first || "").localeCompare(b.name?.first || "")) : people;
 };

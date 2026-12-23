@@ -57,7 +57,7 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
   }, [open]);
 
   const resolveBatch = async (): Promise<{ id?: string; created: boolean }> => {
-    const batches: DonationBatchInterface[] = await ApiHelper.get("/donationbatches", "GivingApi").catch((): DonationBatchInterface[] => []);
+    const batches: DonationBatchInterface[] = await ApiHelper.get("/donationbatches?startDate=" + date, "GivingApi").catch((): DonationBatchInterface[] => []);
     const existing = (batches || []).find((b) => b.batchDate && DateHelper.formatHtml5Date(DateHelper.toDate(b.batchDate)) === date);
     if (existing?.id) return { id: existing.id, created: false };
     const created: DonationBatchInterface[] = await ApiHelper.post("/donationbatches", [{ name: date, batchDate: date }], "GivingApi");

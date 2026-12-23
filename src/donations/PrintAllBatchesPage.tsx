@@ -47,9 +47,8 @@ export const PrintAllBatchesPage = () => {
   const printLogo = usePrintLogo(context?.userChurch?.church?.id);
   const queryClient = useQueryClient();
 
-  const batches = useQuery<DonationBatchInterface[]>({ queryKey: ["/donationbatches", "GivingApi"], placeholderData: [], ...printQueryOptions });
+  const batches = useQuery<DonationBatchInterface[]>({ queryKey: ["/donationbatches?startDate=" + start, "GivingApi"], placeholderData: [], ...printQueryOptions });
   const funds = useQuery<FundInterface[]>({ queryKey: ["/funds", "GivingApi"], placeholderData: [], ...printQueryOptions });
-  const fundDonations = useQuery<FundDonationInterface[]>({ queryKey: ["/fundDonations", "GivingApi"], placeholderData: [], ...printQueryOptions });
   const rates = useQuery<Record<string, number>>({
     queryKey: ["batchPrintRates"],
     queryFn: async () => (await ApiHelper.get("/donations/exchange-rates", "GivingApi").catch((): null => null))?.rates || {},
@@ -87,7 +86,14 @@ export const PrintAllBatchesPage = () => {
     ...printQueryOptions
   });
 
-  const isLoading = batches.isPlaceholderData || funds.isPlaceholderData || fundDonations.isPlaceholderData || rates.isPlaceholderData || !donationsByBatch.data;
+  const fundDonations = useQuery<FundDonationInterface[]>({
+    queryKey: ["batchPrintFundDonations", batchIds],
+    queryFn: async () => (await mapWithLimit(batchIds, BATCH_FETCH_CONCURRENCY, (id) => queryClient.fetchQuery<FundDonationInterface[]>({ queryKey: ["/fundDonations?batchId=" + id, "GivingApi"], staleTime: PRINT_STALE_MS }))).map((rows) => rows || []).flat(),
+    enabled: !batches.isPlaceholderData,
+    ...printQueryOptions
+  });
+
+  const isLoading = batches.isPlaceholderData || funds.isPlaceholderData || !fundDonations.data || rates.isPlaceholderData || !donationsByBatch.data;
   const printable = batchesInRange.filter((b) => (donationsByBatch.data?.[b.id || ""] || []).length > 0);
 
   const autoprint = searchParams.get("autoprint") === "1";

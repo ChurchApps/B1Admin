@@ -207,7 +207,7 @@ test.describe("Needs attention", () => {
     await page.route("**/events/pending", (route) => route.fulfill({ json: [] }));
     await page.route("**/eventBookings/pending", (route) => route.fulfill({ json: [] }));
     await page.route("**/groupjoinrequests/pending", (route) => route.fulfill({ json: [] }));
-    await page.route(/\/donationbatches$/, (route) => route.fulfill({
+    await page.route(/\/donationbatches(\?|$)/, (route) => route.fulfill({
       json: [
         { id: "B1", name: "Sunday cash", status: "open", batchDate: daysAgo(1) },
         { id: "B2", name: "Midweek", status: "open", batchDate: daysAgo(10) },

@@ -7,6 +7,7 @@ import { PrintChurchHeader } from "../PrintChurchHeader";
 import { CurrencyHelper } from "@churchapps/apphelper";
 import { ApiHelper, Locale } from "../../helpers";
 import { withBase } from "../../helpers/basePath";
+import { loadPeopleByIds } from "../../helpers/loadPeopleByIds";
 import { useReactToPrint } from "react-to-print";
 import { TableReport } from "./TableReport";
 import { ChartReport } from "./ChartReport";
@@ -65,7 +66,7 @@ export const ReportOutput = (props: Props) => {
     const headers: { label: string; key: string }[] = [];
     const peopleIds = ArrayHelper.getIds(data, "personId");
     if (peopleIds.length > 0) {
-      const people: PersonInterface[] = await ApiHelper.get("/people/ids?ids=" + peopleIds.join(","), "MembershipApi");
+      const people: PersonInterface[] = await loadPeopleByIds(peopleIds, (path) => ApiHelper.get(path, "MembershipApi"));
       const rank = new Map<string | null | undefined, number>(people.map((p, i) => [p.id, i]));
       const filteredData = data.filter((d) => d.personId !== null).sort((a, b) => (rank.get(a.personId) ?? Infinity) - (rank.get(b.personId) ?? Infinity));
       filteredData.forEach((d) => {
@@ -119,7 +120,7 @@ export const ReportOutput = (props: Props) => {
     if (!personColumn || !data.table?.length) return;
     const ids = ArrayHelper.getUniqueValues(data.table, personColumn.value).filter((id: string) => !!id);
     if (ids.length === 0) return;
-    const people = await ApiHelper.get("/people/ids?ids=" + ids.join(","), "MembershipApi");
+    const people = await loadPeopleByIds(ids, (path) => ApiHelper.get(path, "MembershipApi"));
     data.table.forEach((row) => {
       const person: PersonInterface = ArrayHelper.getOne(people, "id", row[personColumn.value]);
       row[personColumn.value] = person?.name?.display || Locale.label("donations.donations.anon");

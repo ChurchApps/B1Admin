@@ -255,8 +255,12 @@ export const PlanValidation = (props: Props) => {
   };
 
   const getAll = async () => {
-    if (props.assignments.length > 0) {
-      const data = await ApiHelper.get(`/times/all`, "DoingApi");
+    // Only the times around this plan: a church's whole history can be too large for one response.
+    const starts = props.times.map((t) => new Date(t.startTime || 0).getTime());
+    const ends = props.times.map((t) => new Date(t.endTime || 0).getTime());
+    if (props.assignments.length > 0 && props.times.length > 0) {
+      const range = `startDate=${new Date(Math.min(...starts)).toISOString()}&endDate=${new Date(Math.max(...ends)).toISOString()}`;
+      const data = await ApiHelper.get(`/times/all?${range}`, "DoingApi");
       if (!data?.length) clearExternal();
       else {
         let filteredTimes: TimeInterface[] = [];
