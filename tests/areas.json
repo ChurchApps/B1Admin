@@ -39,7 +39,7 @@
     },
     "attendance": {
       "src": ["src/attendance/**"],
-      "specs": ["attendance*.spec.ts", "engagement.spec.ts", "campus.spec.ts"]
+      "specs": ["attendance*.spec.ts", "engagement.spec.ts", "campus.spec.ts", "locale-dutch.spec.ts"]
     },
     "donations": {
       "src": ["src/donations/**", "src/donationComponents/**"],
