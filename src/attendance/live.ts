@@ -1,4 +1,4 @@
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import type { PersonInterface } from "@churchapps/helpers";
 import type { CheckinDetails } from "./checkinDetails";
 
@@ -30,6 +30,15 @@ export interface LiveData {
   visits: Visit[];
   date: string;
   today: string;
+}
+
+export function checkinTypeLabel(type?: string) {
+  switch (type) {
+    case undefined: case "": case "member": return Locale.label("attendance.liveCheckin.typeMember");
+    case "guest": return Locale.label("attendance.liveCheckin.typeGuest");
+    case "volunteer": return Locale.label("attendance.liveCheckin.typeVolunteer");
+    default: return type;
+  }
 }
 
 export function staffNeeded(room: Room) {

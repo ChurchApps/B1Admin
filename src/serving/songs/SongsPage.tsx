@@ -69,7 +69,7 @@ export const SongsPage = memo(() => {
   }, []);
 
   const handleAdd = useCallback(
-    async (songDetail: SongDetailInterface) => {
+    async (songDetail: SongDetailInterface, imported?: { lyrics: string; keySignature?: string }) => {
       let selectedSong;
       if (!songDetail.id) {
         songDetail = await ApiHelper.post("/songDetails/create", songDetail, "ContentApi");
@@ -94,12 +94,12 @@ export const SongsPage = memo(() => {
           songId: newSongs[0].id,
           songDetailId: songDetail.id,
           name: "(Default)",
-          lyrics: ""
+          lyrics: imported?.lyrics || ""
         };
         const arrangements = await ApiHelper.post("/arrangements", [a], "ContentApi");
         const key: ArrangementKeyInterface = {
           arrangementId: arrangements[0].id,
-          keySignature: songDetail.keySignature || "",
+          keySignature: imported?.keySignature || songDetail.keySignature || "",
           shortDescription: "Default"
         };
         await ApiHelper.post("/arrangementKeys", [key], "ContentApi");

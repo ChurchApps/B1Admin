@@ -108,6 +108,15 @@ test.describe.serial("Serving — Editable Scheduling Matrix", () => {
     await expect(usherCell()).toHaveText("—", { timeout: 10000 });
   });
 
+  test("a cell opens from the keyboard and is named by its position and date", async () => {
+    await openOverview();
+    const button = usherCell().getByRole("button", { name: /Usher.*—/ });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toContainText("Usher");
+    await page.getByTestId("matrix-cell-close").click();
+  });
+
   test("a volunteer already in a cell isn't offered for its second spot", async () => {
     await openOverview();
     const greeterCell = page.getByRole("row").filter({ hasText: "Greeter" }).first().locator('td[data-testid^="matrix-cell-"]');

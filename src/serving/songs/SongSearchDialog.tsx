@@ -1,4 +1,4 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Box, Typography, Stack, Avatar, InputAdornment } from "@mui/material";
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField, Box, Typography, Stack, Avatar, InputAdornment } from "@mui/material";
 import { Search as SearchIcon, MusicNote as MusicIcon, Close as CloseIcon, Add as AddIcon, OpenInNew as OpenIcon } from "@mui/icons-material";
 import React, { useEffect, memo, useCallback, useMemo } from "react";
 import { ApiHelper, Locale, Loading } from "@churchapps/apphelper";
@@ -6,14 +6,15 @@ import { AppIconButton } from "../../components/ui/AppIconButton";
 import { type SongDetailInterface, type SongDetailLinkInterface } from "../../helpers";
 import { CreateSongDetail } from "./components/CreateSongDetail";
 import { EmptyState, StatusBadge } from "../../components/ui";
-import { CommonsApi, getWorshipCommonsOrigin, type CommonsSongSummary } from "../../serverAdmin/commonsApi";
+import { CommonsApi, getWorshipCommonsOrigin, type CommonsSongDetail, type CommonsSongSummary } from "../../serverAdmin/commonsApi";
+import { commonsLyrics, sortCommonsResults } from "./commonsChart";
 
-// Sunday-ready WorshipCommons songs (GET /commons/songs?sundayReady=true&q=). Tolerant of the API not having the filter yet: any failure → no section.
+// Published WorshipCommons songs (GET /commons/songs?q=). Any failure → no section.
 const searchWorshipCommons = async (q: string): Promise<CommonsSongSummary[]> => {
   try {
-    const data = await CommonsApi.get<CommonsSongSummary[] | { rows?: CommonsSongSummary[] } | null>(`/songs?sundayReady=true&q=${encodeURIComponent(q)}`);
+    const data = await CommonsApi.get<CommonsSongSummary[] | { rows?: CommonsSongSummary[] } | null>(`/songs?q=${encodeURIComponent(q)}`);
     const rows: CommonsSongSummary[] = Array.isArray(data) ? data : Array.isArray(data?.rows) ? data.rows : [];
-    return rows.filter((r) => r && r.id && r.title);
+    return sortCommonsResults(rows.filter((r) => r && r.id && r.title), q);
   } catch {
     return [];
   }
@@ -27,7 +28,8 @@ interface Props {
   commonsId?: string;
   commonsKey?: string;
   onClose: () => void;
-  onSelect: (songDetail: SongDetailInterface) => void;
+  // lyrics and keySignature fill the arrangement of a newly added WorshipCommons song
+  onSelect: (songDetail: SongDetailInterface, arrangement?: { lyrics: string; keySignature?: string }) => void | Promise<void>;
 }
 
 export const SongSearchDialog: React.FC<Props> = memo((props) => {
@@ -36,6 +38,8 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
   const [commonsSongs, setCommonsSongs] = React.useState<CommonsSongSummary[]>([]);
   const [showCreate, setShowCreate] = React.useState(false);
   const [isSearching, setIsSearching] = React.useState(false);
+  const [addError, setAddError] = React.useState(false);
+  const adding = React.useRef(false);
 
   useEffect(() => {
     if (props.searchText) handleSearch();
@@ -106,12 +110,25 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
   // Mirror of the manual path (CreateSongDetail → POST /songDetails) plus a link back to the WorshipCommons song page.
   const handleCommonsClick = useCallback(
     async (song: CommonsSongSummary) => {
-      const created: SongDetailInterface[] = await ApiHelper.post("/songDetails", [{ title: song.title, artist: song.writer || "", seconds: 0, keySignature: song.songKey || undefined }], "ContentApi");
-      const sd = created?.[0];
-      if (!sd?.id) return;
-      const link: SongDetailLinkInterface = { songDetailId: sd.id, service: "WorshipCommons", serviceKey: song.id, url: `${getWorshipCommonsOrigin()}/songs/${song.id}` };
-      try { await ApiHelper.post("/songDetailLinks", [link], "ContentApi"); } catch (e) { console.error("WorshipCommons link failed:", e); }
-      props.onSelect(sd);
+      if (adding.current) return;
+      adding.current = true;
+      setAddError(false);
+      try {
+        // Read the chart first, so a failed read adds nothing rather than a song without words.
+        const full = await CommonsApi.get<CommonsSongDetail>(`/songs/${encodeURIComponent(song.id)}`);
+        // The chart is written in the song's own key. The key picked on WorshipCommons becomes the arrangement key.
+        const created: SongDetailInterface[] = await ApiHelper.post("/songDetails", [{ title: song.title, artist: song.writer || "", seconds: 0, keySignature: full.songKey || undefined }], "ContentApi");
+        const sd = created?.[0];
+        if (!sd?.id) throw new Error("Song was not saved");
+        const link: SongDetailLinkInterface = { songDetailId: sd.id, service: "WorshipCommons", serviceKey: song.id, url: `${getWorshipCommonsOrigin()}/songs/${song.id}` };
+        try { await ApiHelper.post("/songDetailLinks", [link], "ContentApi"); } catch (e) { console.error("WorshipCommons link failed:", e); }
+        await props.onSelect(sd, { lyrics: commonsLyrics(full), keySignature: song.songKey || full.songKey || undefined });
+      } catch (e) {
+        console.error("Adding the WorshipCommons song failed:", e);
+        setAddError(true);
+      } finally {
+        adding.current = false;
+      }
     },
     [props.onSelect]
   );
@@ -121,6 +138,7 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
     return (
       <Box sx={{ mb: 3 }} data-testid="song-search-commons-section">
         <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>{Locale.label("songs.search.worshipCommonsFree")}</Typography>
+        {addError && <Alert severity="error" sx={{ mb: 1.5 }}>{Locale.label("songs.search.addFailed")}</Alert>}
         <Stack spacing={1.5}>
           {commonsSongs.map((song) => (
             <Box key={song.id} sx={{ cursor: "pointer", border: 1, borderColor: "divider", borderRadius: "var(--b1-radius-control)", p: 1.5, "&:hover": { bgcolor: "action.hover" } }} onClick={() => handleCommonsClick(song)} data-testid={`song-search-commons-${song.id}`}>
@@ -154,7 +172,7 @@ export const SongSearchDialog: React.FC<Props> = memo((props) => {
         </Stack>
       </Box>
     );
-  }, [commonsSongs, isSearching, handleCommonsClick]);
+  }, [commonsSongs, isSearching, handleCommonsClick, addError]);
 
   const searchResults = useMemo(() => {
     if (isSearching) {

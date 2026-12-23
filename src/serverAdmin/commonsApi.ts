@@ -85,10 +85,13 @@ export interface CommonsSongSummary {
   hasChords?: boolean;
   hasSlides?: boolean;
   firstLine?: string | null;
+  demoted?: boolean;
 }
 
 // Song detail of GET /songs/:id — the listen-gate fields plus what the summary has.
 export interface CommonsSongDetail extends CommonsSongSummary {
+  chordPro?: string | null;
+  attribution?: string | null;
   publishedKeys?: string[];
   listenedKeys?: string[];
   recommendedKey?: string | null;
