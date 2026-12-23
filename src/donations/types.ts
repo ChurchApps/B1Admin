@@ -7,6 +7,12 @@ export type DonationRecord = Omit<DonationInterface, "status"> & {
   entryTime?: string;
 };
 
+// A refunded or failed gift brought no money in, so totals leave it out.
+export const isReceived = (d: { status?: string }) => d.status !== "refunded" && d.status !== "failed";
+
+// Part of a gift given back online: the Api lowers the gift's amount and adds a negative fund row for the difference.
+export const isRefundRow = (fd: { amount?: number }) => (fd.amount || 0) < 0;
+
 // A payment gateway event from GivingApi's /eventLog.
 export interface GatewayEventLogInterface {
   id: string;

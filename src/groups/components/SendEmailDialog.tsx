@@ -1,10 +1,10 @@
 import React from "react";
-import { Checkbox, FormControlLabel, FormControl, InputLabel, MenuItem, Select, Typography, Alert, TextField, Box, Chip, Stack, Tabs, Tab, Dialog, DialogContent, DialogActions, Button, CircularProgress } from "@mui/material";
+import { Checkbox, FormControlLabel, FormControl, InputLabel, MenuItem, Select, Typography, Alert, TextField, Box, Chip, Stack, Tabs, Tab, Dialog, DialogContent, DialogActions, Button, CircularProgress, LinearProgress } from "@mui/material";
 import { MarkEmailRead as MarkEmailReadIcon, VerifiedUser as VerifiedUserIcon } from "@mui/icons-material";
 import type { SelectChangeEvent } from "@mui/material";
 import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import { HtmlEditor } from "../../components/ui/RichTextEditors";
-import { useSendDialog, type SendDialogError } from "./useSendDialog";
+import { useSendDialog, type SendDialogError, type SendJob } from "./useSendDialog";
 import { SendDialogShell } from "./SendDialogShell";
 import { withBase } from "../../helpers/basePath";
 import { appendMergeFieldToHtml, insertIntoFocusedEditor, keepFocus } from "../../helpers/emailMergeFields";
@@ -27,15 +27,17 @@ interface EmailTemplateOption {
 interface PreviewData {
   totalMembers: number;
   eligibleCount: number;
+  optedOutCount?: number;
   noEmailCount: number;
 }
 
-interface SendResult {
+interface SendResult extends SendJob {
   totalMembers: number;
   recipientCount: number;
   successCount: number;
   failCount: number;
   noEmailCount: number;
+  optedOutCount?: number;
   copySent?: boolean;
 }
 
@@ -181,6 +183,7 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
     return (
       <Alert severity={preview.eligibleCount > 0 ? "info" : "warning"} sx={{ mb: 2 }}>
         {eligibleSummary.replace("{eligibleCount}", preview.eligibleCount.toString()).replace("{totalMembers}", preview.totalMembers.toString())}
+        {!!preview.optedOutCount && <><br />{Locale.label("groups.sendEmailDialog.optedOutNotice").replace("{count}", preview.optedOutCount.toString())}</>}
         {preview.noEmailCount > 0 && <><br />{noEmailNotice.replace("{count}", preview.noEmailCount.toString())}</>}
       </Alert>
     );
@@ -193,16 +196,27 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
       : Locale.label("groups.sendEmailDialog.sentSummarySingular");
     return (
       <>
-        <Alert severity={result.failCount === 0 ? "success" : "warning"} sx={{ mt: 1 }}>
+        {result.finished === false && (
+          <Box sx={{ mt: 1, mb: 2 }} data-testid="send-progress">
+            <LinearProgress variant="determinate" value={result.recipientCount ? ((result.recipientCount - (result.pendingCount || 0)) / result.recipientCount) * 100 : 0} aria-label={Locale.label("groups.sendEmailDialog.sending")} />
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{Locale.label("groups.sendEmailDialog.sendingInBackground").replace("{count}", (result.pendingCount || 0).toString())}</Typography>
+          </Box>
+        )}
+        <Alert severity={result.finished === false ? "info" : result.failCount === 0 ? "success" : "warning"} sx={{ mt: 1 }}>
           {sentSummary.replace("{successCount}", result.successCount.toString()).replace("{recipientCount}", result.recipientCount.toString())}
           {result.failCount > 0 && <><br />{Locale.label("groups.sendEmailDialog.sendFailedDetail").replace("{count}", result.failCount.toString())}</>}
         </Alert>
+        {!!result.optedOutCount && (
+          <Alert severity="info" sx={{ mt: 1 }} data-testid="email-opted-out">
+            {Locale.label("groups.sendEmailDialog.optedOutSkipped").replace("{count}", result.optedOutCount.toString())}
+          </Alert>
+        )}
         {result.noEmailCount > 0 && (
           <Alert severity="info" sx={{ mt: 1 }}>
             {Locale.label("groups.sendEmailDialog.noEmailSkipped").replace("{count}", result.noEmailCount.toString())}
           </Alert>
         )}
-        {sendCopy && result.successCount > 0 && (
+        {sendCopy && result.finished !== false && result.successCount > 0 && (
           <Alert severity={result.copySent ? "success" : "warning"} sx={{ mt: 1 }}>
             {Locale.label(result.copySent ? "groups.sendEmailDialog.copySent" : "groups.sendEmailDialog.copyNotSent")}
           </Alert>

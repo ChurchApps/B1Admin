@@ -4,7 +4,7 @@ import { type DonationBatchInterface, type FundInterface, type FundDonationInter
 import { Box, Table, TableBody, TableCell, TableRow, TableHead, Typography } from "@mui/material";
 import { PrintLightTheme } from "../../components/PrintLightTheme";
 import { PrintChurchHeader } from "../../components/PrintChurchHeader";
-import { type DonationRecord } from "../types";
+import { isReceived, type DonationRecord } from "../types";
 
 interface Props {
   churchName?: string;
@@ -19,7 +19,7 @@ interface Props {
   className?: string;
 }
 
-// Per-fund totals for the batch, converted to the church currency. Callers pass only non-refunded donation ids.
+// Per-fund totals for the batch, converted to the church currency. Callers pass only received donation ids.
 export const getFundTotals = (donationIds: string[], fundDonations: FundDonationInterface[], currency: string, rates: Record<string, number>) => {
   const fundTotals = new Map<string, number>();
   fundDonations
@@ -36,12 +36,12 @@ export const setEnteredByName = (d: DonationRecord, people: PersonInterface[]) =
 
 // Paper copy for the counting team: every gift, a subtotal per fund, and the batch total.
 export const BatchPrintDocument: React.FC<Props> = ({ churchName, logoUrl, batch, donations, fundDonations, funds, currency, rates, className }) => {
-  const donationIds = donations.filter((d) => d.status !== "refunded").map((d) => d.id || "");
+  const donationIds = donations.filter(isReceived).map((d) => d.id || "");
   const fundTotals = Array.from(getFundTotals(donationIds, fundDonations, currency, rates).entries())
     .map(([fundId, amount]) => ({ name: ArrayHelper.getOne(funds, "id", fundId)?.name || "Unknown Fund", amount }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const donationsTotal = donations.reduce((sum, d) => {
-    if (d.status === "refunded") return sum;
+    if (!isReceived(d)) return sum;
     return sum + CurrencyHelper.convertAmount(d.amount || 0, d.currency || currency, currency, rates);
   }, 0);
   const isConverted = donations.some((d) => d.currency && d.currency.toLowerCase() !== currency.toLowerCase() && !!rates[d.currency.toUpperCase()]);
@@ -71,6 +71,7 @@ export const BatchPrintDocument: React.FC<Props> = ({ churchName, logoUrl, batch
           <TableBody>
             {donations.map((d, i) => {
               const isRefunded = d.status === "refunded";
+              const isFailed = d.status === "failed";
               return (
                 <TableRow key={i}>
                   <TableCell>
@@ -83,9 +84,10 @@ export const BatchPrintDocument: React.FC<Props> = ({ churchName, logoUrl, batch
                     {d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}
                     {d.entryTime && <Typography variant="caption" sx={{ display: "block" }} data-testid="donation-entered-at">{Locale.label("donations.donations.enteredAt").replace("{time}", DateHelper.prettyDateTime(new Date(d.entryTime)))}</Typography>}
                   </TableCell>
-                  <TableCell align="right" sx={{ textDecoration: isRefunded ? "line-through" : undefined }}>
+                  <TableCell align="right" sx={{ textDecoration: isRefunded || isFailed ? "line-through" : undefined }}>
                     {CurrencyHelper.formatCurrencyWithLocale(d.amount || 0, d.currency || currency)}
                     {isRefunded && " (" + Locale.label("donations.donations.refunded") + ")"}
+                    {isFailed && " (" + Locale.label("donations.donations.failedGift") + ")"}
                   </TableCell>
                 </TableRow>
               );
