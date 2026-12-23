@@ -40,7 +40,8 @@ export const SessionEdit: React.FC<Props> = (props) => {
 
   const { errors } = useFormState({ control });
   const e = errors;
-  const summaryErrors = useErrorSummary(errors, ["sessionDate"]);
+  const [saveError, setSaveError] = React.useState("");
+  const summaryErrors = [...useErrorSummary(errors, ["sessionDate"]), ...(saveError ? [saveError] : [])];
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
   const handleCancel = () => {
@@ -49,9 +50,14 @@ export const SessionEdit: React.FC<Props> = (props) => {
 
   const handleDelete = async () => {
     if (await confirm(Locale.label("groups.sessionEdit.deleteConfirm"))) {
-      ApiHelper.delete("/sessions/" + props.session!.id, "AttendanceApi").then(() => {
-        props.updatedFunction(props.session!);
-      });
+      setSaveError("");
+      try {
+        await ApiHelper.delete("/sessions/" + props.session!.id, "AttendanceApi");
+      } catch {
+        setSaveError(Locale.label("groups.sessionEdit.deleteError", "The session could not be deleted. Please try again."));
+        return;
+      }
+      props.updatedFunction(props.session!);
     }
   };
 
@@ -78,9 +84,10 @@ export const SessionEdit: React.FC<Props> = (props) => {
     return () => { cancelled = true; };
   }, [isAdd, serviceTimeId, props.group.id, setValue]);
 
-  // Sessions for the other groups, skipping any group that already has one on this date and service time.
+  // Sessions for the other groups, skipping any group that already has one on this date and service time. Throws if that
+  // check fails: guessing would add a second session to every group.
   const getOtherSessions = async (day: string, sessionDate: Date, stId: string) => {
-    const existing: SessionInterface[] = await ApiHelper.get("/sessions", "AttendanceApi").catch((): SessionInterface[] => []);
+    const existing: SessionInterface[] = await ApiHelper.get(`/sessions?serviceTimeId=${stId}&date=${day}`, "AttendanceApi");
     const hasSession = (groupId?: string) => (existing || []).some((es) => es.groupId === groupId && es.serviceTimeId === stId && DateHelper.formatHtml5Date(es.sessionDate) === day);
     return otherGroups.filter((g) => !hasSession(g.id)).map((g) => ({ groupId: g.id, serviceTimeId: stId, sessionDate } as SessionInterface));
   };
@@ -95,12 +102,17 @@ export const SessionEdit: React.FC<Props> = (props) => {
       const clearable: { serviceTimeId: string | null } = s;
       clearable.serviceTimeId = null;
     }
-    const sessions = [s];
-    if (isAdd && values.allGroups && s.serviceTimeId && otherGroups.length > 0) sessions.push(...await getOtherSessions(DateHelper.formatHtml5Date(values.sessionDate), sessionDate, s.serviceTimeId));
-    ApiHelper.post("/sessions", sessions, "AttendanceApi").then(() => {
-      props.updatedFunction(s);
-      if (isAdd) setValue("sessionDate", DateHelper.formatHtml5Date(new Date()));
-    });
+    setSaveError("");
+    try {
+      const sessions = [s];
+      if (isAdd && values.allGroups && s.serviceTimeId && otherGroups.length > 0) sessions.push(...await getOtherSessions(DateHelper.formatHtml5Date(values.sessionDate), sessionDate, s.serviceTimeId));
+      await ApiHelper.post("/sessions", sessions, "AttendanceApi");
+    } catch {
+      setSaveError(Locale.label("groups.sessionEdit.saveError", "The session could not be saved. Please try again."));
+      return;
+    }
+    props.updatedFunction(s);
+    if (isAdd) setValue("sessionDate", DateHelper.formatHtml5Date(new Date()));
   };
 
   React.useEffect(() => {

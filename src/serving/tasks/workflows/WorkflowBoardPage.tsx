@@ -1,4 +1,4 @@
-import { Box, Button, Typography, Select, MenuItem } from "@mui/material";
+import { Alert, Box, Button, Typography, Select, MenuItem } from "@mui/material";
 import React from "react";
 import { ApiHelper, Locale, Loading, UserHelper } from "@churchapps/apphelper";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
@@ -40,6 +40,18 @@ export const WorkflowBoardPage = () => {
   const categories = useQuery<WorkflowCategoryInterface[]>({ queryKey: ["/workflowCategories", "DoingApi"], placeholderData: [], enabled: canView });
 
   const refetch = () => board.refetch();
+  const [actionError, setActionError] = React.useState("");
+  // Refetches either way, so a card that did not move goes back to where it really is.
+  const runAction = async (action: () => Promise<unknown>, onSuccess?: () => void) => {
+    setActionError("");
+    try {
+      await action();
+      onSuccess?.();
+    } catch {
+      setActionError(Locale.label("tasks.workflowBoard.actionError", "That change could not be saved. Please try again."));
+    }
+    refetch();
+  };
   const clearSelection = () => setSelectedIds(new Set());
 
   const toggleSelect = (cardId: string) => {
@@ -61,8 +73,7 @@ export const WorkflowBoardPage = () => {
   const handleDropCard = async (cardId: string, stepId: string) => {
     if (!canEdit) return;
     if (board.data?.cards?.find((c) => c.id === cardId)?.stepId === stepId) return;
-    await ApiHelper.post("/tasks/" + cardId + "/moveStep", { stepId }, "DoingApi");
-    refetch();
+    await runAction(() => ApiHelper.post("/tasks/" + cardId + "/moveStep", { stepId }, "DoingApi"));
   };
 
   const handleAddStep = () => {
@@ -90,15 +101,15 @@ export const WorkflowBoardPage = () => {
   };
 
   const ids = () => Array.from(selectedIds);
-  const afterBulk = () => { clearSelection(); refetch(); };
+  // A failed bulk action keeps the selection, ready to try again.
+  const runBulk = (action: () => Promise<unknown>) => runAction(action, clearSelection);
 
-  const bulkComplete = async () => { await ApiHelper.post("/tasks/bulk/complete", { ids: ids() }, "DoingApi"); afterBulk(); };
-  const bulkMove = async (stepId: string) => { await ApiHelper.post("/tasks/bulk/moveStep", { ids: ids(), stepId }, "DoingApi"); afterBulk(); };
-  const bulkSnooze = async (body: { days?: number; until?: string }) => { setSnoozeAnchor(null); await ApiHelper.post("/tasks/bulk/snooze", { ids: ids(), ...body }, "DoingApi"); afterBulk(); };
+  const bulkComplete = () => runBulk(() => ApiHelper.post("/tasks/bulk/complete", { ids: ids() }, "DoingApi"));
+  const bulkMove = (stepId: string) => runBulk(() => ApiHelper.post("/tasks/bulk/moveStep", { ids: ids(), stepId }, "DoingApi"));
+  const bulkSnooze = async (body: { days?: number; until?: string }) => { setSnoozeAnchor(null); await runBulk(() => ApiHelper.post("/tasks/bulk/snooze", { ids: ids(), ...body }, "DoingApi")); };
   const bulkReassign = async (contentType: string, contentId: string, label: string) => {
     setShowBulkReassign(false);
-    await ApiHelper.post("/tasks/bulk/reassign", { ids: ids(), assignedToType: contentType, assignedToId: contentId, assignedToLabel: label }, "DoingApi");
-    afterBulk();
+    await runBulk(() => ApiHelper.post("/tasks/bulk/reassign", { ids: ids(), assignedToType: contentType, assignedToId: contentId, assignedToLabel: label }, "DoingApi"));
   };
 
   if (!canView) return <Box sx={{ p: 4 }}><Typography>{Locale.label("common.noAccess")}</Typography></Box>;
@@ -189,6 +200,7 @@ export const WorkflowBoardPage = () => {
         {canManage && <HeaderPrimaryButton startIcon={<AddIcon />} onClick={handleAddStep} data-testid="add-step-button">{Locale.label("tasks.workflowBoard.addStep")}</HeaderPrimaryButton>}
       </PageHeader>
       <PageContainer>
+        {actionError && <Alert severity="error" onClose={() => setActionError("")} sx={{ mb: 2 }} data-testid="board-action-error">{actionError}</Alert>}
         <Box sx={{ mb: 2 }} data-testid="workflow-identity">
           <ResultsBar
             end={

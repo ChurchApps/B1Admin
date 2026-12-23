@@ -192,7 +192,17 @@ test.describe.serial("Registrations roster — filters, restore, edit, delete gu
     await dialog.locator('[data-testid="edit-member-type-1"] [role="combobox"]').click();
     await page.getByRole("option", { name: "Youth" }).click();
 
-    const put = page.waitForResponse((r) => r.url().includes(`/registrations/${regIds.donald}`) && r.request().method() === "PUT", { timeout: 15000 });
+    // Three people hold the three places, so a fourth person is refused until there is room.
+    const isPut = (r: { url(): string; request(): { method(): string } }) => r.url().includes(`/registrations/${regIds.donald}`) && r.request().method() === "PUT";
+    const refused = page.waitForResponse(isPut, { timeout: 15000 });
+    await dialog.locator('[data-testid="registration-edit-save"]').click();
+    expect((await refused).status()).toBe(409);
+    await expect(dialog.getByTestId("registration-edit-error")).toBeVisible();
+    const ctx = await request.newContext();
+    expect((await saveEvent(ctx, 4)).ok()).toBeTruthy();
+    await ctx.dispose();
+
+    const put = page.waitForResponse(isPut, { timeout: 15000 });
     await dialog.locator('[data-testid="registration-edit-save"]').click();
     const putRes = await put;
     expect(putRes.ok(), "edit response ok").toBeTruthy();

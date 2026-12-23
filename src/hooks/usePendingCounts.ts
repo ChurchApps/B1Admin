@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { UserHelper, Permissions } from "@churchapps/apphelper";
 import { type EventInterface, type GroupJoinRequestInterface } from "@churchapps/helpers";
 import { type EventBookingInterface } from "../calendars/interfaces";
+import { canResolveApprovals } from "../helpers/calendarAccess";
 import { canSeeBatches, isBatchClosed, type BatchWithStatus } from "../donations/batchAccess";
 
 // The always-open batch online gifts land in (Api DonationBatchRepo.getOrCreateCurrent); it is never "waiting" on anyone.
 const ONLINE_BATCH_NAME = "Online Donation";
 
 export const usePendingApprovalsCount = (): number => {
-  const canResolve = UserHelper.checkAccess(Permissions.contentApi.content.edit);
+  const canResolve = canResolveApprovals();
   const bookings = useQuery<EventBookingInterface[]>({ queryKey: ["/eventBookings/pending", "ContentApi"], placeholderData: [], enabled: canResolve });
   const events = useQuery<EventInterface[]>({ queryKey: ["/events/pending", "ContentApi"], placeholderData: [], enabled: canResolve });
   if (!canResolve) return 0;

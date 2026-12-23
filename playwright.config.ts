@@ -34,6 +34,8 @@ export default defineConfig({
 
   use: {
     baseURL,
+    // page.route can't see requests a service worker makes; pwa.spec.ts opts back in.
+    serviceWorkers: "block",
     storageState: STORAGE_STATE_PATH,
     trace: "on-first-retry",
     screenshot: "only-on-failure",

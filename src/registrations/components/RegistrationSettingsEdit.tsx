@@ -137,7 +137,7 @@ export const RegistrationSettingsEdit: React.FC<Props> = ({ event, onUpdate }) =
               <FormControlLabel control={<Switch checked={!!field.value} onChange={(ev) => field.onChange(ev.target.checked)} data-testid="registration-enabled-switch" />} label={Locale.label("registrations.registrationSettingsEdit.enableRegistration")} />
             )}
           />
-          <TextField label={Locale.label("registrations.registrationSettingsEdit.capacity")} type="number" placeholder={Locale.label("registrations.registrationSettingsEdit.capacityPlaceholder")} size="small" fullWidth {...register("capacity")} />
+          <TextField label={Locale.label("registrations.registrationSettingsEdit.capacity")} type="number" placeholder={Locale.label("registrations.registrationSettingsEdit.capacityPlaceholder")} helperText={Locale.label("registrations.registrationSettingsEdit.capacityHelper", "Counts people, not registrations. A family of four takes four places.")} size="small" fullWidth {...register("capacity")} />
           <Controller
             control={control}
             name="waitlistEnabled"

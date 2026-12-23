@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Offline | B1Admin</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; font: 16px/1.5 Roboto, system-ui, sans-serif; background: #fff; color: #1f2937; }
+      main { max-width: 26rem; padding: 24px; text-align: center; }
+      h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 8px; }
+      p { margin: 0 0 24px; }
+      button { min-height: 44px; padding: 0 24px; border: 0; border-radius: 6px; background: #1565c0; color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+      button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+      @media (prefers-color-scheme: dark) { body { background: #121212; color: #e5e7eb; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>You're offline</h1>
+      <p>B1Admin needs a connection so you always see current records. This page reloads when you're back online.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+    <script>addEventListener("online", () => location.reload());</script>
+  </body>
+</html>

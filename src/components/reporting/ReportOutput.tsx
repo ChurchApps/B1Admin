@@ -15,6 +15,7 @@ import { GivingKpiCards, type GivingKpis } from "./GivingKpiCards";
 import { Box, Button, Menu, MenuItem, Typography } from "@mui/material";
 import { Download as DownloadIcon, Print as PrintIcon, Description as DescriptionIcon } from "@mui/icons-material";
 import { useMountedState } from "@churchapps/apphelper";
+import { ErrorState } from "../ui";
 import { AppIconButton } from "../ui/AppIconButton";
 import UserContext from "../../UserContext";
 
@@ -45,6 +46,7 @@ export const ReportOutput = (props: Props) => {
 
   const open = Boolean(anchorEl);
   const contentRef = useRef<HTMLDivElement>(null);
+  const [loadFailed, setLoadFailed] = React.useState(false);
   const isMounted = useMountedState();
   // Hoisted: the compiler merges optional member deps (reportResult?.table) into a
   // non-optional guard read that crashes while reportResult is still null.
@@ -127,6 +129,7 @@ export const ReportOutput = (props: Props) => {
   const runReport = () => {
     if (props.report) {
       setDetailedPersonSummary(null);
+      setLoadFailed(false);
       const queryParams: string[] = [];
       props.report.parameters.forEach((p) => {
         if (p.value && p.value.trim() !== "") queryParams.push(p.keyName + "=" + encodeURIComponent(p.value));
@@ -139,7 +142,7 @@ export const ReportOutput = (props: Props) => {
         if (isMounted()) {
           setReportResult(data);
         }
-      });
+      }).catch(() => { if (isMounted()) setLoadFailed(true); });
 
       if (props.keyName === "donationSummary") {
         const donationUrl = "/donations/summary?type=person&" + queryParams.join("&");
@@ -153,7 +156,7 @@ export const ReportOutput = (props: Props) => {
         if (queryParams) url += "?" + queryParams.join("&");
         ApiHelper.get(url, "ReportingApi").then((data: ReportResultInterface) => {
           setDownloadData(data);
-        });
+        }).catch(() => {});
       }
 
       if (props.keyName.startsWith("donationDashboard")) {
@@ -161,7 +164,7 @@ export const ReportOutput = (props: Props) => {
         const kpiUrl = "/donations/kpis?" + kpiParams.join("&");
         ApiHelper.get(kpiUrl, "GivingApi").then((data: GivingKpis) => {
           if (isMounted()) setKpis(data);
-        });
+        }).catch(() => {});
       }
     }
   };
@@ -254,7 +257,8 @@ export const ReportOutput = (props: Props) => {
           <p>{Locale.label("reporting.useFilter")}</p>
         </DisplayBox>
       );
-    } else if (!reportResult) return <Loading />;
+    } else if (loadFailed) return <ErrorState onRetry={runReport} />;
+    else if (!reportResult) return <Loading />;
     else {
       return (
         <>

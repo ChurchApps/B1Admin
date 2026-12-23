@@ -262,3 +262,11 @@ export interface CommonsAsset {
   sundayReadyAt?: string | null;
   sundayReadyBy?: string | null;
 }
+
+/** A writer on song credits, and the account that may edit that writer's page. */
+export interface CommonsWriter {
+  id: string;
+  name: string;
+  userId: string | null;
+  userName: string | null;
+}

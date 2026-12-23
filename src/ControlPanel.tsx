@@ -69,7 +69,7 @@ const ApiErrorBanner = () => {
           const p = pathRef.current || "";
           if (p.startsWith("/login") || p.startsWith("/logout") || p.startsWith("/oauth")) return;
           redirectingRef.current = true;
-          navigateRef.current("/logout");
+          navigateRef.current("/logout?expired=1");
           return;
         }
         if (type.startsWith("5")) setErrors([Locale.label("controlPanel.serverError")]);

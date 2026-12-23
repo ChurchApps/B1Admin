@@ -19,6 +19,7 @@ import { currentStatementYear, parseStartMonth, statementPeriodLabel, statementR
 import UserContext from "../UserContext";
 import { withBase } from "../helpers/basePath";
 import { EmptyState, PageHeader, PageContainer, Surface, HeaderTextButton } from "../components/ui";
+import { PermissionDenied } from "../components/PermissionDenied";
 
 export const BatchGivingStatementsPage = () => {
   const navigate = useNavigate();
@@ -143,7 +144,7 @@ export const BatchGivingStatementsPage = () => {
     });
   }, []);
 
-  if (!UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) return <></>;
+  if (!UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) return <PermissionDenied permissions={[Permissions.givingApi.donations.viewSummary]} />;
 
   return (
     <>

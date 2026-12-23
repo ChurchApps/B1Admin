@@ -471,6 +471,24 @@ test.describe.serial("Group Management", () => {
       await expect.poll(() => wednesdaySessionCounts(date)).toEqual(afterFirst.map((c, i) => (i === 2 ? c + 1 : c)));
     });
 
+    test("adds nothing when it cannot tell which groups already have the session", async () => {
+      const date = "2027-02-24";
+      const before = await wednesdaySessionCounts(date);
+      await page.route(/\/attendance\/sessions\?serviceTimeId=/, (route) => route.fulfill({ status: 500, contentType: "application/json", body: "{}" }));
+      await openSeedGroup(page, "Wednesday Prayer Service");
+      await page.locator("button").getByText("Sessions").click();
+      await page.locator("button").getByText("New").first().click();
+      const box = page.locator('[data-cy="add-session-box"]');
+      await box.getByRole("combobox").click();
+      await page.getByRole("option", { name: "7:00 PM Service" }).click();
+      await box.locator('[data-testid="session-date-input"] input').fill(date);
+      await box.locator('[data-testid="session-all-groups"]').check();
+      await box.getByRole("button", { name: "Save", exact: true }).click();
+      await expect(box.getByText("The session could not be saved. Please try again.")).toBeVisible({ timeout: 10000 });
+      await page.unroute(/\/attendance\/sessions\?serviceTimeId=/);
+      expect(await wednesdaySessionCounts(date)).toEqual(before);
+    });
+
     test("lists which groups at the service time still need attendance and opens their same-date session", async () => {
       // Wednesday Prayer Service has attendance on 3/11/2026; the other four Wednesday classes have none.
       // Nursery also gets an empty 3/11/2026 session plus a newer one that it would otherwise open by default.

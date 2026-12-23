@@ -14,10 +14,11 @@ import {
   Button
 } from "@mui/material";
 import { Add as AddIcon, HowToReg as RegIcon, CalendarMonth as CalendarIcon } from "@mui/icons-material";
-import { ApiHelper, EventHelper, Loading, Locale, Permissions } from "@churchapps/apphelper";
+import { ApiHelper, EventHelper, Loading, Locale } from "@churchapps/apphelper";
 import { type EventInterface } from "@churchapps/helpers";
 import { ErrorState, EmptyState, FilterChip, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, ResultsBar, SearchField, StatusBadge, Surface, tableScrollSx } from "../components/ui";
-import { useRequirePermission } from "../hooks";
+import { PermissionDenied } from "../components/PermissionDenied";
+import { canEditContent, canOpenRegistrations, REGISTRATIONS_VIEW } from "../helpers/calendarAccess";
 import { formatDateSafe } from "../helpers/DateFormatHelper";
 
 export const RegistrationsPage = () => {
@@ -55,16 +56,16 @@ export const RegistrationsPage = () => {
 
   useEffect(() => { loadData(); }, []);
 
-  const denied = useRequirePermission(Permissions.contentApi.content.edit);
-  if (denied) return denied;
+  if (!canOpenRegistrations()) return <PermissionDenied permissions={[REGISTRATIONS_VIEW]} />;
+  const canOpenCalendars = canEditContent();
 
   const getCapacityDisplay = (event: EventInterface) => {
     const count = counts[event.id || ""] || 0;
-    if (!event.capacity) return <Typography variant="body2">{count} {Locale.label("registrations.registrationsPage.registered")}</Typography>;
+    if (!event.capacity) return <Typography variant="body2">{count} {Locale.label("registrations.registrationsPage.peopleRegistered", "people registered")}</Typography>;
     const pct = Math.min((count / event.capacity) * 100, 100);
     return (
       <Box sx={{ minWidth: 120 }}>
-        <Typography variant="body2">{count} / {event.capacity}</Typography>
+        <Typography variant="body2">{count} / {event.capacity} {Locale.label("registrations.registrationsPage.peopleRegistered", "people registered")}</Typography>
         <LinearProgress aria-label={Locale.label("registrations.registrationsPage.registrations")} variant="determinate" value={pct} color={pct >= 100 ? "error" : "primary"} sx={{ mt: 0.5 }} />
       </Box>
     );
@@ -104,10 +105,10 @@ export const RegistrationsPage = () => {
   return (
     <>
       <PageHeader title={Locale.label("registrations.registrationsPage.title")} subtitle={Locale.label("registrations.registrationsPage.subtitle")}>
-        <HeaderTextButton component={Link} to="/calendars" data-testid="registrations-calendars-link">{Locale.label("helpers.secondaryMenuHelper.calendars", "Calendars")}</HeaderTextButton>
-        <HeaderPrimaryButton component={Link} to="/calendars" startIcon={<AddIcon />} title={Locale.label("registrations.registrationsPage.noEventsHint")} data-testid="registrations-add-from-calendars">
-          {Locale.label("registrations.registrationsPage.turnOnRegistration", "Turn on registration")}
-        </HeaderPrimaryButton>
+        {canOpenCalendars && <><HeaderTextButton component={Link} to="/calendars" data-testid="registrations-calendars-link">{Locale.label("helpers.secondaryMenuHelper.calendars", "Calendars")}</HeaderTextButton>
+          <HeaderPrimaryButton component={Link} to="/calendars" startIcon={<AddIcon />} title={Locale.label("registrations.registrationsPage.noEventsHint")} data-testid="registrations-add-from-calendars">
+            {Locale.label("registrations.registrationsPage.turnOnRegistration", "Turn on registration")}
+          </HeaderPrimaryButton></>}
       </PageHeader>
       <PageContainer>
         <Surface>
@@ -119,7 +120,7 @@ export const RegistrationsPage = () => {
               icon={<RegIcon />}
               title={Locale.label("registrations.registrationsPage.noEvents")}
               description={Locale.label("registrations.registrationsPage.noEventsHint")}
-              action={
+              action={canOpenCalendars &&
                 <Button variant="outlined" startIcon={<CalendarIcon />} component={Link} to="/calendars" data-testid="empty-state-go-to-calendars">
                   {Locale.label("registrations.registrationsPage.goToCalendars")}
                 </Button>

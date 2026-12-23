@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { ApiHelper, UserHelper, Loading, Locale, DateHelper } from "@churchapps/apphelper";
-import { Permissions, type CuratedCalendarInterface, type IApiPermission, type PersonInterface } from "@churchapps/helpers";
+import { Permissions, type CuratedCalendarInterface, type PersonInterface } from "@churchapps/helpers";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, FormHelperText, MenuItem, Snackbar, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Tooltip, Typography } from "@mui/material";
@@ -8,13 +8,12 @@ import { PermissionDenied } from "../components";
 import { ErrorState, AppIconButton, CountChip, PillTabs, StatusBadge, Surface, TextAction, VerbRow, tableScrollSx } from "../components/ui";
 import { SwapHoriz as SwapHorizIcon } from "@mui/icons-material";
 import { useConfirmDelete } from "../hooks";
+import { CALENDARS_ADMIN } from "../helpers/calendarAccess";
 import { CalendarChrome } from "./components/CalendarChrome";
 import { EventModal } from "./components/EventModal";
 import { RequesterDialog } from "./components/RequesterDialog";
 import { RequestDiscussionDialog } from "./components/RequestDiscussionDialog";
 import { type ApprovalEventInterface, type EventBookingInterface } from "./interfaces";
-
-const calendarsAdmin: IApiPermission = { api: "ContentApi", contentType: "Calendars", action: "Admin" };
 
 // One row of /conversations/eventRequests/counts: how many messages a request's discussion holds.
 interface DiscussionCountInterface { eventId: string; postCount: number }
@@ -41,7 +40,7 @@ export const ApprovalsPage = () => {
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
   const canEditContent = UserHelper.checkAccess(Permissions.contentApi.content.edit);
-  const canResolve = canEditContent || UserHelper.checkAccess(calendarsAdmin);
+  const canResolve = canEditContent || UserHelper.checkAccess(CALENDARS_ADMIN);
 
   const loadData = useCallback(() => {
     setLoading(true);

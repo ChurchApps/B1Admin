@@ -6,8 +6,10 @@ import { Grid } from "@mui/material";
 import { ReportOutput } from "./ReportOutput";
 import { ReportFilter } from "./ReportFilter";
 
-import { type ReportInterface, type ReportPermissionInterface } from "@churchapps/helpers";
+import { type IApiPermission, type ReportInterface, type ReportPermissionInterface } from "@churchapps/helpers";
 import { Loading, useMountedState } from "@churchapps/apphelper";
+import { ErrorState } from "../ui";
+import { PermissionDenied } from "../PermissionDenied";
 
 interface Props {
   keyName: string;
@@ -17,17 +19,20 @@ interface Props {
 export const ReportWithFilter = (props: Props) => {
   const [report, setReport] = React.useState<ReportInterface | null>(null);
   const [reportToRun, setReportToRun] = React.useState<ReportInterface | null>(null);
+  const [loadFailed, setLoadFailed] = React.useState(false);
   const isMounted = useMountedState();
 
   const loadData = () => {
     setReportToRun(null);
     setReport(null);
     setHasAutoRun(false);
+    setLoadFailed(false);
     ApiHelper.get("/reports/" + props.keyName, "ReportingApi").then((data: ReportInterface) => {
       if (isMounted()) {
-        setReport(data);
+        if (data) setReport(data);
+        else setLoadFailed(true);
       }
-    });
+    }).catch(() => { if (isMounted()) setLoadFailed(true); });
   };
 
   const [hasAutoRun, setHasAutoRun] = React.useState(false);
@@ -67,8 +72,9 @@ export const ReportWithFilter = (props: Props) => {
     return result;
   };
 
+  if (loadFailed) return <ErrorState onRetry={loadData} />;
   if (!report) return <Loading />;
-  if (!checkAccess()) return <></>;
+  if (!checkAccess()) return <PermissionDenied permissions={report.permissions.flatMap((p) => p.requireOne as IApiPermission[])} />;
   else {
     // No parameters means no filter panel: give the report the full width.
     if (!report.parameters?.length) return <ReportOutput keyName={props.keyName} report={reportToRun} />;
