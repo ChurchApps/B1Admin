@@ -220,12 +220,13 @@ export const TabEdit: React.FC<Props> = (props) => {
                         <Typography>{Locale.label("sermons.liveStreamTimes.tabEdit.chat")}</Typography>
                       </Stack>
                     </MenuItem>
-                    <MenuItem value="prayer">
+                    {/* No longer offered; a tab saved as Prayer still opens so it can be changed or deleted. */}
+                    {props.currentTab.linkType === "prayer" && <MenuItem value="prayer">
                       <Stack direction="row" alignItems="center" spacing={1}>
                         <Icon sx={{ fontSize: 18 }}>favorite</Icon>
                         <Typography>{Locale.label("sermons.liveStreamTimes.tabEdit.prayer")}</Typography>
                       </Stack>
-                    </MenuItem>
+                    </MenuItem>}
                   </Select>
                 </FormControl>
 

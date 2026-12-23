@@ -38,3 +38,21 @@ test("Live Check-in separates active rosters from pickup history and confirms br
   await expect(page.getByText("Noah Davis")).toBeVisible();
   await expect(page.getByText(/Picked up by Emily Davis/)).toBeVisible();
 });
+
+test("Live Check-in and the jump menu follow the language", async ({ page }) => {
+  await login(page);
+  // Stands in for a translated file: other languages are filled in after these strings land.
+  await page.route("**/locales/en.json*", async route => {
+    const json = await (await route.fetch()).json();
+    json.attendance.liveCheckin.title = "Registro en vivo";
+    json.attendance.liveCheckin.evacuationRoster = "Lista de evacuación";
+    json.components.commandPalette.placeholder = "Buscar o ir a…";
+    return route.fulfill({ json });
+  });
+  await page.goto("/attendance");
+  await page.getByTestId("attendance-live").click();
+  await expect(page.getByRole("heading", { name: "Registro en vivo" })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("tab", { name: "Lista de evacuación" })).toBeVisible();
+  await page.getByTestId("command-palette-open").click();
+  await expect(page.getByPlaceholder("Buscar o ir a…")).toBeVisible();
+});

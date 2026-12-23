@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Icon } from "@mui/material";
+import { Locale } from "@churchapps/apphelper";
 import { QuickSetupModal, type WizardType } from "../../dashboard/components/QuickSetupModal";
 import { useQuickActions } from "./useQuickActions";
 import "./CommandPalette.css";
@@ -13,7 +14,15 @@ const CreatePerson = React.lazy(() => import("../CreatePerson").then((m) => ({ d
 interface PaletteItem { n: string; a?: string[]; t: "nav" | "do" | "person" | "group" | "plan" | "fund" | "jump"; u: string; i?: string; k?: PaletteItem[]; p?: string }
 export interface PaletteMenuItem { url: string; icon?: string; label: string; children?: PaletteMenuItem[] }
 
-const GROUP: Record<PaletteItem["t"], string> = { nav: "Menu", do: "Do", person: "People", group: "Groups", plan: "Plans", fund: "Funds", jump: "Jump" };
+const getGroups = (): Record<PaletteItem["t"], string> => ({
+  nav: Locale.label("components.commandPalette.groupNav"),
+  do: Locale.label("components.commandPalette.groupDo"),
+  person: Locale.label("components.commandPalette.groupPerson"),
+  group: Locale.label("components.commandPalette.groupGroup"),
+  plan: Locale.label("components.commandPalette.groupPlan"),
+  fund: Locale.label("components.commandPalette.groupFund"),
+  jump: Locale.label("components.commandPalette.groupJump")
+});
 const ORDER: PaletteItem["t"][] = ["nav", "do", "person", "group", "plan", "fund", "jump"];
 const MAX = 12;
 
@@ -65,7 +74,7 @@ export const CommandPalette: React.FC<{ menu: PaletteMenuItem[]; label: string; 
     });
     if (quickActions.length) {
       const k = quickActions.map((q): PaletteItem => ({ n: q.label, t: "do", u: q.url, i: q.icon }));
-      nav.push({ n: "Quick Actions", a: ["create", "add", "new", "set up", "get started"], t: "nav", u: "#quick", i: "bolt", k });
+      nav.push({ n: Locale.label("components.commandPalette.quickActions"), a: ["create", "add", "new", "set up", "get started"], t: "nav", u: "#quick", i: "bolt", k });
     }
     const all = [...nav, ...server.filter((s) => !menu.some((m) => m.url === s.u))].map((i): PaletteItem => ({ ...i, a: i.a && [...i.a] }));
     // Sub-pages and quick actions are searchable too: a row with the same url takes the label as an alias, otherwise the child gets its own row.
@@ -208,9 +217,9 @@ export const CommandPalette: React.FC<{ menu: PaletteMenuItem[]; label: string; 
 
   const field = slot && createPortal(
     <div className="om-nav">
-      <RouterLink to="/" className="om-logo" aria-label="Dashboard"><img src="/images/logo-icon.png" alt="" /></RouterLink>
-      <button type="button" className="om-search" onClick={openPalette} data-testid="command-palette-open" title={"Search or jump (" + (isMac ? "⌘" : "Ctrl") + " K)"}>
-        <span className="sr-only">Search or jump </span><Icon fontSize="small">search</Icon>
+      <RouterLink to="/" className="om-logo" aria-label={Locale.label("components.wrapper.dash")}><img src="/images/logo-icon.png" alt="" /></RouterLink>
+      <button type="button" className="om-search" onClick={openPalette} data-testid="command-palette-open" title={Locale.label("components.commandPalette.searchOrJump") + " (" + (isMac ? "⌘" : "Ctrl") + " K)"}>
+        <span className="sr-only">{Locale.label("components.commandPalette.searchOrJump")} </span><Icon fontSize="small">search</Icon>
         <span className="om-search-label">
           <span data-testid="command-palette-section">{label}</span>
           {page && page !== label && <><span className="om-search-sep">›</span><span className="om-search-page" data-testid="command-palette-page">{page}</span></>}
@@ -222,14 +231,14 @@ export const CommandPalette: React.FC<{ menu: PaletteMenuItem[]; label: string; 
   );
 
   const palette = open && createPortal(
-    <div className="om-overlay" role="dialog" aria-modal="true" aria-label="Command palette" data-testid="command-palette" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className="om-overlay" role="dialog" aria-modal="true" aria-label={Locale.label("components.commandPalette.title")} data-testid="command-palette" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="om-palette">
-        <input ref={inputRef} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onInputKey} placeholder="Add a person, find a family, jump…" autoComplete="off" aria-label="Search or jump" />
+        <input ref={inputRef} value={query} onChange={(e) => { setQuery(e.target.value); setActive(0); }} onKeyDown={onInputKey} placeholder={Locale.label("components.commandPalette.placeholder")} autoComplete="off" aria-label={Locale.label("components.commandPalette.searchOrJump")} />
         <div className="om-palette-results" ref={resultsRef}>
-          {shown.length === 0 && <div className="om-group-label">{catalog.isLoading ? "Loading…" : "Nothing for that."}</div>}
+          {shown.length === 0 && <div className="om-group-label">{catalog.isLoading ? Locale.label("common.loading") : Locale.label("components.commandPalette.noResults")}</div>}
           {shown.map((item, idx) => (
             <React.Fragment key={(item.p || "") + item.t + item.u}>
-              {query && item.t !== shown[idx - 1]?.t && <div className="om-group-label">{GROUP[item.t]}</div>}
+              {query && item.t !== shown[idx - 1]?.t && <div className="om-group-label">{getGroups()[item.t]}</div>}
               <button
                 type="button"
                 className={"om-hit" + (item.p ? " om-child" : "") + (idx === active ? " active" : "")}
