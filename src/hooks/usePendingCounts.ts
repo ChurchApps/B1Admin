@@ -32,10 +32,11 @@ const isRecentOpenBatch = (b: BatchWithStatus, now = new Date()) => {
   return !isNaN(batchTime) && batchTime >= now.getTime() - RECENT_BATCH_DAYS * 24 * 60 * 60 * 1000;
 };
 
-// Open batches still being worked on. Same query as the Batches page, so they share a cache.
+// Open batches still being worked on. The extra day covers time zones; isRecentOpenBatch makes the exact cut.
 export const useOpenBatchesCount = (): number => {
   const canSee = canSeeBatches();
-  const batches = useQuery<BatchWithStatus[]>({ queryKey: ["/donationbatches", "GivingApi"], placeholderData: [], enabled: canSee });
+  const since = new Date(new Date().getTime() - (RECENT_BATCH_DAYS + 1) * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+  const batches = useQuery<BatchWithStatus[]>({ queryKey: ["/donationbatches?startDate=" + since, "GivingApi"], placeholderData: [], enabled: canSee });
   if (!canSee) return 0;
   return (batches.data || []).filter((b) => isRecentOpenBatch(b)).length;
 };

@@ -72,4 +72,15 @@ test.describe("Print all batches: donation calls", () => {
     // Same printout as the first load, donor names included.
     expect(await documents.first().textContent()).toBe(firstDoc);
   });
+
+  test("asks only for the gifts and batches it prints", async ({ page }) => {
+    const calls: URL[] = [];
+    page.on("request", (r) => { if (/\/giving\/(fundDonations|donationbatches)/i.test(r.url())) calls.push(new URL(r.url())); });
+    const documents = await openMarch(page);
+    await expect(documents.first()).toContainText("General Fund");
+    const funds = calls.filter((u) => /fundDonations/i.test(u.pathname));
+    expect(funds.length).toBe(5);
+    expect(funds.every((u) => !!u.searchParams.get("batchId"))).toBe(true);
+    expect(calls.filter((u) => /donationbatches/i.test(u.pathname)).every((u) => u.searchParams.get("startDate") === "2025-03-01")).toBe(true);
+  });
 });

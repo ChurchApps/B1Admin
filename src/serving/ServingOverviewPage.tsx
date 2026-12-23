@@ -5,6 +5,7 @@ import { Alert, Box, ButtonBase, Dialog, DialogContent, DialogTitle, FormControl
 import { ArrowBack as BackIcon, AutoFixHigh as AutoIcon, Block as DeclinedIcon, Close as CloseIcon, Clear as ClearIcon, HourglassEmpty as PendingIcon, MailOutline as EmailIcon, Sms as SmsIcon } from "@mui/icons-material";
 import { ErrorState, EmptyState, ExportButton, HeaderPrimaryButton, HeaderSecondaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, StatusBadge, Surface } from "../components/ui";
 import { hasPlansEditAccess } from "../helpers";
+import { loadPeopleByIds } from "../helpers/loadPeopleByIds";
 import { useConfirmDelete, useTextingEnabled } from "../hooks";
 import { AssignmentEdit } from "./components/AssignmentEdit";
 import { SendTextDialog } from "../groups/components/SendTextDialog";
@@ -165,7 +166,7 @@ export const ServingOverviewPage = () => {
     placeholderData: [],
     queryFn: async () => {
       if (personIds.length === 0) return [];
-      return ApiHelper.get("/people/ids?ids=" + personIds.join(","), "MembershipApi");
+      return loadPeopleByIds(personIds, (path) => ApiHelper.get(path, "MembershipApi"));
     }
   });
 

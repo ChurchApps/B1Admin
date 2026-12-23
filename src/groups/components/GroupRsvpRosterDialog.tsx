@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ApiHelper, Locale, DateHelper } from "@churchapps/apphelper";
 import { type EventInterface, type PersonInterface } from "@churchapps/helpers";
 import { Box, CircularProgress, Dialog, DialogContent, DialogTitle, Stack, Typography } from "@mui/material";
+import { loadPeopleByIds } from "../../helpers/loadPeopleByIds";
 
 interface RsvpRow {
   personId: string;
@@ -38,7 +39,7 @@ export const GroupRsvpRosterDialog = (props: Props) => {
       const ids = Array.from(new Set(results.flatMap((r) => r.rows.map((x) => x.personId))));
       const map: Record<string, string> = {};
       if (ids.length > 0) {
-        const people: PersonInterface[] = await ApiHelper.get(`/people/ids?ids=${ids.join(",")}`, "MembershipApi");
+        const people: PersonInterface[] = await loadPeopleByIds(ids, (path) => ApiHelper.get(path, "MembershipApi"));
         people.forEach((p) => { if (p.id) map[p.id] = p.name?.display || `${p.name?.first || ""} ${p.name?.last || ""}`.trim(); });
         const rank = new Map(people.map((p, i) => [p.id, i]));
         results.forEach((r) => r.rows.sort((a, b) => (rank.get(a.personId) ?? Infinity) - (rank.get(b.personId) ?? Infinity)));

@@ -5,6 +5,7 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Link, Table,
 import { ApiHelper, Loading, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import { type PersonInterface, type VisitInterface, type VisitSessionInterface } from "@churchapps/helpers";
 import { type SessionInterface } from "../../helpers";
+import { loadPeopleByIds } from "../../helpers/loadPeopleByIds";
 import { type CheckinDetails, visibleCheckinColumns } from "../checkinDetails";
 import { isoDate, parseDate } from "../week";
 
@@ -41,7 +42,7 @@ const loadTodaysRoster = async (groupId: string): Promise<RoomRosterRow[]> => {
   const visits = perSession.flat().filter((v) => v.visit?.personId);
   if (visits.length === 0) return [];
   const ids = [...new Set(visits.map((v) => v.visit!.personId!))];
-  const people: PersonInterface[] = (await ApiHelper.get("/people/ids?ids=" + encodeURIComponent(ids.join(",")), "MembershipApi")) || [];
+  const people: PersonInterface[] = await loadPeopleByIds(ids, (path) => ApiHelper.get(path, "MembershipApi"));
   const names = new Map(people.map((p) => [p.id, p.name?.display || ""]));
   return visits
     .map(({ visit, serviceTimeName }) => ({

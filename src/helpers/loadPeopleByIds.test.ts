@@ -22,6 +22,14 @@ describe("loadPeopleByIds", () => {
     assert.deepEqual(result.map((p) => p.id), ids);
   });
 
+  it("returns several pages in one name order", async () => {
+    const names = ["Zimmer", ...Array.from({ length: 199 }, () => "Miller"), "Adams"];
+    const result = await loadPeopleByIds(names.map((_, i) => String(i)), async (path) =>
+      new URL(path, "http://localhost").searchParams.get("ids")!.split(",").map((id) => ({ id, name: { last: names[Number(id)] }, contactInfo: {} })));
+    assert.equal(result[0].name?.last, "Adams");
+    assert.equal(result[200].name?.last, "Zimmer");
+  });
+
   it("rejects incomplete results when a chunk fails", async () => {
     await assert.rejects(loadPeopleByIds(["one"], async () => { throw new Error("offline"); }), /offline/);
   });
