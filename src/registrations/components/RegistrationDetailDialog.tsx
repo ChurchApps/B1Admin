@@ -7,12 +7,10 @@ import { type PersonInterface } from "@churchapps/helpers";
 import { FormSubmission, PersonAdd } from "../../components";
 import { StatusBadge } from "../../components/ui";
 import { AppIconButton } from "../../components/ui/AppIconButton";
+import { REGISTRATIONS_EDIT } from "../../helpers/calendarAccess";
 import { formatDateSafe } from "../../helpers/DateFormatHelper";
 import { type CommerceRegistrationInterface, type RegistrationTypeInterface, type RegistrationSelectionInterface, type RegistrationPaymentInterface, type LoadedSelectionChoice, isGatewayPayment, refundableForPayment } from "../registrationCommerce";
 import { RegistrationPaymentDialog, type PaymentDialogMode, type PaymentSaveResult } from "./RegistrationPaymentDialog";
-
-// Same check the Api makes before recording payments or refunds.
-const REGISTRATIONS_EDIT = { api: "ContentApi", contentType: "Registrations", action: "Edit" };
 
 interface Props {
   registrationId: string;
@@ -41,6 +39,7 @@ const apiPut = (path: string, data: unknown, apiName: string): Promise<unknown> 
 const editErrorMessage = (raw: string) => {
   try {
     const parsed = JSON.parse(raw);
+    if (parsed?.status === "full") return Locale.label("registrations.registrationDetailsPage.eventFull");
     if (parsed?.status === "type-full") return Locale.label("registrations.commerce.typeFull");
     if (parsed?.status === "selection-full") return Locale.label("registrations.commerce.selectionFull");
     return parsed?.error || Locale.label("registrations.commerce.editError");

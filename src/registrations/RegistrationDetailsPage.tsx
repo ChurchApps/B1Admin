@@ -32,14 +32,16 @@ import {
   Share as ShareIcon,
   MailOutline as MailIcon
 } from "@mui/icons-material";
-import { ApiHelper, Loading, Locale, UserHelper, Permissions, PersonHelper, CurrencyHelper, DateHelper } from "@churchapps/apphelper";
+import { ApiHelper, Loading, Locale, UserHelper, PersonHelper, CurrencyHelper, DateHelper } from "@churchapps/apphelper";
 import { type PersonInterface } from "@churchapps/helpers";
 import { PersonAdd, FormSubmission } from "../components";
-import { useRequirePermission, useConfirmDelete } from "../hooks";
+import { PermissionDenied } from "../components/PermissionDenied";
+import { useConfirmDelete } from "../hooks";
+import { canEditContent, canEditRegistrations, canOpenRegistrations, REGISTRATIONS_VIEW } from "../helpers/calendarAccess";
 import { RegistrationSettingsEdit } from "./components/RegistrationSettingsEdit";
 import { RegistrationDetailDialog } from "./components/RegistrationDetailDialog";
 import { AppIconButton } from "../components/ui/AppIconButton";
-import { BackVerb, CardWithHeader, FilterChip, PageContainer, Pill, RecordLayout, StatusBadge, TextAction, numericCellSx, tableScrollSx, useRecordView, RecordActions } from "../components/ui";
+import { BackVerb, CardWithHeader, ErrorState, FilterChip, PageContainer, Pill, RecordLayout, SearchField, StatusBadge, TextAction, numericCellSx, tableScrollSx, useRecordView, RecordActions } from "../components/ui";
 import { mapLimit } from "../helpers/batching";
 import { loadPeopleByIds } from "../helpers/loadPeopleByIds";
 import { formatDateSafe } from "../helpers/DateFormatHelper";
@@ -93,7 +95,9 @@ export const RegistrationDetailsPage = () => {
   const [types, setTypes] = useState<RegistrationTypeInterface[]>([]);
   const [selections, setSelections] = useState<RegistrationSelectionInterface[]>([]);
   const [loading, setLoading] = useState(true);
-  const [count, setCount] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [canViewRoster, setCanViewRoster] = useState(true);
+  const [search, setSearch] = useState("");
   const [showAddAttendee, setShowAddAttendee] = useState(false);
   const [addAttendeeTypeId, setAddAttendeeTypeId] = useState("");
   const [addError, setAddError] = useState("");
@@ -110,26 +114,40 @@ export const RegistrationDetailsPage = () => {
   const [currency, setCurrency] = useState("usd");
   const [registrantNames, setRegistrantNames] = useState<Map<string, PersonInterface>>(new Map());
   const { view: requestedView, setView } = useRecordView("view", { replace: ["settings"] });
-  const canEdit = UserHelper.checkAccess(Permissions.contentApi.content.edit);
-  const view = requestedView === "settings" && canEdit ? "settings" : "";
+  // Settings save the event (Content Edit); the roster and its actions are guarded by the Registrations permissions.
+  const canEditSettings = canEditContent();
+  const canEdit = canEditRegistrations();
+  const view = requestedView === "settings" && canEditSettings ? "settings" : "";
 
   const loadData = async (refreshEvent = true) => {
     if (!eventId) return;
     setLoading(true);
-    const eventData: CommerceEventInterface = await ApiHelper.get("/events/" + eventId, "ContentApi");
-    const [regsData, typesData, selData] = await Promise.all([
-      ApiHelper.get("/registrations/event/" + eventId, "ContentApi"),
-      ApiHelper.get(`/registrations/types/event/${eventId}?churchId=${eventData.churchId}`, "ContentApi"),
-      ApiHelper.get(`/registrations/selections/event/${eventId}?churchId=${eventData.churchId}`, "ContentApi")
-    ]);
-    if (refreshEvent) setEvent(eventData);
-    setRegistrations(regsData || []);
-    setTypes(typesData || []);
-    setSelections(selData || []);
-    // Matches the API's capacity count: pending + confirmed. Waitlisted people are shown separately.
-    setCount((regsData || []).filter((r: CommerceRegistrationInterface) => isActive(r.status)).length);
-    setLoading(false);
-    const personIds = (regsData || []).map((r: CommerceRegistrationInterface) => r.personId);
+    setLoadFailed(false);
+    let regsData: CommerceRegistrationInterface[];
+    try {
+      const eventData: CommerceEventInterface = await ApiHelper.get("/events/" + eventId, "ContentApi");
+      const [regs, typesData, selData] = await Promise.all([
+        // Leaders of the event's group may read it without Registrations View, so ask before deciding it is off limits.
+        ApiHelper.get("/registrations/event/" + eventId, "ContentApi").catch((err) => {
+          if (UserHelper.checkAccess(REGISTRATIONS_VIEW)) throw err;
+          return null;
+        }),
+        ApiHelper.get(`/registrations/types/event/${eventId}?churchId=${eventData.churchId}`, "ContentApi"),
+        ApiHelper.get(`/registrations/selections/event/${eventId}?churchId=${eventData.churchId}`, "ContentApi")
+      ]);
+      setCanViewRoster(!!regs);
+      regsData = regs || [];
+      if (refreshEvent) setEvent(eventData);
+      setRegistrations(regsData);
+      setTypes(typesData || []);
+      setSelections(selData || []);
+    } catch {
+      setLoadFailed(true);
+      return;
+    } finally {
+      setLoading(false);
+    }
+    const personIds = regsData.map((r) => r.personId);
     const people: PersonInterface[] = await loadPeopleByIds(personIds, (path) => ApiHelper.get(path, "MembershipApi")).catch(() => []);
     setRegistrantNames(new Map((people || []).map((p) => [p.id as string, p])));
   };
@@ -158,7 +176,6 @@ export const RegistrationDetailsPage = () => {
   useEffect(() => { loadData(); }, [eventId]);
   useEffect(() => { CurrencyHelper.loadCurrency().then(setCurrency); }, []);
 
-  const denied = useRequirePermission(Permissions.contentApi.content.edit);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
   const runAction = async (action: () => Promise<unknown>, fallbackKey: string) => {
@@ -175,8 +192,7 @@ export const RegistrationDetailsPage = () => {
 
   const handleCancel = async (regId: string) => {
     if (!(await confirm(Locale.label("registrations.registrationDetailsPage.cancelConfirm"), { destructive: false, confirmLabel: Locale.label("common.confirm", "Confirm") }))) return;
-    await ApiHelper.post("/registrations/" + regId + "/cancel", {}, "ContentApi");
-    loadData(false);
+    await runAction(() => ApiHelper.post("/registrations/" + regId + "/cancel", {}, "ContentApi"), "registrations.registrationDetailsPage.cancelError");
   };
 
   const handleDelete = async (regId: string) => {
@@ -204,8 +220,7 @@ export const RegistrationDetailsPage = () => {
 
   const handlePromote = async (regId: string) => {
     if (!(await confirm(Locale.label("registrations.commerce.promoteConfirm"), { destructive: false, confirmLabel: Locale.label("registrations.commerce.promote") }))) return;
-    await ApiHelper.post("/registrations/" + regId + "/promote", {}, "ContentApi");
-    loadData(false);
+    await runAction(() => ApiHelper.post("/registrations/" + regId + "/promote", {}, "ContentApi"), "registrations.registrationDetailsPage.promoteError");
   };
 
   // Matches the API: active (pending or confirmed) registrations with a balance; cancelled and waitlisted are skipped.
@@ -244,14 +259,18 @@ export const RegistrationDetailsPage = () => {
     return counts;
   };
 
+  const query = search.trim().toLowerCase();
+  const matchesSearch = (r: CommerceRegistrationInterface) => [...getAttendeeNames(r), registrantNames.get(r.personId || "")?.name?.display || ""].some((n) => n.toLowerCase().includes(query));
+
   const visibleRegistrations = registrations.filter((r) => {
+    if (query && !matchesSearch(r)) return false;
     if (event?.formId && unansweredOnly && r.formSubmissionId) return false;
     if (statusFilter && r.status !== statusFilter) return false;
     if (typeFilter && !(r.members || []).some((m) => m.registrationTypeId === typeFilter)) return false;
     if (balanceDueOnly && balanceOf(r) <= 0) return false;
     return true;
   });
-  const filtersActive = (!!event?.formId && unansweredOnly) || !!statusFilter || !!typeFilter || balanceDueOnly;
+  const filtersActive = !!query || (!!event?.formId && unansweredOnly) || !!statusFilter || !!typeFilter || balanceDueOnly;
 
   const waitlistOrder = registrations.filter((r) => r.status === "waitlisted").sort((a, b) => new Date(a.registeredDate || 0).getTime() - new Date(b.registeredDate || 0).getTime());
   const waitlistCount = waitlistOrder.length;
@@ -407,7 +426,7 @@ export const RegistrationDetailsPage = () => {
       {event?.formId && reg.formSubmissionId && (
         <AppIconButton label={Locale.label("registrations.registrationDetailsPage.viewAnswers")} icon={<DescriptionIcon />} onClick={() => setViewSubmissionId(reg.formSubmissionId || "")} />
       )}
-      {UserHelper.checkAccess(Permissions.contentApi.content.edit) && (
+      {canEdit && (
         <>
           {reg.status === "waitlisted" && (
             <AppIconButton intent="add" label={Locale.label("registrations.commerce.promote")} icon={<PromoteIcon />} onClick={() => handlePromote(reg.id || "")} />
@@ -423,8 +442,9 @@ export const RegistrationDetailsPage = () => {
     </TableCell>
   );
 
-  if (denied) return denied;
+  if (!canOpenRegistrations()) return <PermissionDenied permissions={[REGISTRATIONS_VIEW]} />;
   if (loading && !event) return <Box sx={{ p: 3, textAlign: "center" }}><Loading /></Box>;
+  if (!event && loadFailed) return <ErrorState onRetry={() => loadData()} />;
   if (!event) return <Typography>{Locale.label("registrations.registrationDetailsPage.eventNotFound")}</Typography>;
 
   // The tally counts people (registrant plus members), not sign-ups.
@@ -440,21 +460,21 @@ export const RegistrationDetailsPage = () => {
         {formatDateSafe(event.start) || Locale.label("registrations.registrationDetailsPage.subtitle")}
       </Typography>
       <RecordActions sx={{ mt: 2 }} buttons={<>
-        {canEdit && view !== "settings" && <Button variant="contained" onClick={() => setView("settings")} data-testid="registration-settings-button">{Locale.label("registrations.registrationDetailsPage.editSettings", "Edit settings")}</Button>}
+        {canEditSettings && view !== "settings" && <Button variant="contained" onClick={() => setView("settings")} data-testid="registration-settings-button">{Locale.label("registrations.registrationDetailsPage.editSettings", "Edit settings")}</Button>}
         {hasHeaderActions && <CustomSlot screenId="registrations.overview" slot="header.actions" layout="row" context={eventSlotContext} />}
       </>}>
         {view === "settings" && <TextAction small onClick={() => setView("")} data-testid="registration-roster-button">{Locale.label("registrations.registrationDetailsPage.registrations")}</TextAction>}
         <TextAction small to="/registrations" component={Link} data-testid="registration-back-to-list">{Locale.label("registrations.registrationsPage.title")}</TextAction>
       </RecordActions>
 
-      <Box sx={{ mt: 3 }} data-testid="registration-capacity">
+      {canViewRoster && <Box sx={{ mt: 3 }} data-testid="registration-capacity">
         <Typography variant="h3" component="p" sx={{ fontVariantNumeric: "tabular-nums" }}>
           {peopleCount}{event.capacity ? ` / ${event.capacity}` : ""}
         </Typography>
-        <Typography variant="body2" color="text.secondary">{Locale.label("registrations.registrationsPage.registered")}</Typography>
+        <Typography variant="body2" color="text.secondary">{Locale.label("registrations.registrationsPage.peopleRegistered", "people registered")}</Typography>
         {event.capacity ? <LinearProgress aria-label={Locale.label("registrations.registrationsPage.registrations")} variant="determinate" value={capacityPct} color={capacityPct >= 100 ? "error" : "primary"} sx={{ mt: 1 }} /> : null}
         {waitlistCount > 0 && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{Locale.label("registrations.registrationDetailsPage.waitlisted", "{count} waitlisted").replace("{count}", String(waitlistCount))}</Typography>}
-      </Box>
+      </Box>}
 
       {tags.length > 0 && (
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 2 }}>
@@ -470,7 +490,7 @@ export const RegistrationDetailsPage = () => {
 
   const roster = (
     <CardWithHeader
-      title={`${Locale.label("registrations.registrationDetailsPage.registrations")} (${count}${event.capacity ? ` / ${event.capacity}` : ""}${waitlistCount > 0 ? " · " + Locale.label("registrations.registrationDetailsPage.waitlisted", "{count} waitlisted").replace("{count}", String(waitlistCount)) : ""})`}
+      title={`${Locale.label("registrations.registrationDetailsPage.registrations")} (${registrations.filter((r) => isActive(r.status)).length}${waitlistCount > 0 ? " · " + Locale.label("registrations.registrationDetailsPage.waitlisted", "{count} waitlisted").replace("{count}", String(waitlistCount)) : ""})`}
       actions={(
         <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
           {canEdit && owingCount > 0 && (
@@ -495,6 +515,10 @@ export const RegistrationDetailsPage = () => {
         </Stack>
       )}
       {actionError && <Alert severity="error" onClose={() => setActionError("")} sx={{ mb: 1 }} data-testid="roster-action-error">{actionError}</Alert>}
+      {loadFailed && <ErrorState bordered={false} onRetry={() => loadData()} />}
+      {registrations.length > 0 && (
+        <Box sx={{ mb: 1 }}><SearchField size="small" value={search} onChange={setSearch} label={Locale.label("registrations.registrationDetailsPage.searchNames", "Search names")} data-testid="roster-search" /></Box>
+      )}
       {registrations.length > 0 && (
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }} data-testid="roster-filters">
           {event.formId && (
@@ -552,7 +576,7 @@ export const RegistrationDetailsPage = () => {
           ) : (
             <>
               <CustomSlot screenId="registrations.overview" slot="summary.top" context={eventSlotContext} />
-              {roster}
+              {canViewRoster ? roster : <PermissionDenied permissions={[REGISTRATIONS_VIEW]} message={Locale.label("registrations.registrationDetailsPage.rosterDenied", "You do not have permission to see who has registered.")} />}
               <CustomSlot screenId="registrations.overview" slot="summary.bottom" context={eventSlotContext} />
             </>
           )}

@@ -233,7 +233,8 @@ test.describe.serial("Registrations — Registration Questions, Add Attendee, fi
 
     await expect(dialog).toHaveCount(0, { timeout: 10000 });
     await expect(registrationsCard.locator("table tbody tr")).toHaveCount(3, { timeout: 10000 });
-    await expect(registrationsCard.getByText(/Registrations\s*\(\s*3\s*\/\s*3\s*\)/)).toBeVisible({ timeout: 10000 });
+    await expect(registrationsCard.getByText(/Registrations\s*\(\s*3\s*\)/)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId("registration-capacity")).toContainText(/3\s*\/\s*3\s*people registered/);
   });
 
   test("Add Attendee shows a clear error once the event is at capacity", async () => {
@@ -398,5 +399,31 @@ test.describe.serial("Registrations — roster names the registrant and tallies 
     await expect(demo.locator("td").nth(0)).toHaveText("Demo User, Alex User");
     await expect(demo.locator("td").nth(1)).toHaveText("2");
     await expect(page.getByTestId("registration-capacity")).toContainText("3 / 20");
+    await expect(page.getByTestId("registration-capacity")).toContainText("people registered");
+  });
+
+  test("the registrations list shows the same count of people", async ({ page }) => {
+    await page.goto("/registrations");
+    await expect(page.getByRole("row").filter({ hasText: "Roster Tally Stewardship Lunch" })).toContainText("3 / 20 people registered", { timeout: 20000 });
+  });
+
+  test("name search finds registrants and the people they brought", async ({ page }) => {
+    await page.goto(`/registrations/${eventId}`);
+    const rows = page.getByTestId("registration-row");
+    await expect(rows).toHaveCount(2, { timeout: 20000 });
+    const search = page.getByRole("searchbox", { name: "Search names" });
+    await search.fill("alex");
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("Demo User, Alex User");
+    await search.fill("donald");
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText("Donald Clark");
+  });
+
+  test("a roster that fails to load offers a retry instead of loading forever", async ({ page }) => {
+    await page.route(`**/content/registrations/event/${eventId}`, (route) => route.fulfill({ status: 500, contentType: "application/json", body: "{}" }), { times: 1 });
+    await page.goto(`/registrations/${eventId}`);
+    await page.getByRole("button", { name: "Try again" }).click({ timeout: 20000 });
+    await expect(page.getByTestId("registration-row")).toHaveCount(2, { timeout: 20000 });
   });
 });
