@@ -44,6 +44,7 @@ test("Live Check-in and the jump menu follow the language", async ({ page }) => 
   // Stands in for a translated file: other languages are filled in after these strings land.
   await page.route("**/locales/en.json*", async route => {
     const json = await (await route.fetch()).json();
+    if (!json.attendance?.liveCheckin) return route.fulfill({ json }); // the shared apphelper file
     json.attendance.liveCheckin.title = "Registro en vivo";
     json.attendance.liveCheckin.evacuationRoster = "Lista de evacuación";
     json.components.commandPalette.placeholder = "Buscar o ir a…";
