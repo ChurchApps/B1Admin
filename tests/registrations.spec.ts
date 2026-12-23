@@ -233,7 +233,8 @@ test.describe.serial("Registrations — Registration Questions, Add Attendee, fi
 
     await expect(dialog).toHaveCount(0, { timeout: 10000 });
     await expect(registrationsCard.locator("table tbody tr")).toHaveCount(3, { timeout: 10000 });
-    await expect(registrationsCard.getByText(/Registrations\s*\(\s*3\s*\/\s*3\s*\)/)).toBeVisible({ timeout: 10000 });
+    await expect(registrationsCard.getByText(/Registrations\s*\(\s*3\s*\)/)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId("registration-capacity")).toContainText(/3\s*\/\s*3\s*people registered/);
   });
 
   test("Add Attendee shows a clear error once the event is at capacity", async () => {
