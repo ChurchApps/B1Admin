@@ -7,6 +7,7 @@ import { Grid, Stack } from "@mui/material";
 import { PageContainer } from "../components/ui";
 import { SettingsHeader } from "./components/SettingsHeader";
 import { SettingsPanel } from "./components/SettingsPanel";
+import { PermissionDenied } from "../components/PermissionDenied";
 
 export const RolePage = () => {
   const params = useParams();
@@ -59,7 +60,7 @@ export const RolePage = () => {
   React.useEffect(loadData, [params.roleId]);
   React.useEffect(loadRoleMembers, [params.roleId]);
 
-  if (!UserHelper.checkAccess(Permissions.membershipApi.roles.view)) return <></>;
+  if (!UserHelper.checkAccess(Permissions.membershipApi.roles.view)) return <PermissionDenied permissions={[Permissions.membershipApi.roles.view]} />;
   else {
     return (
       <>

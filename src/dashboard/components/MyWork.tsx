@@ -7,6 +7,9 @@ import { type GroupMemberInterface, type TaskInterface } from "@churchapps/helpe
 import { NewTask } from "../../serving/tasks/components/NewTask";
 import { RecordHeading, TextAction, VerbRow } from "../../components/ui";
 import { hasAllGroupsAccess } from "../../helpers";
+import { soonestDueFirst } from "../../serving/tasks/taskDue";
+import { newestFirst } from "../../serving/tasks/taskOrder";
+import { TaskDue } from "../../serving/tasks/components/TaskDue";
 
 const linkSx = { fontWeight: 600 } as const;
 
@@ -30,9 +33,13 @@ export const MyWork: React.FC<Props> = ({ sections = ALL_SECTIONS, label = keepL
   const showGroups = sections.includes("groups");
 
   const tasksQuery = useQuery<TaskInterface[]>({ queryKey: ["/tasks", "DoingApi"], enabled: showTasks && !UniqueIdHelper.isMissing(personId), placeholderData: [] });
-  const groupsQuery = useQuery<GroupMemberInterface[]>({ queryKey: ["/groupmembers?personId=" + personId, "MembershipApi"], enabled: showGroups && !UniqueIdHelper.isMissing(personId), placeholderData: [] });
+  const groupsQuery = useQuery<GroupMemberInterface[]>({ queryKey: ["/groupmembers?personId=" + personId, "MembershipApi"], enabled: (showTasks || showGroups) && !UniqueIdHelper.isMissing(personId), placeholderData: [] });
 
-  const myTasks = useMemo(() => (tasksQuery.data || []).filter((t) => t.assignedToId === personId && t.status === "Open").slice(0, 4), [tasksQuery.data, personId]);
+  // Mine and my groups', soonest due first.
+  const myTasks = useMemo(() => {
+    const mine = new Set([personId, ...(groupsQuery.data || []).map((gm) => gm.groupId)]);
+    return (tasksQuery.data || []).filter((t) => mine.has(t.assignedToId || "") && t.status === "Open").sort((a, b) => soonestDueFirst(a, b) || newestFirst(a, b)).slice(0, 4);
+  }, [tasksQuery.data, groupsQuery.data, personId]);
   const myGroups = groupsQuery.data || [];
   // Placeholder [] shows while loading; don't read it as "none".
   const loadingState = (q: { isPending: boolean; isPlaceholderData: boolean; isError: boolean }, testId: string) => {
@@ -61,6 +68,7 @@ export const MyWork: React.FC<Props> = ({ sections = ALL_SECTIONS, label = keepL
             {myTasks.map((t) => (
               <li key={t.id}>
                 <MuiLink component={Link} to={"/serving/tasks/" + t.id} underline="hover" sx={linkSx}>{t.title}</MuiLink>
+                {t.dueDate && <Typography component="span" variant="body2" color="text.secondary" sx={{ ml: 1 }}><TaskDue task={t} /></Typography>}
               </li>
             ))}
           </Stack>

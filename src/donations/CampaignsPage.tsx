@@ -9,6 +9,7 @@ import { type CampaignInterface, type CampaignProgressInterface } from "../helpe
 import { CampaignEdit } from "./components";
 import { ErrorState, PageHeader, PageContainer, Surface, EmptyState, HeaderPrimaryButton, ResultsBar, SortableTableHead, TextAction, hoverRowSx, numericCellSx, tableScrollSx, type SortDirection } from "../components/ui";
 import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization } from "../customizations";
+import { PermissionDenied } from "../components/PermissionDenied";
 
 // A campaigns-table row as the customization sees it: the campaign plus its progress totals.
 type CampaignRow = CampaignInterface & { totalPledged?: number; totalGiven?: number; pledgeCount?: number; donorCount?: number };
@@ -189,7 +190,7 @@ export const CampaignsPage = () => {
     );
   };
 
-  if (!UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) return <></>;
+  if (!UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) return <PermissionDenied permissions={[Permissions.givingApi.donations.viewSummary]} />;
 
   const lede = [
     Locale.label("donations.campaignsPage.campaignCount", "{count} campaigns").replace("{count}", stats.totalCampaigns.toString()),

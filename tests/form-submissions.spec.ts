@@ -1,5 +1,7 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
+import { test as plainTest } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { createLimitedRole, deleteRole, loginAsVolunteer } from "./helpers/names-only-role";
 
 // Forms > Form Submissions only used two-thirds of the content column, so the
 // results table was squeezed and scrolled sideways. It should use the full width.
@@ -49,6 +51,23 @@ test.describe.serial("Form submissions", () => {
     const columnBox = await column.boundingBox();
     expect(contentBox && columnBox).toBeTruthy();
     expect(contentBox!.width / columnBox!.width).toBeGreaterThan(0.95);
+  });
+
+  test.describe("for someone who manages forms but cannot see people", () => {
+    plainTest.use({ storageState: { cookies: [], origins: [] } });
+    plainTest("submissions still show the name", async ({ page }) => {
+      const roleId = await createLimitedRole("Forms only", [{ apiName: "MembershipApi", contentType: "Forms", action: "Admin" }]);
+      try {
+        await loginAsVolunteer(page);
+        await page.goto(`/forms/${formId}`);
+        await page.getByText("Form Submissions", { exact: true }).first().click();
+        const row = page.getByRole("row").filter({ hasText: "Amazing Grace" });
+        await expect(row).toContainText("Donald Clark", { timeout: 15000 });
+        await expect(row.getByRole("link", { name: "Donald Clark" })).toHaveCount(0);
+      } finally {
+        await deleteRole(roleId);
+      }
+    });
   });
 });
 

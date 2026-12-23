@@ -3,13 +3,14 @@ import {
   type AnswerInterface,
   type FormSubmissionInterface,
   type MemberPermissionInterface,
-  type PersonInterface,
   type QuestionInterface
 } from "@churchapps/helpers";
 import {
   DateHelper,
   Locale,
-  Loading
+  Loading,
+  Permissions,
+  UserHelper
 } from "@churchapps/apphelper";
 import { CardWithHeader, ExportButton, hoverRowSx } from "../../components/ui";
 import { AppIconButton } from "../../components/ui/AppIconButton";
@@ -26,18 +27,16 @@ import { Link as RouterLink } from "react-router-dom";
 const yesNoChoice: Record<string, string> = { True: "Yes", False: "No" };
 const isAnswerable = (question: QuestionInterface) => question.fieldType !== "Heading";
 
-// A submission as /formsubmissions/formId returns it (with questions and answers), plus the fields setFormSubmissionData adds.
+// A submission as /formsubmissions/formId returns it: with questions, answers and the name of who it is for or from.
 type LoadedSubmission = Omit<FormSubmissionInterface, "id" | "submissionDate" | "questions" | "answers"> & {
   id: string;
   submissionDate: Date;
   questions: QuestionInterface[];
   answers: AnswerInterface[];
-  person?: { name: string; id: string | null };
-  mappedQA?: unknown[];
-  csvData?: Record<string, string>[];
+  personName?: string;
 };
 
-type ProcessedSubmission = LoadedSubmission & Required<Pick<LoadedSubmission, "person" | "mappedQA" | "csvData">>;
+const getPersonId = (submission: LoadedSubmission) => (submission.contentType === "person" ? submission.contentId : submission.submittedBy);
 
 // One choice's tally, keyed by the choice value, plus its label.
 type ChoiceCount = Record<string, number> & { text?: string };
@@ -66,14 +65,9 @@ export const FormSubmissions: React.FC<Props> = memo((props) => {
     if (question.fieldType === "Yes/No") return (yesNoMap as Record<string, string>)[value] ?? value;
     return value;
   }, [yesNoMap]);
+  const canViewPeople = UserHelper.checkAccess(Permissions.membershipApi.people.view);
   const contentRef = useRef<HTMLDivElement>(null);
   const handleSummaryPrint = useReactToPrint({ contentRef });
-
-  const getPerson = useCallback((people: PersonInterface[], formSubmission: LoadedSubmission) => {
-    let result = people.find((person: PersonInterface) => person.id === formSubmission.submittedBy);
-    if (formSubmission.contentType === "person") result = people.find((person: PersonInterface) => person.id === formSubmission.contentId);
-    return result;
-  }, []);
 
   const setSummaryResultDefault = useCallback(
     (question: QuestionInterface, answer: AnswerInterface | null): SummaryResult => {
@@ -111,44 +105,23 @@ export const FormSubmissions: React.FC<Props> = memo((props) => {
     } else summaryData.push(setSummaryResultDefault(question, answer));
   }, [setSummaryResultDefault]);
 
-  const setFormSubmissionData = useCallback(
-    (people: PersonInterface[], formSubmission: LoadedSubmission) => {
-      const submittedBy = getPerson(people, formSubmission);
-
-      formSubmission.person = { name: submittedBy?.name?.display || Locale.label("forms.formSubmissions.anon"), id: submittedBy?.id || null };
-      formSubmission.mappedQA = [];
-      formSubmission.csvData = [];
-      return formSubmission as ProcessedSubmission;
-    },
-    [getPerson]
-  );
-
-  const people = useQuery<PersonInterface[]>({
-    queryKey: ["/people", "MembershipApi"],
-    placeholderData: []
-  });
-
   const formSubmissions = useQuery<LoadedSubmission[]>({
     queryKey: ["/formsubmissions/formId/" + props.formId, "MembershipApi"],
     placeholderData: []
   });
 
-  // Process data when both queries are loaded
   React.useEffect(() => {
-    if (people.data && formSubmissions.data) {
+    if (formSubmissions.data) {
       const csv: Record<string, string>[] = [];
       const summaryData: SummaryResult[] = [];
-      formSubmissions.data.forEach((loaded) => {
-        const submittedBy = getPerson(people.data, loaded);
+      formSubmissions.data.forEach((formSubmission) => {
         const csvData: Record<string, string> = {};
-        csvData["For"] = submittedBy?.name?.display || Locale.label("forms.formSubmissions.anon");
-        const formSubmission = setFormSubmissionData(people.data, loaded);
+        csvData["For"] = formSubmission.personName || Locale.label("forms.formSubmissions.anon");
         formSubmission.questions.filter(isAnswerable).forEach((question: QuestionInterface) => {
           let answer = formSubmission.answers.find((answer: AnswerInterface) => answer.questionId === question.id) || null;
           const answerValue = displayValue(question, answer);
           if (question.fieldType === "Yes/No" && answer?.value) answer = { ...answer, value: yesNoChoice[answer.value] ?? answer.value };
           csvData[question.title || ""] = answerValue;
-          formSubmission.csvData.push({ [question.title || ""]: answerValue });
           if (question.fieldType === "Multiple Choice" || question.fieldType === "Yes/No" || question.fieldType === "Checkbox") {
             if (!summaryData.length) summaryData.push(setSummaryResultDefault(question, answer));
             else setSummaryResultData(summaryData, question, answer);
@@ -159,7 +132,7 @@ export const FormSubmissions: React.FC<Props> = memo((props) => {
       setSummary(summaryData);
       setSummaryCsv(csv);
     }
-  }, [people.data, formSubmissions.data, displayValue, getPerson, setFormSubmissionData, setSummaryResultData, setSummaryResultDefault]);
+  }, [formSubmissions.data, displayValue, setSummaryResultData, setSummaryResultDefault]);
 
   const getResultCount = useCallback((summaryValues: ChoiceCount[]) => {
     const results: JSX.Element[] = [];
@@ -232,12 +205,9 @@ export const FormSubmissions: React.FC<Props> = memo((props) => {
     }
 
     formSubmissions.data?.forEach((submission, i: number) => {
-      // Process the submission data inline
-      const processedSubmission = people.data ? setFormSubmissionData(people.data, submission) : submission;
-
       // Allow submissions even without a person ID (anonymous submissions)
-      const personName = processedSubmission.person?.name || Locale.label("forms.formSubmissions.anon");
-      const personId = processedSubmission.person?.id;
+      const personName = submission.personName || Locale.label("forms.formSubmissions.anon");
+      const personId = submission.personName && canViewPeople ? getPersonId(submission) : null;
 
       rows.push(
         <TableRow
@@ -258,20 +228,20 @@ export const FormSubmissions: React.FC<Props> = memo((props) => {
                 className="no-print"
                 label={Locale.label("forms.formSubmissions.changePerson")}
                 icon={<SwapHorizIcon />}
-                onClick={() => setChangePersonId(processedSubmission.id)}
-                data-testid={`submission-change-person-${processedSubmission.id}`}
+                onClick={() => setChangePersonId(submission.id)}
+                data-testid={`submission-change-person-${submission.id}`}
               />
             </Stack>
           </TableCell>
           <TableCell key="subDate">
-            <Typography variant="body2">{DateHelper.prettyDate(new Date(processedSubmission.submissionDate))}</Typography>
+            <Typography variant="body2">{DateHelper.prettyDate(new Date(submission.submissionDate))}</Typography>
           </TableCell>
-          {getAnswers(processedSubmission)}
+          {getAnswers(submission)}
         </TableRow>
       );
     });
     return rows;
-  }, [formSubmissions.data, people.data, getAnswers, setFormSubmissionData]);
+  }, [formSubmissions.data, getAnswers, canViewPeople]);
 
   const editLinks = useMemo(() => {
     const formName = formSubmissions.data?.length ? formSubmissions.data[0].form?.name + ".csv" : "form_submissions.csv";
@@ -311,7 +281,7 @@ export const FormSubmissions: React.FC<Props> = memo((props) => {
   const handlePersonChanged = useCallback(() => { void refetchSubmissions(); }, [refetchSubmissions]);
 
   // placeholderData keeps isLoading false, so wait for real data instead of flashing "No form submissions found".
-  if (people.isLoading || formSubmissions.isLoading || people.isPlaceholderData || formSubmissions.isPlaceholderData) return <Loading />;
+  if (formSubmissions.isLoading || formSubmissions.isPlaceholderData) return <Loading />;
 
   return (
     <Grid container spacing={3}>
