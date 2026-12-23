@@ -59,4 +59,22 @@ test.describe("Refunded and failed gifts in a batch", () => {
     expect([gift.amount, gift.memo]).toEqual([60, "Kept"]);
     expect(rows.map((r: { amount: number }) => r.amount).sort()).toEqual([-40, 100]);
   });
+
+  test("a new gift opened after a partly refunded one keeps its own amount", async ({ page }) => {
+    await page.goto("/donations/batches/" + batchId);
+    await page.getByTestId("donation-row-" + giftId).getByRole("button", { name: "Edit" }).click();
+    await expect(page.getByTestId("donation-refunded-amount")).toBeVisible({ timeout: 15000 });
+
+    await page.getByTestId("batch-add-donation-button").click();
+    const box = page.locator("#donationBox");
+    await box.getByRole("button", { name: "Anonymous" }).click();
+    await box.locator('input[name="amount"]').fill("100");
+    await expect(page.getByTestId("donation-refunded-amount")).toHaveCount(0);
+    const saved = page.waitForRequest((r) => r.method() === "POST" && r.url().endsWith("/giving/donations"));
+    await box.getByRole("button", { name: "Save" }).click();
+    const posted = (await saved).postDataJSON()[0];
+    expect(posted.amount).toBe(100);
+    expect(posted.fundDonations.map((f: { amount: number }) => f.amount)).toEqual([100]);
+    await expect(box).toHaveCount(0);
+  });
 });

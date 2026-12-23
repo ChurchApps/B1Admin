@@ -196,9 +196,11 @@ export const DonationEdit = memo((props: Props) => {
       reset({ date: initial.donationDate as string, method: initial.method, methodDetails: draft?.methodDetails || "", memo: draft?.memo || "", notes: draft?.notes || "" });
       const fd: FundDonationInterface = { amount: draft?.amount || 0, fundId: draft?.fundId || props.funds[0]?.id };
       setFundDonations([fd]);
+      setRefundRows([]);
       // The quick entry panel already asked who gave; opened any other way, a new gift asks before it can be saved as Anonymous unnoticed.
       setShowSelectPerson(!draft);
     } else {
+      setRefundRows([]);
       setShowSelectPerson(false);
       ApiHelper.get("/donations/" + props.donationId, "GivingApi").then(async (data: EditableDonation) => {
         if (!UniqueIdHelper.isMissing(data.personId)) data.person = await ApiHelper.get("/people/" + data.personId!.toString(), "MembershipApi");
