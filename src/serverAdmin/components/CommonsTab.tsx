@@ -14,6 +14,7 @@ import {
   type ReportResolution, type ReportAction, type RemovedReason, type AssetStatus, type Confidence
 } from "../commonsApi";
 import { CommonsReviewDrawer } from "./CommonsReviewDrawer";
+import { CommonsWriters } from "./CommonsWriters";
 import { assetStatusLabel, confidenceLabel, removeReasonLabel, reportReasonLabel, reportStatusLabel, resolutionLabel, resolveActionLabel } from "../commonsLabels";
 import { SettingsPanel } from "../../settings/components/SettingsPanel";
 
@@ -720,7 +721,8 @@ export const CommonsTab = (props: { musicEditor?: boolean }) => {
   const tabs: PillOption[] = [
     { value: "queue", label: Locale.label("serverAdmin.commonsTab.tabQueue"), "data-testid": "commons-tab-queue" },
     { value: "reports", label: Locale.label("serverAdmin.commonsTab.tabReports"), "data-testid": "commons-tab-reports" },
-    { value: "assets", label: Locale.label("serverAdmin.commonsTab.tabAssets"), "data-testid": "commons-tab-assets" }
+    { value: "assets", label: Locale.label("serverAdmin.commonsTab.tabAssets"), "data-testid": "commons-tab-assets" },
+    { value: "writers", label: Locale.label("serverAdmin.commonsTab.tabWriters"), "data-testid": "commons-tab-writers" }
   ];
 
   return (
@@ -731,6 +733,7 @@ export const CommonsTab = (props: { musicEditor?: boolean }) => {
           {subTab === "queue" && <QueueView onPublished={setPublishedAssetId} musicEditor={props.musicEditor} />}
           {subTab === "reports" && <ReportsView />}
           {subTab === "assets" && <AssetsView />}
+          {subTab === "writers" && <CommonsWriters />}
         </Box>
       </AdminPanel>
       <Snackbar

@@ -360,6 +360,30 @@ test.describe("serverAdmin Commons tab", () => {
     }
   });
 
+  test("links an account to a co-writer and unlinks it", async ({ page, request }) => {
+    const { userJwt } = await apiLogin(request);
+    const mine = await (await request.get(`${API}/commons/authors/mine`, auth(userJwt))).json();
+    test.skip(!!mine.id, "the demo account already has a writer page, and an account has only one");
+    const name = `Spec Cowriter${Date.now()}`;
+    await login(page);
+    await page.goto("/admin?tab=commons");
+    await page.getByTestId("commons-tab-writers").click();
+    await page.getByTestId("commons-writer-search").fill(name);
+    await page.getByTestId("commons-writer-add").click();
+    await page.getByTestId("commons-writer-user-search").fill("demo@b1.church");
+    await page.getByTestId("commons-writer-user-search-go").click();
+    const linked = page.waitForResponse((r) => r.url().includes("/commons/admin/authors/link"));
+    await page.getByTestId("commons-writer-dialog").getByRole("button", { name: "Link account" }).first().click();
+    expect((await linked).ok()).toBeTruthy();
+    expect((await (await request.get(`${API}/commons/authors/mine`, auth(userJwt))).json()).name).toBe(name);
+    expect((await (await request.get(`${API}/commons/authors/by-name?name=${encodeURIComponent(name)}`)).json()).name).toBe(name);
+
+    await page.getByRole("button", { name: "Unlink" }).click();
+    await page.getByTestId("commons-writer-unlink-dialog").getByRole("button", { name: "Unlink" }).click();
+    await expect(page.getByText("No account linked")).toBeVisible();
+    expect((await (await request.get(`${API}/commons/authors/mine`, auth(userJwt))).json()).id).toBeUndefined();
+  });
+
   test("opens Commons from tab query param", async ({ page }) => {
     await login(page);
     await page.goto("/admin?tab=commons");
