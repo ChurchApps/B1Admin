@@ -1950,7 +1950,9 @@
     },
     "sessionEdit": {
       "deleteConfirm": "Are you sure you wish to permanently delete this session?",
+      "deleteError": "The session could not be deleted. Please try again.",
       "notes": "Notes (what was covered, announcements, prayer requests)",
+      "saveError": "The session could not be saved. Please try again.",
       "sesEdit": "Edit Session"
     },
     "sessionsDisabled": {
@@ -6932,6 +6934,7 @@
     "taskList": {
       "addTask": "Add Task",
       "addTaskAria": "Add task",
+      "allOpen": "All open",
       "assignGroup": "Assigned to My Groups",
       "assignMe": "Assigned to Me",
       "assignedTo": "Assigned to",
@@ -7029,6 +7032,7 @@
       "webhookUrl": "Webhook URL (https)"
     },
     "workflowBoard": {
+      "actionError": "That change could not be saved. Please try again.",
       "addCard": "Add Card",
       "addStep": "Add Step",
       "allCards": "All cards",

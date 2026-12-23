@@ -8,6 +8,9 @@ import { NewTask, TaskPartyLink } from "./";
 import UserContext from "../../../UserContext";
 import { useQuery } from "@tanstack/react-query";
 import { newestFirst } from "../taskOrder";
+import { soonestDueFirst } from "../taskDue";
+import { TaskDue } from "./TaskDue";
+import { canViewWorkflows } from "../workflows/permissions";
 import { useSortableData } from "../../../hooks/useSortableData";
 import { CustomCell, TableColumnsButton, useTableCustomization } from "../../../customizations";
 
@@ -49,11 +52,16 @@ export const TaskList = memo((props: Props) => {
     }
   });
 
+  // Everyone's open tasks, for people who can view tasks beyond their own.
+  const canSeeAll = canViewWorkflows() && props.status === "Open";
+  const allOpen = useQuery<TaskInterface[]>({ queryKey: ["/tasks/open", "DoingApi"], enabled: canSeeAll, placeholderData: [] });
+
   const refetch = useCallback(() => {
+    if (canSeeAll) allOpen.refetch();
     tasks.refetch();
     groupMembers.refetch();
     groupTasks.refetch();
-  }, [tasks, groupMembers, groupTasks]);
+  }, [tasks, groupMembers, groupTasks, allOpen, canSeeAll]);
 
   const assignedToMyGroups = useMemo(() => {
     if (groupIds.length === 0 || !groupTasks.data?.length) return [];
@@ -63,7 +71,9 @@ export const TaskList = memo((props: Props) => {
   const assignedToMe = useMemo(() => (tasks.data?.length ? [...ArrayHelper.getAll(tasks.data, "assignedToId", context?.person?.id)].sort(newestFirst) : []), [tasks.data, context?.person?.id]);
   const createdByMe = useMemo(() => (tasks.data?.length ? [...ArrayHelper.getAll(tasks.data, "createdById", context?.person?.id)].sort(newestFirst) : []), [tasks.data, context?.person?.id]);
 
-  const active = tab === "groups" ? assignedToMyGroups : tab === "created" ? createdByMe : assignedToMe;
+  const allOpenTasks = useMemo(() => [...(allOpen.data || [])].sort(newestFirst), [allOpen.data]);
+
+  const active = tab === "all" && canSeeAll ? allOpenTasks : tab === "groups" ? assignedToMyGroups : tab === "created" ? createdByMe : assignedToMe;
 
   // Church column customization ("tasks.list"); with none, the columns below are exactly the built-ins in this order.
   const tc = useTableCustomization({
@@ -72,14 +82,16 @@ export const TaskList = memo((props: Props) => {
       { id: "title", label: Locale.label("tasks.taskList.task", "Task"), bind: "task.title" },
       { id: "associatedWith", label: Locale.label("tasks.taskList.associatedWith"), bind: "task.associatedWithLabel" },
       { id: "assignedTo", label: Locale.label("tasks.taskList.assignedTo"), bind: "task.assignedToLabel" },
+      { id: "due", label: Locale.label("tasks.taskPage.due"), bind: "task.dueDate" },
       { id: "opened", label: Locale.label("tasks.taskPage.opened"), bind: "task.dateCreated" },
       { id: "status", label: Locale.label("tasks.taskList.statusColumn", "Status"), bind: "task.status" }
     ],
     rows: active,
     getRowId: taskId
   });
-  // Only custom columns sort; built-in order stays newest first.
-  const { sorted, sortBy, sortDirection, handleSort } = useSortableData<TaskInterface>(active, tc.defaultSort?.column || "", tc.defaultSort?.direction || "asc", tc.comparators);
+  // Due date and custom columns sort; otherwise the order stays newest first.
+  const comparators = useMemo(() => ({ ...tc.comparators, due: soonestDueFirst }), [tc.comparators]);
+  const { sorted, sortBy, sortDirection, handleSort } = useSortableData<TaskInterface>(active, tc.defaultSort?.column || "", tc.defaultSort?.direction || "asc", comparators);
 
   if (tasks.isLoading || groupMembers.isLoading) return <Loading />;
 
@@ -89,6 +101,11 @@ export const TaskList = memo((props: Props) => {
     title: <TableCell>{Locale.label("tasks.taskList.task", "Task")}</TableCell>,
     associatedWith: <TableCell sx={wideCellSx}>{Locale.label("tasks.taskList.associatedWith")}</TableCell>,
     assignedTo: <TableCell sx={wideCellSx}>{Locale.label("tasks.taskList.assignedTo")}</TableCell>,
+    due: (
+      <TableCell sortDirection={sortBy === "due" ? sortDirection : false}>
+        <TableSortLabel active={sortBy === "due"} direction={sortBy === "due" ? sortDirection : "asc"} onClick={() => handleSort("due")}>{Locale.label("tasks.taskPage.due")}</TableSortLabel>
+      </TableCell>
+    ),
     opened: <TableCell sx={wideCellSx}>{Locale.label("tasks.taskPage.opened")}</TableCell>,
     status: <TableCell align="right">{Locale.label("tasks.taskList.statusColumn", "Status")}</TableCell>
   };
@@ -107,6 +124,8 @@ export const TaskList = memo((props: Props) => {
         return <TableCell sx={{ ...wideCellSx, color: "text.secondary" }}><TaskPartyLink type={task.associatedWithType} id={task.associatedWithId} label={task.associatedWithLabel} fallback={Locale.label("tasks.taskList.notSpecified")} testId="task-list-associated" /></TableCell>;
       case "assignedTo":
         return <TableCell sx={{ ...wideCellSx, color: "text.secondary" }}><TaskPartyLink type={task.assignedToType} id={task.assignedToId} label={task.assignedToLabel} fallback={Locale.label("tasks.taskList.unassigned")} testId="task-list-assigned" /></TableCell>;
+      case "due":
+        return <TableCell sx={{ color: "text.secondary" }}><TaskDue task={task} /></TableCell>;
       case "opened":
         return (
           <TableCell sx={{ ...wideCellSx, color: "text.secondary", whiteSpace: "nowrap" }}>
@@ -186,12 +205,13 @@ export const TaskList = memo((props: Props) => {
             : statusPills}>
           <PillTabs
             aria-label={Locale.label("tasks.taskList.tasks")}
-            value={tab}
+            value={tab === "all" && !canSeeAll ? "assigned" : tab}
             onChange={setTab}
             options={[
               { value: "assigned", label: countLabel(Locale.label("tasks.taskList.assignMe"), assignedToMe.length), "data-testid": "tasklist-tab-assigned" },
               { value: "groups", label: countLabel(Locale.label("tasks.taskList.assignGroup"), assignedToMyGroups.length), "data-testid": "tasklist-tab-groups" },
-              { value: "created", label: countLabel(Locale.label("tasks.taskList.reqMe"), createdByMe.length), "data-testid": "tasklist-tab-created" }
+              { value: "created", label: countLabel(Locale.label("tasks.taskList.reqMe"), createdByMe.length), "data-testid": "tasklist-tab-created" },
+              ...(canSeeAll ? [{ value: "all", label: countLabel(Locale.label("tasks.taskList.allOpen", "All open"), allOpenTasks.length), "data-testid": "tasklist-tab-all" }] : [])
             ]}
           />
         </ResultsBar>

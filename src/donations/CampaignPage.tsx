@@ -10,6 +10,7 @@ import { CampaignEdit, PledgeEdit } from "./components";
 import { PageHeader, PageContainer, Breadcrumbs, type BreadcrumbItem, EmptyState, ExportButton, HeaderPrimaryButton, HeaderSecondaryButton, RecordHeading, StatusBadge, type StatusTone, Surface, SortableTableHead, TextAction, hoverRowSx, numericCellSx, tableScrollSx, type SortDirection } from "../components/ui";
 import { loadPeopleNames } from "./loadPeopleNames";
 import { CustomSlot, useCustomizations, type SlotContext } from "../customizations";
+import { PermissionDenied } from "../components/PermissionDenied";
 
 const statusColors: Record<PledgeStatus, StatusTone> = {
   notStarted: "neutral",
@@ -189,7 +190,7 @@ export const CampaignPage = () => {
     status: r.status
   }));
 
-  if (!UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) return <></>;
+  if (!UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) return <PermissionDenied permissions={[Permissions.givingApi.donations.viewSummary]} />;
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: Locale.label("components.wrapper.don"), path: "/donations" },
