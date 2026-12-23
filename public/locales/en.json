@@ -6645,6 +6645,7 @@
       "title": "Add Products from PraiseCharts"
     },
     "search": {
+      "addFailed": "This song could not be added. Please try again.",
       "createManually": "Create Manually",
       "enterQuery": "Enter a search term to find songs.",
       "inputLabel": "Title or Artist",
