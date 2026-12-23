@@ -55,6 +55,8 @@ const getModules = () => [
   { value: "lessons", label: Locale.label("settings.auditLogPage.moduleLessons") }
 ];
 
+const optionLabel = (options: { value: string; label: string }[], value: string) => options.find((o) => o.value === value)?.label || value;
+
 const formatDate = (dateStr: string) => {
   if (!dateStr) return "";
   const d = new Date(dateStr);
@@ -386,8 +388,8 @@ export const AuditLogPage: React.FC = () => {
                               </IconButton>
                             </TableCell>
                             <TableCell sx={{ whiteSpace: "nowrap" }}>{formatDate(log.created)}</TableCell>
-                            <TableCell>{log.module && <Typography variant="body2">{log.module}</Typography>}</TableCell>
-                            <TableCell><StatusBadge tone={categoryTone(log.category)}>{log.category}</StatusBadge></TableCell>
+                            <TableCell>{log.module && <Typography variant="body2">{optionLabel(getModules(), log.module)}</Typography>}</TableCell>
+                            <TableCell><StatusBadge tone={categoryTone(log.category)}>{optionLabel(getCategories(), log.category)}</StatusBadge></TableCell>
                             <TableCell>{formatAction(log.action)}</TableCell>
                             <TableCell>
                               {log.entityType && <Typography variant="caption" color="text.secondary">{log.entityType}</Typography>}

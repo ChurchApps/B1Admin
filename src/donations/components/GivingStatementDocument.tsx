@@ -1,6 +1,7 @@
 import { CurrencyHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { type ChurchInterface, type PersonInterface } from "@churchapps/helpers";
 import { type PledgeProgressRowInterface, type PledgeStatus } from "../../helpers";
+import { paymentMethodLabel } from "../../helpers/enumLabels";
 import { isNoAmountInKind, statementMethod } from "./inKindGift";
 import { receiptShowsDisclaimer } from "./receiptRules";
 import { parseStartMonth, statementRangeDates, statementYearLabel } from "../statementPeriod";
@@ -642,7 +643,7 @@ export const GivingStatementDocument = (props: Props) => {
                 <thead className="table-header">
                   <tr>
                     <th>{labels.fund}</th>
-                    <th className="align-right">Amount</th>
+                    <th className="align-right">{Locale.label("donations.donations.amt")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -663,11 +664,11 @@ export const GivingStatementDocument = (props: Props) => {
           <table className="data-table">
             <thead className="table-header">
               <tr>
-                <th>Date</th>
-                <th>Method</th>
+                <th>{Locale.label("donations.donations.date")}</th>
+                <th>{Locale.label("donations.donations.method")}</th>
                 <th>{labels.fund}</th>
                 {showMemo && <th>{labels.memo}</th>}
-                <th className="align-right">Amount</th>
+                <th className="align-right">{Locale.label("donations.donations.amt")}</th>
               </tr>
             </thead>
             <tbody>
@@ -676,7 +677,7 @@ export const GivingStatementDocument = (props: Props) => {
                   <td className="table-cell">
                     {DateHelper.prettyDate(new Date(detail.date.split("T")[0] + "T00:00:00")).toString()}
                   </td>
-                  <td className="table-cell">{statementMethod(detail.method, detail.methodDetails, detail.amount)}</td>
+                  <td className="table-cell">{statementMethod(detail.method, detail.methodDetails, detail.amount, paymentMethodLabel(detail.method))}</td>
                   <td className="table-cell">{detail.fund}</td>
                   {showMemo && <td className="table-cell" data-testid="statement-memo">{detail.memo}</td>}
                   <td className="table-cell align-right">{isNoAmountInKind(detail.method, detail.amount) ? "" : CurrencyHelper.formatCurrencyWithLocale(detail.amount, currency)}</td>

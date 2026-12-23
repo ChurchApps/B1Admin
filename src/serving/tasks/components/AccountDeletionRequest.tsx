@@ -11,11 +11,13 @@ interface Props {
   task: TaskInterface;
 }
 
-const REASON_PRESETS = [
-  { id: "legalRetention", text: "We are required by law to keep some of this record (for example donation or tax records)." },
-  { id: "legalClaim", text: "We need this record to establish, exercise, or defend a legal claim." },
-  { id: "other", text: "" }
-] as const;
+const presetReason = (id: string) => {
+  switch (id) {
+    case "legalRetention": return Locale.label("tasks.accountDeletion.presetRetention");
+    case "legalClaim": return Locale.label("tasks.accountDeletion.presetClaim");
+    default: return "";
+  }
+};
 
 const parseTaskData = (raw?: string) => {
   try { return JSON.parse(raw || "{}"); } catch { return {}; }
@@ -38,7 +40,7 @@ export const AccountDeletionRequest = (props: Props) => {
   const isOpen = props.task.status === "Open";
   const canApprove = UserHelper.checkAccess(Permissions.membershipApi.people.edit);
   const personName = props.task.associatedWithLabel || Locale.label("tasks.accountDeletion.member", "this member");
-  const rejectReason = reasonId === "other" ? otherReason.trim() : (REASON_PRESETS.find((r) => r.id === reasonId)?.text || "").trim();
+  const rejectReason = reasonId === "other" ? otherReason.trim() : presetReason(reasonId);
   const canSubmitReject = rejectReason.length >= 10;
 
   const decide = async (body: { outcome: "approved" | "rejected"; reason?: string }) => {

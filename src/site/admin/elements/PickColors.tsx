@@ -144,7 +144,7 @@ export function PickColors(props: Props) {
     } else if (backgroundType === "image") {
       result.push(
         <React.Fragment key="image">
-          <img src={props.background} style={{ maxHeight: 100, maxWidth: "100%", width: "auto" }} alt="background image" />
+          <img src={props.background} style={{ maxHeight: 100, maxWidth: "100%", width: "auto" }} alt={Locale.label("site.pickColors.backgroundImageAlt")} />
           <br />
           <Button variant="contained" onClick={() => setSelectPhotoField("photo")} data-testid="select-photo-button">
             {Locale.label("site.pickColors.selectPhoto")}

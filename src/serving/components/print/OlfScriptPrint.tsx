@@ -1,4 +1,5 @@
 import React from "react";
+import { Locale } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 import { type FeedActionInterface, type FeedVenueInterface } from "../../../helpers";
 
@@ -41,7 +42,7 @@ export function OlfScriptPrint(props: Props) {
       <div className="olfScriptHeader">
         {props.feed.lessonImage && (
           <div style={{ textAlign: "center" }}>
-            <img src={props.feed.lessonImage} alt="lesson image" width={320} height={180} style={{ objectFit: "cover" }} />
+            <img src={props.feed.lessonImage} alt={Locale.label("plans.olfPrint.lessonImage")} width={320} height={180} style={{ objectFit: "cover" }} />
           </div>
         )}
         <h1>{props.feed.studyName}</h1>

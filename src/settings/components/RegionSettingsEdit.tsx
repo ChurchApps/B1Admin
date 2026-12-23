@@ -3,6 +3,7 @@ import { Alert, Box, FormControl, FormHelperText, InputLabel, MenuItem, Select, 
 import { UniqueIdHelper, ApiHelper, Locale, DateHelper } from "@churchapps/apphelper";
 import { type GenericSettingInterface } from "@churchapps/helpers";
 import { WorshipDayHelper, weekdayName } from "../../helpers/WorshipDayHelper";
+import { getDefaultRegion } from "../../helpers/uiLocale";
 
 export const REGIONS = [
   "en-US", "en-GB", "en-AU", "en-CA", "de-DE", "fr-FR", "es-ES", "es-MX", "pt-BR", "nl-NL", "hu-HU"
@@ -25,7 +26,7 @@ interface Props {
 }
 
 export const RegionSettingsEdit: React.FC<Props> = (props) => {
-  const [value, setValue] = useState<string>("en-US");
+  const [value, setValue] = useState<string>(getDefaultRegion() || "en-US");
   const [setting, setSetting] = useState<GenericSettingInterface | null>(null);
   const [phoneFormat, setPhoneFormat] = useState<string>("international");
   const [phoneSetting, setPhoneSetting] = useState<GenericSettingInterface | null>(null);

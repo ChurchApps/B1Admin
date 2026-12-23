@@ -29,6 +29,26 @@ interface Props {
   refreshKey?: number;
 }
 
+const typeLabel = (linkType: string) => {
+  switch (linkType) {
+    case "bible": return Locale.label("settings.appEdit.bible");
+    case "stream": return Locale.label("settings.appEdit.liveStream");
+    case "votd": return Locale.label("settings.appEdit.verseOfDay");
+    case "sermons": return Locale.label("settings.appEdit.sermons");
+    case "checkin": return Locale.label("settings.appEdit.checkin");
+    case "donation": return Locale.label("settings.appEdit.donation");
+    case "directory": return Locale.label("settings.appEdit.memberDirectory");
+    case "groups": return Locale.label("settings.appEdit.myGroups");
+    case "volunteer": return Locale.label("settings.appEdit.volunteerOpportunities");
+    case "plans": return Locale.label("settings.appEdit.plans");
+    case "songs": return Locale.label("settings.appEdit.songs");
+    case "registrations": return Locale.label("settings.appEdit.registrations");
+    case "requests": return Locale.label("settings.appEdit.requests");
+    case "page": return Locale.label("settings.appEdit.internalPage");
+    default: return linkType;
+  }
+};
+
 export function AppTabs({ onSelected = () => {}, refreshKey = 0 }: Props) {
   const { links: tabs, moveUp, moveDown } = useReorderableLinks("b1Tab", { refresh: refreshKey });
 
@@ -42,7 +62,7 @@ export function AppTabs({ onSelected = () => {}, refreshKey = 0 }: Props) {
 
   const getTypeLabel = (tab: LinkInterface) => {
     if (tab.linkType === "url") return tab.url;
-    if (tab.linkType !== "folder") return tab.linkType;
+    if (tab.linkType !== "folder") return typeLabel(tab.linkType);
     const count = childrenOf(tab).length;
     return count === 1 ? Locale.label("settings.appTabs.folderOneTab") : Locale.label("settings.appTabs.folderTabs").replace("{}", String(count));
   };

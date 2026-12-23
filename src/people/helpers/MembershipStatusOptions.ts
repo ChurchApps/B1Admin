@@ -78,6 +78,13 @@ export function resolveBaseStatus(status: string | undefined | null, config?: Me
   return config.custom.find((c) => c.name.toLowerCase() === lower)?.base || value;
 }
 
+// The text for a stored status: built-in ones are translated, a church's own shows as named.
+export const membershipStatusLabel = (value?: string): string => {
+  if (value === "Unknown") return Locale.label("person.unknown");
+  const builtIn = membershipStatusDefinitions.find((d) => d.value === value);
+  return builtIn ? Locale.label(builtIn.labelKey) : value || "";
+};
+
 export const getMembershipStatusOptions = (): MembershipStatusOption[] =>
   membershipStatusDefinitions.map((status) => ({
     value: status.value,

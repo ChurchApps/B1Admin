@@ -1,4 +1,5 @@
 import React from "react";
+import { Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Box, Button, IconButton, Link, Snackbar } from "@mui/material";
 import { Close as CloseIcon } from "@mui/icons-material";
@@ -137,12 +138,12 @@ export const CustomizationProvider: React.FC<{ children: React.ReactNode }> = ({
             sx={{ boxShadow: 2, alignItems: "center" }}
             action={(
               <>
-                <Button color="inherit" size="small" onClick={() => setSafeMode(false)} data-testid="exit-safe-mode-btn">Exit Safe Mode</Button>
-                <IconButton color="inherit" size="small" aria-label="Dismiss" onClick={() => setBannerDismissed(true)}><CloseIcon fontSize="small" /></IconButton>
+                <Button color="inherit" size="small" onClick={() => setSafeMode(false)} data-testid="exit-safe-mode-btn">{Locale.label("customizations.exitSafeMode")}</Button>
+                <IconButton color="inherit" size="small" aria-label={Locale.label("customizations.dismiss")} onClick={() => setBannerDismissed(true)}><CloseIcon fontSize="small" /></IconButton>
               </>
             )}>
-            Customizations paused (Safe Mode).{" "}
-            <Link component={RouterLink} to="/settings#customizations" color="inherit" underline="always">Manage customizations</Link>
+            {Locale.label("customizations.paused")}{" "}
+            <Link component={RouterLink} to="/settings#customizations" color="inherit" underline="always">{Locale.label("customizations.manage")}</Link>
           </Alert>
         </Box>
       )}

@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { PageContainer, PageHeader, Surface } from "../components/ui";
 import { ReportWithFilter } from "../components/reporting/ReportWithFilter";
 import { type ReportInterface } from "@churchapps/helpers";
+import { serverLabel } from "../helpers/serverLabels";
 
 export const ReportPage = memo(() => {
   const params = useParams();
@@ -20,8 +21,8 @@ export const ReportPage = memo(() => {
     <>
       <PageHeader
         icon={<BarChartIcon />}
-        title={report.data?.displayName || Locale.label("reports.reportPage.report")}
-        subtitle={!report.isLoading && report.data?.description ? report.data.description : undefined}
+        title={serverLabel(report.data?.displayName) || Locale.label("reports.reportPage.report")}
+        subtitle={!report.isLoading && report.data?.description ? serverLabel(report.data.description) : undefined}
       />
 
       <PageContainer>

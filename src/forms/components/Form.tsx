@@ -7,6 +7,7 @@ import { Icon, Table, TableBody, TableCell, TableRow, TableHead, Box, Typography
 import { ArrowUpward as ArrowUpwardIcon, ArrowDownward as ArrowDownwardIcon, ContentCopy as ContentCopyIcon } from "@mui/icons-material";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { CardWithHeader, hoverRowSx, tableScrollSx } from "../../components/ui";
+import { questionTypeLabel } from "../../helpers/enumLabels";
 
 interface Props {
   id: string;
@@ -125,7 +126,7 @@ export const Form: React.FC<Props> = (props) => {
             {getConditionText(questionList[i])}
           </TableCell>
           <TableCell>
-            <Typography variant="body2">{questionList[i].fieldType}</Typography>
+            <Typography variant="body2">{questionTypeLabel(questionList[i].fieldType)}</Typography>
           </TableCell>
           <TableCell className="rowActions">
             <Stack direction="row" spacing={0.5} alignItems="center">

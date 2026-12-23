@@ -53,7 +53,7 @@ export const TableColumnsButton: React.FC<Props> = ({ tableId, columns, isColumn
           </Box>
         </DialogContent>
         <DialogActions sx={{ justifyContent: "space-between", px: 3 }}>
-          <Button onClick={resetToChurchDefault} disabled={!hasUserOverrides} data-testid={`${testBase}-reset`}>Reset to church default</Button>
+          <Button onClick={resetToChurchDefault} disabled={!hasUserOverrides} data-testid={`${testBase}-reset`}>{Locale.label("customizations.resetToDefault")}</Button>
           <Button variant="contained" onClick={() => setOpen(false)}>{Locale.label("common.close", "Close")}</Button>
         </DialogActions>
       </Dialog>

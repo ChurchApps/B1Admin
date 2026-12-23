@@ -51,6 +51,17 @@ const statusTone = (status?: string): StatusTone => {
   }
 };
 
+const statusLabel = (status?: string) => {
+  switch (status) {
+    case "open": return Locale.label("settings.batches.statusOpen");
+    case "completed": return Locale.label("settings.batches.statusCompleted");
+    case "undone": return Locale.label("settings.batches.statusUndone");
+    case "partial": return Locale.label("settings.batches.statusPartial");
+    case "failed": return Locale.label("settings.batches.statusFailed");
+    default: return status;
+  }
+};
+
 export const BatchesPage: React.FC = () => {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [loading, setLoading] = useState(true);
@@ -151,7 +162,7 @@ export const BatchesPage: React.FC = () => {
                       <TableRow key={batch.id} hover>
                         <TableCell>{batch.label || "—"}</TableCell>
                         <TableCell>{batch.source || "—"}</TableCell>
-                        <TableCell><StatusBadge tone={statusTone(batch.status)}>{batch.status}</StatusBadge></TableCell>
+                        <TableCell><StatusBadge tone={statusTone(batch.status)}>{statusLabel(batch.status)}</StatusBadge></TableCell>
                         <TableCell sx={numericCellSx}>{batch.itemCount ?? 0}</TableCell>
                         <TableCell sx={{ whiteSpace: "nowrap" }}>{formatDate(batch.created)}</TableCell>
                         <TableCell><Typography variant="body2" sx={{ fontFamily: "monospace" }}>{batch.userId}</Typography></TableCell>

@@ -1,4 +1,5 @@
 import React from "react";
+import { Locale } from "@churchapps/apphelper";
 import { Link as RouterLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, AlertTitle, Box, Button, Card, Chip, Divider, Grid, IconButton, LinearProgress, Link, Rating, Stack, Tooltip, Typography } from "@mui/material";
@@ -97,8 +98,8 @@ const EntityLink: React.FC<{ entityType?: EntityType; id: string }> = ({ entityT
 const CopyButton: React.FC<{ text: string }> = ({ text }) => {
   const { notify } = useCustomizations();
   return (
-    <Tooltip title="Copy">
-      <IconButton size="small" aria-label="Copy" onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(text).then(() => notify("Copied to clipboard")).catch(() => notify("Couldn't copy", "error")); }} sx={{ ml: 0.5, p: 0.25 }}>
+    <Tooltip title={Locale.label("common.copy")}>
+      <IconButton size="small" aria-label={Locale.label("common.copy")} onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(text).then(() => notify(Locale.label("customizations.copied"))).catch(() => notify(Locale.label("customizations.copyFailed"), "error")); }} sx={{ ml: 0.5, p: 0.25 }}>
         <CopyIcon sx={{ fontSize: 16 }} />
       </IconButton>
     </Tooltip>
@@ -186,10 +187,10 @@ export const DisplayValue: React.FC<DisplayValueProps> = ({ type, value: rawValu
       const b = toBoolean(value);
       if (b === null) return <span>{str}</span>;
       // `??` so an explicit "" label renders blank (e.g. show only "Restricted", nothing for false).
-      if (block.trueLabel !== undefined || block.falseLabel !== undefined) return <span>{b ? block.trueLabel ?? "Yes" : block.falseLabel ?? "No"}</span>;
+      if (block.trueLabel !== undefined || block.falseLabel !== undefined) return <span>{b ? block.trueLabel ?? Locale.label("common.yes") : block.falseLabel ?? Locale.label("common.no")}</span>;
       return b
-        ? <CheckIcon aria-label="Yes" sx={{ fontSize: 18, color: "success.main", verticalAlign: "text-bottom" }} />
-        : <DashIcon aria-label="No" sx={{ fontSize: 18, color: "text.disabled", verticalAlign: "text-bottom" }} />;
+        ? <CheckIcon aria-label={Locale.label("common.yes")} sx={{ fontSize: 18, color: "success.main", verticalAlign: "text-bottom" }} />
+        : <DashIcon aria-label={Locale.label("common.no")} sx={{ fontSize: 18, color: "text.disabled", verticalAlign: "text-bottom" }} />;
     }
     case "email":
       return (
@@ -429,9 +430,9 @@ export const InlineEdit: React.FC<{ block: InlineEditBlock; scope: Scope; defs?:
       if (key) await ctx.saveValues({ [key]: draft }, {});
       else await ctx.saveValues({}, { [block.bind]: draft });
       setEditing(false);
-      notify("Saved");
+      notify(Locale.label("common.saved"));
     } catch {
-      setError("Couldn't save");
+      setError(Locale.label("customizations.saveFailed"));
     }
     setSaving(false);
   };
@@ -442,8 +443,8 @@ export const InlineEdit: React.FC<{ block: InlineEditBlock; scope: Scope; defs?:
       <Stack spacing={1} data-testid={testId}>
         <CustomFieldInput input={input} value={draft} onChange={setDraft} label={label} choices={choices} error={error} size="small" name={key || block.bind} autoFocus />
         <Stack direction="row" spacing={1}>
-          <Button size="small" variant="contained" onClick={save} disabled={saving} data-testid={`${testId}-save`}>{saving ? "Saving…" : "Save"}</Button>
-          <Button size="small" onClick={() => setEditing(false)} disabled={saving} data-testid={`${testId}-cancel`}>Cancel</Button>
+          <Button size="small" variant="contained" onClick={save} disabled={saving} data-testid={`${testId}-save`}>{saving ? Locale.label("customizations.saving") : Locale.label("common.save")}</Button>
+          <Button size="small" onClick={() => setEditing(false)} disabled={saving} data-testid={`${testId}-cancel`}>{Locale.label("common.cancel")}</Button>
         </Stack>
       </Stack>
     );
@@ -457,7 +458,7 @@ export const InlineEdit: React.FC<{ block: InlineEditBlock; scope: Scope; defs?:
           : <DisplayValue type={display} value={value} block={{ colorMap: block.colorMap, defaultColor: block.defaultColor }} scope={scope} def={def} />}
       </Box>
       {canSave && (
-        <IconButton size="small" className="inline-edit-pencil" aria-label={`Edit ${label}`} onClick={start} sx={{ p: 0.25, color: "text.secondary", opacity: 0.7, "&:hover": { color: "var(--b1-link)", bgcolor: "transparent" } }} data-testid={`${testId}-edit`}>
+        <IconButton size="small" className="inline-edit-pencil" aria-label={Locale.label("customizations.editLabel").replace("{label}", label)} onClick={start} sx={{ p: 0.25, color: "text.secondary", opacity: 0.7, "&:hover": { color: "var(--b1-link)", bgcolor: "transparent" } }} data-testid={`${testId}-edit`}>
           <EditIcon sx={{ fontSize: 16 }} />
         </IconButton>
       )}

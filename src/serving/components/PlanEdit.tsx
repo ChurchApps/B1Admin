@@ -12,6 +12,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient } from "../../queryClient";
 import { useConfirmDelete, useFirstDayOfWeek, applyWeekStart } from "../../hooks";
 import { getPlanRepeatDates, type PlanRepeatFrequency, type PlanRepeatMonthMode } from "./planRepeatDates";
+import { formatDayjs, getDayjsLocale } from "../../helpers/uiLocale";
 
 interface Props {
   plan: PlanInterface;
@@ -157,7 +158,7 @@ export const PlanEdit = (props: Props) => {
   const repeatHelper = (() => {
     const helper = Locale.label("plans.planEdit.repeatHelper");
     if (!repeatFirstDate || !isCopying || clampRepeat(repeatCount, MAX_REPEAT_COUNT) === 1) return helper;
-    const dates = getRepeatDates(repeatFirstDate).map(d => dayjs(d).format("MMM D")).join(", ");
+    const dates = getRepeatDates(repeatFirstDate).map(d => formatDayjs(d, "MMM D", "D MMM")).join(", ");
     return `${dates}. ${helper}.`;
   })();
 
@@ -237,7 +238,7 @@ export const PlanEdit = (props: Props) => {
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <Controller name="serviceDate" control={control} rules={{ required: Locale.label("plans.planEdit.servReq") }} render={({ field }) => (
-              <LocalizationProvider dateAdapter={AdapterDayjs} key={firstDayOfWeek}>
+              <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={getDayjsLocale()} key={firstDayOfWeek}>
                 {/* MUI picker instead of native input: Chromium can render the native date popup off-screen on multi-monitor setups */}
                 <DatePicker
                   label={Locale.label("plans.planEdit.servDate")}

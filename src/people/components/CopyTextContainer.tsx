@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Locale } from "@churchapps/apphelper";
 import { Tooltip } from "@mui/material";
 
 const CopyableText = ({ text, children }: { text: string; children: ReactNode }) => {
@@ -11,7 +12,7 @@ const CopyableText = ({ text, children }: { text: string; children: ReactNode })
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <Tooltip title={copied ? "Copied!" : "Click to copy"}>
+    <Tooltip title={copied ? Locale.label("common.copied") : Locale.label("common.clickToCopy")}>
       <span
         onClick={handleCopy}
         style={{

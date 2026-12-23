@@ -54,7 +54,7 @@ const contactLines = (members: PersonInterface[], values: (p: PersonInterface) =
 const phoneKey = (v: string) => v.replace(/\D/g, "") || v;
 const emailKey = (v: string) => v.toLowerCase();
 
-export const buildHouseholds = (people: PersonInterface[], householdNameById: Map<string, string> = new Map()): DirectoryHousehold[] => {
+export const buildHouseholds = (people: PersonInterface[], householdNameById: Map<string, string> = new Map(), familyName = "The {name} Family"): DirectoryHousehold[] => {
   const groups = new Map<string, PersonInterface[]>();
   people.forEach((p) => {
     const key = p.householdId || `solo-${p.id}`;
@@ -76,7 +76,7 @@ export const buildHouseholds = (people: PersonInterface[], householdNameById: Ma
     } else if (members.length === 2 && lastName && sorted.every((m) => m.householdRole !== "Child")) {
       displayName = `${firstName(sorted[0])} & ${firstName(sorted[1])} ${lastName}`;
     } else if (lastName) {
-      displayName = `The ${lastName} Family`;
+      displayName = familyName.replace("{name}", lastName);
     } else {
       displayName = primary.name?.display || "";
     }

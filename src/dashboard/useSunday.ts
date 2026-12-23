@@ -1,4 +1,4 @@
-import { ApiHelper, ArrayHelper, DateHelper, Permissions, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, ArrayHelper, DateHelper, Permissions, UserHelper, Locale } from "@churchapps/apphelper";
 import type { ApiListType, AssignmentInterface, GroupInterface, PersonInterface, PositionInterface, TimeInterface, VisitInterface } from "@churchapps/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { type PlanInterface, type PlanItemInterface, hasPlansEditAccess } from "../helpers";
@@ -220,7 +220,7 @@ const loadSunday = async (): Promise<SundayData> => {
     const group = ArrayHelper.getOne(groups || [], "id", groupId) as GroupInterface | null;
     return {
       groupId,
-      name: group?.name || v.name || "Room",
+      name: group?.name || v.name || Locale.label("dashboard.sunday.roomFallback"),
       count: v.count,
       capacity: group?.capacity
     };

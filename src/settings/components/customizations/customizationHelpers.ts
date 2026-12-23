@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import type { CustomizationManifest, ValidationIssue } from "@churchapps/customizations";
 import { ACTIVE_CUSTOMIZATIONS_QUERY_KEY, type CustomizationPackRow } from "../../../customizations";
 import { BATCH_KEY } from "../../../customizations/hooks/useCustomFields";
@@ -43,7 +43,7 @@ export const postMembership = async <T>(path: string, body: unknown): Promise<Me
     const data: T = await ApiHelper.post(path, (body ?? {}) as object, "MembershipApi");
     return { ok: true, data };
   } catch (e) {
-    const fallback = e instanceof Error && e.message && e.message !== "[object Object]" ? e.message : "Request failed";
+    const fallback = e instanceof Error && e.message && e.message !== "[object Object]" ? e.message : Locale.label("settings.customizations.requestFailed");
     const manifestBody = body as { manifest?: unknown; manifestJson?: unknown } | null;
     if (path === "/customizations/publish" && manifestBody && (manifestBody.manifest !== undefined || manifestBody.manifestJson !== undefined)) {
       try {
@@ -77,13 +77,13 @@ export interface ParsedManifestText {
 }
 
 export const parseManifestText = (text: string): ParsedManifestText => {
-  if (!text.trim()) return { parseError: "Paste or type a JSON manifest" };
+  if (!text.trim()) return { parseError: Locale.label("settings.customizations.pasteManifest") };
   try {
     const parsed = JSON.parse(text);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { parseError: "The manifest must be a JSON object ({ ... })" };
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { parseError: Locale.label("settings.customizations.manifestNotObject") };
     return { manifest: parsed as CustomizationManifest };
   } catch (e) {
-    return { parseError: "Invalid JSON: " + (e instanceof Error ? e.message : String(e)) };
+    return { parseError: Locale.label("settings.customizations.invalidJsonDetail").replace("{error}", e instanceof Error ? e.message : String(e)) };
   }
 };
 
@@ -115,8 +115,8 @@ export const downloadText = (fileName: string, text: string) => {
 export const formatFieldSync = (sync: FieldSyncSummary | null | undefined) => {
   if (!sync) return "";
   const parts: string[] = [];
-  if (sync.created) parts.push(sync.created + " added");
-  if (sync.updated) parts.push(sync.updated + " updated");
-  if (sync.archived) parts.push(sync.archived + " archived");
-  return parts.length ? "Custom fields: " + parts.join(", ") + "." : "";
+  if (sync.created) parts.push(Locale.label("settings.customizations.fieldsAdded").replace("{count}", sync.created.toString()));
+  if (sync.updated) parts.push(Locale.label("settings.customizations.fieldsUpdated").replace("{count}", sync.updated.toString()));
+  if (sync.archived) parts.push(Locale.label("settings.customizations.fieldsArchived").replace("{count}", sync.archived.toString()));
+  return parts.length ? Locale.label("settings.customizations.fieldSync").replace("{list}", parts.join(", ")) : "";
 };

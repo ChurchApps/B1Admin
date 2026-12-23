@@ -1,4 +1,5 @@
 import React from "react";
+import { Locale } from "@churchapps/apphelper";
 import { Alert, Box, Button, Grid, Stack, Typography } from "@mui/material";
 import {
   DEFAULT_INPUT_FOR_FIELD_TYPE,
@@ -123,10 +124,10 @@ export const CustomFormBlock: React.FC<{ block: FormBlock; scope: Scope; defs: M
     setSaveError("");
     try {
       await ctx.saveValues(custom, native);
-      notify("Saved");
+      notify(Locale.label("common.saved"));
       ctx.onFormSaved?.();
     } catch (e) {
-      setSaveError(e instanceof Error && e.message ? e.message : "Couldn't save");
+      setSaveError(e instanceof Error && e.message ? e.message : Locale.label("customizations.saveFailed"));
     }
     setSaving(false);
   };
@@ -160,7 +161,7 @@ export const CustomFormBlock: React.FC<{ block: FormBlock; scope: Scope; defs: M
       </Grid>
       {canSave && (
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 2 }}>
-          <Button type="submit" variant="contained" disabled={saving} data-testid={`custom-form-${formId}-submit`}>{saving ? "Saving…" : block.submitLabel || "Save"}</Button>
+          <Button type="submit" variant="contained" disabled={saving} data-testid={`custom-form-${formId}-submit`}>{saving ? Locale.label("customizations.saving") : block.submitLabel || Locale.label("common.save")}</Button>
         </Stack>
       )}
     </Box>

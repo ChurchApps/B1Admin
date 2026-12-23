@@ -104,7 +104,7 @@ test.describe.serial("Registration payments: record payment, offline refund, gat
 
     await dialog.getByRole("button", { name: "Close" }).click();
     const row = page.locator('[data-testid="registration-row"]').filter({ hasText: PERSON_NAME });
-    await expect(row.getByText("confirmed", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(row.getByText("Confirmed", { exact: true })).toBeVisible({ timeout: 10000 });
   });
 
   test("Record Refund gives cash back without a gateway call and lowers the paid total", async ({ page }) => {

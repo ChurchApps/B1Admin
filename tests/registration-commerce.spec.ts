@@ -384,12 +384,12 @@ test.describe.serial("Registrations Commerce — settings panels, paid roster, w
     await expect(dialog).toContainText("Promote this waitlisted registrant", { timeout: 10000 });
     await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(dialog).toHaveCount(0, { timeout: 5000 });
-    await expect(waitRow.getByText("waitlisted", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(waitRow.getByText("Waitlisted", { exact: true })).toBeVisible({ timeout: 10000 });
 
     await waitRow.locator('button[aria-label="Promote"]').click();
     const promotePost = page.waitForResponse((r) => /\/registrations\/.+\/promote/.test(r.url()) && r.ok(), { timeout: 15000 });
     await confirmDelete(page);
     await promotePost;
-    await expect(waitRow.getByText("pending", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(waitRow.getByText("Pending", { exact: true })).toBeVisible({ timeout: 10000 });
   });
 });

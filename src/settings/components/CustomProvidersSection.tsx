@@ -32,6 +32,17 @@ import {
 
 const DOCS_URL = "https://github.com/ChurchApps/Packages/blob/main/content-providers/CUSTOM_PROVIDERS.md";
 
+// The provider store is locale-free, so its fixed messages are translated here.
+const providerErrorText = (message: string) => {
+  switch (message) {
+    case "Please enter a provider JSON URL.": return Locale.label("settings.customProviders.urlRequired");
+    case "Provider URL must start with https://": return Locale.label("settings.customProviders.urlHttps");
+    case "Please enter a valid HTTPS URL.": return Locale.label("settings.customProviders.urlInvalid");
+    case "Custom provider not found.": return Locale.label("settings.customProviders.notFound");
+    default: return message;
+  }
+};
+
 interface Props {
   churchId: string;
   rawSetting?: string;
@@ -63,7 +74,7 @@ export const CustomProvidersSection: React.FC<Props> = ({ churchId, rawSetting, 
       setSnackbarMessage((Locale.label("settings.customProviders.added") || "Added {name}").replace("{name}", entry.name));
       onUpdated?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : Locale.label("settings.customProviders.loadFailed") || "Failed to load provider config.");
+      setError(err instanceof Error ? providerErrorText(err.message) : Locale.label("settings.customProviders.loadFailed") || "Failed to load provider config.");
     } finally {
       setSaving(false);
     }
@@ -78,7 +89,7 @@ export const CustomProvidersSection: React.FC<Props> = ({ churchId, rawSetting, 
       setSnackbarMessage((Locale.label("settings.customProviders.refreshed") || "Updated {name}").replace("{name}", updated.name));
       onUpdated?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : Locale.label("settings.customProviders.refreshFailed") || "Failed to refresh provider config.");
+      setError(err instanceof Error ? providerErrorText(err.message) : Locale.label("settings.customProviders.refreshFailed") || "Failed to refresh provider config.");
     } finally {
       setRefreshingId(null);
     }
@@ -93,7 +104,7 @@ export const CustomProvidersSection: React.FC<Props> = ({ churchId, rawSetting, 
       setSnackbarMessage((Locale.label("settings.customProviders.removed") || "Removed {name}").replace("{name}", entry.name));
       onUpdated?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : Locale.label("common.saveError") || "Could not remove custom provider.");
+      setError(err instanceof Error ? providerErrorText(err.message) : Locale.label("common.saveError") || "Could not remove custom provider.");
     } finally {
       setRemovingId(null);
     }

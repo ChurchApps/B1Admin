@@ -36,6 +36,7 @@ import { UniqueIdHelper } from "@churchapps/apphelper";
 import { Loading } from "@churchapps/apphelper";
 import type { SermonInterface, StreamingServiceInterface } from "@churchapps/helpers";
 import { getYouTubeKey } from "../helpers/youTubeKey";
+import { getDayjsLocale } from "../../helpers/uiLocale";
 
 interface Props { currentService: StreamingServiceInterface, updatedFunction?: () => void }
 
@@ -233,7 +234,7 @@ export const ServiceEdit: React.FC<Props> = (props) => {
                 <Grid container spacing={2}>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <Controller name="serviceTime" control={control} rules={{ required: Locale.label("sermons.liveStreamTimes.serviceEdit.serviceTimeRequired") }} render={({ field }) => (
-                      <LocalizationProvider dateAdapter={AdapterDayjs} key={firstDayOfWeek}>
+                      <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={getDayjsLocale()} key={firstDayOfWeek}>
                         <DateTimePicker
                           label={Locale.label("sermons.liveStreamTimes.serviceEdit.serviceTime")}
                           value={field.value ? dayjs(field.value) : null}

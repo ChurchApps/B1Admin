@@ -213,8 +213,8 @@ export const PlanTypeReminderEdit = ({ planTypeId }: Props) => {
               <Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>{Locale.label("plans.planTypeReminders.channels")}</Typography>
                 <Stack direction="row">
-                  <FormControlLabel control={<Checkbox checked={channels.includes("push")} onChange={() => toggleChannel("push")} size="small" data-testid="plan-type-reminder-channel-push" />} label="Push" />
-                  <FormControlLabel control={<Checkbox checked={channels.includes("email")} onChange={() => toggleChannel("email")} size="small" data-testid="plan-type-reminder-channel-email" />} label="Email" />
+                  <FormControlLabel control={<Checkbox checked={channels.includes("push")} onChange={() => toggleChannel("push")} size="small" data-testid="plan-type-reminder-channel-push" />} label={Locale.label("calendars.eventReminders.push")} />
+                  <FormControlLabel control={<Checkbox checked={channels.includes("email")} onChange={() => toggleChannel("email")} size="small" data-testid="plan-type-reminder-channel-email" />} label={Locale.label("common.email")} />
                   {textingEnabled && <FormControlLabel control={<Checkbox checked={channels.includes("sms")} onChange={() => toggleChannel("sms")} size="small" data-testid="plan-type-reminder-channel-sms" />} label={Locale.label("plans.planTypeReminders.text")} />}
                 </Stack>
                 {textingEnabled && channels.includes("sms") && <Typography variant="caption" color="text.secondary">{Locale.label("plans.planTypeReminders.textHint")}</Typography>}

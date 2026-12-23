@@ -13,6 +13,7 @@ import { HeaderPrimaryButton } from "../components/ui/headerButtons";
 import { ErrorState, ExportButton, Surface } from "../components/ui";
 import { CalendarChrome } from "./components/CalendarChrome";
 import { type CalendarBlockoutInterface, type EventBookingInterface, type ResourceInterface, type RoomInterface } from "./interfaces";
+import { getCalendarLocaleProps } from "../helpers/uiLocale";
 
 type CalEvent = { title: string; start: Date; end: Date; kind: "approved" | "pending" | "blockout"; eventId?: string; eventTitle?: string; targets?: string[]; };
 // One booking on one date. start/end is the block drawn on the calendar (setup and teardown included); eventStart/eventEnd is the event itself.
@@ -253,6 +254,7 @@ export const AvailabilityPage = () => {
           {failed.length ? <ErrorState bordered={false} onRetry={() => failed.forEach((query) => query.refetch())} /> : loading ? <Loading /> : (
             <Calendar
               localizer={localizer}
+              {...getCalendarLocaleProps()}
               events={events}
               startAccessor="start"
               endAccessor="end"

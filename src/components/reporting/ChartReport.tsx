@@ -5,6 +5,7 @@ import type { ReportOutputInterface, ReportResultInterface } from "@churchapps/h
 import { ReportHelper } from "./ReportHelper";
 import { Locale } from "../../helpers";
 import { useTheme } from "@mui/material";
+import { serverLabel } from "../../helpers/serverLabels";
 
 interface Props {
   reportResult: ReportResultInterface;
@@ -31,7 +32,7 @@ export const ChartReport = (props: Props) => {
       if (uniqueValues.indexOf(val) === -1) uniqueValues.push(val);
     });
 
-    result.push(props.output.columns[0].header);
+    result.push(serverLabel(props.output.columns[0].header));
     uniqueValues.forEach((v) => result.push(v));
 
     return result;
@@ -80,7 +81,7 @@ export const ChartReport = (props: Props) => {
 
   const getSingleData = () => {
     rows = [];
-    rows.push([props.output.columns[0].header, props.output.columns[1].header]);
+    rows.push([serverLabel(props.output.columns[0].header), serverLabel(props.output.columns[1].header)]);
     props.reportResult.table.forEach((d) => {
       rows.push([ReportHelper.getField(props.output.columns[0], d), parseFloat(ReportHelper.getField(props.output.columns[1], d))]);
     });

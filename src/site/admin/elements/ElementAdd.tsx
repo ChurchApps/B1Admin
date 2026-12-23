@@ -105,13 +105,13 @@ export function ElementAdd(props: Props) {
 
   useEffect(loadData, []);
 
-  const elementUI: Record<string, { icon: string; labelKey?: string; descKey?: string; label?: string; description?: string }> = {
+  const elementUI: Record<string, { icon: string; labelKey?: string; descKey?: string }> = {
     row: { icon: "view_column", labelKey: "site.elementAdd.row", descKey: "site.elementAdd.descRow" },
     box: { icon: "crop_square", labelKey: "site.elementAdd.box", descKey: "site.elementAdd.descBox" },
-    whiteSpace: { icon: "space_bar" },
+    whiteSpace: { icon: "space_bar", labelKey: "site.elementAdd.whiteSpace", descKey: "site.elementAdd.whiteSpace" },
     carousel: { icon: "view_carousel", labelKey: "site.elementAdd.carousel", descKey: "site.elementAdd.descCarousel" },
     text: { icon: "text_fields", labelKey: "site.elementAdd.text", descKey: "site.elementAdd.descText" },
-    buttonLink: { icon: "smart_button" },
+    buttonLink: { icon: "smart_button", labelKey: "site.elementAdd.buttonLink", descKey: "site.elementAdd.buttonLink" },
     textWithPhoto: { icon: "article", labelKey: "site.elementAdd.textWithPhoto", descKey: "site.elementAdd.descTextWithPhoto" },
     card: { icon: "dashboard", labelKey: "site.elementAdd.card", descKey: "site.elementAdd.descCard" },
     faq: { icon: "help_outline", labelKey: "site.elementAdd.expandable", descKey: "site.elementAdd.descExpandable" },
@@ -134,7 +134,7 @@ export function ElementAdd(props: Props) {
     form: { icon: "assignment", labelKey: "site.elementAdd.form", descKey: "site.elementAdd.descForm" },
     calendar: { icon: "event", labelKey: "site.elementAdd.calendar", descKey: "site.elementAdd.descCalendar" },
     groupList: { icon: "groups", labelKey: "site.elementAdd.groupList", descKey: "site.elementAdd.descGroupList" },
-    groups: { icon: "manage_search", label: "Groups Browser", description: "Filterable directory of all church groups, with optional search and category filters." },
+    groups: { icon: "manage_search", labelKey: "site.elementAdd.groups", descKey: "site.elementAdd.descGroups" },
     campaignProgress: { icon: "savings", labelKey: "site.elementAdd.campaignProgress", descKey: "site.elementAdd.descCampaignProgress" },
     staffGrid: { icon: "groups_2", labelKey: "site.elementAdd.staffGrid", descKey: "site.elementAdd.descStaffGrid" },
     serviceTimes: { icon: "schedule", labelKey: "site.elementAdd.serviceTimes", descKey: "site.elementAdd.descServiceTimes" },
@@ -158,8 +158,8 @@ export function ElementAdd(props: Props) {
         type: def.elementType,
         dndType: "element",
         icon: ui?.icon || "widgets",
-        label: ui?.label || (ui?.labelKey ? Locale.label(ui.labelKey) : def.label),
-        description: ui?.description || (ui?.descKey ? Locale.label(ui.descKey) : def.label),
+        label: ui?.labelKey ? Locale.label(ui.labelKey) : def.label,
+        description: ui?.descKey ? Locale.label(ui.descKey) : def.label,
         category: def.category
       });
     });

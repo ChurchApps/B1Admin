@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type HouseholdInterface, type PersonInterface } from "@churchapps/helpers";
-import { ApiHelper, DateHelper, Locale, Permissions, PersonAvatar, PersonHelper, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, DateHelper, Locale, Permissions, PersonAvatar, UserHelper } from "@churchapps/apphelper";
 import { Box, Button, ButtonBase, Link, Stack, Tooltip, Typography } from "@mui/material";
 import { ChatBubbleOutline as TextIcon, ErrorOutline as BouncedIcon, MailOutline as MailIcon, WarningAmber as WarningIcon } from "@mui/icons-material";
 import { SendEmailDialog } from "../../groups/components/SendEmailDialog";
@@ -16,6 +16,8 @@ import { downloadPersonData } from "./personDataExport";
 import { Pill, RecordActions, TextAction, srOnlySx } from "../../components/ui";
 import { MembershipStatusChip } from "./MembershipStatusChip";
 import { CustomSlot, blocksNeedCustom, useCustomizations, useEntityCustomFields, useSectionLayout, type SlotContext } from "../../customizations";
+import { genderLabel, maritalStatusLabel } from "../../helpers/enumLabels";
+import { ageLabel } from "../../helpers/personAge";
 
 interface Props {
   person: PersonInterface;
@@ -105,10 +107,10 @@ export const PersonIdentity: React.FC<Props> = (props) => {
 
   const facts = useMemo(() => {
     const list: string[] = [];
-    if (person.birthDate) list.push(`${PersonHelper.getAge(new Date(person.birthDate))}`);
-    if (person.gender && person.gender !== "Unspecified") list.push(person.gender);
+    if (person.birthDate) list.push(ageLabel(person.birthDate));
+    if (person.gender && person.gender !== "Unspecified") list.push(genderLabel(person.gender));
     if (person.maritalStatus) {
-      list.push(person.anniversary ? `${person.maritalStatus} (${DateHelper.getShortDate(DateHelper.toDate(person.anniversary))})` : person.maritalStatus);
+      list.push(person.anniversary ? `${maritalStatusLabel(person.maritalStatus)} (${DateHelper.getShortDate(DateHelper.toDate(person.anniversary))})` : maritalStatusLabel(person.maritalStatus));
     }
     const campus = person.campusId ? campuses.find((c) => c.id === person.campusId)?.name : "";
     if (campus) list.push(campus);

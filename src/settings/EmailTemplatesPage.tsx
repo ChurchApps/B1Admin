@@ -7,6 +7,7 @@ import { EmailTemplateEdit } from "./components/EmailTemplateEdit";
 import { PageContainer, EmptyState, Surface, StatusBadge, TextAction, VerbRow, stackedListSx, ErrorState, tableScrollSx } from "../components/ui";
 import { useConfirmDelete } from "../hooks";
 import { SettingsHeader } from "./components/SettingsHeader";
+import { emailCategoryLabel } from "../helpers/enumLabels";
 import { formatDateSafe } from "../helpers/DateFormatHelper";
 
 export interface EmailTemplateInterface {
@@ -89,7 +90,7 @@ export const EmailTemplatesPage: React.FC = () => {
                     <TableRow key={t.id}>
                       <TableCell><Typography variant="body1" fontWeight={600}>{t.name}</Typography></TableCell>
                       <TableCell>{t.subject}</TableCell>
-                      <TableCell>{t.category && <StatusBadge>{t.category}</StatusBadge>}</TableCell>
+                      <TableCell>{t.category && <StatusBadge>{emailCategoryLabel(t.category)}</StatusBadge>}</TableCell>
                       <TableCell>{formatDateSafe(t.dateModified)}</TableCell>
                       <TableCell align="right">
                         <VerbRow sx={{ justifyContent: "flex-end", flexWrap: "nowrap" }}>

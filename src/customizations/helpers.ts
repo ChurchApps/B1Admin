@@ -30,4 +30,4 @@ export const useCustomValuesSaver = (...states: { save: (id?: string | null) => 
 /** "<label> is required" for native fields a church made required. */
 export const requiredOverrideErrors = (fields: { override: { hidden: boolean; required?: boolean }; value: unknown; label: string }[]): string[] => fields
   .filter((f) => f.override.required && !f.override.hidden && String(f.value ?? "").trim() === "")
-  .map((f) => `${f.label} is required`);
+  .map((f) => Locale.label("common.fieldRequired").replace("{label}", f.label));

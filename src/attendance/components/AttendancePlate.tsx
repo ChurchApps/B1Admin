@@ -196,7 +196,7 @@ export const AttendanceIdentity = (props: IdentityProps) => {
       )}
       <RecordActions
         buttons={<>
-          {props.canLive && <Button variant="contained" onClick={() => props.onView("live")} data-testid="attendance-live">Live Check-in</Button>}
+          {props.canLive && <Button variant="contained" onClick={() => props.onView("live")} data-testid="attendance-live">{Locale.label("attendance.liveCheckin.title")}</Button>}
           {props.canHeadcount && <Button variant="outlined" onClick={() => props.onView("headcount")} data-testid="attendance-tab-headcounts">{Locale.label("attendance.plate.enterHeadcount", "Enter headcount")}</Button>}
           {props.canSetup && <Button variant="outlined" startIcon={<SetupIcon />} onClick={() => props.onView("setup")} data-testid="attendance-verb-setup">{Locale.label("attendance.tabs.setup")}</Button>}
         </>}>

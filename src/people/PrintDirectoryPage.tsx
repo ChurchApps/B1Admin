@@ -106,7 +106,7 @@ export const PrintDirectoryPage = () => {
     const eligible = searchIds
       ? people.data.filter((p) => !p.optedOut && !!p.id && searchIds.has(p.id))
       : people.data.filter((p) => !p.optedOut && !EXCLUDED_STATUSES.has(resolveBaseStatus(p.membershipStatus, statusConfig)));
-    return buildHouseholds(eligible, householdNameById);
+    return buildHouseholds(eligible, householdNameById, Locale.label("people.printDirectory.familyName"));
   }, [people.data, householdNameById, searchIds, statusConfig]);
 
   const isLoading = people.isLoading || householdRecords.isLoading;
@@ -400,17 +400,17 @@ export const PrintDirectoryPage = () => {
       <div className="directory-root">
         <div className="directory-cover">
           <PrintChurchHeader churchName={church?.name || ""} logoUrl={printLogo.logoUrl} style={{ maxHeight: 120, maxWidth: 360, margin: "0 auto 32px" }} />
-          <div className="cover-eyebrow">Established Community</div>
-          <h1 className="cover-church-name">{church?.name || "Our Church"}</h1>
+          <div className="cover-eyebrow">{Locale.label("people.printDirectory.establishedCommunity")}</div>
+          <h1 className="cover-church-name">{church?.name || Locale.label("people.printDirectory.ourChurch")}</h1>
           <div className="cover-ornament">
             <span className="rule" />
             <span className="dot" />
             <span className="rule" />
           </div>
-          <p className="cover-title">Member Directory</p>
+          <p className="cover-title">{Locale.label("people.printDirectory.memberDirectory")}</p>
           <div className="cover-year">{year}</div>
           {churchLocation && <div className="cover-location">{churchLocation.toUpperCase()}</div>}
-          <div className="cover-footer">Printed {printedOn} · {households.length} Households</div>
+          <div className="cover-footer">{(households.length === 1 ? Locale.label("people.printDirectory.printedOne") : Locale.label("people.printDirectory.printed")).replace("{date}", printedOn).replace("{count}", households.length.toString())}</div>
         </div>
 
         <div className="directory-body">
@@ -463,7 +463,7 @@ export const PrintDirectoryPage = () => {
                           <div className="household-details">
                             {options.address && (h.address1 || h.cityStateZip) && (
                               <>
-                                <div className="detail-label">Home</div>
+                                <div className="detail-label">{Locale.label("people.printDirectory.home")}</div>
                                 <div className="detail-value">
                                   {h.address1}
                                   {h.address2 ? <>, {h.address2}</> : null}
@@ -473,7 +473,7 @@ export const PrintDirectoryPage = () => {
                             )}
                             {options.phone && h.phones.length > 0 && (
                               <>
-                                <div className="detail-label">Phone</div>
+                                <div className="detail-label">{Locale.label("people.printDirectory.phone")}</div>
                                 <div className="detail-value">
                                   {h.phones.map((line) => (
                                     <div key={line.value} data-testid="print-directory-phone-line">{line.name ? `${line.name}: ${line.value}` : line.value}</div>
@@ -483,7 +483,7 @@ export const PrintDirectoryPage = () => {
                             )}
                             {options.email && h.emails.length > 0 && (
                               <>
-                                <div className="detail-label">Email</div>
+                                <div className="detail-label">{Locale.label("people.printDirectory.email")}</div>
                                 <div className="detail-value">
                                   {h.emails.map((line) => (
                                     <div key={line.value} data-testid="print-directory-email-line">{line.name ? `${line.name}: ${line.value}` : line.value}</div>
@@ -493,13 +493,13 @@ export const PrintDirectoryPage = () => {
                             )}
                             {birthdays && (
                               <>
-                                <div className="detail-label">Birthdays</div>
+                                <div className="detail-label">{Locale.label("people.printDirectory.birthdays")}</div>
                                 <div className="detail-value">{birthdays}</div>
                               </>
                             )}
                             {anniversaries && (
                               <>
-                                <div className="detail-label">Anniversary</div>
+                                <div className="detail-label">{Locale.label("people.printDirectory.anniversary")}</div>
                                 <div className="detail-value">{anniversaries}</div>
                               </>
                             )}

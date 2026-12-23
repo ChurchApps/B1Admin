@@ -6,6 +6,7 @@ import { ApiHelper, ArrayHelper, DateHelper, Locale } from "../../helpers";
 import { FormControl, InputLabel, Select, type SelectChangeEvent, MenuItem } from "@mui/material";
 import { useMountedState } from "@churchapps/apphelper";
 import { AppDatePicker } from "..";
+import { serverLabel } from "../../helpers/serverLabels";
 
 interface Props {
   parameter: ParameterInterface;
@@ -182,8 +183,8 @@ export const ReportFilterField = (props: Props) => {
     case "dropdown":
       result = (
         <FormControl fullWidth>
-          <InputLabel shrink>{props.parameter.displayName}</InputLabel>
-          <Select inputProps={{ "aria-label": props.parameter.displayName }} displayEmpty value={options.find((v) => v.value === props.parameter.value)?.value || ""} label={props.parameter.displayName} onChange={handleChange} name={props.parameter.keyName}>
+          <InputLabel shrink>{serverLabel(props.parameter.displayName)}</InputLabel>
+          <Select inputProps={{ "aria-label": serverLabel(props.parameter.displayName) }} displayEmpty value={options.find((v) => v.value === props.parameter.value)?.value || ""} label={serverLabel(props.parameter.displayName)} onChange={handleChange} name={props.parameter.keyName}>
             {options.map((o, i) => (
               <MenuItem key={i} value={o.value}>
                 {o.text}
@@ -198,7 +199,7 @@ export const ReportFilterField = (props: Props) => {
         <AppDatePicker
           fullWidth
           InputLabelProps={{ shrink: true }}
-          label={props.parameter.displayName}
+          label={serverLabel(props.parameter.displayName)}
           value={props.parameter.value || ""}
           onChange={handleChange}
           name={props.parameter.keyName}

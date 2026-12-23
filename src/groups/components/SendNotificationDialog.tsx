@@ -10,6 +10,7 @@ import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelpe
 import type { ChurchInterface, GroupInterface } from "@churchapps/helpers";
 import { useSendDialog } from "./useSendDialog";
 import { SendDialogShell } from "./SendDialogShell";
+import { formatDayjs, getDayjsLocale } from "../../helpers/uiLocale";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -71,7 +72,7 @@ const isOptionalImageUrlValid = (value: string) => {
 // Scheduled times are entered in the church's time zone when it is set, otherwise the browser's.
 export const getPushTimeZone = () => (UserHelper.currentUserChurch?.church as (ChurchInterface & { timeZone?: string }) | undefined)?.timeZone || dayjs.tz.guess();
 
-export const formatPushTime = (value: string | Date | undefined, zone: string) => (value ? dayjs(value).tz(zone).format("ddd, MMM D, YYYY h:mm A") : "");
+export const formatPushTime = (value: string | Date | undefined, zone: string) => (value ? formatDayjs(dayjs(value).tz(zone), "ddd, MMM D, YYYY h:mm A", "ddd D MMM YYYY HH:mm") : "");
 
 export const SendNotificationDialog: React.FC<Props> = (props) => {
   const existing = props.existing;
@@ -235,7 +236,7 @@ export const SendNotificationDialog: React.FC<Props> = (props) => {
           </FormControl>
         )}
         {when === "later" && (
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale={getDayjsLocale()}>
             <DateTimePicker
               label={Locale.label("groups.sendNotificationDialog.sendAt", "Send at")}
               value={sendAt}

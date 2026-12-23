@@ -27,7 +27,7 @@ export const RolePage = () => {
 
   const loadData = () => {
     if (params.roleId === "everyone") {
-      setRole({ id: undefined, name: "Everyone" });
+      setRole({ id: undefined, name: Locale.label("settings.roles.everyone") });
       return;
     }
     ApiHelper.get("/roles/" + params.roleId, "MembershipApi").then((data: RoleInterface) => setRole(data));

@@ -60,7 +60,7 @@ export function FontEdit(props: Props) {
               <Stack spacing={1}>
                 {fontList.map(body => (
                   <Box key={`${heading}-${body}`} onClick={() => setFonts({ body, heading })} sx={{ p: 1.5, borderRadius: "var(--b1-radius-control)", cursor: "pointer", border: "1px solid", borderColor: "transparent", transition: "background-color 140ms", "&:hover": { backgroundColor: "action.hover", borderColor: "primary.main" } }}>
-                    <Typography variant="body2" sx={{ fontFamily: body, color: "text.primary", fontSize: "0.875rem" }}>{heading} heading with {body} body</Typography>
+                    <Typography variant="body2" sx={{ fontFamily: body, color: "text.primary", fontSize: "0.875rem" }}>{Locale.label("site.fontEdit.pairing").replace("{heading}", heading).replace("{body}", body)}</Typography>
                   </Box>
                 ))}
               </Stack>

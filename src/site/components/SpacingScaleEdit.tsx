@@ -134,7 +134,7 @@ export function SpacingScaleEdit(props: Props) {
               }}>
                 <Typography variant="h6" sx={{ mb: `${spacing.sm}px` }}>{Locale.label("site.spacingScaleEdit.cardTitle")}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: `${spacing.md}px` }}>
-                  This card uses <strong>md ({spacing.md}px)</strong> padding and <strong>sm ({spacing.sm}px)</strong> gap between title and text.
+                  {Locale.label("site.spacingScaleEdit.cardDesc").replace("{md}", String(spacing.md)).replace("{sm}", String(spacing.sm)).split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
                 </Typography>
                 <Stack direction="row" spacing={`${spacing.sm}px`}>
                   <Box sx={{ px: 2, py: 1, backgroundColor: "primary.main", color: "#fff", borderRadius: "var(--b1-radius-control)", fontSize: "0.875rem" }}>{Locale.label("site.spacingScaleEdit.buttonOne")}</Box>

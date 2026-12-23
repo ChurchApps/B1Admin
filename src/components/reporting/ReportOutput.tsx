@@ -19,6 +19,7 @@ import { useMountedState } from "@churchapps/apphelper";
 import { ErrorState } from "../ui";
 import { AppIconButton } from "../ui/AppIconButton";
 import UserContext from "../../UserContext";
+import { serverLabel } from "../../helpers/serverLabels";
 
 // One person's row from /donations/summary?type=person; personId is null for anonymous gifts.
 interface PersonDonationSummary {
@@ -93,7 +94,7 @@ export const ReportOutput = (props: Props) => {
     if (anonDonations) {
       const funds = Object.assign({}, ...anonDonations.funds);
       const obj = {
-        firstName: "Anonymous",
+        firstName: Locale.label("donations.donations.anon"),
         totalDonation: anonDonations.totalAmount,
         ...funds
       };
@@ -315,7 +316,7 @@ export const ReportOutput = (props: Props) => {
           }} />
           <PrintStyles />
           {kpis && <GivingKpiCards kpis={kpis} currency={currency} />}
-          <DisplayBox ref={contentRef} id="reportsBox" headerIcon="summarize" headerText={props.report.displayName} editContent={getEditContent()}>
+          <DisplayBox ref={contentRef} id="reportsBox" headerIcon="summarize" headerText={serverLabel(props.report.displayName)} editContent={getEditContent()}>
             <Box className="print-only" sx={{ mb: 2, textAlign: "center" }}>
               <PrintChurchHeader churchName={churchName} style={{ margin: "0 auto 8px", maxHeight: 70 }}>
                 {churchName && <Typography variant="subtitle1" sx={{ fontWeight: 600 }} data-testid="print-church-name">{churchName}</Typography>}

@@ -24,6 +24,8 @@ import {
   TextField,
   Typography
 } from "@mui/material";
+import { genderLabel, maritalStatusLabel } from "../../helpers/enumLabels";
+import { membershipStatusLabel } from "../helpers/MembershipStatusOptions";
 
 interface Props {
   open: boolean;
@@ -104,7 +106,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
   const formOptions = useMemo(() => {
     const seen = new Set<string>();
     return detailedSubmissions
-      .map((submission) => ({ id: submission.formId || "", name: formNameMap.get(submission.formId || "") || submission.form?.name || "Form" }))
+      .map((submission) => ({ id: submission.formId || "", name: formNameMap.get(submission.formId || "") || submission.form?.name || Locale.label("people.personExport.form") }))
       .filter((option) => {
         if (!option.id || seen.has(option.id)) return false;
         seen.add(option.id);
@@ -121,7 +123,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
         const answer = answersByQuestionId.get(question.id);
         rows.push({
           formId: submission.formId || "",
-          formName: formNameMap.get(submission.formId || "") || submission.form?.name || "Form",
+          formName: formNameMap.get(submission.formId || "") || submission.form?.name || Locale.label("people.personExport.form"),
           questionId: question.id,
           questionTitle: question.title || "",
           answerValue: formatAnswerValue(question.fieldType, answer?.value || "")
@@ -153,31 +155,31 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
   };
 
   const getBaseRows = () => [
-    { section: "Person", form: "", question: "Display Name", answer: props.person?.name?.display || "" },
-    { section: "Person", form: "", question: "First Name", answer: props.person?.name?.first || "" },
-    { section: "Person", form: "", question: "Middle Name", answer: props.person?.name?.middle || "" },
-    { section: "Person", form: "", question: "Last Name", answer: props.person?.name?.last || "" },
-    { section: "Person", form: "", question: "Nick Name", answer: props.person?.name?.nick || "" },
-    { section: "Person", form: "", question: "Email", answer: props.person?.contactInfo?.email || "" },
-    { section: "Person", form: "", question: "Name Tag Notes", answer: props.person?.nametagNotes || "" },
-    { section: "Person", form: "", question: "Donor Number", answer: props.person?.donorNumber || "" },
-    { section: "Person", form: "", question: "Membership Status", answer: props.person?.membershipStatus || "" },
-    { section: "Person", form: "", question: "Gender", answer: props.person?.gender || "" },
-    { section: "Person", form: "", question: "Marital Status", answer: props.person?.maritalStatus || "" },
-    { section: "Person", form: "", question: "Birth Date", answer: DateHelper.formatHtml5Date(props.person?.birthDate) },
-    { section: "Person", form: "", question: "Anniversary", answer: DateHelper.formatHtml5Date(props.person?.anniversary) },
-    { section: "Person", form: "", question: "Address 1", answer: props.person?.contactInfo?.address1 || "" },
-    { section: "Person", form: "", question: "Address 2", answer: props.person?.contactInfo?.address2 || "" },
-    { section: "Person", form: "", question: "City", answer: props.person?.contactInfo?.city || "" },
-    { section: "Person", form: "", question: "State/Province", answer: props.person?.contactInfo?.state || "" },
-    { section: "Person", form: "", question: "Zip/Postal", answer: props.person?.contactInfo?.zip || "" },
-    { section: "Person", form: "", question: "Home Phone", answer: props.person?.contactInfo?.homePhone?.split("x")[0] || props.person?.contactInfo?.homePhone || "" },
-    { section: "Person", form: "", question: "Home Extension", answer: props.person?.contactInfo?.homePhone?.split("x")[1] || "" },
-    { section: "Person", form: "", question: "Work Phone", answer: props.person?.contactInfo?.workPhone?.split("x")[0] || props.person?.contactInfo?.workPhone || "" },
-    { section: "Person", form: "", question: "Work Extension", answer: props.person?.contactInfo?.workPhone?.split("x")[1] || "" },
-    { section: "Person", form: "", question: "Mobile Phone", answer: props.person?.contactInfo?.mobilePhone?.split("x")[0] || props.person?.contactInfo?.mobilePhone || "" },
-    { section: "Person", form: "", question: "Mobile Extension", answer: props.person?.contactInfo?.mobilePhone?.split("x")[1] || "" },
-    { section: "Person", form: "", question: "Hide Me From Member Directory", answer: props.person?.optedOut ? (Locale.label("common.yes") || "Yes") : (Locale.label("common.no") || "No") }
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.displayName"), answer: props.person?.name?.display || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.firstName"), answer: props.person?.name?.first || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.middleName"), answer: props.person?.name?.middle || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.lastName"), answer: props.person?.name?.last || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.nickName"), answer: props.person?.name?.nick || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.email"), answer: props.person?.contactInfo?.email || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.personEdit.nameNote"), answer: props.person?.nametagNotes || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.personEdit.donorNumber"), answer: props.person?.donorNumber || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.membershipStatus"), answer: membershipStatusLabel(props.person?.membershipStatus) },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.gender"), answer: genderLabel(props.person?.gender) },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.maritalStatus"), answer: maritalStatusLabel(props.person?.maritalStatus) },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.birthDate"), answer: DateHelper.formatHtml5Date(props.person?.birthDate) },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.anniversary"), answer: DateHelper.formatHtml5Date(props.person?.anniversary) },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.personExport.address1"), answer: props.person?.contactInfo?.address1 || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.personExport.address2"), answer: props.person?.contactInfo?.address2 || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.city"), answer: props.person?.contactInfo?.city || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.state"), answer: props.person?.contactInfo?.state || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("person.zip"), answer: props.person?.contactInfo?.zip || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.export.phone"), answer: props.person?.contactInfo?.homePhone?.split("x")[0] || props.person?.contactInfo?.homePhone || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.personExport.homeExtension"), answer: props.person?.contactInfo?.homePhone?.split("x")[1] || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.export.workPhone"), answer: props.person?.contactInfo?.workPhone?.split("x")[0] || props.person?.contactInfo?.workPhone || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.personExport.workExtension"), answer: props.person?.contactInfo?.workPhone?.split("x")[1] || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.export.mobilePhone"), answer: props.person?.contactInfo?.mobilePhone?.split("x")[0] || props.person?.contactInfo?.mobilePhone || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.personExport.mobileExtension"), answer: props.person?.contactInfo?.mobilePhone?.split("x")[1] || "" },
+    { section: Locale.label("common.person"), form: "", question: Locale.label("people.personExport.hideFromDirectory"), answer: props.person?.optedOut ? (Locale.label("common.yes") || "Yes") : (Locale.label("common.no") || "No") }
   ];
 
   const buildCsvValue = (value: unknown) => {
@@ -192,7 +194,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
   };
 
   const exportButtonLabel = selectedFormIds.length === 0
-    ? "Export without forms"
+    ? Locale.label("people.personExport.withoutForms")
     : (Locale.label("people.peoplePage.export") || "Export");
 
   const handleExport = () => {
@@ -203,9 +205,9 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
       const csvSections: string[][] = [];
 
       // 1. Person Section
-      const personHeader = ["Section", "Field", "Value"];
+      const personHeader = [Locale.label("people.personExport.section"), Locale.label("people.personExport.field"), Locale.label("people.personExport.value")];
       const personRows = getBaseRows().map((row) => [
-        "Person",
+        Locale.label("common.person"),
         row.question,
         row.answer
       ]);
@@ -219,7 +221,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
       selectedFormsWithData.forEach((form) => {
         const formRows = filteredRows.filter((row) => row.formId === form.id);
         if (formRows.length > 0) {
-          const formHeader = ["Form", "Field", "Value"];
+          const formHeader = [Locale.label("people.personExport.form"), Locale.label("people.personExport.field"), Locale.label("people.personExport.value")];
           const formSectionRows = formRows.map((row) => [
             row.formName,
             row.questionTitle,
@@ -256,7 +258,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <Alert severity="info">
-            Choose which forms to include. Existing personal detail rows will remain in the CSV.
+            {Locale.label("people.personExport.info")}
           </Alert>
 
           <Grid container spacing={2}>
@@ -268,7 +270,7 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
                   </Typography>
                   <FormControlLabel
                     control={<Checkbox checked={allSelected} indeterminate={selectedFormIds.length > 0 && !allSelected} onChange={toggleAllForms} />}
-                    label="All Forms"
+                    label={Locale.label("people.personExport.allForms")}
                   />
                   {formOptions.map((option) => (
                     <FormControlLabel
@@ -286,14 +288,14 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
                 label={Locale.label("common.search") || "Search"}
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Search questions or answers"
+                placeholder={Locale.label("people.personExport.searchPlaceholder")}
               />
             </Grid>
           </Grid>
 
           <Stack direction="row" spacing={1} alignItems="center">
-            <Chip label={`${filteredRows.length} matching responses`} size="small" />
-            <Chip label={`${selectedFormIds.length} forms selected`} size="small" variant="outlined" />
+            <Chip label={(filteredRows.length === 1 ? Locale.label("people.personExport.matchingOne") : Locale.label("people.personExport.matching")).replace("{count}", filteredRows.length.toString())} size="small" />
+            <Chip label={(selectedFormIds.length === 1 ? Locale.label("people.personExport.selectedOne") : Locale.label("people.personExport.selected")).replace("{count}", selectedFormIds.length.toString())} size="small" variant="outlined" />
           </Stack>
 
           {loading ? (
@@ -304,16 +306,16 @@ export const PersonExportDialog: React.FC<Props> = memo((props) => {
             <ScrollableTable label={Locale.label("people.peoplePage.export")} size="small">
               <TableHead>
                 <TableRow>
-                  <TableCell>Form</TableCell>
-                  <TableCell>Question</TableCell>
-                  <TableCell>Answer</TableCell>
+                  <TableCell>{Locale.label("people.personExport.form")}</TableCell>
+                  <TableCell>{Locale.label("people.personExport.question")}</TableCell>
+                  <TableCell>{Locale.label("people.personExport.answer")}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {filteredRows.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={3} sx={{ textAlign: "center", py: 4 }}>
-                      No matching form data found.
+                      {Locale.label("people.personExport.noMatches")}
                     </TableCell>
                   </TableRow>
                 ) : (

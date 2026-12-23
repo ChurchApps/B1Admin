@@ -1,4 +1,5 @@
 import React from "react";
+import { Locale } from "@churchapps/apphelper";
 import { Stack } from "@mui/material";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -199,7 +200,7 @@ export const useTableCustomization = <T, >({ tableId, builtInColumns, rows, getR
     const saveValues = entityType
       ? async (customUpdates: Record<string, unknown>, native: Record<string, unknown>) => {
         if (Object.keys(customUpdates).length) {
-          if (!entityId) throw new Error("Save the record first");
+          if (!entityId) throw new Error(Locale.label("customizations.saveRecordFirst"));
           await saveCustomFieldValues(entityType, entityId, customUpdates);
           invalidateCustomValues(queryClient, entityType);
         }

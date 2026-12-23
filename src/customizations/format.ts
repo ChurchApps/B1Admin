@@ -1,4 +1,4 @@
-import { CurrencyHelper, DateHelper } from "@churchapps/apphelper";
+import { CurrencyHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { FORBIDDEN_KEYS, type CustomFieldChoice, type DisplayWidgetType } from "@churchapps/customizations";
 import type { FieldDef } from "./hooks/useCustomFields";
 
@@ -108,13 +108,24 @@ export const relativeDate = (v: unknown): string => {
   if (!d) return "";
   const startOfDay = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const days = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000);
-  if (days === 0) return "today";
-  if (days === -1) return "yesterday";
-  if (days === 1) return "tomorrow";
+  if (days === 0) return Locale.label("customizations.today");
+  if (days === -1) return Locale.label("customizations.yesterday");
+  if (days === 1) return Locale.label("customizations.tomorrow");
   const abs = Math.abs(days);
-  const unit = abs >= 365 ? [Math.round(abs / 365), "year"] : abs >= 30 ? [Math.round(abs / 30), "month"] : [abs, "day"];
-  const text = `${unit[0]} ${unit[1]}${unit[0] === 1 ? "" : "s"}`;
-  return days < 0 ? `${text} ago` : `in ${text}`;
+  const past = days < 0;
+  let count = abs;
+  let text: string;
+  if (abs >= 365) {
+    count = Math.round(abs / 365);
+    if (past) text = count === 1 ? Locale.label("customizations.yearAgo") : Locale.label("customizations.yearsAgo");
+    else text = count === 1 ? Locale.label("customizations.inYear") : Locale.label("customizations.inYears");
+  } else if (abs >= 30) {
+    count = Math.round(abs / 30);
+    if (past) text = count === 1 ? Locale.label("customizations.monthAgo") : Locale.label("customizations.monthsAgo");
+    else text = count === 1 ? Locale.label("customizations.inMonth") : Locale.label("customizations.inMonths");
+  } else if (past) text = count === 1 ? Locale.label("customizations.dayAgo") : Locale.label("customizations.daysAgo");
+  else text = count === 1 ? Locale.label("customizations.inDay") : Locale.label("customizations.inDays");
+  return text.replace("{count}", count.toString());
 };
 
 /** Plain text for a value under a widget type — used for CSV export, sorting fallbacks and tooltips. */
@@ -130,7 +141,7 @@ export const formatValueText = (value: unknown, display: DisplayWidgetType | und
     case "boolean": {
       const b = toBoolean(value);
       if (b === null) return String(value);
-      return b ? (opts.trueLabel ?? "Yes") : (opts.falseLabel ?? "No");
+      return b ? (opts.trueLabel ?? Locale.label("common.yes")) : (opts.falseLabel ?? Locale.label("common.no"));
     }
     case "tagList": return toList(value).map((v) => labelForChoice(v, opts.choices)).join(", ");
     case "badge": return labelForChoice(String(value), opts.choices);

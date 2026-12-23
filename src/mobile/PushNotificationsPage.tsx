@@ -10,12 +10,15 @@ import { useConfirmDelete } from "../hooks";
 import { MobileChrome } from "./components/MobileChrome";
 import { SendNotificationDialog, formatPushTime, getPushTimeZone, type ScheduledNotificationInterface } from "../groups/components/SendNotificationDialog";
 
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Scheduled",
-  processing: "Sending",
-  sent: "Sent",
-  failed: "Failed",
-  cancelled: "Cancelled"
+const statusLabel = (status?: string) => {
+  switch (status) {
+    case "pending": return Locale.label("mobile.pushNotifications.statusScheduled");
+    case "processing": return Locale.label("mobile.pushNotifications.statusSending");
+    case "sent": return Locale.label("mobile.pushNotifications.statusSent");
+    case "failed": return Locale.label("mobile.pushNotifications.statusFailed");
+    case "cancelled": return Locale.label("mobile.pushNotifications.statusCancelled");
+    default: return status;
+  }
 };
 
 const STATUS_TONES: Record<string, StatusTone> = { pending: "info", processing: "info", sent: "success", failed: "danger", cancelled: "neutral" };
@@ -57,7 +60,7 @@ export const PushNotificationsPage: React.FC = () => {
       const resp = (await action()) as { error?: string } | null | undefined;
       if (resp?.error) setError(resp.error);
     } catch (e) {
-      setError((e as { message?: string } | null | undefined)?.message || "Unable to update the notification.");
+      setError((e as { message?: string } | null | undefined)?.message || Locale.label("mobile.pushNotifications.updateError"));
     }
     await loadData();
   };
@@ -87,8 +90,8 @@ export const PushNotificationsPage: React.FC = () => {
 
   const statusText = (r: ScheduledNotificationInterface) => {
     if (r.status === "failed" && r.lastError === "missed send window") return Locale.label("mobile.pushNotifications.missed", "Missed (the send time passed)");
-    if (r.status === "sent") return `${STATUS_LABELS.sent}: ${r.successCount ?? 0} of ${r.recipientCount ?? 0}`;
-    return STATUS_LABELS[r.status || ""] || r.status;
+    if (r.status === "sent") return Locale.label("mobile.pushNotifications.sentCount").replace("{count}", String(r.successCount ?? 0)).replace("{total}", String(r.recipientCount ?? 0));
+    return statusLabel(r.status);
   };
 
   return (

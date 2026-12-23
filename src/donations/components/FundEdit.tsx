@@ -96,7 +96,7 @@ export const FundEdit: React.FC<Props> = (props) => {
             inputProps={descriptionO.readOnly ? { maxLength: DESCRIPTION_MAX, readOnly: true } : { maxLength: DESCRIPTION_MAX }}
             error={!!e.description}
             helperText={e.description?.message || `${descriptionO.helperText ?? Locale.label("donations.fundEdit.descriptionHelp")} (${description.length}/${DESCRIPTION_MAX})`}
-            {...register("description", { ...requiredRule(descriptionO, false, `${descriptionO.label ?? Locale.label("donations.fundEdit.description")} is required`), maxLength: { value: DESCRIPTION_MAX, message: Locale.label("donations.fundEdit.errDescriptionLength") } })} />
+            {...register("description", { ...requiredRule(descriptionO, false, Locale.label("common.fieldRequired").replace("{label}", descriptionO.label ?? Locale.label("donations.fundEdit.description"))), maxLength: { value: DESCRIPTION_MAX, message: Locale.label("donations.fundEdit.errDescriptionLength") } })} />
         )}
         {!taxO.hidden && (
           <>

@@ -39,7 +39,7 @@ export const ConditionDate = (props: Props) => {
   };
 
   const getDateField = () => {
-    const label = ConditionHelper.getTitleCase(props.condition.field || "");
+    const label = ConditionHelper.getFieldLabel(props.condition.field || "");
     return (
       <AppDatePicker
         fullWidth
@@ -55,7 +55,7 @@ export const ConditionDate = (props: Props) => {
   };
 
   const getNumberField = () => {
-    const label = ConditionHelper.getTitleCase(props.condition.field || "");
+    const label = ConditionHelper.getFieldLabel(props.condition.field || "");
     return (
       <TextField
         fullWidth

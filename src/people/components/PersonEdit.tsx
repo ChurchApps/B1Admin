@@ -13,7 +13,7 @@ import UserContext from "../../UserContext";
 import { Autocomplete, Button, FormControl, Grid, InputLabel, MenuItem, Select, TextField, Box, FormControlLabel, Checkbox } from "@mui/material";
 import { useMembershipStatusOptions } from "../helpers/MembershipStatusOptions";
 import { CampusSelect } from "../../components/CampusSelect";
-import { GRADE_OPTIONS } from "../../helpers/GradeOptions";
+import { GRADE_OPTIONS, gradeLabel } from "../../helpers/GradeOptions";
 import { AppDatePicker } from "../../components";
 import { parseTitleOptions } from "../../helpers/PersonConstants";
 import { normalizePhone } from "../helpers/PhoneFormatHelper";
@@ -344,7 +344,7 @@ export const PersonEdit = memo((props: Props) => {
               )}
               {!hid("person.name.first") && (
                 <Grid size={{ xs: 12, md: 3 }}>
-                  <TextField fullWidth label={lbl("person.name.first", Locale.label("person.firstName"))} id="first" placeholder={Locale.label("placeholders.person.firstName")} data-testid="first-name-input" aria-label="First name" error={!!e.name?.first} helperText={e.name?.first?.message} {...fp("person.name.first")} {...register("name.first", { required: Locale.label("people.personEdit.firstReq") })} />
+                  <TextField fullWidth label={lbl("person.name.first", Locale.label("person.firstName"))} id="first" placeholder={Locale.label("placeholders.person.firstName")} data-testid="first-name-input" aria-label={Locale.label("people.personEdit.ariaFirstName")} error={!!e.name?.first} helperText={e.name?.first?.message} {...fp("person.name.first")} {...register("name.first", { required: Locale.label("people.personEdit.firstReq") })} />
                 </Grid>
               )}
               {!hid("person.name.middle") && (
@@ -354,14 +354,14 @@ export const PersonEdit = memo((props: Props) => {
               )}
               {!hid("person.name.last") && (
                 <Grid size={{ xs: 12, md: 3 }}>
-                  <TextField fullWidth label={lbl("person.name.last", Locale.label("person.lastName"))} id="last" placeholder={Locale.label("placeholders.person.lastName")} data-testid="last-name-input" aria-label="Last name" error={!!e.name?.last} helperText={e.name?.last?.message} {...fp("person.name.last")} {...register("name.last", { required: Locale.label("people.personEdit.lastReq") })} />
+                  <TextField fullWidth label={lbl("person.name.last", Locale.label("person.lastName"))} id="last" placeholder={Locale.label("placeholders.person.lastName")} data-testid="last-name-input" aria-label={Locale.label("people.personEdit.ariaLastName")} error={!!e.name?.last} helperText={e.name?.last?.message} {...fp("person.name.last")} {...register("name.last", { required: Locale.label("people.personEdit.lastReq") })} />
                 </Grid>
               )}
             </Grid>
             <Grid container spacing={3}>
               {!hid("person.contactInfo.email") && (
                 <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField fullWidth label={lbl("person.contactInfo.email", Locale.label("person.email"))} type="email" id="email" placeholder={Locale.label("placeholders.person.email")} data-testid="email-input" aria-label="Email address" error={!!e.contactInfo?.email} helperText={e.contactInfo?.email?.message} {...fp("person.contactInfo.email")} {...register("contactInfo.email", { validate: (v: string | undefined) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || Locale.label("people.personEdit.valEmail") })} />
+                  <TextField fullWidth label={lbl("person.contactInfo.email", Locale.label("person.email"))} type="email" id="email" placeholder={Locale.label("placeholders.person.email")} data-testid="email-input" aria-label={Locale.label("people.personEdit.ariaEmail")} error={!!e.contactInfo?.email} helperText={e.contactInfo?.email?.message} {...fp("person.contactInfo.email")} {...register("contactInfo.email", { validate: (v: string | undefined) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || Locale.label("people.personEdit.valEmail") })} />
                 </Grid>
               )}
               {!hid("person.nametagNotes") && (
@@ -371,7 +371,7 @@ export const PersonEdit = memo((props: Props) => {
               )}
               {!hid("person.donorNumber") && (
                 <Grid size={{ xs: 12, md: 4 }}>
-                  <TextField fullWidth label={lbl("person.donorNumber", Locale.label("people.personEdit.donorNumber"))} id="donorNumber" placeholder={Locale.label("placeholders.person.donorNumber")} data-testid="donor-number-input" aria-label="Donor number" {...fp("person.donorNumber")} {...register("donorNumber", req("person.donorNumber"))} />
+                  <TextField fullWidth label={lbl("person.donorNumber", Locale.label("people.personEdit.donorNumber"))} id="donorNumber" placeholder={Locale.label("placeholders.person.donorNumber")} data-testid="donor-number-input" aria-label={Locale.label("people.personEdit.ariaDonorNumber")} {...fp("person.donorNumber")} {...register("donorNumber", req("person.donorNumber"))} />
                 </Grid>
               )}
             </Grid>
@@ -381,7 +381,7 @@ export const PersonEdit = memo((props: Props) => {
         <Grid container spacing={3}>
           {!hid("person.name.nick") && (
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField fullWidth id="nick" label={lbl("person.name.nick", Locale.label("person.nickName"))} placeholder={Locale.label("placeholders.person.nickname")} data-testid="nickname-input" aria-label="Nickname" {...fp("person.name.nick")} {...register("name.nick", req("person.name.nick"))} />
+              <TextField fullWidth id="nick" label={lbl("person.name.nick", Locale.label("person.nickName"))} placeholder={Locale.label("placeholders.person.nickname")} data-testid="nickname-input" aria-label={Locale.label("people.personEdit.ariaNickname")} {...fp("person.name.nick")} {...register("name.nick", req("person.name.nick"))} />
             </Grid>
           )}
           {!hid("person.membershipStatus") && (
@@ -389,7 +389,7 @@ export const PersonEdit = memo((props: Props) => {
               <FormControl fullWidth>
                 <InputLabel id="membershipStatus-label">{lbl("person.membershipStatus", Locale.label("person.membershipStatus"))}</InputLabel>
                 <Controller name="membershipStatus" control={control} rules={req("person.membershipStatus")} render={({ field }) => (
-                  <Select {...field} value={field.value ?? ""} id="membershipStatus" labelId="membershipStatus-label" label={lbl("person.membershipStatus", Locale.label("person.membershipStatus"))} data-testid="membership-status-select" aria-label="Membership status">
+                  <Select {...field} value={field.value ?? ""} id="membershipStatus" labelId="membershipStatus-label" label={lbl("person.membershipStatus", Locale.label("person.membershipStatus"))} data-testid="membership-status-select" aria-label={Locale.label("people.personEdit.ariaMembershipStatus")}>
                     {membershipStatusOptions.map((option) => <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>)}
                   </Select>
                 )} />
@@ -399,7 +399,7 @@ export const PersonEdit = memo((props: Props) => {
           {!hid("person.birthDate") && (
             <Grid size={{ xs: 12, md: 4 }}>
               <Controller name="birthDate" control={control} rules={req("person.birthDate")} render={({ field }) => (
-                <AppDatePicker fullWidth id="birthDate" InputLabelProps={{ shrink: true }} label={lbl("person.birthDate", Locale.label("person.birthDate"))} data-testid="birth-date-input" aria-label="Birth date" {...field} />
+                <AppDatePicker fullWidth id="birthDate" InputLabelProps={{ shrink: true }} label={lbl("person.birthDate", Locale.label("person.birthDate"))} data-testid="birth-date-input" aria-label={Locale.label("people.personEdit.ariaBirthDate")} {...field} />
               )} />
             </Grid>
           )}
@@ -411,7 +411,7 @@ export const PersonEdit = memo((props: Props) => {
               <FormControl fullWidth>
                 <InputLabel id="gender-label">{lbl("person.gender", Locale.label("person.gender"))}</InputLabel>
                 <Controller name="gender" control={control} rules={req("person.gender")} render={({ field }) => (
-                  <Select {...field} value={field.value ?? ""} id="gender" labelId="gender-label" label={lbl("person.gender", Locale.label("person.gender"))} data-testid="gender-select" aria-label="Gender">
+                  <Select {...field} value={field.value ?? ""} id="gender" labelId="gender-label" label={lbl("person.gender", Locale.label("person.gender"))} data-testid="gender-select" aria-label={Locale.label("person.gender")}>
                     <MenuItem value="Unspecified">{Locale.label("person.unspecified")}</MenuItem>
                     <MenuItem value="Male">{Locale.label("person.male")}</MenuItem>
                     <MenuItem value="Female">{Locale.label("person.female")}</MenuItem>
@@ -425,7 +425,7 @@ export const PersonEdit = memo((props: Props) => {
               <FormControl fullWidth>
                 <InputLabel id="maritalStatus-label">{lbl("person.maritalStatus", Locale.label("person.maritalStatus"))}</InputLabel>
                 <Controller name="maritalStatus" control={control} rules={req("person.maritalStatus")} render={({ field }) => (
-                  <Select {...field} value={field.value ?? ""} id="maritalStatus" labelId="maritalStatus-label" label={lbl("person.maritalStatus", Locale.label("people.personEdit.maritalStatus"))} data-testid="marital-status-select" aria-label="Marital status">
+                  <Select {...field} value={field.value ?? ""} id="maritalStatus" labelId="maritalStatus-label" label={lbl("person.maritalStatus", Locale.label("people.personEdit.maritalStatus"))} data-testid="marital-status-select" aria-label={Locale.label("people.personEdit.ariaMaritalStatus")}>
                     <MenuItem value="Unknown">{Locale.label("person.unknown")}</MenuItem>
                     <MenuItem value="Single">{Locale.label("person.single")}</MenuItem>
                     <MenuItem value="Married">{Locale.label("person.married")}</MenuItem>
@@ -439,7 +439,7 @@ export const PersonEdit = memo((props: Props) => {
           {!hid("person.anniversary") && (
             <Grid size={{ xs: 12, md: 4 }}>
               <Controller name="anniversary" control={control} rules={req("person.anniversary")} render={({ field }) => (
-                <AppDatePicker fullWidth id="anniversary" InputLabelProps={{ shrink: true }} label={lbl("person.anniversary", Locale.label("person.anniversary"))} data-testid="anniversary-input" aria-label="Anniversary" {...field} />
+                <AppDatePicker fullWidth id="anniversary" InputLabelProps={{ shrink: true }} label={lbl("person.anniversary", Locale.label("person.anniversary"))} data-testid="anniversary-input" aria-label={Locale.label("person.anniversary")} {...field} />
               )} />
             </Grid>
           )}
@@ -456,9 +456,9 @@ export const PersonEdit = memo((props: Props) => {
               <FormControl fullWidth>
                 <InputLabel id="grade-label">{lbl("person.grade", Locale.label("person.grade"))}</InputLabel>
                 <Controller name="grade" control={control} rules={req("person.grade")} render={({ field }) => (
-                  <Select {...field} displayEmpty value={field.value ?? ""} id="grade" labelId="grade-label" label={lbl("person.grade", Locale.label("person.grade"))} data-testid="grade-select" aria-label="Grade">
+                  <Select {...field} displayEmpty value={field.value ?? ""} id="grade" labelId="grade-label" label={lbl("person.grade", Locale.label("person.grade"))} data-testid="grade-select" aria-label={Locale.label("person.grade")}>
                     <MenuItem value="">{Locale.label("person.unspecified")}</MenuItem>
-                    {GRADE_OPTIONS.map((g) => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+                    {GRADE_OPTIONS.map((g) => <MenuItem key={g} value={g}>{gradeLabel(g)}</MenuItem>)}
                   </Select>
                 )} />
               </FormControl>
@@ -466,7 +466,7 @@ export const PersonEdit = memo((props: Props) => {
           )}
           {!hid("person.school") && (
             <Grid size={{ xs: 12, md: 4 }}>
-              <TextField fullWidth id="school" label={lbl("person.school", Locale.label("person.school"))} data-testid="school-input" aria-label="School" {...fp("person.school")} {...register("school", req("person.school"))} />
+              <TextField fullWidth id="school" label={lbl("person.school", Locale.label("person.school"))} data-testid="school-input" aria-label={Locale.label("person.school")} {...fp("person.school")} {...register("school", req("person.school"))} />
             </Grid>
           )}
         </Grid>
@@ -475,22 +475,22 @@ export const PersonEdit = memo((props: Props) => {
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, lg: 8 }}>
             <div className="section">{Locale.label("person.address")}</div>
-            {!hid("person.contactInfo.address1") && <TextField fullWidth id="address1" label={lbl("person.contactInfo.address1", Locale.label("person.line1"))} placeholder={Locale.label("placeholders.person.address1")} data-testid="address1-input" aria-label="Address line 1" {...fp("person.contactInfo.address1")} {...register("contactInfo.address1", req("person.contactInfo.address1"))} />}
-            {!hid("person.contactInfo.address2") && <TextField fullWidth id="address2" label={lbl("person.contactInfo.address2", Locale.label("person.line2"))} placeholder={Locale.label("placeholders.person.address2")} data-testid="address2-input" aria-label="Address line 2" {...fp("person.contactInfo.address2")} {...register("contactInfo.address2", req("person.contactInfo.address2"))} />}
+            {!hid("person.contactInfo.address1") && <TextField fullWidth id="address1" label={lbl("person.contactInfo.address1", Locale.label("person.line1"))} placeholder={Locale.label("placeholders.person.address1")} data-testid="address1-input" aria-label={Locale.label("people.personEdit.ariaAddress1")} {...fp("person.contactInfo.address1")} {...register("contactInfo.address1", req("person.contactInfo.address1"))} />}
+            {!hid("person.contactInfo.address2") && <TextField fullWidth id="address2" label={lbl("person.contactInfo.address2", Locale.label("person.line2"))} placeholder={Locale.label("placeholders.person.address2")} data-testid="address2-input" aria-label={Locale.label("people.personEdit.ariaAddress2")} {...fp("person.contactInfo.address2")} {...register("contactInfo.address2", req("person.contactInfo.address2"))} />}
             <Grid container spacing={3}>
               {!hid("person.contactInfo.city") && (
                 <Grid size={{ xs: 6 }}>
-                  <TextField fullWidth id="city" label={lbl("person.contactInfo.city", Locale.label("person.city"))} placeholder={Locale.label("placeholders.person.city")} data-testid="city-input" aria-label="City" {...fp("person.contactInfo.city")} {...register("contactInfo.city", req("person.contactInfo.city"))} />
+                  <TextField fullWidth id="city" label={lbl("person.contactInfo.city", Locale.label("person.city"))} placeholder={Locale.label("placeholders.person.city")} data-testid="city-input" aria-label={Locale.label("person.city")} {...fp("person.contactInfo.city")} {...register("contactInfo.city", req("person.contactInfo.city"))} />
                 </Grid>
               )}
               {!hid("person.contactInfo.state") && (
                 <Grid size={{ xs: 3 }}>
-                  <TextField fullWidth id="state" label={lbl("person.contactInfo.state", Locale.label("person.state"))} placeholder={Locale.label("placeholders.person.state")} data-testid="state-input" aria-label="State" {...fp("person.contactInfo.state")} {...register("contactInfo.state", req("person.contactInfo.state"))} />
+                  <TextField fullWidth id="state" label={lbl("person.contactInfo.state", Locale.label("person.state"))} placeholder={Locale.label("placeholders.person.state")} data-testid="state-input" aria-label={Locale.label("people.personEdit.ariaState")} {...fp("person.contactInfo.state")} {...register("contactInfo.state", req("person.contactInfo.state"))} />
                 </Grid>
               )}
               {!hid("person.contactInfo.zip") && (
                 <Grid size={{ xs: 3 }}>
-                  <TextField fullWidth id="zip" label={lbl("person.contactInfo.zip", Locale.label("person.zip"))} placeholder={Locale.label("placeholders.person.zip")} data-testid="zip-input" aria-label="ZIP code" {...fp("person.contactInfo.zip")} {...register("contactInfo.zip", req("person.contactInfo.zip"))} />
+                  <TextField fullWidth id="zip" label={lbl("person.contactInfo.zip", Locale.label("person.zip"))} placeholder={Locale.label("placeholders.person.zip")} data-testid="zip-input" aria-label={Locale.label("people.personEdit.ariaZip")} {...fp("person.contactInfo.zip")} {...register("contactInfo.zip", req("person.contactInfo.zip"))} />
                 </Grid>
               )}
             </Grid>

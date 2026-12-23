@@ -154,7 +154,7 @@ test.describe.serial("Registrations roster — filters, restore, edit, delete gu
     await jennifer.locator('button[aria-label="Restore"]').click();
     expect((await restorePost).status()).toBe(409);
     await expect(page.locator('[data-testid="roster-action-error"]')).toContainText("at capacity", { timeout: 10000 });
-    await expect(jennifer.getByText("cancelled", { exact: true })).toBeVisible();
+    await expect(jennifer.getByText("Cancelled", { exact: true })).toBeVisible();
   });
 
   test("Restore puts a cancelled registration back once there is room", async () => {
@@ -168,7 +168,7 @@ test.describe.serial("Registrations roster — filters, restore, edit, delete gu
     const restorePost = page.waitForResponse((r) => r.url().includes(`/registrations/${regIds.jennifer}/restore`) && r.ok(), { timeout: 15000 });
     await jennifer.locator('button[aria-label="Restore"]').click();
     await restorePost;
-    await expect(jennifer.getByText("confirmed", { exact: true })).toBeVisible({ timeout: 10000 });
+    await expect(jennifer.getByText("Confirmed", { exact: true })).toBeVisible({ timeout: 10000 });
     await expect(jennifer.locator('button[aria-label="Restore"]')).toHaveCount(0);
   });
 

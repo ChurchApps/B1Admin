@@ -8,15 +8,17 @@ interface Props {
   title: string;
   data: { name: string; count: number }[];
   onSelect?: (name: string) => void;
+  // Display text for a slice; onSelect still gets the stored name.
+  labelFor?: (name: string) => string;
 }
 
-export const DonutChart = ({ title, data, onSelect }: Props) => {
+export const DonutChart = ({ title, data, onSelect, labelFor }: Props) => {
   const theme = useTheme();
   const chartTheme = getChartTheme(theme.palette.mode === "dark");
   const total = data.reduce((sum, d) => sum + d.count, 0);
 
-  const chartData: (string | number)[][] = [["Type", "Count"]];
-  data.forEach((d) => chartData.push([d.name, d.count]));
+  const chartData: (string | number)[][] = [[Locale.label("people.demographics.type"), Locale.label("people.demographics.count")]];
+  data.forEach((d) => chartData.push([labelFor ? labelFor(d.name) : d.name, d.count]));
 
   const options = {
     pieHole: 0.6,

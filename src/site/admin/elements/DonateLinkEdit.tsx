@@ -94,8 +94,8 @@ export function DonateLinkEdit({ parsedData, onRealtimeChange }: Props) {
           <MenuItem value="right">Right</MenuItem>
         </Select>
       </FormControl> */}
-      <TextField fullWidth size="small" placeholder={Locale.label("site.donateLink.urlPlaceholder")} helperText={Locale.label("site.donateLink.urlHelper")} label={Locale.label("site.donateLink.urlLabel")} name="url" value={parsedData.url || ""} onChange={handleChange} data-testid="donate-link-url-input" aria-label="Donation page URL" />
-      <TextField fullWidth size="small" helperText={Locale.label("site.donateLink.textHelper")} label={Locale.label("site.donateLink.textLabel")} name="text" value={parsedData.text || ""} onChange={handleChange} placeholder={Locale.label("placeholders.element.donateText")} data-testid="donate-link-text-input" aria-label="Donation link text" />
+      <TextField fullWidth size="small" placeholder={Locale.label("site.donateLink.urlPlaceholder")} helperText={Locale.label("site.donateLink.urlHelper")} label={Locale.label("site.donateLink.urlLabel")} name="url" value={parsedData.url || ""} onChange={handleChange} data-testid="donate-link-url-input" aria-label={Locale.label("site.donateLink.urlAria")} />
+      <TextField fullWidth size="small" helperText={Locale.label("site.donateLink.textHelper")} label={Locale.label("site.donateLink.textLabel")} name="text" value={parsedData.text || ""} onChange={handleChange} placeholder={Locale.label("placeholders.element.donateText")} data-testid="donate-link-text-input" aria-label={Locale.label("site.donateLink.textAria")} />
 
       {!funds || funds.length === 0
         ? (
@@ -117,7 +117,7 @@ export function DonateLinkEdit({ parsedData, onRealtimeChange }: Props) {
         {Locale.label("site.donateLink.donationAmountsHelper")}
       </Typography>
       <div>
-        {amounts?.map((a) => (<Chip color="primary" size="small" label={`${CurrencyHelper.getCurrencySymbol(currency)} ${a}`} onDelete={() => { handleAmountDelete(a); }} sx={{ mr: 1, mt: 1, minWidth: 70, "& .MuiChip-deleteIcon": { float: "right", marginLeft: "auto" } }} deleteIcon={<Icon>cancel</Icon>} data-testid={`amount-chip-${a}`} aria-label={`Remove ${CurrencyHelper.getCurrencySymbol(currency)} ${a} donation amount`} />))}
+        {amounts?.map((a) => (<Chip color="primary" size="small" label={`${CurrencyHelper.getCurrencySymbol(currency)} ${a}`} onDelete={() => { handleAmountDelete(a); }} sx={{ mr: 1, mt: 1, minWidth: 70, "& .MuiChip-deleteIcon": { float: "right", marginLeft: "auto" } }} deleteIcon={<Icon>cancel</Icon>} data-testid={`amount-chip-${a}`} aria-label={Locale.label("site.donateLink.removeAmountAria").replace("{amount}", () => `${CurrencyHelper.getCurrencySymbol(currency)} ${a}`)} />))}
       </div>
       <TextField
         fullWidth

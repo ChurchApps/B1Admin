@@ -62,7 +62,7 @@ export const GroupLabelsEdit: React.FC<Props> = (props) => {
     return (
       <FormControlLabel
         key={key}
-        control={<Checkbox name={key} checked={isChecked} onChange={handleChange} data-testid={`label-checkbox-${key.toLowerCase().replace(/\s+/g, "-")}`} slotProps={{ input: { "aria-label": `Label ${key}` } }} />}
+        control={<Checkbox name={key} checked={isChecked} onChange={handleChange} data-testid={`label-checkbox-${key.toLowerCase().replace(/\s+/g, "-")}`} slotProps={{ input: { "aria-label": Locale.label("groups.groupLabelsEdit.labelAria").replace("{name}", key) } }} />}
         label={key}
       />
     );

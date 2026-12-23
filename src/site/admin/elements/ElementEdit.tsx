@@ -256,7 +256,7 @@ export function ElementEdit(props: Props) {
         value={parsedData[fieldName] || "left"}
         onChange={handleChange}
         data-testid={`text-alignment-${fieldName}-select`}
-        inputProps={{ "aria-label": `Select ${label.toLowerCase()}` }}>
+        inputProps={{ "aria-label": Locale.label("site.elements.selectAria").replace("{label}", label.toLowerCase()) }}>
         <MenuItem value="left" data-testid="text-align-left" aria-label={Locale.label("site.elements.alignLeft")}>
           {Locale.label("common.left")}
         </MenuItem>
@@ -669,11 +669,11 @@ export function ElementEdit(props: Props) {
         <TextField
           fullWidth
           size="small"
-          label="Heading (optional)"
+          label={Locale.label("site.groupsBrowser.heading")}
           name="title"
           onChange={handleChange}
           value={parsedData.title || ""}
-          helperText="Shown above the filter row, e.g. 'Find a Group'."
+          helperText={Locale.label("site.groupsBrowser.headingHelp")}
         />
         <Autocomplete
           freeSolo
@@ -684,32 +684,32 @@ export function ElementEdit(props: Props) {
           onChange={(_e, val) => setNamedValue("category", val || "")}
           onInputChange={(_e, val) => setNamedValue("category", val || "")}
           renderInput={(params) => (
-            <TextField {...params} label="Pre-filter category (optional)" helperText="Restrict to a single category. Hides the category dropdown when set." />
+            <TextField {...params} label={Locale.label("site.groupsBrowser.category")} helperText={Locale.label("site.groupsBrowser.categoryHelp")} />
           )}
         />
         <FormControl fullWidth size="small" sx={{ marginTop: 2 }}>
-          <InputLabel>Pre-filter label (optional)</InputLabel>
-          <Select inputProps={{ "aria-label": "Pre-filter label (optional)" }}
-            label="Pre-filter label (optional)"
+          <InputLabel>{Locale.label("site.groupsBrowser.label")}</InputLabel>
+          <Select inputProps={{ "aria-label": Locale.label("site.groupsBrowser.label") }}
+            label={Locale.label("site.groupsBrowser.label")}
             name="label"
             value={parsedData.label || ""}
             onChange={handleChange}>
-            <MenuItem value="">Any label</MenuItem>
+            <MenuItem value="">{Locale.label("site.groupsBrowser.anyLabel")}</MenuItem>
             {groupLabelOptions.map((l) => (
               <MenuItem key={l} value={l}>{l}</MenuItem>
             ))}
           </Select>
         </FormControl>
         <FormControl fullWidth size="small" sx={{ marginTop: 2 }}>
-          <InputLabel>Show search box</InputLabel>
-          <Select inputProps={{ "aria-label": "Show search box" }} label="Show search box" name="showSearch" value={parsedData.showSearch === false || parsedData.showSearch === "false" ? "false" : "true"} onChange={handleChange}>
+          <InputLabel>{Locale.label("site.groupsBrowser.showSearch")}</InputLabel>
+          <Select inputProps={{ "aria-label": Locale.label("site.groupsBrowser.showSearch") }} label={Locale.label("site.groupsBrowser.showSearch")} name="showSearch" value={parsedData.showSearch === false || parsedData.showSearch === "false" ? "false" : "true"} onChange={handleChange}>
             <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
             <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
           </Select>
         </FormControl>
         <FormControl fullWidth size="small" sx={{ marginTop: 2 }}>
-          <InputLabel>Show category dropdown</InputLabel>
-          <Select inputProps={{ "aria-label": "Show category dropdown" }} label="Show category dropdown" name="showCategory" value={parsedData.showCategory === false || parsedData.showCategory === "false" ? "false" : "true"} onChange={handleChange}>
+          <InputLabel>{Locale.label("site.groupsBrowser.showCategory")}</InputLabel>
+          <Select inputProps={{ "aria-label": Locale.label("site.groupsBrowser.showCategory") }} label={Locale.label("site.groupsBrowser.showCategory")} name="showCategory" value={parsedData.showCategory === false || parsedData.showCategory === "false" ? "false" : "true"} onChange={handleChange}>
             <MenuItem value="true">{Locale.label("common.yes")}</MenuItem>
             <MenuItem value="false">{Locale.label("common.no")}</MenuItem>
           </Select>

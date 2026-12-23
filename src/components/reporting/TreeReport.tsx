@@ -4,6 +4,7 @@ import React from "react";
 import type { ColumnInterface, ReportOutputInterface, ReportResultInterface } from "@churchapps/helpers";
 import { Table, TableBody, TableRow, TableCell, TableHead } from "@mui/material";
 import { ReportHelper, type ReportRow } from "./ReportHelper";
+import { serverLabel } from "../../helpers/serverLabels";
 
 interface Props {
   reportResult: ReportResultInterface;
@@ -26,8 +27,8 @@ export const TreeReport = (props: Props) => {
     const columns = props.output.columns;
     for (let i = totalGroupings; i < columns.length; i++) {
       const c = columns[i];
-      if (i === totalGroupings) result.push(<th key={i}>{c.header}</th>);
-      else result.push(<th key={i}>{c.header}</th>);
+      if (i === totalGroupings) result.push(<th key={i}>{serverLabel(c.header)}</th>);
+      else result.push(<th key={i}>{serverLabel(c.header)}</th>);
     }
     return result;
   };

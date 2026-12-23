@@ -62,7 +62,7 @@ interface Analysis {
 
 const analyze = (text: string, packs: CustomizationPackRow[]): Analysis => {
   const parsed = parseManifestText(text);
-  if (!parsed.manifest) return { parseError: parsed.parseError, errors: [{ path: "$", message: parsed.parseError || "Invalid JSON", severity: "error" }], warnings: [], impact: null };
+  if (!parsed.manifest) return { parseError: parsed.parseError, errors: [{ path: "$", message: parsed.parseError || Locale.label("settings.customizations.invalidJson"), severity: "error" }], warnings: [], impact: null };
   const manifest = parsed.manifest;
   const result = validateCustomizationManifest(manifest);
   const manifestId = typeof manifest.id === "string" ? manifest.id : undefined;

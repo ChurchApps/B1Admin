@@ -1,4 +1,5 @@
 import { createTheme, type ThemeOptions, type PaletteMode, type Shadows } from "@mui/material";
+import { getMuiLocales } from "./uiLocale";
 
 declare module "@mui/material/styles" {
   interface Palette {
@@ -658,7 +659,7 @@ const getBaseThemeOptions = (mode: PaletteMode, themeId: ThemeId, brand: string)
   };
 };
 
-export const createAppTheme = (mode: PaletteMode, themeId: ThemeId = "soft", brand: string = DEFAULT_BRAND) => createTheme(getBaseThemeOptions(mode, themeId, brand));
+export const createAppTheme = (mode: PaletteMode, themeId: ThemeId = "soft", brand: string = DEFAULT_BRAND) => createTheme(getBaseThemeOptions(mode, themeId, brand), ...getMuiLocales());
 
 export class Themes {
   static BaseTheme = createAppTheme("light", "soft");

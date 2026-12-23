@@ -7,9 +7,10 @@ import { HtmlEditor } from "../../components/ui/RichTextEditors";
 import { useSendDialog, type SendDialogError, type SendJob } from "./useSendDialog";
 import { SendDialogShell } from "./SendDialogShell";
 import { withBase } from "../../helpers/basePath";
+import { emailCategoryLabel } from "../../helpers/enumLabels";
 import { appendMergeFieldToHtml, insertIntoFocusedEditor, keepFocus } from "../../helpers/emailMergeFields";
 
-const MERGE_FIELDS = [
+const getMergeFields = () => [
   { key: "{{firstName}}", label: Locale.label("groups.sendEmailDialog.mergeFieldFirstName") },
   { key: "{{lastName}}", label: Locale.label("groups.sendEmailDialog.mergeFieldLastName") },
   { key: "{{displayName}}", label: Locale.label("groups.sendEmailDialog.mergeFieldDisplayName") },
@@ -73,7 +74,7 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
 
   const isGroupMode = !!props.groupId;
   const isPeopleMode = !isGroupMode && !!props.personIds;
-  const mergeFields = isGroupMode ? [...MERGE_FIELDS, { key: "{{groupName}}", label: Locale.label("groups.sendEmailDialog.mergeFieldGroupName") }] : MERGE_FIELDS;
+  const mergeFields = isGroupMode ? [...getMergeFields(), { key: "{{groupName}}", label: Locale.label("groups.sendEmailDialog.mergeFieldGroupName") }] : getMergeFields();
   const resolveGroup = (text: string) => (isGroupMode ? text.replaceAll("{{groupName}}", props.groupName || "") : text);
 
   const { sending, result, error, preview, loadingPreview, handleSend } = useSendDialog<PreviewData, SendResult>({
@@ -291,8 +292,8 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
       <Tabs value={showPreview ? 1 : 0} onChange={(_, val) => setShowPreview(val === 1)} sx={{ borderBottom: 1, borderColor: "divider", mb: 2 }}>
-        <Tab label="Edit" />
-        <Tab label="Preview" disabled={!subject.trim() && !htmlContent.trim()} />
+        <Tab label={Locale.label("common.edit")} />
+        <Tab label={Locale.label("settings.emailTemplateEdit.preview")} disabled={!subject.trim() && !htmlContent.trim()} />
       </Tabs>
 
       {!showPreview ? (
@@ -311,7 +312,7 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
                     <MenuItem value=""><em>{Locale.label("groups.sendEmailDialog.none")}</em></MenuItem>
                     {templates.map((t) => (
                       <MenuItem key={t.id} value={t.id}>
-                        {t.name} {t.category ? `(${t.category})` : ""}
+                        {t.name} {t.category ? `(${emailCategoryLabel(t.category)})` : ""}
                       </MenuItem>
                     ))}
                   </Select>
@@ -382,7 +383,7 @@ export const SendEmailDialog: React.FC<Props> = (props) => {
             <iframe
               sandbox=""
               srcDoc={getPreviewHtml()}
-              title="Email preview"
+              title={Locale.label("settings.emailTemplateEdit.previewFrame")}
               style={{ width: "100%", minHeight: 300, border: "none" }}
             />
           </Box>

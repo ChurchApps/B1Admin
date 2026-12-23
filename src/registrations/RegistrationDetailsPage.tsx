@@ -59,6 +59,7 @@ const statusLabelKey: Record<string, string> = {
   waitlisted: "registrations.registrationDetailsPage.statusWaitlisted",
   cancelled: "registrations.registrationDetailsPage.statusCancelled"
 };
+const statusText = (status: string) => { const key = statusLabelKey[status as keyof typeof statusLabelKey]; return key ? Locale.label(key) : status; };
 const balanceOf = (reg: CommerceRegistrationInterface) => Math.max(0, (Number(reg.totalAmount) || 0) - (Number(reg.amountPaid) || 0));
 
 const parseActionError = (raw: string, fallbackKey: string) => {
@@ -335,7 +336,7 @@ export const RegistrationDetailsPage = () => {
         money(paid),
         money(total),
         money(Math.max(0, total - paid)),
-        reg.status || "",
+        statusText(reg.status || ""),
         reg.registeredDate ? new Date(reg.registeredDate).toLocaleDateString(DateHelper.locale) : "",
         ...questionTitles.map((t) => answers?.[t] || "")
       ]);
@@ -357,7 +358,7 @@ export const RegistrationDetailsPage = () => {
       cancelled: "danger",
       waitlisted: "neutral"
     };
-    return <Box component="span" sx={{ textTransform: "capitalize" }}><StatusBadge tone={toneMap[status] || "neutral"}>{status}</StatusBadge></Box>;
+    return <Box component="span" sx={{ textTransform: "capitalize" }}><StatusBadge tone={toneMap[status] || "neutral"}>{statusText(status)}</StatusBadge></Box>;
   };
 
   // Church customization: "registrations.overview" slots (the event is the record) and "registrations.list"

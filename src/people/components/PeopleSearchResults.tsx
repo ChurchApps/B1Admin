@@ -14,6 +14,9 @@ import { formatFieldValue } from "../../helpers/PersonFieldHelper";
 import type { PersonFieldInterface, PersonFieldValueInterface, WithId } from "../../helpers/Interfaces";
 import { Delete as DeleteIcon, Email as EmailIcon, Phone as PhoneIcon } from "@mui/icons-material";
 import { CustomCell, ROW_ACTIONS_COLUMN, type TableCustomization } from "../../customizations";
+import { genderLabel, maritalStatusLabel } from "../../helpers/enumLabels";
+import { ageLabel } from "../../helpers/personAge";
+import { gradeLabel } from "../../helpers/GradeOptions";
 
 interface Props {
   people: PersonInterface[];
@@ -208,18 +211,18 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
         case "age":
           result = (
             <Typography variant="body2" color="text.secondary">
-              {p.birthDate == null ? "" : PersonHelper.getAge(new Date(p.birthDate))}
+              {p.birthDate == null ? "" : ageLabel(p.birthDate)}
             </Typography>
           );
           break;
-        case "gender": result = <>{p.gender}</>; break;
-        case "grade": result = <>{p.grade}</>; break;
+        case "gender": result = <>{genderLabel(p.gender)}</>; break;
+        case "grade": result = <>{gradeLabel(p.grade)}</>; break;
         case "school": result = <>{p.school}</>; break;
         case "membershipStatus":
           result = <MembershipStatusChip status={p.membershipStatus || "Unknown"} />;
           break;
         case "donorNumber": result = <>{p.donorNumber}</>; break;
-        case "maritalStatus": result = <>{p.maritalStatus}</>; break;
+        case "maritalStatus": result = <>{maritalStatusLabel(p.maritalStatus)}</>; break;
         case "campus": result = <>{p.campusId ? (campusMap[p.campusId] || "") : ""}</>; break;
         case "anniversary": result = <>{p.anniversary == null ? "" : B1AdminPersonHelper.getDateStringFromDate(new Date(p.anniversary))}</>; break;
         case "nametagNotes": result = <>{p.nametagNotes}</>; break;
@@ -374,7 +377,7 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
                   onChange={() => {
                     if (p.id) props.togglePersonSelection?.(p.id);
                   }}
-                  inputProps={{ "aria-label": isCurrentUser ? `Cannot select ${p?.name?.display || "current user"}` : `Select ${p?.name?.display || "person"}` }}
+                  inputProps={{ "aria-label": isCurrentUser ? Locale.label("people.peopleSearchResults.cannotSelect").replace("{name}", p?.name?.display || Locale.label("people.peopleSearchResults.currentUser")) : Locale.label("people.peopleSearchResults.selectName").replace("{name}", p?.name?.display || Locale.label("people.peopleSearchResults.personFallback")) }}
                 />
               </TableCell>
             )}
@@ -435,7 +438,7 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
             checked={allVisibleSelected}
             indeterminate={!allVisibleSelected && someVisibleSelected}
             onChange={() => props.toggleAllVisiblePeople?.()}
-            slotProps={{ input: { "aria-label": "Select all visible people" } }}
+            slotProps={{ input: { "aria-label": Locale.label("people.peopleSearchResults.selectAllVisible") } }}
           />
         </TableCell>
       ) : undefined}

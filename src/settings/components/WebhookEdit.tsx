@@ -19,6 +19,16 @@ const statusTone = (status?: string): StatusTone => {
   return "neutral";
 };
 
+const statusLabel = (status?: string) => {
+  switch (status) {
+    case "succeeded": return Locale.label("settings.webhookEdit.statusSucceeded");
+    case "failed": return Locale.label("settings.webhookEdit.statusFailed");
+    case "pending": return Locale.label("settings.webhookEdit.statusPending");
+    case "exhausted": return Locale.label("settings.webhookEdit.statusExhausted");
+    default: return status;
+  }
+};
+
 const MAILCHIMP_EVENTS = ["person.created", "person.updated", "person.destroyed", "group.member.added", "group.member.removed", "list.member.added", "list.member.removed"];
 
 const parseConfig = (raw?: string): { apiKey?: string; audienceId?: string } => {
@@ -185,7 +195,7 @@ export const WebhookEdit: React.FC<Props> = ({ webhook, onSave, onCancel, onDele
                   {deliveries.map((d) => (
                     <TableRow key={d.id} sx={{ cursor: "pointer" }} onClick={() => setDetail(d)}>
                       <TableCell>{d.event}</TableCell>
-                      <TableCell><StatusBadge tone={statusTone(d.status)}>{d.status}</StatusBadge></TableCell>
+                      <TableCell><StatusBadge tone={statusTone(d.status)}>{statusLabel(d.status)}</StatusBadge></TableCell>
                       <TableCell sx={numericCellSx}>{d.attemptCount}</TableCell>
                       <TableCell>{d.responseStatus || "—"}</TableCell>
                       <TableCell>{d.dateCreated ? new Date(d.dateCreated).toLocaleString(DateHelper.locale) : ""}</TableCell>

@@ -35,19 +35,19 @@ export function RowMobileSizes(props: Props) {
       result.push(<TableRow key={idx}>
         <TableCell>{c}</TableCell>
         <TableCell>
-          <Select name="width" fullWidth size="small" value={mobileSize} onChange={(e) => handleColumnChange(e, index)} data-testid={`mobile-width-select-${index}`} inputProps={{ "aria-label": `Select mobile width for column ${index + 1}` }}>
-            <MenuItem value="1" data-testid="mobile-width-1" aria-label="1/12th width">{Locale.label("site.rowMobileSizes.size1")}</MenuItem>
-            <MenuItem value="2" data-testid="mobile-width-2" aria-label="1/6th width">{Locale.label("site.rowMobileSizes.size2")}</MenuItem>
-            <MenuItem value="3" data-testid="mobile-width-3" aria-label="1/4th width">{Locale.label("site.rowMobileSizes.size3")}</MenuItem>
-            <MenuItem value="4" data-testid="mobile-width-4" aria-label="1/3rd width">{Locale.label("site.rowMobileSizes.size4")}</MenuItem>
-            <MenuItem value="5" data-testid="mobile-width-5" aria-label="5/12th width">{Locale.label("site.rowMobileSizes.size5")}</MenuItem>
-            <MenuItem value="6" data-testid="mobile-width-6" aria-label="Half width">{Locale.label("site.rowMobileSizes.size6")}</MenuItem>
-            <MenuItem value="7" data-testid="mobile-width-7" aria-label="7/12th width">{Locale.label("site.rowMobileSizes.size7")}</MenuItem>
-            <MenuItem value="8" data-testid="mobile-width-8" aria-label="2/3rd width">{Locale.label("site.rowMobileSizes.size8")}</MenuItem>
-            <MenuItem value="9" data-testid="mobile-width-9" aria-label="3/4th width">{Locale.label("site.rowMobileSizes.size9")}</MenuItem>
-            <MenuItem value="10" data-testid="mobile-width-10" aria-label="5/6th width">{Locale.label("site.rowMobileSizes.size10")}</MenuItem>
-            <MenuItem value="11" data-testid="mobile-width-11" aria-label="11/12th width">{Locale.label("site.rowMobileSizes.size11")}</MenuItem>
-            <MenuItem value="12" data-testid="mobile-width-12" aria-label="Full width">{Locale.label("site.rowMobileSizes.size12")}</MenuItem>
+          <Select name="width" fullWidth size="small" value={mobileSize} onChange={(e) => handleColumnChange(e, index)} data-testid={`mobile-width-select-${index}`} inputProps={{ "aria-label": Locale.label("site.rowMobileSizes.selectAria").replace("{number}", String(index + 1)) }}>
+            <MenuItem value="1" data-testid="mobile-width-1" aria-label={Locale.label("site.rowMobileSizes.widthAria1")}>{Locale.label("site.rowMobileSizes.size1")}</MenuItem>
+            <MenuItem value="2" data-testid="mobile-width-2" aria-label={Locale.label("site.rowMobileSizes.widthAria2")}>{Locale.label("site.rowMobileSizes.size2")}</MenuItem>
+            <MenuItem value="3" data-testid="mobile-width-3" aria-label={Locale.label("site.rowMobileSizes.widthAria3")}>{Locale.label("site.rowMobileSizes.size3")}</MenuItem>
+            <MenuItem value="4" data-testid="mobile-width-4" aria-label={Locale.label("site.rowMobileSizes.widthAria4")}>{Locale.label("site.rowMobileSizes.size4")}</MenuItem>
+            <MenuItem value="5" data-testid="mobile-width-5" aria-label={Locale.label("site.rowMobileSizes.widthAria5")}>{Locale.label("site.rowMobileSizes.size5")}</MenuItem>
+            <MenuItem value="6" data-testid="mobile-width-6" aria-label={Locale.label("site.rowMobileSizes.widthAria6")}>{Locale.label("site.rowMobileSizes.size6")}</MenuItem>
+            <MenuItem value="7" data-testid="mobile-width-7" aria-label={Locale.label("site.rowMobileSizes.widthAria7")}>{Locale.label("site.rowMobileSizes.size7")}</MenuItem>
+            <MenuItem value="8" data-testid="mobile-width-8" aria-label={Locale.label("site.rowMobileSizes.widthAria8")}>{Locale.label("site.rowMobileSizes.size8")}</MenuItem>
+            <MenuItem value="9" data-testid="mobile-width-9" aria-label={Locale.label("site.rowMobileSizes.widthAria9")}>{Locale.label("site.rowMobileSizes.size9")}</MenuItem>
+            <MenuItem value="10" data-testid="mobile-width-10" aria-label={Locale.label("site.rowMobileSizes.widthAria10")}>{Locale.label("site.rowMobileSizes.size10")}</MenuItem>
+            <MenuItem value="11" data-testid="mobile-width-11" aria-label={Locale.label("site.rowMobileSizes.widthAria11")}>{Locale.label("site.rowMobileSizes.size11")}</MenuItem>
+            <MenuItem value="12" data-testid="mobile-width-12" aria-label={Locale.label("site.rowMobileSizes.widthAria12")}>{Locale.label("site.rowMobileSizes.size12")}</MenuItem>
           </Select>
         </TableCell>
       </TableRow>);

@@ -12,6 +12,7 @@ import { BackVerb, RecordHeading, TextAction, VerbRow, YearLedger, numericCellSx
 import { currentStatementYear, parseStartMonth, statementYearLabel, statementYearOf } from "../donations/statementPeriod";
 import { CsvVerb } from "../donations/components/GivingParts";
 import { CustomCell, TableColumnsButton, useTableCustomization } from "../customizations";
+import { paymentMethodLabel } from "../helpers/enumLabels";
 
 interface Props {
   personId: string;
@@ -191,7 +192,7 @@ export const DonationPage: React.FC<Props> = (props) => {
         </TableCell>
       ),
       date: (d) => <TableCell key="date">{d.donationDate ? DateHelper.prettyDate(new Date(d.donationDate.split("T")[0] + "T00:00:00")) : ""}</TableCell>,
-      method: (d) => <TableCell key="method">{[d.method, d.methodDetails].filter(Boolean).join(" - ")}</TableCell>,
+      method: (d) => <TableCell key="method">{[paymentMethodLabel(d.method), d.methodDetails].filter(Boolean).join(" - ")}</TableCell>,
       fund: (d) => <TableCell key="fund">{d.fund?.name}</TableCell>,
       notes: (d) => (
         <TableCell key="notes">

@@ -7,8 +7,8 @@ import { login } from "./helpers/auth";
 // Issue 834: a locale sync wrote English text into nl.json, and later syncs only add missing keys, so Dutch
 // users kept seeing English. A phrase of three or more words must not equal its English source.
 // Missing keys are fine: en.json gains keys between syncs.
-// Agency name and web address, and Latin filler for the font preview.
-const SAME_TEXT = ["donations.statementLegal.cra", "site.fontEdit.previewBody", "site.fontEdit.previewBody2"];
+// Agency name and web address, a texting provider's name, and Latin filler for the font preview.
+const SAME_TEXT = ["donations.statementLegal.cra", "settings.textingSettingsEdit.textInChurch", "site.fontEdit.previewBody", "site.fontEdit.previewBody2"];
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
