@@ -43,6 +43,22 @@ test.describe("Attendance Management", () => {
 
     test.afterAll(async () => {
       await page?.context().close();
+      // Failed serial steps are retried in a new worker with the same database.
+      // Remove only this attempt's service and children before a retry.
+      if (createdServiceId) {
+        const api = await pwRequest.newContext();
+        try {
+          const auth = await apiLogin(api);
+          const times = await api.get(`${API}/attendance/servicetimes?serviceId=${createdServiceId}`, auth);
+          expect(times.ok()).toBeTruthy();
+          for (const time of await times.json()) {
+            if (time.serviceId === createdServiceId) await api.delete(`${API}/attendance/servicetimes/${time.id}`, auth);
+          }
+          await api.delete(`${API}/attendance/services/${createdServiceId}`, auth);
+        } finally {
+          await api.dispose();
+        }
+      }
     });
 
     test("should add a service (campus sourced from membership)", async () => {
@@ -90,7 +106,9 @@ test.describe("Attendance Management", () => {
       await page.locator("button").getByText("Zacchaeus Test Time").click();
       const box = page.locator("#serviceTimeBox");
       await expect(box).toBeVisible({ timeout: 10000 });
-      await box.locator('[data-testid="service-time-name-input"] input').fill("Zebedee Test Time");
+      const name = box.getByTestId("service-time-name-input").locator("input");
+      await expect(name).toHaveValue("Zacchaeus Test Time");
+      await name.fill("Zebedee Test Time");
       await box.getByRole("button", { name: "Save" }).click();
       await expect(page.locator("button").getByText("Zebedee Test Time")).toHaveCount(1, { timeout: 10000 });
     });
@@ -99,6 +117,7 @@ test.describe("Attendance Management", () => {
       await page.locator("button").getByText("Zebedee Test Time").click();
       const box = page.locator("#serviceTimeBox");
       await expect(box).toBeVisible({ timeout: 10000 });
+      await expect(box.getByTestId("service-time-name-input").locator("input")).toHaveValue("Zebedee Test Time");
       await box.locator('[data-testid="service-time-day-select"]').click();
       await page.getByRole("option", { name: "Sunday" }).click();
       await box.locator('[data-testid="service-time-start-input"] input').fill("09:00");
@@ -144,6 +163,7 @@ test.describe("Attendance Management", () => {
       await box.getByRole("button", { name: "Delete" }).click();
       await confirmDelete(page);
       await expect(page.locator("button").getByText("Zebedee Test Service")).toHaveCount(0, { timeout: 10000 });
+      createdServiceId = "";
     });
   });
 

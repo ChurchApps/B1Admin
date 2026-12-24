@@ -1,20 +1,16 @@
 import { type Page } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
-import { navigateTo } from "./helpers/navigation";
 
 // A receipt for one gift: the statement document scoped to a single donation, reached from the batch row and the Edit Donation form.
-async function openFirstBatchWithDonations(page: Page) {
-  await navigateTo(page, "batches");
-  const batchLink = page.locator("tbody a[href*='/donations/batches/']").first();
-  await expect(batchLink).toBeVisible({ timeout: 10000 });
-  await batchLink.click();
-  await expect(page).toHaveURL(/\/donations\/batches\/[^/]+$/);
+async function openSeededBatch(page: Page) {
+  // Parallel tests create empty batches and edit the church's statement settings.
+  await page.goto("/donations/batches/BAT00000001");
   await expect(page.locator("[data-testid^='donation-row-']").first()).toBeVisible({ timeout: 15000 });
 }
 
 test.describe("Donation receipt", () => {
   test("each batch row has a Receipt link that prints a one-gift receipt", async ({ page }) => {
-    await openFirstBatchWithDonations(page);
+    await openSeededBatch(page);
     const firstRow = page.locator("[data-testid^='donation-row-']").first();
     const rowTestId = await firstRow.getAttribute("data-testid");
     const donationId = (rowTestId || "").replace("donation-row-", "");
@@ -29,11 +25,12 @@ test.describe("Donation receipt", () => {
     await expect(page.getByText(/^Date: /)).toBeVisible();
     await expect(page.getByText("Total:", { exact: true })).toBeVisible();
     await expect(page.locator(".total-amount")).toHaveText(amount);
-    await expect(page.getByTestId("statement-disclaimer")).toContainText("No goods or services");
+    // The settings suite checks the exact text for both default and custom disclaimers.
+    await expect(page.getByTestId("statement-disclaimer")).toHaveText(/\S/);
   });
 
   test("the Edit Donation form links to the receipt", async ({ page }) => {
-    await openFirstBatchWithDonations(page);
+    await openSeededBatch(page);
     await page.locator("[data-cy='edit-link-0']").click();
     const link = page.locator("#donationBox").getByTestId("donation-receipt-link");
     await expect(link).toBeVisible({ timeout: 10000 });

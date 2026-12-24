@@ -281,6 +281,7 @@ test.describe.serial("Donations Management", () => {
       const editBtn = fundRowEditButton(page, TEST_FUND_RENAMED);
       await expect(editBtn).toBeVisible({ timeout: 10000 });
       await editBtn.click();
+      await expect(page.locator('[name="fundName"]')).toHaveValue(TEST_FUND_RENAMED);
       const deleteBtn = page.locator('[id="delete"]');
       await expect(deleteBtn).toBeVisible({ timeout: 10000 });
       await deleteBtn.click();
@@ -288,9 +289,11 @@ test.describe.serial("Donations Management", () => {
       const dialog = page.locator('div[role="dialog"]').last();
       await expect(dialog).toContainText("Donations already recorded to it are kept");
       await expect(dialog).not.toContainText("all donations within it");
-      const removed = page.waitForResponse(r => r.request().method() === "DELETE" && r.url().endsWith("/giving/funds/" + fundId));
-      await dialog.getByRole("button", { name: "Delete", exact: true }).click();
-      expect((await removed).ok()).toBeTruthy();
+      const [removed] = await Promise.all([
+        page.waitForResponse(r => r.request().method() === "DELETE" && new URL(r.url()).pathname.endsWith("/giving/funds/" + fundId)),
+        dialog.getByRole("button", { name: "Delete", exact: true }).click()
+      ]);
+      expect(removed.ok()).toBeTruthy();
       await expect(fundLink).toHaveCount(0, { timeout: 10000 });
     });
   });

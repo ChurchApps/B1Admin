@@ -79,10 +79,8 @@ async function findAvailabilityBlock(page: Page, name: string) {
   return block;
 }
 
-// Idempotent: serial-chain retries re-run cleanup, so already-deleted rows are skipped.
+// Every serial run creates these rows. Let click wait for the table to load.
 async function deleteViaEdit(page: Page, editButton: import("@playwright/test").Locator, deleteTestId: string) {
-  const present = await editButton.count().then((c) => c > 0).catch(() => false);
-  if (!present) return;
   await editButton.click();
   const deleteBtn = page.locator(`[data-testid="${deleteTestId}"]`);
   await deleteBtn.waitFor({ state: "visible", timeout: 10000 });
@@ -369,12 +367,7 @@ test.describe.serial("Rooms, resources & approvals", () => {
   test("cleanup: deletes the calendar, rooms, resource, blockout and template", async () => {
     await navigateToCalendars(page);
     const calEditBtn = page.locator("table tbody tr").filter({ hasText: CALENDAR }).locator('[data-testid^="edit-calendar-"]').first();
-    if (await calEditBtn.count().then((c) => c > 0).catch(() => false)) {
-      await calEditBtn.click();
-      await page.locator('[data-testid="calendar-name-input"] input').waitFor({ state: "visible", timeout: 10000 });
-      await page.locator('[data-testid="delete-calendar-button"]').click();
-      await confirmDelete(page);
-    }
+    await deleteViaEdit(page, calEditBtn, "delete-calendar-button");
     await expect(page.locator("table tbody tr").filter({ hasText: CALENDAR })).toHaveCount(0, { timeout: 15000 });
 
     await navigateToRoomsResources(page);
