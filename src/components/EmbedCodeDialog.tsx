@@ -6,6 +6,7 @@ import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import { EnvironmentHelper } from "../helpers/EnvironmentHelper";
 import { buildEmbedCode, EMBED_DOMAINS_FIELD_ID, type EmbedKind } from "../helpers/embedCode";
 import { parseEmbedDomains } from "../helpers/embedDomains";
+import { useCopyText } from "../hooks";
 
 interface Props {
   open: boolean;
@@ -18,7 +19,7 @@ interface Props {
 }
 
 export const EmbedCodeDialog: React.FC<Props> = (props) => {
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy } = useCopyText();
   const [hasDomains, setHasDomains] = React.useState<boolean | null>(null);
   const church = UserHelper.currentUserChurch?.church;
 
@@ -35,11 +36,7 @@ export const EmbedCodeDialog: React.FC<Props> = (props) => {
   const siteUrl = EnvironmentHelper.B1Url.replace("{subdomain}", church?.subDomain || "");
   const code = buildEmbedCode(siteUrl, props.kind, frameTitle, props.id);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = () => copy(code);
 
   return (
     <Dialog open={props.open} onClose={props.onClose} maxWidth="sm" fullWidth data-testid="embed-code-dialog">

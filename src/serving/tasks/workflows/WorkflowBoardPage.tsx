@@ -149,7 +149,7 @@ export const WorkflowBoardPage = () => {
       return (
         <Box sx={formWidthSx}>
           <WorkflowStepEdit assignmentConfirmation={board.data?.workflow?.workflowType === "assignmentConfirmation"} step={editStep} steps={steps} workflows={(workflows.data || []).filter((w) => w.id !== workflowId)}
-            onCancel={() => setEditStep(null)} onSave={(keepOpen) => { if (!keepOpen) setEditStep(null); refetch(); }} onDelete={() => { setEditStep(null); refetch(); }} />
+            onCancel={() => setEditStep(null)} onSave={async (keepOpen) => { await refetch(); if (!keepOpen) setEditStep(null); }} onDelete={() => { setEditStep(null); refetch(); }} />
         </Box>
       );
     }

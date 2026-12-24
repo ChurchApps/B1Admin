@@ -3,6 +3,7 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Icon, I
 import { ContentCopy as CopyIcon, Check as CheckIcon } from "@mui/icons-material";
 import { QRCodeCanvas } from "qrcode.react";
 import { Locale } from "@churchapps/apphelper";
+import { useCopyText } from "../hooks";
 
 interface Props {
   open: boolean;
@@ -16,14 +17,10 @@ interface Props {
 
 export const ShareLinkDialog: React.FC<Props> = (props) => {
   const prefix = props.testIdPrefix || "share-link";
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy } = useCopyText();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(props.url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = () => copy(props.url);
 
   const handleDownload = () => {
     const canvas = canvasRef.current;

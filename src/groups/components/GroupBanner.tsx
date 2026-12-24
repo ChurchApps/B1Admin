@@ -178,7 +178,7 @@ export const GroupBanner = memo((props: Props) => {
 
       <CustomSlot screenId="group.overview" slot="header.badges" layout="row" context={slotContext} sx={{ mt: 1.5 }} />
 
-      {!editMode && (
+      {!editMode && group?.id && (
         <RecordActions
           buttons={<>
             {canEdit && <Button variant="contained" onClick={onEdit} data-testid="edit-group-button">{Locale.label("common.edit")}</Button>}

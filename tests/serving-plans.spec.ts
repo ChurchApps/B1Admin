@@ -233,7 +233,9 @@ test.describe.serial("Serving Management - Plans", () => {
       const planName = page.locator('[name="name"]');
       await planName.fill("Mar 10, 2030");
       const date = page.locator('[id="serviceDate"]');
-      await date.fill("2030-03-01");
+      await page.getByRole("spinbutton", { name: "Month" }).click();
+      await page.keyboard.type("03102030");
+      await expect(date).toHaveValue("03/10/2030");
       const saveBtn = page.locator("button").getByText("Save");
       await saveBtn.click();
       const verifiedPlan = page.locator("a").getByText("Mar 10, 2030");
@@ -860,22 +862,28 @@ test.describe.serial("Plan pickers honor First Day of Week", () => {
     await expect(select).toHaveCount(0, { timeout: 10000 });
   };
 
-  // Full page loads only: useFirstDayOfWeek re-reads the church record on boot.
+  // Full page loads only: useFirstDayOfWeek re-reads the church record on boot. The picker remounts when that
+  // arrives, which would close a calendar opened before it.
+  const churchRecord = () => page.waitForResponse((r) => r.url().includes("/churches/") && r.url().includes("include=permissions"), { timeout: 30000 });
   const openTimePicker = async () => {
+    const church = churchRecord();
     await page.goto("/serving/plans/PLA00000001");
     const addTime = page.locator('[data-testid="add-time-button"]');
     await expect(addTime).toBeVisible({ timeout: 15000 });
     await addTime.click();
     await expect(page.locator("input#startTime")).toBeVisible({ timeout: 10000 });
+    await church;
     await page.locator(".MuiFormControl-root:has(input#startTime) button").first().click();
   };
 
   const openServiceDatePicker = async () => {
+    const church = churchRecord();
     await page.goto("/serving/planTypes/PLT00000001");
     const addPlan = page.locator('[data-testid="add-plan-button"]').first();
     await expect(addPlan).toBeVisible({ timeout: 15000 });
     await addPlan.click();
     await expect(page.locator("input#serviceDate")).toBeVisible({ timeout: 10000 });
+    await church;
     await page.locator(".MuiFormControl-root:has(input#serviceDate) button").first().click();
   };
 

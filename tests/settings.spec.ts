@@ -1192,7 +1192,9 @@ test.describe.serial("Giving privacy on person records", () => {
     const settings = page.getByTestId("settings-giving-privacy");
     await expect(settings).toContainText("Hidden until clicked", { timeout: 15000 });
     await settings.getByTestId("small-button-edit").dispatchEvent("click");
-    await page.getByTestId("giving-privacy-hide-switch").locator("input").uncheck();
+    const hideSwitch = page.getByTestId("giving-privacy-hide-switch").locator("input");
+    await expect(hideSwitch).toBeChecked();
+    await hideSwitch.uncheck();
     const del = page.waitForResponse((r) => r.url().includes("/settings/") && r.request().method() === "DELETE");
     await settings.getByRole("button", { name: "Save" }).click();
     await del;
@@ -1201,6 +1203,18 @@ test.describe.serial("Giving privacy on person records", () => {
     const section = await openDemoUser(page);
     await expect(section.getByTestId("person-giving-all")).toBeVisible({ timeout: 10000 });
   });
+});
+
+test("on a short window the settings menu scrolls on its own to reach the last section", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await page.goto("/settings");
+  await expect(page.getByTestId("settings-section-check-ins")).toBeVisible({ timeout: 15000 });
+  const last = page.locator('nav [data-testid^="settings-section-"]').last();
+  await expect(last).not.toBeInViewport();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  // Under one screen: it does not take scrolling past every section to get there.
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(500);
 });
 
 // PR 664: Hungary (hu-HU) is selectable as a region and formats the sample date the Hungarian way.

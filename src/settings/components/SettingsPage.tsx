@@ -38,7 +38,7 @@ interface LayoutProps {
 export const SettingsLayout: React.FC<LayoutProps> = ({ eyebrow, title, subtitle, verbs, nav, children }) => (
   <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0,1fr)", md: `${b1Layout.sidebarWidthMedium}px minmax(0,1fr)`, lg: `${b1Layout.sidebarWidth}px minmax(0,1fr)` }, minHeight: `calc(100vh - ${b1Layout.headerHeight}px)` }}>
     <Box component="aside" sx={{ bgcolor: "var(--b1-sidebar)", px: 2, py: { xs: 2, md: 3.5 }, minWidth: 0 }}>
-      <Box sx={{ position: { md: "sticky" }, top: { md: 16 } }}>
+      <Box sx={{ position: { md: "sticky" }, top: { md: 16 }, maxHeight: { md: "calc(100vh - 32px)" }, overflowY: { md: "auto" } }}>
         <Box sx={{ px: 1.5, pb: 3 }}>
           {eyebrow && <Typography sx={{ ...labelSx, mb: 1 }}>{eyebrow}</Typography>}
           <Typography id="page-header-title" component="h1" sx={{ ...sidebarTitleSx, overflowWrap: "anywhere" }}>{title}</Typography>

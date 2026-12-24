@@ -2,6 +2,7 @@ import React from "react";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Link, TextField, Typography } from "@mui/material";
 import { ContentCopy as CopyIcon, Check as CheckIcon, OpenInNew as OpenInNewIcon } from "@mui/icons-material";
 import { CommonEnvironmentHelper, Locale } from "@churchapps/apphelper";
+import { useCopyText } from "../../hooks";
 
 interface Props {
   planTypeId: string;
@@ -9,15 +10,11 @@ interface Props {
 }
 
 export const SignageFeedDialog: React.FC<Props> = ({ planTypeId, onClose }) => {
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy } = useCopyText();
   const feedUrl = CommonEnvironmentHelper.DoingApi + "/planFeed/signage/" + planTypeId;
   const [freePlayBefore, freePlayAfter = ""] = (Locale.label("plans.signageFeed.freePlay") || "Have FreePlay TVs? Schedule this plan type on them at {link}").split("{link}");
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(feedUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = () => copy(feedUrl);
 
   return (
     <Dialog open={true} onClose={onClose} maxWidth="sm" fullWidth>
