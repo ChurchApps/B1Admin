@@ -106,7 +106,10 @@ test.describe.serial("Auto-Scheduling (2.14/2.15)", () => {
     await page.locator('[data-testid="add-plan-button"]').click();
     await page.locator('[name="name"]').fill("Jethro Service");
     // Far-future Sunday avoids demo blockouts and conflicts.
-    await page.locator('[id="serviceDate"]').fill("2030-06-09");
+    // The picker's input is hidden; the date is typed into its month/day/year parts.
+    await page.getByRole("spinbutton", { name: "Month" }).click();
+    await page.keyboard.type("06092030");
+    await expect(page.locator('[id="serviceDate"]')).toHaveValue("06/09/2030");
     await page.locator("button").getByText("Save").click();
     await expect(page.locator("a").getByText("Jethro Service")).toHaveCount(1, { timeout: 10000 });
   });

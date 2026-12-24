@@ -15,6 +15,9 @@ const TEST_FUND_RENAMED = "Zebedee Fund";
 const TEST_BATCH_INITIAL = "October 10, 2025 Batch";
 const TEST_BATCH_RENAMED = "October 1, 2025 Batch";
 
+// Every describe here edits the same fund and batch lists; a row added by one moves the row another is clicking.
+test.describe.configure({ mode: "default" });
+
 // Use getByRole (not data-cy) to avoid clicking the wrapper; MUI Button has inner span.
 function fundRowEditButton(page: Page, name: string) {
   return page

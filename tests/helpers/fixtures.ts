@@ -145,7 +145,8 @@ export async function confirmDelete(page: Page, timeout = 8000) {
 // dialog reappears (some flows re-trigger it on subsequent renders).
 export async function dismissSendInviteIfPresent(page: Page, timeout = 8000) {
   const dialog = page.locator('div[role="dialog"]:has-text("Send Invite Email")');
-  if (!(await dialog.isVisible({ timeout }).catch(() => false))) return;
+  // isVisible() does not wait, and the dialog opens a moment after the save.
+  if (!(await dialog.waitFor({ state: "visible", timeout }).then(() => true, () => false))) return;
   for (let i = 0; i < 3; i++) {
     if (!(await dialog.isVisible({ timeout: 100 }).catch(() => false))) return;
     const noThanks = dialog.locator('button:has-text("No Thanks")');

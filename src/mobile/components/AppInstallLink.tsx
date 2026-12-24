@@ -5,20 +5,17 @@ import { Locale, UserHelper } from "@churchapps/apphelper";
 import { EnvironmentHelper } from "../../helpers/EnvironmentHelper";
 import { ShareLinkDialog } from "../../components/ShareLinkDialog";
 import { RecordHeading, Surface } from "../../components/ui";
+import { useCopyText } from "../../hooks";
 
 // The church's install page on its B1 site; it sends each phone to the right app store.
 export const getAppInstallUrl = (): string => EnvironmentHelper.B1Url.replace("{subdomain}", UserHelper.currentUserChurch?.church?.subDomain || "") + "/mobile/install";
 
 export const AppInstallLink: React.FC = () => {
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy } = useCopyText();
   const [showQr, setShowQr] = React.useState(false);
   const url = getAppInstallUrl();
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = () => copy(url);
 
   return (
     <Surface sx={{ mb: 3 }} aria-labelledby="app-install-heading" data-testid="app-install-link">

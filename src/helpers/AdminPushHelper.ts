@@ -12,6 +12,8 @@ let registered: Promise<ServiceWorkerRegistration | null> = Promise.resolve(null
 const register = async () => {
   try {
     const registration = await navigator.serviceWorker.register(scope + "sw.js", { scope, updateViaCache: "none" });
+    // Some browsers and privacy tools stub register() so it resolves with nothing.
+    if (!registration) return null;
     const worker = registration.active || registration.waiting || registration.installing;
     if (worker && worker.state !== "activated") {
       await new Promise<void>((resolve) => {

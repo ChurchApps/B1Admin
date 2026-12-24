@@ -5,6 +5,7 @@ import { QRCodeCanvas } from "qrcode.react";
 import { Locale, UserHelper } from "@churchapps/apphelper";
 import { type FundInterface } from "@churchapps/helpers";
 import { EnvironmentHelper } from "../../helpers";
+import { useCopyText } from "../../hooks";
 
 interface Props {
   // Without a fund the dialog gives the plain giving-page link (/donate).
@@ -24,18 +25,14 @@ export const buildGivingLink = (base: string, opts: { fundId?: string; amount?: 
 export const GivingLinkDialog: React.FC<Props> = ({ fund, onClose }) => {
   const [amount, setAmount] = React.useState("");
   const [recurring, setRecurring] = React.useState(false);
-  const [copied, setCopied] = React.useState(false);
+  const { copied, copy } = useCopyText();
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
   const subDomain = UserHelper.currentUserChurch?.church?.subDomain || "";
   const base = subDomain ? EnvironmentHelper.B1Url.replace("{subdomain}", subDomain) : "";
   const url = buildGivingLink(base, { fundId: fund?.id, amount, recurring });
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = () => copy(url);
 
   const handleDownload = () => {
     const canvas = canvasRef.current;

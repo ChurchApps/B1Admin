@@ -1,15 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Locale } from "@churchapps/apphelper";
 import { Tooltip } from "@mui/material";
+import { useCopyText } from "../../hooks";
 
 const CopyableText = ({ text, children }: { text: string; children: ReactNode }) => {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyText();
   const handleCopy = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    copy(text);
   };
   return (
     <Tooltip title={copied ? Locale.label("common.copied") : Locale.label("common.clickToCopy")}>

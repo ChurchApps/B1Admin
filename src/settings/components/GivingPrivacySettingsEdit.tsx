@@ -11,6 +11,7 @@ interface Props {
 
 export const GivingPrivacySettingsEdit: React.FC<Props> = (props) => {
   const [enabled, setEnabled] = React.useState(false);
+  const [loaded, setLoaded] = React.useState(false);
   const [setting, setSetting] = React.useState<GenericSettingInterface | null>(null);
   const [error, setError] = React.useState("");
 
@@ -21,6 +22,7 @@ export const GivingPrivacySettingsEdit: React.FC<Props> = (props) => {
       setSetting(found);
       setEnabled(found.value === "true");
     }
+    setLoaded(true);
   };
 
   const save = async () => {
@@ -57,7 +59,7 @@ export const GivingPrivacySettingsEdit: React.FC<Props> = (props) => {
         {Locale.label("settings.givingPrivacySettingsEdit.help")}
       </Typography>
       <Stack direction="row" alignItems="center">
-        <Switch checked={enabled} onChange={(e) => setEnabled(e.target.checked)} data-testid="giving-privacy-hide-switch" />
+        <Switch checked={enabled} disabled={!loaded} onChange={(e) => setEnabled(e.target.checked)} data-testid="giving-privacy-hide-switch" />
         <Typography variant="body2" sx={{ ml: 1, color: "text.secondary" }}>
           {Locale.label("settings.givingPrivacySettingsEdit.hide")}
         </Typography>
