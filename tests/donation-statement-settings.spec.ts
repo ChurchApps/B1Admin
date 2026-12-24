@@ -9,6 +9,18 @@ const waitForStatementSave = (page: Page) => page.waitForResponse((response) => 
     && req.postDataJSON().some((setting: { keyName: string }) => setting.keyName === "statementFormat");
 }, { timeout: 15000 });
 
+// The form first displays defaults. Editing before settings arrive can
+// overwrite the test input when the saved gateway and settings load.
+async function openGivingSettings(page: Page) {
+  await navigateTo(page, "settings");
+  await page.locator('[data-testid="settings-section-giving"]').click();
+  const section = page.locator('[data-testid="settings-giving"]');
+  await expect(section).toBeVisible({ timeout: 15000 });
+  await page.locator('[data-testid="settings-giving"] [data-testid="small-button-edit"]').dispatchEvent("click");
+  await expect(section.locator('input[name="publicKey"]')).toHaveValue(/.+/, { timeout: 15000 });
+  return section;
+}
+
 // All groups edit the same church settings. Run them consecutively.
 test.describe.configure({ mode: "default" });
 
@@ -55,11 +67,7 @@ test.describe.serial("Statement disclaimer and statement year", () => {
   });
 
   test("the Giving settings form saves the disclaimer and the start month", async ({ page }) => {
-    await navigateTo(page, "settings");
-    await page.locator('[data-testid="settings-section-giving"]').click();
-    const section = page.locator('[data-testid="settings-giving"]');
-    await expect(section).toBeVisible({ timeout: 15000 });
-    await page.locator('[data-testid="settings-giving"] [data-testid="small-button-edit"]').dispatchEvent("click");
+    const section = await openGivingSettings(page);
     const startSelect = section.locator('[data-testid="statement-year-start-select"]');
     await expect(startSelect).toContainText("January", { timeout: 10000 });
     await startSelect.click();
@@ -163,11 +171,7 @@ test.describe.serial("Statement Tax ID and organization address", () => {
 
   test("the standard format shows and saves the Tax ID and organization address", async ({ page }) => {
     await saveSettings(clear);
-    await navigateTo(page, "settings");
-    await page.locator('[data-testid="settings-section-giving"]').click();
-    const section = page.locator('[data-testid="settings-giving"]');
-    await expect(section).toBeVisible({ timeout: 15000 });
-    await page.locator('[data-testid="settings-giving"] [data-testid="small-button-edit"]').dispatchEvent("click");
+    const section = await openGivingSettings(page);
     await expect(section.locator('[data-testid="statement-format-select"]')).toContainText("Standard", { timeout: 10000 });
     await expect(section.getByLabel("Tax ID")).toBeVisible();
     await section.locator('[data-testid="statement-registration-input"] input').fill(TAX_ID);
@@ -221,11 +225,7 @@ test.describe.serial("Country statement formats", () => {
   const original = new Map<string, string>();
 
   const setFormat = async (page: Page, formatLabel: string) => {
-    await navigateTo(page, "settings");
-    await page.locator('[data-testid="settings-section-giving"]').click();
-    const section = page.locator('[data-testid="settings-giving"]');
-    await expect(section).toBeVisible({ timeout: 15000 });
-    await page.locator('[data-testid="settings-giving"] [data-testid="small-button-edit"]').dispatchEvent("click");
+    const section = await openGivingSettings(page);
     const formatSelect = section.locator('[data-testid="statement-format-select"]');
     await expect(formatSelect).toBeVisible({ timeout: 10000 });
     if (formatLabel === "Standard" && original.size) {
@@ -279,11 +279,7 @@ test.describe.serial("Country statement formats", () => {
   });
 
   test("the Giving editor shows the default Standard format and All years instead of blank boxes", async ({ page }) => {
-    await navigateTo(page, "settings");
-    await page.locator('[data-testid="settings-section-giving"]').click();
-    const section = page.locator('[data-testid="settings-giving"]');
-    await expect(section).toBeVisible({ timeout: 15000 });
-    await page.locator('[data-testid="settings-giving"] [data-testid="small-button-edit"]').dispatchEvent("click");
+    const section = await openGivingSettings(page);
     await expect(section.locator('[data-testid="statement-format-select"]')).toContainText("Standard", { timeout: 10000 });
     await expect(section.locator('[data-testid="member-giving-years-select"]')).toContainText("All years");
   });

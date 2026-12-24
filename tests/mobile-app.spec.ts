@@ -556,10 +556,17 @@ test.describe("Mobile saves confirm", () => {
 // ChurchAppsSupport#1437: each App Theme color takes a typed hex value beside its swatch.
 test.describe("App Theme hex entry", () => {
   test("typing a hex updates the swatch and a partial value snaps back", async ({ page }) => {
+    // Wait for a distinct saved color so the async theme load cannot overwrite the edit.
+    await page.route("**/membership/settings", async route => {
+      const response = await route.fetch();
+      const settings = (await response.json()).filter((s: { keyName: string }) => s.keyName !== "appTheme");
+      settings.push({ keyName: "appTheme", value: JSON.stringify({ light: { primary: "#abcdef" } }) });
+      await route.fulfill({ response, json: settings });
+    });
     await page.goto("/mobile/theme");
     const hex = page.getByTestId("app-theme-hex-light-primary");
-    await expect(hex).toBeVisible({ timeout: 15000 });
-    const swatch = page.locator('input[type="color"]').nth(2);
+    await expect(hex).toHaveValue("#abcdef", { timeout: 15000 });
+    const swatch = hex.locator('xpath=ancestor::*[.//input[@type="color"]][1]').locator('input[type="color"]');
     await hex.fill("#123456");
     await expect(swatch).toHaveValue("#123456");
     await hex.fill("#12");
@@ -1094,6 +1101,7 @@ test.describe("B1 Mobile page saves", () => {
 test.describe.serial("Scheduled push notifications", () => {
   // Cancelled rows stay in the history, so each run gets its own titles.
   const RUN = Date.now().toString(36);
+  const year = new Date().getFullYear() + 1;
   const TITLE = `Zacchaeus Main Session ${RUN}`;
   const EDITED = `Zacchaeus Main Session Moved ${RUN}`;
   const GROUP_TITLE = `Zacchaeus Prayer Reminder ${RUN}`;
@@ -1109,7 +1117,7 @@ test.describe.serial("Scheduled push notifications", () => {
     await page.keyboard.type(digits);
   };
 
-  const loadScheduled = async () => (await (await ctx.get(`${API}/messaging/scheduledNotifications`, auth)).json()) as any[];
+  const loadScheduled = async () => (await (await ctx.get(`${API}/messaging/scheduledNotifications`, { ...auth, maxRetries: 1 })).json()) as any[];
 
   test.beforeAll(async ({ browser }) => {
     ctx = await pwRequest.newContext();
@@ -1143,7 +1151,7 @@ test.describe.serial("Scheduled push notifications", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByTestId("push-audience-select")).toContainText("Everyone with the app");
     await dialog.getByRole("radio", { name: "Schedule for later" }).check();
-    await setSendAt("122520270915A");
+    await setSendAt(`1225${year}0915A`);
     await expect(dialog.getByText(/Times are in /)).toBeVisible();
     await dialog.getByLabel("Title").fill(TITLE);
     await dialog.getByLabel("Message").fill("Starts in 15 minutes in the main hall.");
@@ -1155,13 +1163,13 @@ test.describe.serial("Scheduled push notifications", () => {
 
     const row = page.getByTestId("scheduled-table").getByRole("row").filter({ hasText: TITLE });
     await expect(row).toContainText("Everyone with the app");
-    await expect(row).toContainText("Dec 25, 2027");
+    await expect(row).toContainText(`Dec 25, ${year}`);
     await expect(row).toContainText("9:15 AM");
 
     const stored = (await loadScheduled()).find((r: any) => r.title === TITLE && r.status === "pending");
     expect(stored?.status).toBe("pending");
     expect(stored?.audience).toBe("church");
-    expect(new Date(stored.sendAt).getTime()).toBe(new Date(2027, 11, 25, 9, 15).getTime());
+    expect(new Date(stored.sendAt).getTime()).toBe(new Date(year, 11, 25, 9, 15).getTime());
   });
 
   test("edits the scheduled notification before it goes out", async () => {
@@ -1206,7 +1214,7 @@ test.describe.serial("Scheduled push notifications", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("radio", { name: "Send now" })).toBeChecked();
     await dialog.getByRole("radio", { name: "Schedule for later" }).check();
-    await setSendAt("122620270700P");
+    await setSendAt(`1226${year}0700P`);
     await dialog.getByLabel("Title").fill(GROUP_TITLE);
     await dialog.getByLabel("Message").fill("Prayer starts at 7.");
     await dialog.getByRole("button", { name: "Schedule Notification" }).click();

@@ -34,6 +34,8 @@ export default defineConfig({
 
   use: {
     baseURL,
+    // Block direct Collect.js requests as well as server-side NMI calls.
+    launchOptions: { args: ["--host-resolver-rules=MAP *.transactiongateway.com ~NOTFOUND"] },
     // page.route can't see requests a service worker makes; pwa.spec.ts opts back in.
     serviceWorkers: "block",
     storageState: STORAGE_STATE_PATH,
@@ -50,6 +52,8 @@ export default defineConfig({
   webServer: [
     {
       command: "npm --prefix ../Api run dev",
+      // Never send demo transactions or vault lookups to Kingdom Funding.
+      env: { NMI_API_URL: "http://127.0.0.1:1/transact", NMI_QUERY_URL: "http://127.0.0.1:1/query" },
       url: `${apiBase}/health`,
       reuseExistingServer: true,
       timeout: 60 * 1000,

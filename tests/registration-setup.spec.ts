@@ -44,14 +44,18 @@ test("an attendee type saves and reloads its min and max age", async ({ page }) 
   const eventId = await createEvent("Setup Ages " + Date.now());
   await page.goto(`/registrations/${eventId}?view=settings`);
   await page.getByRole("button", { name: "Attendee Types", exact: true }).click();
-  await page.locator('[data-testid="add-registration-type"]').click();
+  // The Add button moves during expansion. Wait for the accordion to settle.
+  await expect(page.getByTestId("attendee-types-accordion").locator(".MuiCollapse-entered")).toBeVisible();
+  await page.getByTestId("add-registration-type").click();
   await page.locator('[data-testid="type-name"] input').first().fill("Kids");
   await page.locator('[data-testid="type-min-age"] input').first().fill("5");
   await page.locator('[data-testid="type-max-age"] input').first().fill("11");
 
-  const saved = page.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname.endsWith("/registrations/types"));
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/registrations/types"));
   await page.locator('[data-testid="save-registration-types"]').click();
-  const sent = (await saved).postDataJSON()[0];
+  const response = await saved;
+  expect(response.ok()).toBeTruthy();
+  const sent = response.request().postDataJSON()[0];
   expect(sent.minAgeYears).toBe(5);
   expect(sent.maxAgeYears).toBe(11);
 

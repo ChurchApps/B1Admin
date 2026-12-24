@@ -69,7 +69,9 @@ test("a task can be created with no person or group", async ({ page }) => {
 test("a task's person or group can be cleared", async ({ page }) => {
   await page.goto("/serving/tasks/TSK00000001");
   await page.locator('[data-testid="task-associate"]').click();
+  const saved = page.waitForResponse(r => r.request().method() === "POST" && r.url().endsWith("/doing/tasks"));
   await page.getByRole("button", { name: "No person or group" }).click();
+  expect((await saved).ok()).toBeTruthy();
   const label = page.locator('[data-testid="task-associated-label"]');
   await expect(label).toHaveText("Not specified", { timeout: 15000 });
   await page.reload();

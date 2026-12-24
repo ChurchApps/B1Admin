@@ -47,7 +47,10 @@ test.describe.serial("Serving Management - Plan Templates", () => {
     await expect(planLink).toBeVisible({ timeout: 10000 });
     await planLink.click();
     await page.waitForURL(/\/serving\/plans\/[^/]+/, { timeout: 15000 });
-    await page.getByTestId("plan-order-link").click();
+    // The overview expands as the order items arrive, moving the link.
+    const order = page.getByTestId("plan-order-link");
+    await expect(order).toHaveAttribute("href", /\/order$/);
+    await order.press("Enter");
     await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 15000 });
   }
 

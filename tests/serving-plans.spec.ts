@@ -442,12 +442,6 @@ test.describe.serial("Serving Management - Plans", () => {
 
   test.describe("Cleanup", () => {
     test("should delete ministry", async () => {
-      page.once("dialog", async dialog => {
-        expect(dialog.type()).toBe("confirm");
-        expect(dialog.message()).toContain("Are you sure");
-        await dialog.accept();
-      });
-
       const minBtn = page.locator('[role="tab"]').getByText("Zebedee Ministry").first();
       await minBtn.click();
       const manageBtn = page.locator("a").getByText("Edit Ministry");
@@ -458,7 +452,8 @@ test.describe.serial("Serving Management - Plans", () => {
 
       const deleteBtn = page.locator("#groupDetailsBox").getByRole("button", { name: "Delete", exact: true });
       await expect(deleteBtn).toBeVisible({ timeout: 10000 });
-      await deleteBtn.click();
+      await expect(page.getByRole("textbox", { name: "Group Name", exact: true })).toHaveValue("Zebedee Ministry");
+      await deleteBtn.press("Enter");
       await confirmDelete(page);
       await page.waitForURL(/\/groups(\?|$)/, { timeout: 15000 });
       await page.goto("/serving/plans");

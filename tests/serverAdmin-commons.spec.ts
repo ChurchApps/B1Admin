@@ -22,7 +22,7 @@ async function apiLogin(ctx: APIRequestContext): Promise<{ userJwt: string; admi
   return { userJwt, adminJwt: uc.jwt as string };
 }
 
-// The Api caps pending submissions per user at 5 and reset-demo does not reset the commons DB,
+// The Api caps pending submissions per user at 5,
 // so clear "Spec Song" leftovers from earlier interrupted runs (not this run's) before seeding.
 async function clearStaleSpecSubmissions(ctx: APIRequestContext, userJwt: string) {
   const mine = await (await ctx.get(`${API}/commons/submissions/mine?status=pending`, auth(userJwt))).json();
@@ -60,7 +60,7 @@ async function seedSongSubmission(ctx: APIRequestContext, userJwt: string, name:
   }
 
   const submitRes = await ctx.post(`${API}/commons/submissions/${submissionId}/submit`, { ...auth(userJwt), data: {} });
-  // The lifetime song cap spans reset-demo runs. Include the API reason when a fixture fails.
+  // An interrupted test can leave submissions behind. Include the API reason when a fixture fails.
   await expect(submitRes).toBeOK();
   const submitBody = await submitRes.json();
   expect(submitBody.status).toBe("pending");
@@ -103,7 +103,7 @@ async function pickListenableSong(ctx: APIRequestContext): Promise<CatalogSong> 
   expect(res.ok()).toBeTruthy();
   const rows = (await res.json()) as CatalogSong[];
   const song = rows.find((r) => r.hasScore && r.hasChords && r.hasSlides);
-  expect(song, "no commons song with a score, chords and slides: seed the commons DB with `npm run reset-commons` (or `commons-up`) in Api; reset-demo leaves commons alone").toBeTruthy();
+  expect(song, "expected the synthetic Commons catalog from Api reset-demo").toBeTruthy();
   return song!;
 }
 

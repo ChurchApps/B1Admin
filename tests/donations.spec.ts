@@ -23,6 +23,13 @@ function fundRowEditButton(page: Page, name: string) {
     .getByRole("button", { name: /Edit/ });
 }
 
+async function selectAnonymous(page: Page) {
+  // Recent people loads above Anonymous and moves the button. The search
+  // field also takes focus on mount, so use a click after the rows arrive.
+  await expect(page.getByRole("row").filter({ has: page.getByRole("button", { name: "Add", exact: true }) }).first()).toBeVisible();
+  await page.getByTestId("bulk-donation-anonymous").click();
+}
+
 async function openFundsTab(page: Page) {
   const fundsBtn = (await siblingNav(page)).getByText("Funds");
   await fundsBtn.click();
@@ -146,9 +153,7 @@ test.describe.serial("Donations Management", () => {
       await page.locator("a").getByText(TEST_BATCH_RENAMED).click();
       await expect(page).toHaveURL(/\/donations\/batches\//);
 
-      const anon = page.locator("button").getByText("Anonymous");
-      await expect(anon).toBeVisible({ timeout: 10000 });
-      await anon.click();
+      await selectAnonymous(page);
 
       await page.locator('[data-testid="bulk-donation-date"] input').fill("2025-05-02");
 
@@ -243,20 +248,6 @@ test.describe.serial("Donations Management", () => {
       await expect(page.locator("table td").getByText("Anonymous")).toHaveCount(0, { timeout: 10000 });
     });
 
-    test("should go back to person select on donation entry", async () => {
-      await openBatchesTab(page);
-      await page.locator("a").getByText(TEST_BATCH_RENAMED).click();
-      await expect(page).toHaveURL(/\/donations\/batches\//);
-
-      const anon = page.locator("button").getByText("Anonymous");
-      await expect(anon).toBeVisible({ timeout: 10000 });
-      await anon.click();
-      const change = page.locator("button").getByText("Change");
-      await expect(change).toBeVisible({ timeout: 10000 });
-      await change.click();
-      await expect(page.locator("button").getByText("Anonymous")).toBeVisible({ timeout: 10000 });
-    });
-
     test("should delete batch", async () => {
       await openBatchesTab(page);
       const editBtn = page
@@ -281,6 +272,7 @@ test.describe.serial("Donations Management", () => {
       const editBtn = fundRowEditButton(page, TEST_FUND_RENAMED);
       await expect(editBtn).toBeVisible({ timeout: 10000 });
       await editBtn.click();
+      await expect(page.locator('[name="fundName"]')).toHaveValue(TEST_FUND_RENAMED);
       const deleteBtn = page.locator('[id="delete"]');
       await expect(deleteBtn).toBeVisible({ timeout: 10000 });
       await deleteBtn.click();
@@ -288,9 +280,11 @@ test.describe.serial("Donations Management", () => {
       const dialog = page.locator('div[role="dialog"]').last();
       await expect(dialog).toContainText("Donations already recorded to it are kept");
       await expect(dialog).not.toContainText("all donations within it");
-      const removed = page.waitForResponse(r => r.request().method() === "DELETE" && r.url().endsWith("/giving/funds/" + fundId));
-      await dialog.getByRole("button", { name: "Delete", exact: true }).click();
-      expect((await removed).ok()).toBeTruthy();
+      const [removed] = await Promise.all([
+        page.waitForResponse(r => r.request().method() === "DELETE" && new URL(r.url()).pathname.endsWith("/giving/funds/" + fundId)),
+        dialog.getByRole("button", { name: "Delete", exact: true }).click()
+      ]);
+      expect(removed.ok()).toBeTruthy();
       await expect(fundLink).toHaveCount(0, { timeout: 10000 });
     });
   });
@@ -424,15 +418,13 @@ test.describe("Donations — navigation and listing extras", () => {
     await page.locator("a").getByText(batchName, { exact: true }).click();
     await expect(page).toHaveURL(/\/donations\/batches\//);
 
-    const anon = page.getByRole("button", { name: "Anonymous" });
-    await expect(anon).toBeVisible({ timeout: 10000 });
-    await anon.click();
+    await selectAnonymous(page);
 
     const change = page.getByRole("button", { name: "Change" });
     await expect(change).toBeVisible({ timeout: 10000 });
     await change.click();
     await expect(page.getByRole("button", { name: "Anonymous" })).toBeVisible({ timeout: 10000 });
-    await page.getByRole("button", { name: "Anonymous" }).click();
+    await selectAnonymous(page);
 
     const hintLink = page.locator('[data-testid="bulk-donation-full-editor"]');
     await expect(hintLink).toBeVisible({ timeout: 10000 });

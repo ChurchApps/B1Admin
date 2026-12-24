@@ -66,7 +66,9 @@ async function openSecondDate(page: Page, title: string) {
   const occurrences = page.locator(".rbc-event").filter({ hasText: title });
   await expect(occurrences.nth(1)).toBeVisible({ timeout: 15000 });
   await occurrences.nth(1).click();
-  await page.locator('[data-testid="calendar-event-edit-button"]').click();
+  // Loading the full public event adds Share and shifts the Edit button.
+  await expect(page.getByTestId("calendar-event-share-button")).toBeVisible();
+  await page.getByTestId("calendar-event-edit-button").click();
   await expect(page.locator('[data-testid="new-event-title-input"] input')).toHaveValue(title, { timeout: 15000 });
   return writes;
 }
