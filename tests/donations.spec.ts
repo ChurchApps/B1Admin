@@ -146,9 +146,9 @@ test.describe.serial("Donations Management", () => {
       await page.locator("a").getByText(TEST_BATCH_RENAMED).click();
       await expect(page).toHaveURL(/\/donations\/batches\//);
 
-      const anon = page.locator("button").getByText("Anonymous");
+      const anon = page.getByTestId("bulk-donation-anonymous");
       await expect(anon).toBeVisible({ timeout: 10000 });
-      await anon.click();
+      await anon.press("Enter");
 
       await page.locator('[data-testid="bulk-donation-date"] input').fill("2025-05-02");
 
@@ -241,20 +241,6 @@ test.describe.serial("Donations Management", () => {
       await confirmDelete(page);
 
       await expect(page.locator("table td").getByText("Anonymous")).toHaveCount(0, { timeout: 10000 });
-    });
-
-    test("should go back to person select on donation entry", async () => {
-      await openBatchesTab(page);
-      await page.locator("a").getByText(TEST_BATCH_RENAMED).click();
-      await expect(page).toHaveURL(/\/donations\/batches\//);
-
-      const anon = page.locator("button").getByText("Anonymous");
-      await expect(anon).toBeVisible({ timeout: 10000 });
-      await anon.click();
-      const change = page.locator("button").getByText("Change");
-      await expect(change).toBeVisible({ timeout: 10000 });
-      await change.click();
-      await expect(page.locator("button").getByText("Anonymous")).toBeVisible({ timeout: 10000 });
     });
 
     test("should delete batch", async () => {
@@ -429,13 +415,13 @@ test.describe("Donations — navigation and listing extras", () => {
 
     const anon = page.getByRole("button", { name: "Anonymous" });
     await expect(anon).toBeVisible({ timeout: 10000 });
-    await anon.click();
+    await anon.press("Enter");
 
     const change = page.getByRole("button", { name: "Change" });
     await expect(change).toBeVisible({ timeout: 10000 });
     await change.click();
     await expect(page.getByRole("button", { name: "Anonymous" })).toBeVisible({ timeout: 10000 });
-    await page.getByRole("button", { name: "Anonymous" }).click();
+    await anon.press("Enter");
 
     const hintLink = page.locator('[data-testid="bulk-donation-full-editor"]');
     await expect(hintLink).toBeVisible({ timeout: 10000 });
