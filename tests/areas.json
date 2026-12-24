@@ -1,6 +1,5 @@
 {
   "$comment": "Maps source paths to the specs that cover them. Used by tests/setup/affected.mjs (yarn test:affected). A changed file in no area runs every spec. New spec files must be added to an area; yarn test:areas checks that. The source locale file selects areas by changed top-level namespace (locales.namespaces holds the aliases; a namespace named like an area maps to it); other translations are ignored.",
-  "always": ["navigation.spec.ts"],
   "ignore": ["**/*.md", ".github/**", ".claude/**", "docs/**", ".pr-screenshots/**", "tests/areas.json", "tests/smoke/**", "tests/setup/smoke.mjs", "playwright.smoke.config.ts", "public/locales/*.json"],
   "locales": {
     "source": "public/locales/en.json",
@@ -13,14 +12,22 @@
       "gallery": "website",
       "plans": "serving",
       "site": "website",
-      "songs": "serving",
+      "songs": "songs",
       "stockPhotos": "website",
-      "tasks": "serving",
+      "tasks": "tasks",
       "reporting": "settings",
       "reports": "settings"
     }
   },
   "areas": {
+    "navigation": {
+      "src": ["src/components/SiteNavigation.tsx"],
+      "specs": ["navigation.spec.ts"]
+    },
+    "givingSettings": {
+      "src": ["src/settings/components/GivingSettingsEdit.tsx", "src/donations/**", "src/donationComponents/**"],
+      "specs": ["giving-gateway-settings.spec.ts"]
+    },
     "responsiveLists": {
       "src": ["src/components/ui/**", "src/components/Wrapper.tsx", "src/helpers/Themes.ts", "src/site/PagesPage.tsx", "src/site/components/**", "src/mobile/**", "src/serving/tasks/workflows/**", "src/forms/FormsPage.tsx", "src/settings/**", "src/people/components/DirectoryHouseholds.tsx", "src/calendars/CalendarsPage.tsx", "src/site/BlocksPage.tsx", "src/serving/songs/SongsPage.tsx", "src/sermons/components/Services.tsx"],
       "specs": ["responsive-lists.spec.ts"]
@@ -49,7 +56,16 @@
       "src": ["src/forms/**"],
       "specs": ["forms*.spec.ts", "form-*.spec.ts", "group-linked-forms.spec.ts", "website-embed-codes.spec.ts"]
     },
+    "songs": {
+      "src": ["src/serving/songs/**"],
+      "specs": ["serving-song*.spec.ts", "serving-plan-song*.spec.ts", "song-arrangements.spec.ts", "chordpro-transpose.spec.ts"]
+    },
+    "tasks": {
+      "src": ["src/serving/tasks/**"],
+      "specs": ["serving-task*.spec.ts", "serving-workflow*.spec.ts", "serving-songs-tasks.spec.ts", "serving-event-triggers.spec.ts", "account-deletion-approval.spec.ts", "lapsed-givers.spec.ts", "person-tasks-summary.spec.ts", "text-templates.spec.ts", "texting-stop-replies.spec.ts"]
+    },
     "serving": {
+      "exclude": ["src/serving/songs/**", "src/serving/tasks/**"],
       "src": ["src/serving/**"],
       "specs": ["serving-*.spec.ts", "song-arrangements.spec.ts", "chordpro-transpose.spec.ts", "plan-validation.spec.ts", "auto-scheduling.spec.ts", "assignment-confirmation-preview.spec.ts", "account-deletion-approval.spec.ts", "lapsed-givers.spec.ts", "text-templates.spec.ts", "texting-stop-replies.spec.ts"]
     },
@@ -57,7 +73,12 @@
       "src": ["src/sermons/**"],
       "specs": ["sermons.spec.ts", "sermons-youtube-links.spec.ts", "sermons-prayer-tab.spec.ts", "sermons-audio-upload.spec.ts"]
     },
+    "siteFiles": {
+      "src": ["src/site/FilesPage.tsx", "src/site/components/FilesManager.tsx", "src/site/components/CustomFileUpload.tsx"],
+      "specs": ["website-files-multi-upload.spec.ts", "website-gallery-upload.spec.ts", "website.spec.ts"]
+    },
     "website": {
+      "exclude": ["src/site/FilesPage.tsx", "src/site/components/FilesManager.tsx", "src/site/components/CustomFileUpload.tsx"],
       "src": ["src/site/**", "src/components/gallery/**", "src/components/iconPicker/**", "src/components/EmbedCodeDialog.tsx", "src/helpers/embedCode.ts", "src/helpers/embedDomains.ts"],
       "specs": ["website*.spec.ts", "blog.spec.ts", "sites.spec.ts", "ai-page-candidates.spec.ts", "save-status-tracker.spec.ts", "section-template-picker.spec.ts", "campaigns.spec.ts"]
     },

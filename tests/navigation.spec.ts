@@ -1,15 +1,8 @@
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
 import { navigateTo, openPrimaryNav } from "./helpers/navigation";
 
-// Smoke coverage: every primary nav item opens its section, and every secondary
-// item (reachable via its parent primary section) opens too. Mirrors the routes
-// defined in helpers/navigation.ts so any addition there gets a smoke test here.
-//
-// Primary nav items for the demo user (from Header.tsx primaryMenu):
-//   Sunday, People, Donations, Serving, Sermons, Website, Calendars, Mobile, Settings.
-// Tasks is a SECONDARY item under Serving (and also on Sunday's secondary bar).
-// Server Admin is gated on Permissions.membershipApi.server.admin and is not
-// available to the demo user, so it is not exercised here.
+// Primary sections plus one representative secondary route per menu.
+// The area suites exercise the remaining destinations.
 test.describe("Primary Navigation", () => {
   test("opens Sunday", async ({ page }) => {
     await navigateTo(page, "dashboard");
@@ -64,24 +57,9 @@ test.describe("Secondary Navigation", () => {
     await expect(page).toHaveURL(/\/groups/);
   });
 
-  test("opens Attendance via People", async ({ page }) => {
-    await navigateTo(page, "attendance");
-    await expect(page).toHaveURL(/\/attendance/);
-  });
-
-  test("opens Forms via People", async ({ page }) => {
-    await navigateTo(page, "forms");
-    await expect(page).toHaveURL(/\/forms/);
-  });
-
   test("opens Calendars via Website", async ({ page }) => {
     await navigateTo(page, "calendars");
     await expect(page).toHaveURL(/\/calendars/);
-  });
-
-  test("opens Registrations via Website", async ({ page }) => {
-    await navigateTo(page, "registrations");
-    await expect(page).toHaveURL(/\/registrations/);
   });
 
   test("opens Songs via Serving", async ({ page }) => {
@@ -89,44 +67,14 @@ test.describe("Secondary Navigation", () => {
     await expect(page).toHaveURL(/\/serving\/songs/);
   });
 
-  test("opens Tasks via Serving", async ({ page }) => {
-    await navigateTo(page, "tasks");
-    await expect(page).toHaveURL(/\/serving\/tasks/);
-  });
-
-  test("opens Pages via Website", async ({ page }) => {
-    await navigateTo(page, "pages");
-    await expect(page).toHaveURL(/\/site\/pages/);
-  });
-
   test("opens Blocks via Website", async ({ page }) => {
     await navigateTo(page, "blocks");
     await expect(page).toHaveURL(/\/site\/blocks/);
   });
 
-  test("opens Appearance via Website", async ({ page }) => {
-    await navigateTo(page, "appearance");
-    await expect(page).toHaveURL(/\/site\/appearance/);
-  });
-
-  test("opens Files via Website", async ({ page }) => {
-    await navigateTo(page, "files");
-    await expect(page).toHaveURL(/\/site\/files/);
-  });
-
   test("opens Batches via Donations", async ({ page }) => {
     await navigateTo(page, "batches");
     await expect(page).toHaveURL(/\/donations\/batches/);
-  });
-
-  test("opens Funds via Donations", async ({ page }) => {
-    await navigateTo(page, "funds");
-    await expect(page).toHaveURL(/\/donations\/funds/);
-  });
-
-  test("opens Giving Statements via Donations", async ({ page }) => {
-    await navigateTo(page, "statements");
-    await expect(page).toHaveURL(/\/donations\/statements/);
   });
 
   test("opens Live Stream Times via Sermons", async ({ page }) => {

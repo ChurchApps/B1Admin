@@ -5,7 +5,9 @@
 //   node tests/setup/affected.mjs --base <ref>    diff against another ref
 //   node tests/setup/affected.mjs --files a,b     use these paths instead of git
 //   node tests/setup/affected.mjs -- --workers=1  pass the rest to playwright
-// A changed source file in no area and not ignored runs the whole suite. Changed spec files always run.
+//   --pr-files reads paginated GitHub PR files JSON on stdin for a read-only review preview.
+//   --plan emits JSON without starting Playwright. --include adds prior failed specs.
+// A changed source file in no area and not ignored runs the whole suite. Edited specs join the selection except manual live payment tests.
 // Screenshots and other images are evidence, not shared code, and never do.
 // The source locale file (manifest.locales.source) never does either: each changed top-level namespace
 // selects the area of the same name, or the areas manifest.locales.namespaces maps it to; other translations are ignored.
@@ -43,8 +45,8 @@ const allSpecs = fs.readdirSync(path.join(root, specDir), { recursive: true })
   .sort();
 const specsFor = (globs) => { const m = matcher(globs); return allSpecs.filter(m); };
 
-const areas = Object.entries(manifest.areas).map(([name, a]) => ({ name, src: matcher(a.src), specGlobs: a.specs, specs: specsFor(a.specs) }));
-const always = specsFor(manifest.always ?? []);
+const areas = Object.entries(manifest.areas).map(([name, a]) => ({ name, src: matcher(a.src), exclude: matcher(a.exclude), specGlobs: a.specs, specs: specsFor(a.specs) }));
+const live = new Set(manifest.live ?? []);
 const ignored = matcher(manifest.ignore);
 const nonSource = matcher([".pr-screenshots/**", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.gif", "**/*.webp"]);
 
@@ -58,7 +60,8 @@ const localeAreas = (ns) => {
 
 if (args.includes("--check")) {
   const problems = [];
-  const covered = new Set(always);
+  const covered = new Set();
+  for (const file of live) if (!allSpecs.includes(file)) problems.push("missing live spec: " + file);
   for (const a of areas) {
     a.specs.forEach((s) => covered.add(s));
     for (const g of a.specGlobs) if (!specsFor([g]).length) problems.push(`area "${a.name}": spec pattern "${g}" matches no file`);
@@ -77,11 +80,15 @@ const tryGit = (...a) => { try { return git(...a); } catch { return null; } };
 const base = opt("--base") ?? "origin/main";
 const mergeBase = tryGit("merge-base", base, "HEAD")?.[0] ?? null;
 let changed;
-if (opt("--files")) changed = opt("--files").split(",");
+const preview = args.includes("--pr-files");
+if (preview) {
+  const records = JSON.parse(fs.readFileSync(0, "utf8")).flat();
+  changed = records.flatMap(({ filename, previous_filename }) => previous_filename ? [previous_filename, filename] : [filename]);
+} else if (opt("--files")) changed = opt("--files").split(",");
 else {
   if (!mergeBase) { console.error(`cannot find the merge base of ${base} and HEAD`); process.exit(1); }
   changed = [...new Set([
-    ...git("diff", "--name-only", mergeBase),
+    ...git("diff", "--no-renames", "--name-only", mergeBase),
     ...git("ls-files", "--others", "--exclude-standard")
   ])];
 }
@@ -95,16 +102,18 @@ const changedNamespaces = (f) => {
 };
 
 const specPrefix = specDir + "/";
-const picked = new Set(always);
+const picked = new Set();
 const reasons = [];
 let full = null;
-for (const f of changed) {
+for (const f of [...changed, ...(opt("--include") || "").split(",").filter(Boolean)]) {
   if (f.startsWith(specPrefix) && f.endsWith(specSuffix)) {
     const rel = f.slice(specPrefix.length);
-    if (fs.existsSync(path.join(root, f))) { picked.add(rel); reasons.push(`${f} (changed spec)`); }
+    if (preview || fs.existsSync(path.join(root, f))) { picked.add(rel); reasons.push(`${f} (changed spec)`); }
     continue;
   }
   if (locales.source && f === locales.source) {
+    // The review clone lacks the PR locale contents. Resolve on the branch.
+    if (preview) continue;
     const namespaces = changedNamespaces(f);
     const mapped = namespaces.filter((ns) => localeAreas(ns).length);
     const unmapped = namespaces.filter((ns) => !localeAreas(ns).length);
@@ -115,19 +124,31 @@ for (const f of changed) {
     continue;
   }
   if (ignored(f) || nonSource(f)) continue;
-  const hits = areas.filter((a) => a.src(f));
+  const hits = areas.filter((a) => a.src(f) && !a.exclude(f));
   if (!hits.length) { full ??= f; continue; }
   for (const a of hits) a.specs.forEach((s) => picked.add(s));
   reasons.push(`${f} -> ${hits.map((a) => a.name).join(", ")}`);
 }
 
+const files = full ? [] : [...picked].filter((s) => !live.has(s)).sort().map((s) => `${specDir}/${s}`);
+if (preview || args.includes("--plan")) {
+  const checkBranch = preview && changed.some(f => f === locales.source || f === "tests/areas.json");
+  console.log(JSON.stringify({ full: Boolean(full), files, checkBranch }));
+  process.exit(0);
+}
 if (full) console.log(`full suite: ${full} is shared code (in no area of tests/areas.json)`);
-else if (!reasons.length) console.log("no app or spec changes; running the always-on specs only");
+else if (!files.length) console.log("no affected browser specs");
 else console.log("affected:\n  " + reasons.join("\n  "));
 
-const files = full ? [] : [...picked].sort().map((s) => `${specDir}/${s}`);
-if (args.includes("--list")) { console.log(full ? "(all specs)" : files.join("\n")); process.exit(0); }
+if (args.includes("--list")) {
+  if (full) console.log("(all default specs)");
+  else if (files.length) console.log(files.join("\n"));
+  process.exit(0);
+}
 
-console.log(full ? "running every spec" : `running ${files.length} of ${allSpecs.length} spec files`);
-const r = spawnSync("npx", ["playwright", "test", ...files, ...passThrough], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
+if (!full && !files.length) process.exit(0); // Playwright without filters runs everything.
+console.log(full ? "running every default spec" : `running ${files.length} of ${allSpecs.length} spec files`);
+// CLI paths are regular expressions. Anchor them so similarly named tests stay out.
+const filters = files.map(file => file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$");
+const r = spawnSync("npx", ["playwright", "test", ...filters, ...passThrough], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
 process.exit(r.status ?? 1);
