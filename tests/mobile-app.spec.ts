@@ -556,10 +556,17 @@ test.describe("Mobile saves confirm", () => {
 // ChurchAppsSupport#1437: each App Theme color takes a typed hex value beside its swatch.
 test.describe("App Theme hex entry", () => {
   test("typing a hex updates the swatch and a partial value snaps back", async ({ page }) => {
+    // Wait for a distinct saved color so the async theme load cannot overwrite the edit.
+    await page.route("**/membership/settings", async route => {
+      const response = await route.fetch();
+      const settings = (await response.json()).filter((s: { keyName: string }) => s.keyName !== "appTheme");
+      settings.push({ keyName: "appTheme", value: JSON.stringify({ light: { primary: "#abcdef" } }) });
+      await route.fulfill({ response, json: settings });
+    });
     await page.goto("/mobile/theme");
     const hex = page.getByTestId("app-theme-hex-light-primary");
-    await expect(hex).toBeVisible({ timeout: 15000 });
-    const swatch = page.locator('input[type="color"]').nth(2);
+    await expect(hex).toHaveValue("#abcdef", { timeout: 15000 });
+    const swatch = hex.locator('xpath=ancestor::*[.//input[@type="color"]][1]').locator('input[type="color"]');
     await hex.fill("#123456");
     await expect(swatch).toHaveValue("#123456");
     await hex.fill("#12");

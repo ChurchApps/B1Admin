@@ -66,7 +66,7 @@ test.describe("Sharing an event's public link", () => {
       await expect(url).toHaveAttribute("href", new RegExp(`/events/${eventId}$`));
       await page.getByTestId("share-link-copy").click();
       await expect(page.getByTestId("share-link-copied")).toBeVisible();
-      await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
+      if (process.env.PR_SCREENSHOT) await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
       await page.getByTestId("share-link-close").click();
       await expect(dialog).toBeHidden();
     });

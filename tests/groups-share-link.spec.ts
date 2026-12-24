@@ -28,6 +28,6 @@ test.describe("Sharing group links", () => {
     await expect(dialog).toContainText("Adult Bible Class");
     await expect(page.getByTestId("group-share-canvas")).toBeVisible();
     await expect(page.getByTestId("group-share-url")).toHaveText(new RegExp(`^https?://grace\\..+/mobile/groups/${GROUP_SLUG}$`));
-    await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
+    if (process.env.PR_SCREENSHOT) await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
   });
 });

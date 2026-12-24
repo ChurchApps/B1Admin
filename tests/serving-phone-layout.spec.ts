@@ -8,6 +8,8 @@ const API = process.env.API_BASE || "http://localhost:8084";
 const pageScrollWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
 
 test.describe("Serving at phone width", () => {
+  // One worker owns the shared ministry rows for this group.
+  test.describe.configure({ mode: "default" });
   test.use({ viewport: { width: 390, height: 844 } });
 
   let ctx: APIRequestContext;

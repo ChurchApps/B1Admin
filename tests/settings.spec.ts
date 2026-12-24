@@ -1107,7 +1107,10 @@ test.describe.serial("Volunteer signup next week only", () => {
     const section = page.getByTestId("settings-volunteer-signup");
     await expect(section).toContainText("Only the next week of each plan type", { timeout: 15000 });
     await section.getByTestId("small-button-edit").dispatchEvent("click");
-    await page.getByTestId("volunteer-signup-next-only-switch").locator("input").uncheck();
+    const nextOnly = page.getByTestId("volunteer-signup-next-only-switch").locator("input");
+    // The initial unchecked state changes when the saved setting arrives.
+    await expect(nextOnly).toBeChecked();
+    await nextOnly.uncheck();
     const del = page.waitForResponse((r) => r.url().includes("/settings/") && r.request().method() === "DELETE");
     await section.getByRole("button", { name: "Save" }).click();
     await del;

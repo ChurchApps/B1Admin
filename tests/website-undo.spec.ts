@@ -189,9 +189,8 @@ siteTest("reopening the editor keeps a single Initial state in history", async (
   await page.locator('[name="title"]').fill(title);
   const pagePost = page.waitForResponse(r => r.url().includes("/content/pages") && r.request().method() === "POST", { timeout: 15000 });
   await page.getByRole("dialog").getByRole("button", { name: "Save", exact: true }).click();
-  await pagePost;
+  expect((await pagePost).ok()).toBeTruthy();
   const newPageDialog = page.locator('div[role="dialog"]:has-text("New Page")');
-  if (await newPageDialog.isVisible()) await newPageDialog.locator("button").getByText("Cancel").click();
   await expect(newPageDialog).toHaveCount(0, { timeout: 10000 });
   const openEditor = async () => {
     await page.locator("tr").filter({ hasText: title }).first().locator('[data-testid="edit-content-button"]').click();
