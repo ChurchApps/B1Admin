@@ -84,6 +84,23 @@
       "volunteer": "Umsebenti Wesihle",
       "volunteers": "tisebenti tesihle"
     },
+    "engagement": {
+      "attended": "Ubekhona",
+      "capacity": "Emandla",
+      "exportGroups": "Khipha emacembu",
+      "exportPeople": "Khipha bantfu",
+      "exportWeeks": "Khipha emaviki",
+      "findPerson": "Tfola umuntfu",
+      "from": "Kusuka",
+      "group": "Licembu",
+      "ministry": "Inkonzo",
+      "noPeople": "Kute lofana nalokusesha",
+      "people": "Bantfu",
+      "showMore": "Khombisa lokunyenti",
+      "start": "Kucala",
+      "volunteers": "Tisebenti tesihle",
+      "weekly": "Bukhona beliviki"
+    },
     "headcountEntry": {
       "confirmDelete": "Are you sure you wish to delete this headcount?",
       "count": "Headcount",
@@ -169,6 +186,28 @@
       "value": "Linani",
       "width": "Bubanzi (in)"
     },
+    "liveCheckin": {
+      "allRooms": "Onkhe emagumbi",
+      "closed": "Kuvaliwe",
+      "currentRoom": "Ligumbi lamanje",
+      "findPerson": "Tfola umuntfu",
+      "groupSettings": "Tilungiselelo telicembu",
+      "message": "Umlayeto",
+      "noLimit": "Akukho mkhawulo",
+      "peopleCount": "Bantfu labangu-{count}",
+      "recentFamilies": "Imindeni yakamuva",
+      "refresh": "Vuselela",
+      "rooms": "Emagumbi",
+      "service": "Inkhonzo",
+      "totalCount": "Kuphelele: {count}",
+      "typeGuest": "sivakashi",
+      "typeMember": "lilunga",
+      "typeToConfirm": "Bhala {word} kucinisekisa",
+      "typeVolunteer": "umsebenti wesihle",
+      "unassigned": "Akayabelwe",
+      "updated": "Kubuyeketwe",
+      "volunteerCount": "Tisebenti tesihle letingu-{count}"
+    },
     "plate": {
       "allYears": "Yonkhe iminyaka",
       "checkedIn": "Labangenile: {count}",
@@ -232,6 +271,11 @@
         "name": "Ligama lesikhatsi senkhonzo liyadzingeka.",
         "service": "Sicela ukhetse inkhonzo."
       }
+    },
+    "stationManager": {
+      "configure": "Hlela",
+      "pending": "kusalindzile",
+      "revoke": "Hoxisa"
     },
     "tabs": {
       "attTrend": "Kutfutfuka Kwebukhona",
@@ -522,6 +566,19 @@
       "templateName": "Ligama Letemplheti",
       "templates": "Emathemplheti",
       "title": "Emagumbi & Tinsita"
+    },
+    "toolbar": {
+      "allDay": "Lilanga lonkhe",
+      "back": "Emuva",
+      "date": "Lusuku",
+      "day": "Lilanga",
+      "event": "Umcimbi",
+      "month": "Inyanga",
+      "next": "Lolandzelako",
+      "noEvents": "Kute imicimbi kulamalanga lakhetsiwe.",
+      "time": "Sikhatsi",
+      "today": "Lamuhla",
+      "week": "Liviki"
     }
   },
   "common": {
@@ -542,12 +599,14 @@
     "changePhoto": "Shintja Sitfombe",
     "channel": "Indlela",
     "clear": "Sula",
+    "clickToCopy": "Chofota kute ukopishe",
     "close": "Vala",
     "collapse": "Godza",
     "comboBox": {
       "addNew": "Faka Lokusha..."
     },
     "confirm": "Confirm",
+    "copied": "Kukopishiwe!",
     "copy": "Kopisha",
     "createPerson": {
       "validate": {
@@ -579,11 +638,13 @@
       "title": "Yoo! Kwente Liphutsa"
     },
     "expand": "Nabisa",
+    "fieldRequired": "{label} kuyadzingeka",
     "formSubmission": {
       "noData": "Akukho imininingwane lekhona",
       "noQuestions": "Ayikho imibuto letfoliwe"
     },
     "help": "Lusito",
+    "home": "Ekhaya",
     "iconPicker": {
       "noResults": "Kute ema-icon lafana na-\"{{searchText}}\".",
       "searchLabel": "Sesha Emaphawu",
@@ -652,6 +713,12 @@
       "sampleGiving": "\"Ngingakusetha njani kunikela nge-inthanethi?\"",
       "sampleGroup": "\"Ngingalakha njani licembu lelisha?\"",
       "title": "Buta Bez"
+    },
+    "commandPalette": {
+      "groupFund": "Tikhwama",
+      "groupGroup": "Emacembu",
+      "groupPerson": "Bantfu",
+      "groupPlan": "Tinhlelo"
     },
     "docChat": {
       "ariaOpen": "vula ingcoco yelusito",
@@ -742,6 +809,20 @@
     "lastName": "Sibongo",
     "mobilePhone": "Lucingo Lweselula",
     "title": "Sihloko"
+  },
+  "customizations": {
+    "addedToWorkflow": "Kufakiwe kuyinchubo yemsebenti",
+    "copied": "Kukotshelwe ku-clipboard",
+    "copyFailed": "Akukhonanga kukopishwa",
+    "dismiss": "Vala",
+    "editLabel": "Hlela {label}",
+    "mustBeNumber": "{label} kufanele kube yinombolo",
+    "saveFailed": "Akukhonanga kugcinwa",
+    "saveRecordFirst": "Gcina irekhodi kucala",
+    "saving": "Kuyagcinwa…",
+    "somethingWrong": "Kukhona lokungahambanga kahle",
+    "today": "lamuhla",
+    "typeToSearch": "Bhala ligama kute useshe"
   },
   "dashboard": {
     "adminWelcome": {
@@ -888,6 +969,9 @@
       "confirmMsg": "Ingabe uneseshe kutsi ufuna kususa leliqoqo ngokuphelele kanye nayo yonkhe iminikelo lekuyo?",
       "date": "Lusuku",
       "opName": "Ligama (akusiko lokuphocelelwe)"
+    },
+    "batchPrint": {
+      "unknownFund": "Sikhwama lesingatiwa"
     },
     "batchStatements": {
       "csvDescription": "Layisha lifayela le-ZIP leliphetse emafayela e-CSV lahlukene webamniki ngabanye kanye nemarekhodi abo lagcwele emnikelo",
@@ -1051,6 +1135,7 @@
       "export": "Khipha",
       "exportQbo": "Export for QuickBooks",
       "failed": "Failed Gifts",
+      "failedGift": "Kwehlulekile",
       "fundSubtotals": "Emasamba Lamancane Esikhwama",
       "funds": "Tikhwama",
       "memo": "Inothi",
@@ -1947,7 +2032,9 @@
     },
     "sessionEdit": {
       "deleteConfirm": "Ingabe uneseshe kutsi ufuna kususa lomhlangano ngokuphelele?",
+      "deleteError": "Umhlangano awukhonanga kusulwa. Sicela uphindze uzame.",
       "notes": "Emanothi (lokufundziswe, timemetelo, ticelo temthandazo)",
+      "saveError": "Umhlangano awukhonanga kugcinwa. Sicela uphindze uzame.",
       "sesEdit": "Hlela Umhlangano"
     },
     "sessionsDisabled": {
@@ -2135,10 +2222,17 @@
       "sendNowAction": "Tfumela nyalo",
       "sendNowConfirm": "Tfumela lesati nyalo?",
       "sentAt": "Kutfunyelwe nga",
+      "sentCount": "Kutfunyelwe: {count} kuletingu-{total}",
       "status": "Simo",
+      "statusCancelled": "Kukhanseliwe",
+      "statusFailed": "Kwehlulekile",
+      "statusScheduled": "Kuhleliwe",
+      "statusSending": "Kuyatfunyelwa",
+      "statusSent": "Kutfunyelwe",
       "subtitle": "Hlela tatiso te-push kubantfu labasebentisa i-app yelibandla lakho.",
       "timeZone": "Tikhatsi tiku-{zone}.",
-      "title": "Tatiso Te-push"
+      "title": "Tatiso Te-push",
+      "updateError": "Akukhonakali kubuyeketa sati."
     }
   },
   "month": {
@@ -2261,6 +2355,7 @@
       "subtitle": "Simo lesijikelele sebandla lakho",
       "title": "Tibalo Tebantfu",
       "total": "Sitalu",
+      "type": "Luhlobo",
       "unassigned": "Akukho lonikeziwe"
     },
     "directory": {
@@ -2480,6 +2575,7 @@
     },
     "peopleColumns": {
       "appFilt": "Sebentisa Tihlungi",
+      "columnAria": "Likholomu {name}",
       "cust": "Lokukhetsiwe",
       "filt": "Tihlungi",
       "noFilt": "Akukho tihlungi letikhona.",
@@ -2531,10 +2627,18 @@
     },
     "peopleSearchResults": {
       "deletePersonAria": "Susa {name}",
-      "noResMsg": "Akukho imiphumela letfolakele.  Ngicela usesha ngalelinye ligama nome ufake umuntfu lomusha"
+      "noResMsg": "Akukho imiphumela letfolakele.  Ngicela usesha ngalelinye ligama nome ufake umuntfu lomusha",
+      "personFallback": "umuntfu",
+      "selectAllVisible": "Khetsa bonkhe bantfu lababonakalako",
+      "selectName": "Khetsa {name}"
     },
     "personAttendance": {
-      "noAttMsg": "Akukho emarekhodi ekubakhona. Kubakhona kutawubonakala nangabe kubakhona sekulandzelelwe kumhlangano welicembu."
+      "allGroups": "Onkhe emacembu",
+      "allServices": "Tonkhe tinkhonzo",
+      "allTimes": "Tonkhe tikhatsi",
+      "date": "Lusuku",
+      "noAttMsg": "Akukho emarekhodi ekubakhona. Kubakhona kutawubonakala nangabe kubakhona sekulandzelelwe kumhlangano welicembu.",
+      "printTitle": "{name} — Bukhona"
     },
     "personBanner": {
       "addToWorkflow": "Faka Kuyinchubo Yemsebenti",
@@ -2545,6 +2649,14 @@
     "personEdit": {
       "andHomePhone": "kanye nelucingo lwasekhaya kuya ku",
       "applyQuestion": "Ungathanda yini kusebentisa loko kuwo wonkhe",
+      "ariaBirthDate": "Lusuku lekutalwa",
+      "ariaDonorNumber": "Inombolo Yemniki",
+      "ariaEmail": "Likheli le-imeyili",
+      "ariaFirstName": "Libito lekucala",
+      "ariaLastName": "Sibongo",
+      "ariaMaritalStatus": "Simo semshado",
+      "ariaMembershipStatus": "Simo sebulunga",
+      "ariaNickname": "Libito Lekudlala",
       "cannotDeleteSelf": "Awukwati kususa lirekhodi lakho siciniseko.",
       "confirmMsg": "Uceceshile yini kutsi ufuna kususa lelirekhodi lemuntfu ngasosonkhe sikhatsi?",
       "disablePrivateMessages": "Cima imilayeto leyimfihlo",
@@ -2563,6 +2675,18 @@
       "upAddress": "Ubuyeketile likheli laba",
       "upHomePhone": "Ubuyekete lucingo lwasekhaya kuya ku",
       "valEmail": "Ngicela ufake likheli le-imeyili lelisebentako."
+    },
+    "personExport": {
+      "allForms": "Onkhe emafomu",
+      "answer": "Imphendvulo",
+      "field": "Inkambu",
+      "form": "Ifomu",
+      "question": "Umbuto",
+      "searchPlaceholder": "Sesha imibuto nobe imiphendvulo",
+      "section": "Ingxenye",
+      "selected": "Emafomu lakhetsiwe: {count}",
+      "selectedOne": "Emafomu lakhetsiwe: {count}",
+      "value": "Linani"
     },
     "personForm": {
       "editAria": "Hlela {name}",
@@ -2679,9 +2803,14 @@
     "printDirectory": {
       "address": "Likheli",
       "anniversaries": "Tikhumbuto",
+      "anniversary": "Lilanga Lesikhumbuto",
       "birthdays": "Emalanga Ekutalwa",
       "email": "I-imeyili",
+      "familyName": "Umndeni waka-{name}",
+      "home": "Ekhaya",
       "include": "Faka",
+      "memberDirectory": "Luhlu Lwemalunga",
+      "ourChurch": "Libandla Letfu",
       "phone": "Lucingo",
       "photos": "Titfombe"
     },
@@ -3154,6 +3283,7 @@
       "itemsCount": "{count} tintfo",
       "itemsOfTotal": "{count} of {total} items",
       "restoreOriginal": "Restore Original",
+      "saveSectionFailed": "Kwehlulekile kugcina shintjo lwengxenye",
       "selectAllInSection": "Select all in section",
       "selectItem": "Select",
       "selectItems": "Select Items",
@@ -3307,15 +3437,16 @@
       "overMaxPerMonth": "kuhleliwe",
       "penciledIn": "Kuhlelwe kwesikhashana — bovolontiya abakakhoni kubona loku kwabiwa okwamanje.",
       "person": "umuntfu",
-      "pleaseConfirm": "Sicela ungene bese ucinisekisa.",
       "ppl": "bantfu",
       "prefTimeMismatch": "utsandza kukhonta nga",
       "publish": "Shicelela Luhlelo",
       "publishConfirm": "Shicelela loluhlelo kuze bovolontiya bakhone kubona kwabiwa kwabo?",
       "publishConfirmLabel": "Shicelela",
       "publishConfirmTitle": "Shicelela Luhlelo",
+      "publishFailed": "Luhlelo alukhonanga kushicilelwa. Sicela uphindze uzame.",
       "publishNotify": "Shicelela & Atisa",
       "publishNotifyConfirm": "Shicelela loluhlelo bese watisa bovolontiya labangu-{count} ngekwabiwa kwabo? Tatiso titfunyelwa ngasikhatsi.",
+      "requestsFailed": "Ticelo atikhonanga kutfunyelwa. Sicela uphindze uzame.",
       "review": "Buketa",
       "timeCon": "Kungqubuzana kwesikhatsi emkhatsini wa",
       "timeCon2": "Kungqubuzana kwesikhatsi nga",
@@ -3324,8 +3455,7 @@
       "val": "Kucinisekiswa",
       "valPlan": "Luhlelo luyemukeleka.",
       "vol": "volontiya",
-      "volNotif": "Bonkhe bovolontiya batisiwe.",
-      "volReq": "Tisicelo Tavolontiya: "
+      "volNotif": "Bonkhe bovolontiya batisiwe."
     },
     "plansPage": {
       "addMinistry": "Engeta Umnyango",
@@ -3370,6 +3500,11 @@
       "script": "Umbhalo",
       "serviceOrder": "Luhlu Lwenkhonzo",
       "title": "Bukela Ngembi Kwekushicelela"
+    },
+    "providerContent": {
+      "loadFailed": "Kwehlulekile kulayisha lokucuketfwe",
+      "loadFromProviderFailed": "Kwehlulekile kulayisha lokucuketfwe kumniketi",
+      "providerNotFound": "Umniketi {id} akatfolakalanga"
     },
     "schedulingPreference": {
       "household": "Kuhlela Kwemndeni",
@@ -3529,7 +3664,8 @@
   },
   "profile": {
     "deviceContent": {
-      "associatedContent": "Lokucuketfwe Lokuhambelanako"
+      "associatedContent": "Lokucuketfwe Lokuhambelanako",
+      "classroomAria": "Likilasi {name}"
     },
     "deviceEdit": {
       "label": "Lebula",
@@ -3591,6 +3727,7 @@
       "passwordHelper": "Shiya kungenalutfo kute ugcine liphasiwedi lelikhona",
       "permWarn": "Cophelela, letenteko atibuyiseki emuva",
       "profEdit": "Hlela I-akhawunti",
+      "pushError": "Loko akusebentanga. Sicela uphindze uzame.",
       "reviewWarn": "Libandla lakho libuketa ticelo tekusula ema-akhawunti ngaphambi kwekutsi kususwe lutfo.",
       "saveChange": "Lushintjo lugciniwe.",
       "saveChanges": "Gcina Lushintjo",
@@ -3648,10 +3785,15 @@
       "endDate": "Lusuku Lekucedza",
       "gatewayRefundHint": "Imali lebuyiselwako ibuyela ekhadini nobe e-akhawuntini yasebhange yekucala ngendlela yakho yekukhokha. Loku angeke kuhlehliswe.",
       "kind": "Luhlobo",
+      "kindPayment": "kukhokha",
+      "kindRefund": "kubuyiselwa kwemali",
       "maxAge": "Iminyaka lemikhulu",
       "maxQuantity": "Linani Elikhulu",
       "maxUses": "Kusetjentiswa Lokukhulu",
       "method": "Indlela",
+      "methodCash": "imali yesandla",
+      "methodCheck": "shekhi",
+      "methodOther": "lokunye",
       "minAge": "Iminyaka lemincane",
       "minMembers": "Emalunga Lokuncane",
       "name": "Ligama",
@@ -3666,6 +3808,7 @@
       "paidTotal": "Lokukhokhiwe / Lokuphelele",
       "paymentFailed": "Akukhonanga kugcinwa. Sicela uphindze uzame.",
       "payments": "Tinkhokhelo",
+      "pendingKind": "{kind} (kusalindzile)",
       "percent": "Liphesenti",
       "price": "Intengo",
       "promote": "Khangisa",
@@ -3707,6 +3850,7 @@
       "balanceRemindersError": "Tikhumbuto temali lesasele atikhonanga kutfunyelwa. Sicela uphindze uzame.",
       "balanceRemindersSent": "Sikhumbuto semali lesasele sitfunyelwe nge-imeyili kubabhalisile labangu-{count}.",
       "cancelConfirm": "Khansela lokubhalisa loku?",
+      "cancelError": "Akukhonanga kukhansela lokubhalisa loku.",
       "cancelRegistration": "Khansela Kubhalisa",
       "csvDate": "Date",
       "csvMembers": "Members",
@@ -3732,6 +3876,7 @@
       "restoreCouponUsed": "Ikhodi yesephulo kulokubhalisa ayisenako kusetjentiswa lokusele.",
       "restoreError": "Akukhonanga kubuyisela lokubhalisa.",
       "restoreTypeFull": "Luhlobo lwesivakashi kulokubhalisa selugcwele.",
+      "searchNames": "Sesha emagama",
       "selectTypeFirst": "Select an attendee type to continue.",
       "sendBalanceReminder": "Tfumela Sikhumbuto Semali Lesasele",
       "share": "Yabelana",
@@ -3779,7 +3924,6 @@
       "noUpcoming": "Kute imicimbi letako lenekubhalisa. Khetsa Lokwendlulile kute ubone leyangaphambilini.",
       "past": "Lokwendlulile",
       "pastEvents": "Imicimbi leyendlulile",
-      "registered": "kubhalisiwe",
       "registrations": "Kubhalisa",
       "search": "Sesha imicimbi",
       "subtitle": "Phatsa tilungiselelo tekubhalisa kwemcimbi bese ubona lababhalisile",
@@ -4327,7 +4471,11 @@
       "unchangedFiles": "Emafayela langakashintjwa",
       "unpublish": "Unpublish",
       "unpublishConfirm": "Yekela kushicilela {name}? Emabandla ngeke asayitfola uze uyishicilele kabusha.",
-      "viewOnWorshipCommons": "View on WorshipCommons"
+      "viewOnWorshipCommons": "View on WorshipCommons",
+      "writerLink": "Xhuma i-akhawunti",
+      "writerLinkTitle": "Xhuma i-akhawunti ku-{name}",
+      "writerNotLinked": "Kute i-akhawunti lexhunyiwe",
+      "writerUnlink": "Xhumula"
     },
     "impersonateTab": {
       "confirmMessage": "Utawukhishwa kulesikhatsi sakho futsi ungenele njenge-{email}. Kute ubuyele ku-akhawundi yakho, phuma bese ungena kabusha.",
@@ -4425,6 +4573,67 @@
       "subDomain": "Sub-domain",
       "title": "Kusesha Umsebentisi"
     }
+  },
+  "serverLabels": {
+    "amount": "Linani",
+    "anniversary": "Lilanga Lesikhumbuto",
+    "application": "I-Application",
+    "attendanceTrend": "Kutfutfuka Kwebukhona",
+    "birthday": "Lilanga Lekutalwa",
+    "campus": "Ikhempasi",
+    "category": "Sigaba",
+    "checkedIn": "Ungenile",
+    "church": "Libandla",
+    "city": "Idolobha",
+    "date": "Lusuku",
+    "deceased": "Ushonile",
+    "divorced": "Wehlukanisiwe",
+    "donationSummary": "Sifinyeto Semnikelo",
+    "donorMembershipStatus": "Simo Sebulunga Semniki",
+    "endDate": "Lusuku Lwekuphela",
+    "event": "Umcimbi",
+    "every2Weeks": "Onkhe Emaviki Lamabili",
+    "female": "Wesifazane",
+    "form": "Ifomu",
+    "frequency": "Kuphindzaphindza",
+    "fund": "Sikhwama",
+    "fundName": "Ligama Lesikhwama",
+    "gender": "Bulili",
+    "group": "Licembu",
+    "groupAttendance": "Bukhona Belicembu",
+    "groupAttendanceByDay": "Bukhona belicembu ngelusuku",
+    "groupName": "Ligama Lelicembu",
+    "guest": "Sivakashi",
+    "inactive": "Akasebenti",
+    "lastGiftDate": "Lusuku Lwesipho Sekugcina",
+    "lastLogin": "Kungena Kwekugcina",
+    "list": "Luhlu",
+    "listName": "Ligama Loluhlu",
+    "male": "Wesilisa",
+    "maritalStatus": "Simo Semshado",
+    "married": "Ushadile",
+    "member": "Lilunga",
+    "membershipStatus": "Simo Sebulunga",
+    "method": "Indlela",
+    "month": "Inyanga",
+    "monthly": "Njalo Ngenyanga",
+    "name": "Ligama",
+    "no": "Cha",
+    "person": "Umuntfu",
+    "quarterly": "Ngekota",
+    "regularAttendee": "Loya Njalo",
+    "service": "Inkhonzo",
+    "serviceTime": "Sikhatsi Senkhonzo",
+    "sessionDate": "Lusuku Lomhlangano",
+    "single": "Longashadile",
+    "staff": "Tisebenti",
+    "startDate": "Lusuku Lwekucala",
+    "usageTrends": "Kutfutfukiswa Kwekusetjentiswa",
+    "value": "Linani",
+    "visitor": "Sivakashi",
+    "week": "Liviki",
+    "weekly": "Njalo Ngeliviki",
+    "yes": "Yebo"
   },
   "serving": {
     "keys": {
@@ -4603,6 +4812,9 @@
       "skippedHelp": "Imilandvo leshintjiwe kusukela nasakhiwa lelibatch yeqiwe kute kungabhujiswa kushintja lokusha.",
       "source": "Umtfombo",
       "status": "Simo",
+      "statusCompleted": "kucediwe",
+      "statusFailed": "kwehlulekile",
+      "statusOpen": "kuvulekile",
       "subtitle": "Buka futsi uhlehlise kungenisa nemitento yebunyeni",
       "title": "Ema-Batch",
       "undo": "Hlehlisa",
@@ -4663,12 +4875,16 @@
       "learnMore": "Funda kutsi ungawudala kanjani",
       "loadFailed": "Kwehlulekile kulayisha kuhlela kwemniketi.",
       "none": "Kute baniketi belokucuketfwe labakhetsiwe okwamanje",
+      "notFound": "Umniketi lokhetsiwe akatfolakalanga.",
       "refresh": "Vuselela kuhlela",
       "refreshFailed": "Kwehlulekile kuvuselela kuhlela kwemniketi.",
       "refreshed": "Kubuyeketiwe {name}",
       "removed": "Kususiwe {name}",
       "title": "Baniketi Belokucuketfwe",
-      "unreachable": "Akukhonanga kufinyelela ku-URL"
+      "unreachable": "Akukhonanga kufinyelela ku-URL",
+      "urlHttps": "I-URL yemniketi kufanele icale nge-https://",
+      "urlInvalid": "Sicela ufake i-URL ye-HTTPS lelungile.",
+      "urlRequired": "Sicela ufake i-URL ye-JSON yemniketi."
     },
     "customizations": {
       "addPack": "Engeta Liphakheji",
@@ -4686,6 +4902,9 @@
       "enabled": "Kuvunyelwe {name}",
       "enabledLabel": "Kuvunyelwe",
       "errorsTitle": "Emaphutsa: {count} — walungise kute ushicilele",
+      "fieldSync": "Tinkambu letikhetsiwe: {list}.",
+      "fieldsAdded": "{count} kufakiwe",
+      "fieldsUpdated": "{count} kubuyeketwe",
       "hideJson": "Fihla i-JSON",
       "history": "Umlandvo / Buyela emuva",
       "historyFailed": "Akukhonanga kulayisha umlandvo wetinguculo.",
@@ -4694,6 +4913,7 @@
       "idExists": "Liphakheji lene-id \"{id}\" selikhona ({name}). Kushicilela kutawugcina inguculo lensha yalo.",
       "impactTitle": "Loko kushicilela lokutakushintja",
       "invalidJson": "I-JSON lengakalungi",
+      "invalidJsonDetail": "I-JSON lengakalungi: {error}",
       "loadFailed": "Akukhonanga kulayisha emaphakheji ekulungisela.",
       "loadStarter": "Layisha liphakheji lekucalisa",
       "manifestJson": "I-JSON ye-Manifest",
@@ -4707,6 +4927,7 @@
       "publish": "Shicelela",
       "publishFailed": "Kushicilela kwehlulekile",
       "published": "Kushicilelwe {name} (v{version}).",
+      "requestFailed": "Sicelo sehlulekile",
       "rollbackTo": "Buyela ku-v{version}",
       "rolledBack": "Kubuyiselwe {name} ku-v{from} (kugcinwe njenge-v{version}).",
       "safeMode": "Simo Lesiphephile",
@@ -4746,6 +4967,10 @@
       "noGroups": "Akukho emacembu lakhona",
       "none": "Kute"
     },
+    "directoryDefaultView": {
+      "households": "Imindeni",
+      "people": "Bantfu"
+    },
     "directoryVisibility": {
       "everyone": "Tivakashi Nangetulu",
       "label": "Kukhombisa Eluhlwini",
@@ -4768,6 +4993,12 @@
     "emailTemplateEdit": {
       "bodyRequired": "Kucuketfwe komtimba kuyadzingeka.",
       "category": "Sigaba",
+      "categoryEvents": "Imicimbi",
+      "categoryGeneral": "Jikelele",
+      "categoryGiving": "Kunikela",
+      "categoryGroups": "Emacembu",
+      "categoryText": "Umbhalo",
+      "categoryWelcome": "Wemukelekile",
       "close": "Vala",
       "composePlaceholder": "Bhala i-template yakho ye-imeyili lapha...",
       "editTemplate": "Hlela I-Template",
@@ -5184,6 +5415,8 @@
       "sendTest": "Tfumela Umcimbi Wekuhlola",
       "sendingTest": "Kuyatfunyelwa…",
       "slackUrlHelp": "Namathisela i-URL ye-Incoming Webhook yesiteshi se-Slack. Timcimbi tiletfwa njengemilayeto letfundzeka.",
+      "statusFailed": "kwehlulekile",
+      "statusPending": "kulindzile",
       "url": "I-URL Ye-Payload",
       "urlPlaceholder": "https://example.com/webhooks/b1",
       "urlRequired": "I-URL iyadzingeka"
@@ -5361,6 +5594,7 @@
       "deleteTitle": "Sula Sihloko",
       "draft": "Umdvwebo",
       "footerDesc": "Namatsisela ikhodi kusuka kusevisi yemibono (njenge-Hyvor Talk, FastComments, nobe Disqus) kute uyikhombise ngaphansi kwalo lonkhe libhulogi. Ungaphindze ukusebentisele kubhalisela i-newsletter nobe inkinobho yekunikela.",
+      "footerInApp": "Phindze ukhombise ku-app",
       "footerLabel": "HTML / script",
       "footerTitle": "Ngaphansi Kwako Konkhe Lokutfunyelwe",
       "navHint": "Tivakashi tingafundza tiposti takho ku /blog. Faka linki yekuzula esikrinini semakhasi ukuze bakhone kuyitfola:",
@@ -5383,8 +5617,10 @@
       "errSlug": "Sicela ufake i-slug.",
       "errSlugTaken": "Lelo keli lewebhu selisake lasetjentiswa nguwo lomunye umbhalo.",
       "errTitle": "Sicela ufake sihloko.",
+      "everyone": "Wonkhe umuntfu",
       "excerpt": "Sicutjulo",
       "image": "Sitfombe",
+      "members": "Emalunga",
       "newPost": "Sihloko Lesisha",
       "preview": "Kubukwa Ngaphambili",
       "publishDate": "Lusuku Lwekushicelela",
@@ -5392,6 +5628,7 @@
       "selectImage": "Khetsa Sitfombe",
       "slugHelper": "Igcwaliswa ngekwesihloko kuze uyihlele. Likheli:",
       "slugLabel": "Likheli lewebhu",
+      "staff": "Tisebenti",
       "tags": "Tigcini",
       "tagsHelper": "Kuhlukaniswa ngekhefu",
       "title": "Sihloko"
@@ -5441,7 +5678,9 @@
     },
     "colorPicker": {
       "color": "Umbala",
-      "placeholder": "#FF0000"
+      "enterColorAria": "Faka linani lembala",
+      "placeholder": "#FF0000",
+      "selectColorAria": "Khetsa umbala {color}"
     },
     "contentEditor": {
       "addSectionHere": "Engeta ingxenye",
@@ -5719,6 +5958,7 @@
       "roundedCorners": "Emagumbi Lambombolo",
       "scriptsPublishedOnly": "Ema-script asebenta kuphela kusayithi leshicilelwe.",
       "secondary": "Lokwesibili",
+      "selectAria": "Khetsa {label}",
       "selectPhoto": "Khetsa Sitfombe",
       "selectPhotoPosition": "Khetsa indzawo yesitfombe",
       "slide": "Sishwibiliko",
@@ -5870,6 +6110,9 @@
       "tone_inspirational": "Lokukhutsatako",
       "tone_warm": "Kufudumele"
     },
+    "groupsBrowser": {
+      "heading": "Sihloko (akuphoceleli)"
+    },
     "helpDialog": {
       "addBody": "Chofota Engeta Sichubo ebha lemathulusi, bese udontsa ingxenye kumbe incenye ukuyifaka ekhasini.",
       "addTitle": "Engeta sichubo",
@@ -5885,6 +6128,19 @@
       "undoTitle": "Kubuyisela Emuva Nemlandvo"
     },
     "historyPanel": {
+      "afterAIRewrite": "Ngemuva kwekubhala kabusha nge-AI",
+      "afterAddingElement": "Ngemuva kwekwengeta incenye",
+      "afterAddingSection": "Ngemuva kwekwengeta ingxenye",
+      "afterDeletingElement": "Ngemuva kwekususa incenye",
+      "afterDeletingSection": "Ngemuva kwekususa ingxenye",
+      "afterDiscardingUnpublishedChanges": "Ngemuva kwekulahla shintjo lolungakashicelelwa",
+      "afterEditingElement": "Ngemuva kwekuhlela incenye",
+      "afterEditingSection": "Ngemuva kwekuhlela ingxenye",
+      "beforeAIRewrite": "Ngaphambi kwekubhala kabusha nge-AI",
+      "beforeAddingSection": "Ngaphambi kwekwengeta ingxenye",
+      "beforeDeletingElement": "Ngaphambi kwekususa incenye",
+      "beforeDeletingSection": "Ngaphambi kwekususa ingxenye",
+      "beforeDiscardingUnpublishedChanges": "Ngaphambi kwekulahla shintjo lolungakashicelelwa",
       "current": "(kwamanje)",
       "noHistory": "Awukho umlandvo okwamanje. Yenta shintjo lokutsite kuze ucale kulandzelela umlandvo.",
       "restoreToPoint": "Buyisela kulesi simo",
@@ -6034,6 +6290,7 @@
     },
     "pickColors": {
       "background": "Ngemuva",
+      "backgroundImageAlt": "sitfombe sangemuva",
       "backgroundOpacity": "Kubonakala Kwangemuva",
       "backgroundType": "Luhlobo Lwangemuva",
       "color": "Umbala",
@@ -6117,6 +6374,7 @@
       "desktopWidth": "Bubanzi Be-Desktop",
       "mobileWidth": "Bubanzi Belucingo",
       "mobileWidthsHelper": "Bubanzi belucingo abudzingi kuhlangana abe li-12. Emanani lahlangana abe li-24 atawusabalala emugceni lomibili.",
+      "selectAria": "Khetsa bubanzi belucingo bekholomu {number}",
       "size1": "1 - 1/12",
       "size10": "10 - 5/6",
       "size11": "11 - 11/12",
@@ -6128,7 +6386,8 @@
       "size6": "6 - lengxenye",
       "size7": "7 - 7/12",
       "size8": "8 - 2/3",
-      "size9": "9 - 3/4"
+      "size9": "9 - 3/4",
+      "widthAria12": "Bubanzi lobugcwele"
     },
     "section": {
       "confirmDelete": "Uneliciniso yini kutsi ufuna kususa lengxenye ngalokuphelele?",
@@ -6416,6 +6675,25 @@
       "property": "Luphawu",
       "stylesHelper": "Sebentisa lamasimu kuze wentele sitayela sencenye linye. Kutinguqulo letimela lonkhe sayithi sebentisa sihleli sekubukeka kwesayithi."
     },
+    "styleOptions": {
+      "backgroundColor": "Umbala Wangemuva",
+      "borderColor": "Umbala Wemngcele",
+      "borderWidth": "Bubanzi Bemngcele",
+      "color": "Umbala",
+      "fontSize": "Lusayizi Lwefonti",
+      "height": "Bude",
+      "lineHeight": "Bude Bemugca",
+      "width": "Bubanzi"
+    },
+    "stylePreview": {
+      "give": "Nikela",
+      "location": "Indzawo",
+      "ourStory": "Indzaba Yetfu",
+      "planVisit": "Hlela Kuvakasha Kwakho",
+      "serviceTimes": "Tikhatsi Tenkhonzo",
+      "welcome": "Wemukelekile ku-{church}",
+      "youth": "Lusha"
+    },
     "stylesAnimations": {
       "animations": "Tinhlansiko",
       "animationsDesc": "Umphumela nangabe incenye ibonakala.",
@@ -6607,12 +6885,14 @@
       "title": "Engeta Imikhicito Kusuka ku-PraiseCharts"
     },
     "search": {
+      "addFailed": "Lengoma ayikhonanga kwengetwa. Sicela uphindze uzame.",
       "createManually": "Akha Ngesandla",
       "enterQuery": "Faka ligama lekusesha kute utfole tingoma.",
       "inputLabel": "Sihloko nome Umculi",
       "inputPlaceholder": "Faka sihloko sengoma nome ligama lomculi...",
       "noResults": "Ayikho tingoma letitfoliwe kulokusesha kwakho.",
       "placeholder": "Sesha tingoma ngesihloko nome ngemculi...",
+      "selectAria": "Khetsa {title}",
       "title": "Sesha Ingoma",
       "viewOnWorshipCommons": "View on WorshipCommons",
       "worshipCommonsFree": "WorshipCommons — free"
@@ -6662,6 +6942,7 @@
   "stockPhotos": {
     "photoBy": "Sitfombe Ngu",
     "providedBy": "Kunikeziwe Ngu",
+    "searchTerm": "Ligama lekusesha",
     "templates": "Tifanekiso tewebhusayithi · Titfombe letentiwe yi-AI"
   },
   "tasks": {
@@ -6774,6 +7055,8 @@
       "noConditions": "Iyasebenta kuwo wonkhe umcimbi lofananako.",
       "noTriggers": "Akukho ticalisi temcimbi letihlelwe.",
       "oncePerSubject": "Kanye kuphela ngamuntfu",
+      "opAtLeast": "lokungenani",
+      "opContains": "icuketse",
       "operator": "Umenti",
       "pauseAll": "Yekelisa kutitjenga",
       "paused": "Kuyekeliwe",
@@ -6990,6 +7273,7 @@
       "webhookUrl": "URL ye-Webhook (https)"
     },
     "workflowBoard": {
+      "actionError": "Lolushintjo alukhonanga kugcinwa. Sicela uphindze uzame.",
       "addCard": "Faka Likhadi",
       "addStep": "Faka Sinyatselo",
       "allCards": "Onkhe emakhadi",
