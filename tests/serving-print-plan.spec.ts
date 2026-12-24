@@ -69,7 +69,7 @@ test.describe("Serving - Print Plan lesson customizations", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { maxRetries: 1, headers: { Authorization: "Bearer " + jwt } });
     await ctx.dispose();
   });
 
@@ -126,7 +126,7 @@ test.describe("Serving - Print Plan without lesson content", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { maxRetries: 1, headers: { Authorization: "Bearer " + jwt } });
     await ctx.dispose();
   });
 
@@ -221,7 +221,7 @@ test.describe("Serving - Print Plan with a failed exclusions lookup", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { maxRetries: 1, headers: { Authorization: "Bearer " + jwt } });
     await ctx.dispose();
   });
 
@@ -291,7 +291,7 @@ test.describe("Serving - Print Plan sections and positions", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { maxRetries: 1, headers: { Authorization: "Bearer " + jwt } });
     await ctx.dispose();
   });
 
@@ -383,8 +383,8 @@ test.describe("Serving - Print Plan hides empty times and team box", () => {
 
   test.afterAll(async () => {
     const auth = { headers: { Authorization: "Bearer " + jwt } };
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
-    if (fullPlanId) await ctx.delete(`${API}/doing/plans/${fullPlanId}`, auth);
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { ...auth, maxRetries: 1 });
+    if (fullPlanId) await ctx.delete(`${API}/doing/plans/${fullPlanId}`, { ...auth, maxRetries: 1 });
     await ctx.dispose();
   });
 

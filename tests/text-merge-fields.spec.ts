@@ -41,7 +41,7 @@ test.describe("Text dialog merge fields", () => {
     });
 
     await openSeedGroup(page, SEED_GROUP);
-    await page.getByTestId("text-group-button").click();
+    await page.getByTestId("text-group-button").press("Enter");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible({ timeout: 15000 });
 
@@ -67,7 +67,7 @@ test.describe("Text dialog merge fields", () => {
     });
 
     await openSeedGroup(page, SEED_GROUP);
-    await page.getByTestId("email-group-button").click();
+    await page.getByTestId("email-group-button").press("Enter");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible({ timeout: 15000 });
 
