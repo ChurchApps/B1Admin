@@ -9,6 +9,8 @@ const HIDE_CHAT_CSS = `
 
 async function hideChatWidgets(page: Page) {
   await page.addInitScript((css) => {
+    // Runs in every frame; the widget is only in the page itself, and Stripe's frames refuse the style.
+    if (window !== window.top) return;
     const inject = () => {
       if (document.head && !document.getElementById("__test-hide-chat__")) {
         const style = document.createElement("style");
