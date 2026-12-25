@@ -2,31 +2,25 @@ import React from "react";
 import { Alert, FormControl, IconButton, InputLabel, MenuItem, Select, Snackbar, TextField, Grid, Stack, Switch, Typography } from "@mui/material";
 import HelpIcon from "@mui/icons-material/Help";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import { ApiHelper, Locale, UniqueIdHelper, UserHelper } from "@churchapps/apphelper";
 import { listPaymentProviders, getPaymentProvider } from "@churchapps/apphelper/donations";
-import { type ChurchInterface, type GenericSettingInterface } from "@churchapps/helpers";
+import { type ChurchInterface } from "@churchapps/helpers";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { type PaymentGatewaysInterface } from "../../helpers";
 import { CurrencyDefaults } from "../../helpers/CurrencyDefaults";
+import { givingSettingsToSave, givingValues, type ChurchSettings, type GivingFormValues } from "./givingSettings";
 import { FeeOptionsSettingsEdit } from "./FeeOptionsSettingsEdit";
 import { StatementFormatSettingsEdit } from "./StatementFormatSettingsEdit";
 
 interface Props {
   churchId: string;
+  settings: ChurchSettings;
+  gateway?: PaymentGatewaysInterface;
   saveTrigger: Date | null;
   churchInfo?: ChurchInterface;
   onError?: (errors: string[]) => void;
   onSaveComplete?: (ok: boolean) => void;
-}
-
-interface GivingFormValues {
-  provider: string;
-  publicKey: string;
-  privateKey: string;
-  webhookKey: string;
-  payFees: boolean;
-  currency: string;
 }
 
 const isProd = process.env.REACT_APP_STAGE === "prod";
@@ -41,15 +35,25 @@ const allCurrencies = (): string[] => {
 };
 
 export const GivingSettingsEdit: React.FC<Props> = (props) => {
-  "use no memo"; // compiler caches register() results, breaking RHF field re-registration after reset()
-  const [gateway, setGateway] = React.useState<PaymentGatewaysInterface | null>(null);
-  const [currencySetting, setCurrencySetting] = React.useState<GenericSettingInterface | null>(null);
+  "use no memo";
+  const { gateway, settings, churchId } = props;
   const [errors, setErrors] = React.useState<string[]>([]);
   const [copySnackbar, setCopySnackbar] = React.useState(false);
-  const feeSaveRef = React.useRef<(() => Promise<void>) | null>(null);
-  const statementSaveRef = React.useRef<(() => Promise<void>) | null>(null);
 
-  const { register, reset, control, watch, getValues } = useForm<GivingFormValues>({ defaultValues: { provider: "", publicKey: "", privateKey: "", webhookKey: "", payFees: false, currency: "usd" } });
+  const initialCurrency = (gateway ? gateway.currency || "usd" : settings.get("currency")?.value || CurrencyDefaults.currencyForCountry(props.churchInfo?.country) || "usd").toLowerCase();
+  const fees = gateway?.provider ? getPaymentProvider(gateway.provider).descriptor.defaultFees?.[initialCurrency] : undefined;
+  const form = useForm<GivingFormValues>({
+    defaultValues: {
+      ...givingValues(settings, fees),
+      provider: gateway?.provider || "",
+      publicKey: gateway?.publicKey || "",
+      privateKey: "",
+      webhookKey: "",
+      payFees: gateway?.payFees || false,
+      currency: initialCurrency
+    }
+  });
+  const { register, control, watch, getValues } = form;
   const provider = watch("provider");
   const currency = watch("currency");
 
@@ -79,14 +83,14 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
         if (!UniqueIdHelper.isMissing(gateway?.id)) await ApiHelper.delete("/gateways/" + gateway?.id, "GivingApi");
       } else {
         const providerChanged = !!gateway && gateway.provider !== values.provider;
-        if ((gateway === null || providerChanged) && values.privateKey === "") {
+        if ((!gateway || providerChanged) && values.privateKey === "") {
           const message = Locale.label("settings.givingSettingsEdit.privateKeyRequired");
           setErrors([message]);
           if (props.onError) props.onError([message]);
           props.onSaveComplete?.(false);
           return;
         }
-        const gw: PaymentGatewaysInterface = gateway === null ? { churchId: props.churchId } : { ...gateway };
+        const gw: PaymentGatewaysInterface = gateway ? { ...gateway } : { churchId };
         gw.provider = values.provider;
         gw.publicKey = values.publicKey;
         gw.payFees = values.payFees;
@@ -97,13 +101,7 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
         await ApiHelper.post("/gateways", [gw], "GivingApi");
       }
       // The church currency lives in settings too, so it survives without a provider.
-      const churchCurrency = String(values.currency || "usd").toLowerCase();
-      if (currencySetting?.value !== churchCurrency) {
-        const sett: GenericSettingInterface = { ...(currencySetting || { churchId: props.churchId, public: 1, keyName: "currency" }), value: churchCurrency };
-        const saved: GenericSettingInterface[] = await ApiHelper.post("/settings", [sett], "MembershipApi");
-        if (saved?.[0]) setCurrencySetting(saved[0]);
-      }
-      await Promise.all([feeSaveRef.current?.(), statementSaveRef.current?.()]);
+      await ApiHelper.post("/settings", givingSettingsToSave(churchId, settings, values), "MembershipApi");
       setErrors([]);
       props.onSaveComplete?.(true);
     } catch (error) {
@@ -121,33 +119,6 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
       props.onSaveComplete?.(false);
     }
   };
-
-  const loadData = async () => {
-    const [gateways, settings] = await Promise.all([
-      ApiHelper.get("/gateways", "GivingApi"),
-      ApiHelper.get("/settings", "MembershipApi").catch((): GenericSettingInterface[] => [])
-    ]);
-    const churchCurrency: GenericSettingInterface | undefined = Array.isArray(settings) ? settings.find((s: GenericSettingInterface) => s.keyName === "currency") : undefined;
-    setCurrencySetting(churchCurrency || null);
-    if (gateways.length === 0) {
-      setGateway(null);
-      reset({ provider: "", publicKey: "", privateKey: "", webhookKey: "", payFees: false, currency: (churchCurrency?.value || CurrencyDefaults.currencyForCountry(props.churchInfo?.country) || "usd").toLowerCase() });
-    } else {
-      setGateway(gateways[0]);
-      reset({
-        provider: gateways[0].provider || "",
-        publicKey: gateways[0].publicKey || "",
-        privateKey: "",
-        webhookKey: "",
-        payFees: gateways[0].payFees || false,
-        currency: (gateways[0].currency || "usd").toLowerCase()
-      });
-    }
-  };
-
-  React.useEffect(() => {
-    if (!UniqueIdHelper.isMissing(props.churchId)) loadData();
-  }, [props.churchId, props.churchInfo?.country]);
 
   React.useEffect(() => {
     if (props.saveTrigger !== null) save();
@@ -272,8 +243,10 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
         {getCurrency()}
       </Grid>
       <Typography variant="h3" component="h3" sx={{ mt: 2 }}>{Locale.label("settings.givingSettingsEdit.feesAndStatementsSection")}</Typography>
-      <FeeOptionsSettingsEdit churchId={props.churchId} saveRef={feeSaveRef} provider={provider} currency={currency} />
-      <StatementFormatSettingsEdit churchId={props.churchId} saveRef={statementSaveRef} />
+      <FormProvider {...form}>
+        <FeeOptionsSettingsEdit settings={settings} provider={provider} currency={currency} />
+        <StatementFormatSettingsEdit />
+      </FormProvider>
       <Snackbar open={copySnackbar} autoHideDuration={2500} onClose={() => setCopySnackbar(false)} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
         <Alert severity="success" variant="filled" onClose={() => setCopySnackbar(false)}>{Locale.label("settings.givingSettingsEdit.webhookUrlCopied")}</Alert>
       </Snackbar>

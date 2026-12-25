@@ -1,157 +1,24 @@
-import { CurrencyHelper, Locale, SmallButton } from "@churchapps/apphelper";
-import { type DonationInterface, type FundDonationInterface, type FundInterface } from "@churchapps/helpers";
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Locale } from "@churchapps/apphelper";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import UserContext from "../UserContext";
 import { Alert, Box, CircularProgress, Typography } from "@mui/material";
-import { type PledgeProgressRowInterface } from "../helpers";
-import { GivingStatementDocument, parseStatementSettings, type ContributionRow, type FundTotal } from "./components/GivingStatementDocument";
-import { usePrintLogo } from "../components/PrintChurchHeader";
-import { useStatementPeople } from "./useStatementPeople";
-import { statementDonations } from "./statementDonations";
-import { currentStatementYear, statementRange, statementYearOf } from "./statementPeriod";
+import { GivingStatementDocument } from "./components/GivingStatementDocument";
+import { DonationPrintToolbar } from "./components/DonationPrintToolbar";
+import { contributionRows, groupByPerson, statementDetails } from "./statementDonations";
+import { useAnnualStatements, usePledgeProgress } from "./useStatementData";
+import { useDonationPrint } from "./useDonationPrint";
 
 export const PrintAllStatementsPage = () => {
   const [searchParams] = useSearchParams();
   const yearParam = searchParams.get("year");
-  const context = useContext(UserContext);
-  const [currency, setCurrency] = useState<string>("usd");
-
-  const churchSettings = useQuery<Record<string, string>>({
-    queryKey: ["/settings/public/" + context?.userChurch?.church?.id, "MembershipApi"],
-    placeholderData: {},
-    enabled: !!context?.userChurch?.church?.id
-  });
-  const statementSettings = useMemo(() => parseStatementSettings(churchSettings.data), [churchSettings.data]);
-  const startMonth = statementSettings.yearStartMonth;
-  const currYear = yearParam ? parseInt(yearParam, 10) : currentStatementYear(startMonth);
-  // The statement year depends on the church's start month, so wait for the settings before asking for gifts.
-  const settingsReady = !churchSettings.isPlaceholderData && !churchSettings.isError;
-
-  // One year only: a church's full giving history can be too large for one response.
-  const { startDate, endDate } = statementRange(currYear, startMonth);
-  const yearRange = `startDate=${startDate}&endDate=${endDate}`;
-  const allDonations = useQuery<DonationInterface[]>({
-    queryKey: ["/donations?" + yearRange, "GivingApi"],
-    placeholderData: [],
-    enabled: settingsReady
-  });
-
-  const allFundDonations = useQuery<FundDonationInterface[]>({
-    queryKey: ["/fundDonations?" + yearRange, "GivingApi"],
-    placeholderData: [],
-    enabled: settingsReady
-  });
-
-  const funds = useQuery<FundInterface[]>({
-    queryKey: ["/funds", "GivingApi"],
-    placeholderData: []
-  });
-
-  const pledgeProgress = useQuery<PledgeProgressRowInterface[]>({
-    queryKey: ["/campaigns/progress/people", "GivingApi"],
-    placeholderData: []
-  });
-
-  const giftsReady = !allDonations.isPlaceholderData && !allFundDonations.isPlaceholderData && !funds.isPlaceholderData;
-  const yearDonations = useMemo(() => {
-    if (!giftsReady) return [];
-    const inYear = allDonations.data?.filter((don) => statementYearOf(don.donationDate, startMonth) === currYear) || [];
-    return statementDonations(inYear, allFundDonations.data || [], funds.data || []);
-  }, [allDonations.data, allFundDonations.data, funds.data, giftsReady, currYear, startMonth]);
-
-  const personIds = useMemo(() => {
-    const ids = new Set<string>();
-    yearDonations.forEach((donation) => {
-      if (donation.personId) {
-        ids.add(donation.personId);
-      }
-    });
-    return Array.from(ids).sort();
-  }, [yearDonations]);
-
-  const people = useStatementPeople(context?.userChurch?.church?.id, personIds);
-
-  const fundDonationsByPerson = useMemo(() => {
-    const donationsById = new Map(yearDonations.map((d) => [d.id, d]));
-    const result = new Map<string, { fd: FundDonationInterface; donation: DonationInterface }[]>();
-    allFundDonations.data?.forEach((fd) => {
-      const donation = donationsById.get(fd.donationId);
-      if (!donation?.personId) return;
-      const list = result.get(donation.personId) || [];
-      list.push({ fd, donation });
-      result.set(donation.personId, list);
-    });
-    return result;
-  }, [allFundDonations.data, yearDonations]);
-
-  const failed = churchSettings.isError || allDonations.isError || allFundDonations.isError || funds.isError || people.isError;
-  const isLoading = !giftsReady || (personIds.length > 0 && people.isPlaceholderData);
-
-  const autoprint = searchParams.get("autoprint") === "1";
-  const hasPrinted = useRef(false);
-  const printLogo = usePrintLogo(context?.userChurch?.church?.id);
-
-  useEffect(() => {
-    if (autoprint && !failed && !isLoading && people.data && people.data.length > 0 && printLogo.ready && !hasPrinted.current) {
-      hasPrinted.current = true;
-      window.print();
-    }
-  }, [autoprint, failed, isLoading, people.data, printLogo.ready]);
-
-  useEffect(() => {
-    const handleAfterPrint = () => window.history.back();
-    window.addEventListener("afterprint", handleAfterPrint);
-    return () => window.removeEventListener("afterprint", handleAfterPrint);
-  }, []);
-
-  useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => {
-      setCurrency(result);
-    });
-  }, []);
-
-  const getTotalContributions = (personId: string) => {
-    let result = 0;
-    fundDonationsByPerson.get(personId)?.forEach(({ fd }) => { result += fd.amount || 0; });
-    return result;
-  };
-
-  const getFundTotals = (personId: string) => {
-    const result: FundTotal[] = [];
-    fundDonationsByPerson.get(personId)?.forEach(({ fd }) => {
-      const fund = funds.data?.find((f) => f.id === fd.fundId);
-      const existing = result.find((r) => r.fund === fund?.name);
-      if (existing) {
-        existing.total += fd.amount || 0;
-      } else {
-        result.push({ fund: fund?.name, total: fd.amount || 0 });
-      }
-    });
-
-    return result;
-  };
-
-  const getPledgeRows = (personId: string) => pledgeProgress.data?.filter((row) => row.personId === personId) || [];
-
-  const getDonationDetails = (personId: string) => {
-    const result: ContributionRow[] = [];
-    fundDonationsByPerson.get(personId)?.forEach(({ fd, donation }) => {
-      const fund = funds.data?.find((f) => f.id === fd.fundId);
-      result.push({
-        date: donation.donationDate || "", // yearDonations already drops gifts without a date
-        method: donation.method,
-        methodDetails: donation.methodDetails,
-        fund: fund?.name,
-        memo: donation.memo,
-        amount: fd.amount || 0,
-        taxDeductible: fund?.taxDeductible !== false
-      });
-    });
-
-    return result.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  };
+  const { year, statementSettings, donations, allocations, funds, people, failed, isLoading } = useAnnualStatements(yearParam ? parseInt(yearParam, 10) : undefined);
+  const pledges = usePledgeProgress();
+  const pledgesByPerson = useMemo(() => groupByPerson(pledges.data || []), [pledges.data]);
+  const statements = useMemo(() => {
+    const rows = groupByPerson(contributionRows(donations, allocations, funds));
+    return people.map((person) => ({ person, details: statementDetails(rows.get(person.id || "") || [], "date") }));
+  }, [donations, allocations, funds, people]);
+  const { church, currency, logoUrl } = useDonationPrint(!failed && !isLoading && people.length > 0 && !pledges.isPlaceholderData);
 
   if (failed) return <Alert severity="error">{Locale.label("dashboard.loadError", "Couldn’t load this. Refresh to try again.")}</Alert>;
 
@@ -166,27 +33,21 @@ export const PrintAllStatementsPage = () => {
 
   return (
     <>
-      <style>{"@media print { .print-toolbar { display: none !important; } }"}</style>
-      <Box className="print-toolbar" sx={{ display: "flex", justifyContent: "flex-end", gap: 1, p: 2 }}>
-        <SmallButton icon="print" ariaLabel={Locale.label("common.print")} text={Locale.label("common.print")} onClick={() => window.print()} />
-        <SmallButton icon="close" ariaLabel={Locale.label("common.close")} text={Locale.label("common.close")} onClick={() => window.history.back()} />
-      </Box>
-      {people.data?.map((person, index) => (
+      <DonationPrintToolbar />
+      {statements.map(({ person, details }, index) => (
         <GivingStatementDocument
           key={person.id}
           labelPrefix="donations.printAllStatementsPage"
           person={person}
-          church={context?.userChurch?.church}
-          year={currYear}
+          church={church}
+          year={year}
           currency={currency}
-          totalContributions={getTotalContributions(person.id!)}
-          fundTotals={getFundTotals(person.id!)}
-          contributions={getDonationDetails(person.id!)}
-          pledgeRows={getPledgeRows(person.id!)}
-          showPageBreak={index < people.data!.length - 1}
+          {...details}
+          pledgeRows={pledgesByPerson.get(person.id || "") || []}
+          showPageBreak={index < statements.length - 1}
           showStyles={index === 0}
           statementSettings={statementSettings}
-          logoUrl={printLogo.logoUrl}
+          logoUrl={logoUrl}
         />
       ))}
     </>

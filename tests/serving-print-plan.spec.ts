@@ -1,11 +1,13 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
+
+type PrintWindow = typeof window & { __printCalls: number };
 
 // Issue #979: lesson print formats must respect plan customizations (deleted
 // sections/actions must not print; kept sections print as-is). LessonsApi isn't
 // in the local stack, so the venue feed is mocked via route interception and the
 // plan is seeded through DoingApi.
-const API = process.env.API_BASE || "http://localhost:8084";
 
 const VENUE_FEED = {
   id: "PRINTVENUE1",
@@ -28,24 +30,14 @@ const VENUE_FEED = {
   ]
 };
 
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
-
 test.describe("Serving - Print Plan lesson customizations", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -69,7 +61,7 @@ test.describe("Serving - Print Plan lesson customizations", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { maxRetries: 1, headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { ...auth, maxRetries: 1 });
     await ctx.dispose();
   });
 
@@ -103,13 +95,12 @@ test.describe("Serving - Print Plan lesson customizations", () => {
 // (no OlfPrintPreview dialog), which needed its own Print/Close toolbar.
 test.describe("Serving - Print Plan without lesson content", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -126,14 +117,14 @@ test.describe("Serving - Print Plan without lesson content", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { maxRetries: 1, headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { ...auth, maxRetries: 1 });
     await ctx.dispose();
   });
 
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      (window as any).__printCalls = 0;
-      window.print = () => { (window as any).__printCalls++; };
+      (window as PrintWindow).__printCalls = 0;
+      window.print = () => { (window as PrintWindow).__printCalls++; };
     });
   });
 
@@ -142,7 +133,7 @@ test.describe("Serving - Print Plan without lesson content", () => {
     await expect(page.getByText("Welcome")).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("button", { name: "Print" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Close" })).toBeVisible();
-    expect(await page.evaluate(() => (window as any).__printCalls)).toBe(0);
+    expect(await page.evaluate(() => (window as PrintWindow).__printCalls)).toBe(0);
 
     await page.getByRole("button", { name: "Close" }).click();
     await expect(page).toHaveURL(new RegExp(`/serving/plans/${planId}$`));
@@ -190,7 +181,7 @@ test.describe("Serving - Print Plan without lesson content", () => {
   test("auto-prints with ?autoprint=1", async ({ page }) => {
     await page.goto(`/serving/plans/print/${planId}?autoprint=1`);
     await expect(page.getByText("Welcome")).toBeVisible({ timeout: 15000 });
-    await expect.poll(() => page.evaluate(() => (window as any).__printCalls)).toBeGreaterThan(0);
+    await expect.poll(() => page.evaluate(() => (window as PrintWindow).__printCalls)).toBeGreaterThan(0);
   });
 });
 
@@ -198,13 +189,12 @@ test.describe("Serving - Print Plan without lesson content", () => {
 // the print page must still print the service order instead of a blank sheet.
 test.describe("Serving - Print Plan with a failed exclusions lookup", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -221,7 +211,7 @@ test.describe("Serving - Print Plan with a failed exclusions lookup", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { maxRetries: 1, headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { ...auth, maxRetries: 1 });
     await ctx.dispose();
   });
 
@@ -239,14 +229,13 @@ test.describe("Serving - Print Plan with a failed exclusions lookup", () => {
 // into one undivided list.
 test.describe("Serving - Print Plan sections and positions", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
-  let plan: any;
+  let plan: { id: string };
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -291,7 +280,7 @@ test.describe("Serving - Print Plan sections and positions", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { maxRetries: 1, headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { ...auth, maxRetries: 1 });
     await ctx.dispose();
   });
 
@@ -315,7 +304,6 @@ test.describe("Serving - Print Plan sections and positions", () => {
   });
 
   test("hides the section volunteer when the plan does not show volunteer names", async ({ page }) => {
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
     const res = await ctx.post(`${API}/doing/plans`, { ...auth, data: [{ ...plan, showVolunteerNames: false }] });
     expect(res.ok()).toBeTruthy();
 
@@ -334,14 +322,13 @@ test.describe("Serving - Print Plan sections and positions", () => {
 // order of service takes the full page width.
 test.describe("Serving - Print Plan hides empty times and team box", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
   let fullPlanId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -351,7 +338,7 @@ test.describe("Serving - Print Plan hides empty times and team box", () => {
       ]
     });
     expect(planRes.ok()).toBeTruthy();
-    [planId, fullPlanId] = (await planRes.json()).map((p: any) => p.id);
+    [planId, fullPlanId] = (await planRes.json()).map((p: { id: string }) => p.id);
 
     // An unfilled position must not keep the team box on the page.
     const posRes = await ctx.post(`${API}/doing/positions`, {
@@ -382,7 +369,6 @@ test.describe("Serving - Print Plan hides empty times and team box", () => {
   });
 
   test.afterAll(async () => {
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
     if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { ...auth, maxRetries: 1 });
     if (fullPlanId) await ctx.delete(`${API}/doing/plans/${fullPlanId}`, { ...auth, maxRetries: 1 });
     await ctx.dispose();

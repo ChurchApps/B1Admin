@@ -185,14 +185,9 @@ export function ContentEditor(props: Props) {
     window.setTimeout(() => { el.style.outline = ""; el.style.outlineOffset = ""; }, 2000);
   };
 
-  let elementOnlyMode = false;
-  if (props.blockId && container?.sections?.length === 1 && container?.sections[0]?.id === "") elementOnlyMode = true;
-
-  const zones: Record<string, string[]> = {
-    cleanCentered: ["main"],
-    embed: ["main"],
-    headerFooter: ["main"]
-  };
+  const elementOnlyMode = !!props.blockId && container?.sections?.length === 1 && container.sections[0].id === "";
+  const defaultZone = props.pageId ? "main" : "block";
+  const sections = defaultZone === "block" ? container?.sections || [] : ArrayHelper.getAll(container?.sections || [], "zone", defaultZone);
 
   const churchSettings = props.config?.appearance || (context?.userChurch as LoginUserChurchInterface & { settings?: ChurchSettings })?.settings || {};
 
@@ -451,9 +446,7 @@ export function ContentEditor(props: Props) {
 
   const handlePaletteSelect = (item: { type: string; dndType: string; blockId?: string }) => {
     if (isMobileViewport) setShowAdd(false);
-    const defaultZone = props.pageId ? "main" : "block";
-    const zoneSections = defaultZone === "block" ? container?.sections : ArrayHelper.getAll(container?.sections || [], "zone", defaultZone);
-    const lastSection = zoneSections && zoneSections.length > 0 ? zoneSections[zoneSections.length - 1] : null;
+    const lastSection = sections.at(-1);
     const maxSort = (elements?: ElementInterface[]) => (elements && elements.length > 0 ? Math.max(...elements.map((e) => e.sort || 0)) : 0);
 
     if (item.dndType === "section") {
@@ -510,11 +503,10 @@ export function ContentEditor(props: Props) {
     });
   };
 
-  const getSections = (zone: string) => {
+  const getSections = () => {
     const result: React.ReactElement[] = [];
-    result.push(getAddSection(0, zone));
-    const sections = zone === "block" ? container?.sections : ArrayHelper.getAll(container?.sections || [], "zone", zone);
-    sections?.forEach((section, index) => {
+    result.push(getAddSection(0, defaultZone));
+    sections.forEach((section, index) => {
       if (section.targetBlockId) {
         result.push(
           <SectionBlock
@@ -565,11 +557,11 @@ export function ContentEditor(props: Props) {
           />
         );
       }
-      result.push(getAddSection(section.sort + 0.1, zone));
+      result.push(getAddSection(section.sort + 0.1, defaultZone));
     });
 
-    if (!sections || sections.length === 0) {
-      result.push(<EmptyState key="empty" onAddClick={() => setTemplateDrop({ sort: 0, zone })} />);
+    if (sections.length === 0) {
+      result.push(<EmptyState key="empty" onAddClick={() => setTemplateDrop({ sort: 0, zone: defaultZone })} />);
     }
     return result;
   };
@@ -885,70 +877,54 @@ export function ContentEditor(props: Props) {
     return createTheme(base);
   }, [deviceType]);
 
-  const getZoneBox = (sections: SectionInterface[], name: string, keyName: string, showZoneLabel: boolean) => (
-    <ZoneBox key={keyName} sections={sections} name={name} keyName={keyName} deviceType={deviceType} showZoneLabel={showZoneLabel}>
-      {getSections(keyName)}
-    </ZoneBox>
+  const previewStyles = <Theme globalStyles={props.config?.globalStyles && { ...props.config.globalStyles, customJS: "" }} appearance={props.config?.appearance} />;
+  const controls = (
+    <>
+      <EditorToolbar
+        onDone={handleDone}
+        container={container}
+        isPageMode={!!props.pageId}
+        showHelp={showHelp}
+        onToggleHelp={() => setShowHelp(!showHelp)}
+        showAdd={showAdd}
+        onToggleAdd={() => setShowAdd(!showAdd)}
+        deviceType={deviceType}
+        onDeviceTypeChange={setDeviceType}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+        onShowHistory={() => setShowHistory(true)}
+        saveStatus={saveStatus}
+        lastSavedAt={lastSavedAt}
+        hasUnpublishedChanges={hasUnpublishedChanges}
+        onPublish={handlePublish}
+        onDiscardChanges={handleDiscardChanges}
+        onUnpublish={handleUnpublish}
+        onShowAccessibility={container ? () => setShowA11y(true) : undefined}
+        accessibilityIssueCount={container ? a11yIssueCount : undefined}
+        onEditFooter={container ? handleEditFooter : undefined}
+      />
+      <HistoryPanel
+        open={showHistory}
+        onClose={() => setShowHistory(false)}
+        history={history}
+        currentIndex={currentHistoryIndex}
+        onRestore={handleHistoryRestore}
+      />
+    </>
   );
-
-  const getZoneBoxes = () => {
-    const result: React.ReactElement[] = [];
-    if (props.pageId) {
-      const page = container as PageInterface;
-      if (page) {
-        const layoutZones: string[] = zones[page.layout || ""] || ["main"];
-        const showZoneLabel = layoutZones.length > 1;
-        layoutZones.forEach((z: string) => {
-          const sections = ArrayHelper.getAll(page?.sections || [], "zone", z);
-          const name = z.substring(0, 1).toUpperCase() + z.substring(1, z.length);
-          result.push(getZoneBox(sections, name, z, showZoneLabel));
-        });
-      }
-    } else {
-      const block = container as BlockInterface;
-      if (block) result.push(getZoneBox((container as BlockInterface)?.sections || [], Locale.label("site.contentEditor.blockPreview"), "block", false));
-    }
-    return <>{result}</>;
-  };
 
   if (!container) {
     return (
       <ThemeProvider theme={lightEditorTheme}>
         <CssBaseline />
-        <Theme globalStyles={props.config?.globalStyles && { ...props.config.globalStyles, customJS: "" }} appearance={props.config?.appearance} />
-        <EditorToolbar
-          onDone={handleDone}
-          container={container}
-          isPageMode={!!props.pageId}
-          showHelp={showHelp}
-          onToggleHelp={() => setShowHelp(!showHelp)}
-          showAdd={showAdd}
-          onToggleAdd={() => setShowAdd(!showAdd)}
-          deviceType={deviceType}
-          onDeviceTypeChange={setDeviceType}
-          canUndo={canUndo}
-          canRedo={canRedo}
-          onUndo={handleUndo}
-          onRedo={handleRedo}
-          onShowHistory={() => setShowHistory(true)}
-          saveStatus={saveStatus}
-          lastSavedAt={lastSavedAt}
-          hasUnpublishedChanges={hasUnpublishedChanges}
-          onPublish={handlePublish}
-          onDiscardChanges={handleDiscardChanges}
-          onUnpublish={handleUnpublish}
-        />
-        <HistoryPanel
-          open={showHistory}
-          onClose={() => setShowHistory(false)}
-          history={history}
-          currentIndex={currentHistoryIndex}
-          onRestore={handleHistoryRestore}
-        />
+        {previewStyles}
+        {controls}
         <Container sx={{ mt: 5 }}>
-          <Skeleton variant="rectangular" height={200} sx={{ mb: 2, borderRadius: "var(--b1-radius-panel)" }} animation="wave" />
-          <Skeleton variant="rectangular" height={200} sx={{ mb: 2, borderRadius: "var(--b1-radius-panel)" }} animation="wave" />
-          <Skeleton variant="rectangular" height={200} sx={{ mb: 2, borderRadius: "var(--b1-radius-panel)" }} animation="wave" />
+          {[0, 1, 2].map(index => (
+            <Skeleton key={index} variant="rectangular" height={200} sx={{ mb: 2, borderRadius: "var(--b1-radius-panel)" }} animation="wave" />
+          ))}
         </Container>
       </ThemeProvider>
     );
@@ -958,45 +934,14 @@ export function ContentEditor(props: Props) {
     <ThemeProvider theme={lightEditorTheme}>
       <CssBaseline />
       <div style={{ display: "flex", flexDirection: "column", height: "calc(100dvh - 64px - env(safe-area-inset-bottom))", overflow: "hidden", backgroundColor: lightEditorTheme.palette.background.default }}>
-        <Theme globalStyles={props.config?.globalStyles && { ...props.config.globalStyles, customJS: "" }} appearance={props.config?.appearance} />
+        {previewStyles}
         {fontUrls.map((url) => <link key={url} rel="stylesheet" href={url} precedence="default" />)}
         <style>{EDITOR_PAGE_FONT_CSS}</style>
         <style>{EDITOR_SECTION_CSS}</style>
         <style>{css}</style>
         <style>{hoverCss}</style>
 
-        <EditorToolbar
-          onDone={handleDone}
-          container={container}
-          isPageMode={!!props.pageId}
-          showHelp={showHelp}
-          onToggleHelp={() => setShowHelp(!showHelp)}
-          showAdd={showAdd}
-          onToggleAdd={() => setShowAdd(!showAdd)}
-          deviceType={deviceType}
-          onDeviceTypeChange={setDeviceType}
-          canUndo={canUndo}
-          canRedo={canRedo}
-          onUndo={handleUndo}
-          onRedo={handleRedo}
-          onShowHistory={() => setShowHistory(true)}
-          saveStatus={saveStatus}
-          lastSavedAt={lastSavedAt}
-          hasUnpublishedChanges={hasUnpublishedChanges}
-          onPublish={handlePublish}
-          onDiscardChanges={handleDiscardChanges}
-          onUnpublish={handleUnpublish}
-          onShowAccessibility={() => setShowA11y(true)}
-          accessibilityIssueCount={a11yIssueCount}
-          onEditFooter={handleEditFooter}
-        />
-        <HistoryPanel
-          open={showHistory}
-          onClose={() => setShowHistory(false)}
-          history={history}
-          currentIndex={currentHistoryIndex}
-          onRestore={handleHistoryRestore}
-        />
+        {controls}
         <A11yPanel
           open={showA11y}
           sections={container?.sections}
@@ -1129,7 +1074,9 @@ export function ContentEditor(props: Props) {
                 </>
               )}
 
-              <ThemeProvider theme={previewTheme}>{getZoneBoxes()}</ThemeProvider>
+              <ThemeProvider theme={previewTheme}>
+                <ZoneBox key={defaultZone} deviceType={deviceType}>{getSections()}</ZoneBox>
+              </ThemeProvider>
             </div>
           </div>
 

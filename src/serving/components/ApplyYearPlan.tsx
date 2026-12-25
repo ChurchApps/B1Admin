@@ -5,6 +5,9 @@ import { FormCard } from "../../components/ui";
 import { type PlanInterface } from "../../helpers";
 import { AppDatePicker } from "../../components";
 import { dateKey, defaultRange, placeYearPlanWeeks, venuePath, type PlacementWeek } from "./yearPlanPlacement";
+import { getLatestPlan } from "../plans/planNavigation";
+import { nextServiceDate, saveLessonPlan, type CopyMode } from "../plans/lessonSchedule";
+import { CopyModeSelect } from "./CopyModeSelect";
 
 type YearPlanWeek = PlacementWeek;
 
@@ -39,13 +42,10 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
   const [yearPlans, setYearPlans] = useState<YearPlan[] | null>(null);
   const [planId, setPlanId] = useState("");
   const [targetYear, setTargetYear] = useState(currentYear);
-  const [startDate, setStartDate] = useState<Date>(() => {
-    const lastSunday = DateHelper.getLastSunday();
-    return new Date(lastSunday.getFullYear(), lastSunday.getMonth(), lastSunday.getDate() + 7, 12, 0, 0);
-  });
+  const [startDate, setStartDate] = useState(nextServiceDate);
   const [endDate, setEndDate] = useState<Date>(() => new Date(currentYear(), 11, 31, 12, 0, 0));
   const [weekCount, setWeekCount] = useState(52);
-  const [copyMode, setCopyMode] = useState("all");
+  const [copyMode, setCopyMode] = useState<CopyMode>("all");
   const [saving, setSaving] = useState(false);
   const [saveProgress, setSaveProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -80,15 +80,7 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
     return keys;
   }, [props.plans]);
 
-  const previousPlan = useMemo(() => {
-    if (!props.plans || props.plans.length === 0) return null;
-    const withDate = [...props.plans].filter(p => p.serviceDate).sort((a, b) => {
-      const dateA = a.serviceDate ? new Date(a.serviceDate).getTime() : 0;
-      const dateB = b.serviceDate ? new Date(b.serviceDate).getTime() : 0;
-      return dateB - dateA;
-    });
-    return withDate[0] || null;
-  }, [props.plans]);
+  const previousPlan = useMemo(() => getLatestPlan(props.plans?.filter((p) => p.serviceDate)), [props.plans]);
 
   const [excluded, setExcluded] = useState<Set<number>>(new Set());
   useEffect(() => { setExcluded(new Set()); }, [planId, startDate, weekCount, endDate, targetYear]);
@@ -117,26 +109,13 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
       for (let i = 0; i < toSchedule.length; i++) {
         const row = toSchedule[i];
         if (createdDates.current.has(dateKey(row.date))) continue;
-        const displayName = row.week.lessonName || row.week.studyName || Locale.label("plans.lessonScheduleEdit.fallbackLesson") || "Lesson";
-        const newPlan: PlanInterface = {
-          ministryId: props.ministryId,
-          planTypeId: props.planTypeId,
-          serviceDate: row.date,
-          name: `${DateHelper.prettyDate(row.date)} - ${displayName}`,
-          notes: "",
-          serviceOrder: true,
+        const saved = await saveLessonPlan(props, row.date, {
+          title: row.week.lessonName || row.week.studyName || Locale.label("plans.lessonScheduleEdit.fallbackLesson") || "Lesson",
           providerId: "lessonschurch",
-          providerPlanId: row.path || venuePath(row.week),
-          providerPlanName: displayName,
-          contentType: "provider",
-          contentId: row.week.venueId
-        };
-        if (copyMode !== "none" && copySourceId) {
-          const created = await ApiHelper.post("/plans/copy/" + copySourceId, { ...newPlan, copyMode }, "DoingApi");
-          if (created?.id) copySourceId = created.id;
-        } else {
-          await ApiHelper.post("/plans", [newPlan], "DoingApi");
-        }
+          path: row.path || venuePath(row.week),
+          venueId: row.week.venueId
+        }, copyMode, copySourceId);
+        if (copySourceId && saved?.id) copySourceId = saved.id;
         createdDates.current.add(dateKey(row.date));
         setSaveProgress(Math.round(((i + 1) / toSchedule.length) * 100));
       }
@@ -238,20 +217,7 @@ export const ApplyYearPlan: React.FC<Props> = (props) => {
         )}
 
         {previousPlan && (
-          <FormControl fullWidth>
-            <InputLabel>{Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}</InputLabel>
-            <Select inputProps={{ "aria-label": Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan" }}
-              label={Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}
-              value={copyMode}
-              onChange={(e) => setCopyMode(e.target.value)}
-              disabled={saving}
-              data-testid="apply-year-plan-copy-mode"
-            >
-              <MenuItem value="none">{Locale.label("plans.planEdit.copyNothing") || "Nothing"}</MenuItem>
-              <MenuItem value="positions">{Locale.label("plans.planEdit.copyPositions") || "Positions Only"}</MenuItem>
-              <MenuItem value="all">{Locale.label("plans.planEdit.copyAll") || "Positions and Assignments"}</MenuItem>
-            </Select>
-          </FormControl>
+          <CopyModeSelect value={copyMode} onChange={setCopyMode} disabled={saving} testId="apply-year-plan-copy-mode" />
         )}
 
         {rows.length > 0 && (

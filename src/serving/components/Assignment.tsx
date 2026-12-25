@@ -1,3 +1,5 @@
+import { loadAssignedPeople, loadPlanAssignments } from "../plans/planTeam";
+import { getLatestPlan } from "../plans/planNavigation";
 import { coverage } from "../plans/serviceSchedule";
 import { useSearchParams } from "react-router-dom";
 import React, { useCallback } from "react";
@@ -11,7 +13,7 @@ import {
   type PositionInterface,
   type TimeInterface
 } from "@churchapps/helpers";
-import { type PlanInterface, hasPlansEditAccess } from "../../helpers";
+import type { PlanInterface } from "../../helpers";
 import {
   ApiHelper,
   ArrayHelper,
@@ -26,6 +28,8 @@ import { PlanValidation } from "./PlanValidation";
 
 interface Props {
   plan: PlanInterface;
+  canEdit: boolean;
+  typePlans: PlanInterface[];
 }
 
 // Flatten a boxed panel so it reads as a section of the record surface.
@@ -36,16 +40,12 @@ const flatCardSx = { "& .MuiPaper-root": { border: 0, boxShadow: "none", bgcolor
 
 export const Assignment = (props: Props) => {
   const [plan, setPlan] = React.useState<PlanInterface | null>(props.plan || null);
-  const hasPlansEdit = hasPlansEditAccess();
-
-  const myMinistriesQuery = useQuery<GroupInterface[]>({
-    queryKey: ["/groups/my/ministry", "MembershipApi"],
-    enabled: !hasPlansEdit && !!props.plan?.ministryId,
+  const { canEdit, typePlans } = props;
+  const { data: ministryPlans } = useQuery<PlanInterface[]>({
+    queryKey: ["/plans", "DoingApi"],
+    enabled: !props.plan.planTypeId && !!props.plan.ministryId,
     placeholderData: []
   });
-
-  const isMinistryMember = !hasPlansEdit && !!props.plan?.ministryId && (myMinistriesQuery.data || []).some((g) => g.id === props.plan.ministryId);
-  const canEdit = hasPlansEdit || isMinistryMember;
   const [positions, setPositions] = React.useState<PositionInterface[]>([]);
   const [assignments, setAssignments] = React.useState<AssignmentInterface[]>([]);
   const [people, setPeople] = React.useState<PersonInterface[]>([]);
@@ -58,7 +58,6 @@ export const Assignment = (props: Props) => {
   const [blockoutDates, setBlockoutDates] = React.useState<BlockoutDateInterface[]>([]);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [loaded, setLoaded] = React.useState(false);
-  const [allPlans, setAllPlans] = React.useState<PlanInterface[]>([]);
   const [copyMenuAnchor, setCopyMenuAnchor] = React.useState<null | HTMLElement>(null);
   // Hoisted: the compiler emits non-optional guard reads (position.count/position.id) for
   // the AssignmentEdit JSX deps, which crash while position is still null.
@@ -79,21 +78,11 @@ export const Assignment = (props: Props) => {
   }, [params, setParams, positions, loaded, assigned, canEdit]);
 
   const previousPlan = React.useMemo(() => {
-    if (allPlans.length === 0 || !props.plan?.serviceDate) return null;
-    const currentDate = new Date(props.plan.serviceDate).getTime();
-    const sorted = [...allPlans]
-      .filter(p => {
-        if (p.id === props.plan?.id) return false;
-        const planDate = p.serviceDate ? new Date(p.serviceDate).getTime() : 0;
-        return planDate < currentDate;
-      })
-      .sort((a, b) => {
-        const dateA = a.serviceDate ? new Date(a.serviceDate).getTime() : 0;
-        const dateB = b.serviceDate ? new Date(b.serviceDate).getTime() : 0;
-        return dateB - dateA;
-      });
-    return sorted[0] || null;
-  }, [allPlans, props.plan?.id, props.plan?.serviceDate]);
+    const { plan } = props;
+    if (plan.planTypeId) return getLatestPlan(typePlans, plan);
+    if (!plan.ministryId) return null;
+    return getLatestPlan((ministryPlans || []).filter(p => p.ministryId === plan.ministryId), plan);
+  }, [props.plan, typePlans, ministryPlans]);
 
   const handleCopyClick = async (mode: string) => {
     setCopyMenuAnchor(null);
@@ -137,43 +126,24 @@ export const Assignment = (props: Props) => {
     ApiHelper.get("/plans/" + props.plan?.id, "DoingApi").then((data: PlanInterface) => {
       if (data?.id) setPlan(data);
     });
-    let positionsData: PositionInterface[];
-    let d: AssignmentInterface[];
-    try {
-      [positionsData, d] = await Promise.all([
-        ApiHelper.get("/positions/plan/" + props.plan?.id, "DoingApi"),
-        ApiHelper.get("/assignments/plan/" + props.plan?.id, "DoingApi")
-      ]);
-    } catch {
+    const team = props.plan.id ? await loadPlanAssignments(props.plan.id).catch(() => null) : null;
+    if (!team) {
       setErrorMessage(Locale.label("plans.assignment.loadError", "Couldn't load the serving team. Refresh to try again."));
       setLoaded(true);
       return;
     }
-    positionsData = positionsData || [];
-    d = d || [];
-    setPositions(positionsData);
-    setAssignments(d);
+    setPositions(team.positions);
+    setAssignments(team.assignments);
     setLoaded(true);
 
-    const groupIds = ArrayHelper.getUniqueValues(positionsData, "groupId").filter(id => id);
+    const groupIds = [...new Set(team.positions.map(p => p.groupId).filter(Boolean))];
     if (groupIds.length > 0) {
-      ApiHelper.get("/groups/ids?ids=" + groupIds.join(","), "MembershipApi").then((data: GroupInterface[]) => {
-        setGroups(data);
-      });
-    }
+      ApiHelper.get("/groups/ids?ids=" + groupIds.join(","), "MembershipApi").then(setGroups);
+    } else setGroups([]);
 
-    ApiHelper.get("/times/plan/" + props.plan?.id, "DoingApi").then((data: TimeInterface[]) => {
-      setTimes(data);
-    });
-    ApiHelper.get("/blockoutDates/upcoming", "DoingApi").then((data: BlockoutDateInterface[]) => {
-      setBlockoutDates(data);
-    });
-    const peopleIds = ArrayHelper.getUniqueValues(d, "personId");
-    if (peopleIds.length > 0) {
-      ApiHelper.get("/people/ids?ids=" + peopleIds.join(","), "MembershipApi").then((data: PersonInterface[]) => {
-        setPeople(data);
-      });
-    }
+    ApiHelper.get("/times/plan/" + props.plan.id, "DoingApi").then(setTimes);
+    ApiHelper.get("/blockoutDates/upcoming", "DoingApi").then(setBlockoutDates);
+    loadAssignedPeople(team.assignments).then(setPeople);
   }, [props.plan]);
 
   const handleAutoAssign = async () => {
@@ -199,22 +169,9 @@ export const Assignment = (props: Props) => {
     });
   };
 
-  const loadPlans = useCallback(async () => {
-    if (props.plan?.planTypeId) {
-      const plans = await ApiHelper.get("/plans/types/" + props.plan.planTypeId, "DoingApi");
-      setAllPlans(plans || []);
-    } else if (props.plan?.ministryId) {
-      const plans = await ApiHelper.get("/plans", "DoingApi");
-      const filtered = ArrayHelper.getAll(plans || [], "ministryId", props.plan.ministryId);
-      setAllPlans(filtered);
-    }
-  }, [props.plan?.planTypeId, props.plan?.ministryId]);
-
-
   React.useEffect(() => {
     loadData();
-    loadPlans();
-  }, [props.plan?.id, loadData, loadPlans]);
+  }, [loadData]);
 
   const categoryNames = React.useMemo(() => positions?.length > 0 ? ArrayHelper.getUniqueValues(positions, "categoryName") : [Locale.label("plans.planPage.band")], [positions]);
 

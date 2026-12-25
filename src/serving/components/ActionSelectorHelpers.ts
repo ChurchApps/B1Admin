@@ -1,13 +1,7 @@
-import { type ContentProviderAuthData, type Instructions, type IProvider } from "@churchapps/content-providers";
-
-export const generatePath = (indices: number[]): string => indices.join(".");
-
-export async function getProviderInstructions(provider: IProvider, path: string, auth?: ContentProviderAuthData | null): Promise<Instructions | null> {
-  const capabilities = provider.capabilities;
-  if (capabilities.instructions && provider.getInstructions) {
-    return provider.getInstructions(path, auth);
-  }
-  return null;
+export interface ProviderLocation {
+  providerId: string;
+  providerPath: string;
+  providerContentPath: string;
 }
 
 type ProviderItemType = "providerSection" | "providerPresentation" | "providerFile";
@@ -26,7 +20,7 @@ export interface ProviderItemSelection {
 }
 
 /** Stable identity for a selection so the same row toggles off again, even across folders and providers. */
-export const selectionKey = (s: ProviderItemSelection): string =>
+export const selectionKey = (s: Omit<ProviderItemSelection, "actionName">): string =>
   [s.itemType, s.providerId || "", s.providerPath || "", s.providerContentPath || "", s.actionId].join("|");
 
 export interface ActionSelectorProps {

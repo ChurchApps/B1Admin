@@ -4,6 +4,7 @@ import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { type PlanInterface, type PlanTypeInterface, hasPlansEditAccess } from "../../helpers";
 import { type GroupInterface } from "@churchapps/helpers";
 import { Alert, Box, Button, Typography } from "@mui/material";
+import { queryClient } from "../../queryClient";
 import { useQuery } from "@tanstack/react-query";
 import { Assignment } from "../components/Assignment";
 import { ServiceOrder } from "../components/ServiceOrder";
@@ -24,8 +25,14 @@ export const PlanPage = () => {
   const requestedSection = params.section === "order" || params.section === "team" ? params.section : "";
   const { view: requestedView, setView } = useRecordView("view", { scrollToTop: false });
   const [plan, setPlan] = React.useState<PlanInterface | null>(null);
-  const [ministry, setMinistry] = React.useState<GroupInterface | null>(null);
-  const [planType, setPlanType] = React.useState<PlanTypeInterface | null>(null);
+  const { data: ministry } = useQuery<GroupInterface>({
+    queryKey: ["/groups/" + plan?.ministryId, "MembershipApi"],
+    enabled: !!plan?.ministryId
+  });
+  const { data: planType, refetch: reloadPlanType } = useQuery<PlanTypeInterface>({
+    queryKey: ["/planTypes/" + plan?.planTypeId, "DoingApi"],
+    enabled: !!plan?.planTypeId
+  });
   const hasPlansEdit = hasPlansEditAccess();
 
   const myMinistriesQuery = useQuery<GroupInterface[]>({
@@ -36,18 +43,9 @@ export const PlanPage = () => {
   const canEdit = hasPlansEdit || (!!plan?.ministryId && (myMinistriesQuery.data || []).some((g) => g.id === plan.ministryId));
 
   const loadData = React.useCallback(async () => {
-    const planData = await ApiHelper.get("/plans/" + params.id, "DoingApi");
-    setPlan(planData);
-
-    if (planData.ministryId) {
-      const ministryData = await ApiHelper.get("/groups/" + planData.ministryId, "MembershipApi");
-      setMinistry(ministryData);
-    }
-
-    if (planData.planTypeId) {
-      const planTypeData = await ApiHelper.get("/planTypes/" + planData.planTypeId, "DoingApi");
-      setPlanType(planTypeData);
-    }
+    const data: PlanInterface = await ApiHelper.get("/plans/" + params.id, "DoingApi");
+    if (data?.id) setPlan(data);
+    return data;
   }, [params.id]);
 
   React.useEffect(() => {
@@ -91,11 +89,11 @@ export const PlanPage = () => {
   const upPath = planType?.id ? `/serving/planTypes/${planType.id}` : "/serving/plans";
 
   const handleEdited = async () => {
+    queryClient.invalidateQueries({ queryKey: ["/plans", "DoingApi"] });
     try {
-      const p: PlanInterface = await ApiHelper.get("/plans/" + params.id, "DoingApi");
-      if (!p?.id) { navigate(upPath); return; }
+      const saved = await loadData();
+      if (!saved?.id) { navigate(upPath); return; }
       setView("");
-      loadData();
       typePlansQuery.refetch();
     } catch {
       navigate(upPath);
@@ -114,9 +112,13 @@ export const PlanPage = () => {
 
   let body: React.ReactNode;
   if (section === "order") {
-    body = <Surface data-testid="plan-order-page"><ServiceOrder key={plan.id} plan={plan} onPlanUpdate={loadData} /></Surface>;
+    body = (
+      <Surface data-testid="plan-order-page">
+        <ServiceOrder key={plan.id} plan={plan} canEdit={canEdit} planType={planType} onPlanUpdate={loadData} onPlanTypeUpdate={reloadPlanType} />
+      </Surface>
+    );
   } else if (section === "team") {
-    body = <Surface data-testid="plan-team-page"><Assignment key={plan.id} plan={plan} /></Surface>;
+    body = <Surface data-testid="plan-team-page"><Assignment key={plan.id} plan={plan} canEdit={canEdit} typePlans={allPlans} /></Surface>;
   } else if (editing) {
     body = (
       <Surface data-testid="plan-record">
@@ -141,7 +143,7 @@ export const PlanPage = () => {
         planName={planName}
         dateLabel={dateLabel}
         eyebrow={eyebrow}
-        planType={planType}
+        planType={planType ?? null}
         canEdit={canEdit}
         subpageTitle={subpageTitle}
         editing={editing}

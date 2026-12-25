@@ -1,27 +1,8 @@
-import React, { useState, useCallback, useEffect, useMemo } from "react";
-import {
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Box,
-  CircularProgress,
-  Typography,
-  Stack,
-  Breadcrumbs,
-  Link
-} from "@mui/material";
-import { ArrowBack as ArrowBackIcon } from "@mui/icons-material";
-import { Locale } from "@churchapps/apphelper";
-import { AppIconButton } from "../../components/ui/AppIconButton";
-import { getProvider, type Instructions, type InstructionItem, type ContentFolder, type ContentFile } from "@churchapps/content-providers";
-import { InstructionTree } from "./InstructionTree";
-import { BrowseGrid } from "./BrowseGrid";
-import { ProviderChipSelector } from "./ProviderChipSelector";
-import { useProviderBrowser } from "../hooks/useProviderBrowser";
-import { fetchServingProviderInstructions } from "../servingProviders";
-import { type PlanItemInterface } from "../../helpers";
+import type { InstructionItem, ContentFile } from "@churchapps/content-providers";
+import type { PlanItemInterface } from "../../helpers";
+import type { ProviderLocation } from "./ActionSelectorHelpers";
+import { InstructionPicker } from "./InstructionPicker";
+import { findThumbnailRecursive } from "./planItemUtils";
 
 interface LessonHeaderSelectorProps {
   open: boolean;
@@ -32,388 +13,64 @@ interface LessonHeaderSelectorProps {
   ministryId?: string;
 }
 
-function findThumbnailRecursive(item: InstructionItem): string | undefined {
-  if (item.thumbnail) return item.thumbnail;
-  if (item.children) {
-    for (const child of item.children) {
-      const found = findThumbnailRecursive(child);
-      if (found) return found;
-    }
-  }
-  return undefined;
-}
-
-function generatePath(indices: number[]): string {
-  return indices.join(".");
-}
-
-function instructionToPlanItem(
-  item: InstructionItem,
-  itemType: string,
-  providerId: string,
-  providerPath: string,
-  pathIndices: number[]
-): PlanItemInterface {
-  return {
-    itemType,
-    relatedId: item.relatedId || item.id,
-    label: item.label || "",
-    description: item.content,
-    seconds: item.seconds,
-    providerId,
-    providerPath,
-    providerContentPath: generatePath(pathIndices),
-    thumbnailUrl: findThumbnailRecursive(item)
-  };
-}
-
-export const LessonHeaderSelector: React.FC<LessonHeaderSelectorProps> = ({
-  open,
-  onClose,
-  onSelect,
-  providerId,
-  providerPath,
-  ministryId
-}) => {
-  const browser = useProviderBrowser({
-    ministryId,
-    defaultProviderId: providerId || "",
-    includeFiles: true
-  });
-
-  const [instructions, setInstructions] = useState<Instructions | null>(null);
-  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
-
-  const hasAssociatedLesson = !!(providerId && providerPath);
-  const [mode, setMode] = useState<"associated" | "browse">(
-    hasAssociatedLesson ? "associated" : "browse"
-  );
-
-  const loadInstructions = useCallback(async (path: string, provId: string) => {
-    const provider = getProvider(provId);
-    if (!provider) return;
-
-    browser.setLoading(true);
-    try {
-      const result = await fetchServingProviderInstructions(provId, path, provider.requiresAuth ? ministryId : undefined);
-      setInstructions(result || null);
-    } catch (error) {
-      console.error("Error loading instructions:", error);
-      setInstructions(null);
-    } finally {
-      browser.setLoading(false);
-    }
-  }, [ministryId, browser.setLoading]);
-
-  const isLeafWithInstructions = useCallback((folder: ContentFolder): boolean => {
-    const provider = getProvider(browser.selectedProviderId);
-    if (!provider?.capabilities?.instructions) return false;
-    return !!folder.isLeaf;
-  }, [browser.selectedProviderId]);
-
-  const handleFolderClick = useCallback((folder: ContentFolder) => {
-    if (isLeafWithInstructions(folder)) {
-      browser.setCurrentPath(folder.path);
-      browser.setBreadcrumbTitles(prev => [...prev, folder.title]);
-      loadInstructions(folder.path, browser.selectedProviderId);
-    } else {
-      setInstructions(null);
-      browser.navigateToFolder(folder);
-    }
-  }, [isLeafWithInstructions, browser.setCurrentPath, browser.setBreadcrumbTitles, browser.selectedProviderId, browser.navigateToFolder, loadInstructions]);
-
-  const handleBack = useCallback(() => {
-    if (instructions) {
-      setInstructions(null);
-      browser.navigateBack();
-    } else if (browser.currentPath) {
-      browser.navigateBack();
-    } else if (mode === "browse" && hasAssociatedLesson) {
-      setMode("associated");
-      browser.setSelectedProviderId(providerId || "");
-    }
-  }, [instructions, browser.currentPath, browser.navigateBack, browser.setSelectedProviderId, mode, hasAssociatedLesson, providerId]);
-
-  const toggleSectionExpanded = useCallback((sectionId: string) => {
-    setExpandedSections((prev) => {
-      const next = new Set(prev);
-      if (next.has(sectionId)) next.delete(sectionId);
-      else next.add(sectionId);
-      return next;
+export const LessonHeaderSelector = ({ open, onClose, onSelect, providerId, providerPath, ministryId }: LessonHeaderSelectorProps) => {
+  const selectInstruction = (section: InstructionItem, location: ProviderLocation) => {
+    const isHeader = section.itemType === "header";
+    if (!isHeader && section.itemType !== "section") return;
+    const children: PlanItemInterface[] = [];
+    section.children?.forEach((child, index) => {
+      if (child.itemType !== (isHeader ? "section" : "action")) return;
+      children.push({
+        ...location,
+        itemType: isHeader ? "providerSection" : "providerPresentation",
+        relatedId: child.relatedId || child.id,
+        label: child.label || "",
+        description: child.content,
+        seconds: child.seconds,
+        providerContentPath: `${location.providerContentPath}.${index}`,
+        thumbnailUrl: findThumbnailRecursive(child)
+      });
     });
-  }, []);
 
-  useEffect(() => {
-    if (instructions?.items) {
-      const autoExpandIds = new Set<string>();
-      const findSingleChildItems = (items: InstructionItem[]) => {
-        if (items.length === 1) {
-          const item = items[0];
-          const itemId = item.relatedId || item.id;
-          if (itemId) autoExpandIds.add(itemId);
-          if (item.children) findSingleChildItems(item.children);
-        }
-      };
-      findSingleChildItems(instructions.items);
-      setExpandedSections(autoExpandIds);
-    }
-  }, [instructions]);
-
-  const handleAddSection = useCallback(
-    (section: InstructionItem, provId: string, pathIndices: number[]) => {
-      const isHeader = section.itemType === "header";
-      const currentProviderPath = mode === "browse" ? browser.currentPath : providerPath;
-
-      const headerItem: PlanItemInterface = {
+    onSelect([
+      {
+        ...location,
         itemType: "header",
         relatedId: section.relatedId || section.id,
         label: section.label || "",
         description: section.content,
-        providerId: provId,
-        providerPath: currentProviderPath,
-        providerContentPath: generatePath(pathIndices),
         thumbnailUrl: findThumbnailRecursive(section),
-        children: []
-      };
-
-      if (isHeader) {
-        // Only sections become providerSection children (not headers/files).
-        section.children?.forEach((child, childIndex) => {
-          if (child.itemType === "section") {
-            headerItem.children!.push(
-              instructionToPlanItem(
-                child,
-                "providerSection",
-                provId,
-                currentProviderPath || "",
-                [...pathIndices, childIndex]
-              )
-            );
-          }
-        });
-      } else {
-        // Only actions become providerPresentation children.
-        section.children?.forEach((child, childIndex) => {
-          if (child.itemType === "action") {
-            headerItem.children!.push(
-              instructionToPlanItem(
-                child,
-                "providerPresentation",
-                provId,
-                currentProviderPath || "",
-                [...pathIndices, childIndex]
-              )
-            );
-          }
-        });
+        children
       }
+    ]);
+    onClose();
+  };
 
-      onSelect([headerItem]);
-      onClose();
-    },
-    [onSelect, onClose, providerPath, mode, browser.currentPath]
-  );
-
-  const handleAddAction = useCallback(() => {}, []);
-
-  const handleAddFile = useCallback((file: ContentFile, provId: string, pathIndices?: number[]) => {
+  const selectFile = (file: ContentFile, location: ProviderLocation) => {
     onSelect([
       {
+        ...location,
         itemType: "providerFile",
         relatedId: file.id,
         label: file.title,
         seconds: file.seconds || 0,
-        providerId: provId,
-        providerPath: browser.currentPath,
-        providerContentPath: pathIndices ? generatePath(pathIndices) : undefined,
         link: file.downloadUrl || file.url,
         thumbnailUrl: file.thumbnail
       }
     ]);
     onClose();
-  }, [onSelect, onClose, browser.currentPath]);
-
-  const handleProviderChange = useCallback((newProviderId: string) => {
-    setInstructions(null);
-    setExpandedSections(new Set());
-    browser.changeProvider(newProviderId);
-  }, [browser.changeProvider]);
-
-  const handleBrowseOther = useCallback(() => {
-    setMode("browse");
-    setInstructions(null);
-    browser.setCurrentPath("");
-    browser.setBreadcrumbTitles([]);
-  }, [browser.setCurrentPath, browser.setBreadcrumbTitles]);
-
-  const handleClose = useCallback(() => {
-    setMode(hasAssociatedLesson ? "associated" : "browse");
-    setInstructions(null);
-    setExpandedSections(new Set());
-    browser.reset();
-    if (providerId) browser.setSelectedProviderId(providerId);
-    onClose();
-  }, [onClose, hasAssociatedLesson, providerId, browser.reset, browser.setSelectedProviderId]);
-
-  useEffect(() => {
-    if (!open) setMode(hasAssociatedLesson ? "associated" : "browse");
-  }, [hasAssociatedLesson]);
-
-  useEffect(() => {
-    if (!open) return;
-    browser.loadLinkedProviders();
-    if (mode === "associated" && providerPath && providerId) {
-      loadInstructions(providerPath, providerId);
-    } else if (mode === "browse") {
-      browser.loadContent("");
-    }
-
-  }, [open, mode]);
-
-  const breadcrumbItems = useMemo(() => {
-    if (mode === "associated") return [];
-    return browser.breadcrumbItems.map(item => ({
-      ...item,
-      onClick: item.onClick ? () => { setInstructions(null); setExpandedSections(new Set()); item.onClick!(); } : undefined
-    }));
-  }, [mode, browser.breadcrumbItems]);
-
-  if (mode === "associated" && hasAssociatedLesson) {
-    return (
-      <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-        <DialogTitle>
-          {Locale.label("plans.lessonHeaderSelector.title") || "Add Lesson Content"}
-        </DialogTitle>
-        <DialogContent>
-          <Box sx={{ py: 1 }}>
-            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
-              <Typography variant="body2" color="text.secondary">
-                {Locale.label("plans.lessonHeaderSelector.description") ||
-                  "Select a header or section to add to your plan."}
-              </Typography>
-              <Button size="small" onClick={handleBrowseOther}>
-                {Locale.label("plans.lessonSelector.browseOtherProviders") || "Browse Other Providers"}
-              </Button>
-            </Stack>
-          </Box>
-          {browser.loading ? (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-              <CircularProgress />
-            </Box>
-          ) : instructions?.items && instructions.items.length > 0 ? (
-            <InstructionTree
-              items={instructions.items}
-              providerId={providerId || ""}
-              expandedSections={expandedSections}
-              onToggleExpanded={toggleSectionExpanded}
-              onAddSection={handleAddSection}
-              onAddAction={handleAddAction}
-              excludeActions={true}
-            />
-          ) : (
-            <Box sx={{ textAlign: "center", py: 4 }}>
-              <Typography color="text.secondary">
-                {Locale.label("plans.lessonHeaderSelector.noContent") ||
-                  "No lesson content available"}
-              </Typography>
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose}>{Locale.label("common.cancel")}</Button>
-        </DialogActions>
-      </Dialog>
-    );
-  }
+  };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-      <DialogTitle>
-        <Stack direction="row" alignItems="center" spacing={1}>
-          {(browser.currentPath || (hasAssociatedLesson && mode === "browse")) && (
-            <AppIconButton label={Locale.label("common.back")} icon={<ArrowBackIcon />} onClick={handleBack} />
-          )}
-          <span>{Locale.label("plans.lessonHeaderSelector.selectContent") || "Select Lesson Content"}</span>
-        </Stack>
-      </DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ mt: 1 }}>
-          <ProviderChipSelector
-            selectedProviderId={browser.selectedProviderId}
-            onProviderChange={handleProviderChange}
-            availableProviders={browser.availableProviders}
-            linkedProviders={browser.linkedProviders}
-            showAllProviders={browser.showAllProviders}
-            onShowAll={() => browser.setShowAllProviders(true)}
-            isCurrentProviderLinked={browser.isCurrentProviderLinked}
-            currentProviderRequiresAuth={!!browser.currentProviderInfo?.requiresAuth}
-          />
-
-          {breadcrumbItems.length > 0 && (
-            <Breadcrumbs aria-label="breadcrumb">
-              {breadcrumbItems.map((item, index) => (
-                index === breadcrumbItems.length - 1 ? (
-                  <Typography key={index} color="text.primary">{item.label}</Typography>
-                ) : (
-                  <Link key={index} component="button" variant="body2" onClick={item.onClick} underline="hover" color="inherit">
-                    {item.label}
-                  </Link>
-                )
-              ))}
-            </Breadcrumbs>
-          )}
-
-          {!browser.isCurrentProviderLinked && browser.currentProviderInfo?.requiresAuth ? (
-            <Box sx={{ textAlign: "center", py: 4 }}>
-              <Typography color="text.secondary">
-                {Locale.label("plans.lessonSelector.linkProviderFirst") || "Please link this provider in ministry settings to browse content."}
-              </Typography>
-            </Box>
-          ) : browser.loading ? (
-            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-              <CircularProgress />
-            </Box>
-          ) : instructions ? (
-            <Box>
-              <Box sx={{ py: 1, mb: 2 }}>
-                <Typography variant="body2" color="text.secondary">
-                  {Locale.label("plans.lessonHeaderSelector.description") || "Select a header or section to add:"}
-                  <Typography component="span" sx={{ fontWeight: 600, ml: 1, color: "primary.main" }}>
-                    {instructions.name || Locale.label("plans.actionSelector.fallbackContent")}
-                  </Typography>
-                </Typography>
-              </Box>
-              <InstructionTree
-                items={instructions.items || []}
-                providerId={browser.selectedProviderId}
-                expandedSections={expandedSections}
-                onToggleExpanded={toggleSectionExpanded}
-                onAddSection={handleAddSection}
-                onAddAction={handleAddAction}
-                excludeActions={true}
-              />
-            </Box>
-          ) : browser.currentItems.length === 0 && browser.currentFiles.length === 0 ? (
-            <Box sx={{ textAlign: "center", py: 4 }}>
-              <Typography color="text.secondary">
-                {Locale.label("plans.lessonHeaderSelector.noContent") || "No content available"}
-              </Typography>
-            </Box>
-          ) : (
-            <BrowseGrid
-              folders={browser.currentItems}
-              files={browser.currentFiles}
-              selectedProviderId={browser.selectedProviderId}
-              isLeafFolder={isLeafWithInstructions}
-              onFolderClick={handleFolderClick}
-              onFileClick={handleAddFile}
-            />
-          )}
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={handleClose}>{Locale.label("common.cancel")}</Button>
-      </DialogActions>
-    </Dialog>
+    <InstructionPicker
+      open={open}
+      onClose={onClose}
+      kind="lesson"
+      providerId={providerId}
+      providerPath={providerId ? providerPath : undefined}
+      ministryId={ministryId}
+      onInstruction={selectInstruction}
+      onFile={selectFile}
+    />
   );
 };

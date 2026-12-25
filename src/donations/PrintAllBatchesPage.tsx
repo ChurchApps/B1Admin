@@ -1,14 +1,14 @@
-import { ApiHelper, ArrayHelper, CurrencyHelper, DateHelper, Locale, Permissions, SmallButton } from "@churchapps/apphelper";
-import { type DonationBatchInterface, type DonationInterface, type FundDonationInterface, type FundInterface, type PersonInterface } from "@churchapps/helpers";
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { ApiHelper, DateHelper, Locale, Permissions } from "@churchapps/apphelper";
+import { type DonationBatchInterface, type DonationInterface, type FundDonationInterface, type FundInterface } from "@churchapps/helpers";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import UserContext from "../UserContext";
 import { Box, CircularProgress, TextField, Typography } from "@mui/material";
-import { BatchPrintDocument, setEnteredByName } from "./components/BatchPrintDocument";
+import { BatchPrintDocument } from "./components/BatchPrintDocument";
 import { useRequirePermission } from "../hooks";
-import { loadPeopleNames } from "./loadPeopleNames";
-import { usePrintLogo } from "../components/PrintChurchHeader";
+import { populateDonationPeople } from "./loadPeopleNames";
+import { DonationPrintToolbar } from "./components/DonationPrintToolbar";
+import { useDonationPrint } from "./useDonationPrint";
 
 const defaultStart = () => {
   const d = new Date();
@@ -42,9 +42,6 @@ export const PrintAllBatchesPage = () => {
   const [searchParams] = useSearchParams();
   const [start, setStart] = useState(searchParams.get("start") || defaultStart());
   const [end, setEnd] = useState(searchParams.get("end") || DateHelper.formatHtml5Date(new Date()));
-  const context = useContext(UserContext);
-  const [currency, setCurrency] = useState<string>("usd");
-  const printLogo = usePrintLogo(context?.userChurch?.church?.id);
   const queryClient = useQueryClient();
 
   const batches = useQuery<DonationBatchInterface[]>({ queryKey: ["/donationbatches?startDate=" + start, "GivingApi"], placeholderData: [], ...printQueryOptions });
@@ -65,30 +62,31 @@ export const PrintAllBatchesPage = () => {
 
   const batchIds = useMemo(() => batchesInRange.map((b) => b.id || ""), [batchesInRange]);
 
+  async function fetchBatches<T>(path: string) {
+    const entries = await mapWithLimit(batchIds, BATCH_FETCH_CONCURRENCY, async (id) => {
+      const rows = await queryClient.fetchQuery<T[]>({ queryKey: [path + "?batchId=" + id, "GivingApi"], staleTime: PRINT_STALE_MS });
+      return [id, rows || []] as const;
+    });
+    return Object.fromEntries(entries);
+  }
+
   const donationsByBatch = useQuery<Record<string, DonationInterface[]>>({
     queryKey: ["batchPrintDonations", batchIds],
     queryFn: async () => {
       // Same key as the batch page, so a batch opened there (or in an earlier range) is not fetched again.
-      const cached = await mapWithLimit(batchIds, BATCH_FETCH_CONCURRENCY, (id) => queryClient.fetchQuery<DonationInterface[]>({ queryKey: ["/donations?batchId=" + id, "GivingApi"], staleTime: PRINT_STALE_MS }));
+      const cached = await fetchBatches<DonationInterface>("/donations");
       // Copies: names are attached below and must not leak into the shared cache entries.
-      const results: DonationInterface[][] = cached.map((rows) => (rows || []).map((d) => ({ ...d })));
-      const all = results.flat();
-      const people: PersonInterface[] = await loadPeopleNames([...ArrayHelper.getIds(all, "personId"), ...ArrayHelper.getIds(all, "enteredBy")]);
-      all.forEach((d) => {
-        if (d.personId) d.person = ArrayHelper.getOne(people, "id", d.personId);
-        setEnteredByName(d, people);
-      });
-      const result: Record<string, DonationInterface[]> = {};
-      batchIds.forEach((id, i) => { result[id] = results[i] || []; });
+      const result = Object.fromEntries(Object.entries(cached).map(([id, rows]) => [id, rows.map((donation) => ({ ...donation }))]));
+      await populateDonationPeople(Object.values(result).flat());
       return result;
     },
     enabled: !batches.isPlaceholderData,
     ...printQueryOptions
   });
 
-  const fundDonations = useQuery<FundDonationInterface[]>({
+  const fundDonations = useQuery<Record<string, FundDonationInterface[]>>({
     queryKey: ["batchPrintFundDonations", batchIds],
-    queryFn: async () => (await mapWithLimit(batchIds, BATCH_FETCH_CONCURRENCY, (id) => queryClient.fetchQuery<FundDonationInterface[]>({ queryKey: ["/fundDonations?batchId=" + id, "GivingApi"], staleTime: PRINT_STALE_MS }))).map((rows) => rows || []).flat(),
+    queryFn: () => fetchBatches<FundDonationInterface>("/fundDonations"),
     enabled: !batches.isPlaceholderData,
     ...printQueryOptions
   });
@@ -96,39 +94,18 @@ export const PrintAllBatchesPage = () => {
   const isLoading = batches.isPlaceholderData || funds.isPlaceholderData || !fundDonations.data || rates.isPlaceholderData || !donationsByBatch.data;
   const printable = batchesInRange.filter((b) => (donationsByBatch.data?.[b.id || ""] || []).length > 0);
 
-  const autoprint = searchParams.get("autoprint") === "1";
-  const hasPrinted = useRef(false);
-
-  useEffect(() => {
-    if (autoprint && !isLoading && printable.length > 0 && printLogo.ready && !hasPrinted.current) {
-      hasPrinted.current = true;
-      window.print();
-    }
-  }, [autoprint, isLoading, printable.length, printLogo.ready]);
-
-  useEffect(() => {
-    const handleAfterPrint = () => { if (autoprint) window.history.back(); };
-    window.addEventListener("afterprint", handleAfterPrint);
-    return () => window.removeEventListener("afterprint", handleAfterPrint);
-  }, [autoprint]);
-
-  useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => setCurrency(result));
-  }, []);
+  const { church, currency, logoUrl } = useDonationPrint(!denied && !isLoading && printable.length > 0, { stayAfterManualPrint: true });
 
   if (denied) return denied;
 
   return (
     <>
-      <style>{"@media print { .print-toolbar { display: none !important; } }"}</style>
-      <Box className="print-toolbar" sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1, p: 2 }}>
+      <DonationPrintToolbar>
         <Typography variant="h6" sx={{ mr: 2 }}>{Locale.label("donations.printAllBatches.title")}</Typography>
         <TextField type="date" size="small" label={Locale.label("donations.printAllBatches.startDate")} value={start} onChange={(e) => { if (e.target.value) setStart(e.target.value); }} InputLabelProps={{ shrink: true }} data-testid="print-batches-start" />
         <TextField type="date" size="small" label={Locale.label("donations.printAllBatches.endDate")} value={end} onChange={(e) => { if (e.target.value) setEnd(e.target.value); }} InputLabelProps={{ shrink: true }} data-testid="print-batches-end" />
         <Box sx={{ flexGrow: 1 }} />
-        <SmallButton icon="print" ariaLabel={Locale.label("common.print")} text={Locale.label("common.print")} onClick={() => window.print()} />
-        <SmallButton icon="close" ariaLabel={Locale.label("common.close")} text={Locale.label("common.close")} onClick={() => window.history.back()} />
-      </Box>
+      </DonationPrintToolbar>
       {isLoading && (
         <Box display="flex" justifyContent="center" p={4}>
           <CircularProgress />
@@ -140,11 +117,11 @@ export const PrintAllBatchesPage = () => {
       {!isLoading && printable.map((batch, index) => (
         <Box key={batch.id} sx={{ p: 2, ...(index < printable.length - 1 ? { pageBreakAfter: "always", breakAfter: "page" } : {}) }}>
           <BatchPrintDocument
-            churchName={context?.userChurch?.church?.name}
-            logoUrl={printLogo.logoUrl}
+            churchName={church?.name}
+            logoUrl={logoUrl}
             batch={batch}
             donations={donationsByBatch.data?.[batch.id || ""] || []}
-            fundDonations={fundDonations.data || []}
+            fundDonations={fundDonations.data?.[batch.id || ""] || []}
             funds={funds.data || []}
             currency={currency}
             rates={rates.data || {}}

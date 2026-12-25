@@ -1,5 +1,4 @@
-import React, { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Box, Typography, Button, FormControl,
@@ -10,108 +9,36 @@ import {
   PrintOutlined as PrintIcon,
   SettingsOutlined as SettingsIcon
 } from "@mui/icons-material";
-import { Locale, CurrencyHelper, UserHelper, Permissions, UniqueIdHelper } from "@churchapps/apphelper";
-import { type DonationInterface, type FundDonationInterface, type FundInterface } from "@churchapps/helpers";
-import JSZip from "jszip";
-import { useStatementPeople } from "./useStatementPeople";
-import { indexStatementDonations, statementDonations } from "./statementDonations";
-import { currentStatementYear, parseStartMonth, statementPeriodLabel, statementRange, statementYearLabel, statementYearOf } from "./statementPeriod";
-import UserContext from "../UserContext";
+import { Locale, CurrencyHelper, UserHelper, Permissions } from "@churchapps/apphelper";
+import { useChurchCurrency } from "../hooks/useChurchCurrency";
+import { useAnnualStatements } from "./useStatementData";
+import { indexStatementDonations, statementCsv } from "./statementDonations";
+import { statementPeriodLabel, statementYearLabel } from "./statementPeriod";
 import { withBase } from "../helpers/basePath";
 import { EmptyState, PageHeader, PageContainer, Surface, HeaderTextButton } from "../components/ui";
 import { PermissionDenied } from "../components/PermissionDenied";
 
 export const BatchGivingStatementsPage = () => {
   const navigate = useNavigate();
-  const churchId = React.useContext(UserContext)?.userChurch?.church?.id;
-  const churchSettings = useQuery<Record<string, string>>({
-    queryKey: ["/settings/public/" + churchId, "MembershipApi"],
-    placeholderData: {},
-    enabled: !UniqueIdHelper.isMissing(churchId)
-  });
-  const startMonth = parseStartMonth(churchSettings.data?.statementYearStartMonth);
-  const settingsReady = !churchSettings.isPlaceholderData && !churchSettings.isError;
-  const currentYear = currentStatementYear(startMonth);
-  // undefined until chosen, so the default follows the church's statement year once the settings load.
-  const [chosenYear, setChosenYear] = useState<number | undefined>(undefined);
-  const selectedYear = chosenYear ?? currentYear;
+  const [chosenYear, setChosenYear] = useState<number>();
+  const { year: selectedYear, startMonth, currentYear, donations, allocations, people, funds, totalDonors, failed, isLoading } = useAnnualStatements(chosenYear);
+  const { currency } = useChurchCurrency();
   const selectedYearLabel = statementYearLabel(selectedYear, startMonth);
-  const [currency, setCurrency] = useState<string>("usd");
-
-  // One year only: a church's full giving history can be too large for one response.
-  const { startDate, endDate } = statementRange(selectedYear, startMonth);
-  const yearRange = `startDate=${startDate}&endDate=${endDate}`;
-  const allDonations = useQuery<DonationInterface[]>({
-    queryKey: ["/donations?" + yearRange, "GivingApi"],
-    placeholderData: [],
-    enabled: settingsReady
-  });
-
-  const allFundDonations = useQuery<FundDonationInterface[]>({
-    queryKey: ["/fundDonations?" + yearRange, "GivingApi"],
-    placeholderData: [],
-    enabled: settingsReady
-  });
-
-  const funds = useQuery<FundInterface[]>({
-    queryKey: ["/funds", "GivingApi"],
-    placeholderData: []
-  });
-
-  const giftsReady = !allDonations.isPlaceholderData && !allFundDonations.isPlaceholderData && !funds.isPlaceholderData;
-  const yearDonations = useMemo(() => {
-    if (!giftsReady) return [];
-    const inYear = allDonations.data?.filter((don) => statementYearOf(don.donationDate, startMonth) === selectedYear) || [];
-    return statementDonations(inYear, allFundDonations.data || [], funds.data || []);
-  }, [allDonations.data, allFundDonations.data, funds.data, giftsReady, selectedYear, startMonth]);
-
-  const { byPerson, byDonation, totalAmount } = useMemo(
-    () => indexStatementDonations(yearDonations, allFundDonations.data || []),
-    [yearDonations, allFundDonations.data]
-  );
-  const personIds = useMemo(() => Array.from(byPerson.keys()).sort(), [byPerson]);
-  const people = useStatementPeople(churchId, personIds);
+  const yearOptions = Array.from({ length: 6 }, (_, i) => currentYear - i);
+  const { byPerson, byDonation, totalAmount } = useMemo(() => indexStatementDonations(donations, allocations), [donations, allocations]);
 
   const handlePrintAll = () => {
-    const url = withBase(`/donations/print-all?year=${selectedYear}`);
-    window.location.href = url;
+    window.location.href = withBase(`/donations/print-all?year=${selectedYear}`);
   };
 
   const handleDownloadZip = async () => {
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
-
-    const peopleById = new Map(people.data?.map((p) => [p.id, p]));
-    const fundsById = new Map(funds.data?.map((f) => [f.id, f]));
+    const peopleById = new Map(people.map((p) => [p.id, p]));
+    const fundNames = new Map(funds.map((f) => [f.id, f.name]));
     byPerson.forEach((personDonations, personId) => {
       const person = peopleById.get(personId);
-      const csvRows: string[] = [];
-      csvRows.push("amount,donationDate,fundName,method,methodDetails,memo"); // Header
-
-      personDonations.forEach((donation) => {
-        byDonation.get(donation.id || "")?.forEach((fd) => {
-          const fund = fundsById.get(fd.fundId || "");
-          const amount = fd.amount || 0;
-          const donationDate = donation.donationDate || "";
-          const fundName = fund?.name || "";
-          const method = donation.method || "";
-          const methodDetails = donation.methodDetails || "";
-          const memo = donation.memo || "";
-
-          const escapeCsv = (value: unknown) => {
-            const str = String(value);
-            if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
-              return `"${str.replace(/"/g, '""')}"`;
-            }
-            return str;
-          };
-
-          csvRows.push(
-            `${escapeCsv(amount)},${escapeCsv(donationDate)},${escapeCsv(fundName)},${escapeCsv(method)},${escapeCsv(methodDetails)},${escapeCsv(memo)}`
-          );
-        });
-      });
-
-      const csvContent = csvRows.join("\n");
+      const csvContent = statementCsv(personDonations, byDonation, fundNames);
       const lastName = person?.name?.last || "Unknown";
       const firstName = person?.name?.first || "Unknown";
       const filename = `${lastName}_${firstName}_${personId}_${selectedYear}_donations.csv`.replace(/[^a-zA-Z0-9_.-]/g, "_");
@@ -129,20 +56,6 @@ export const BatchGivingStatementsPage = () => {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
-
-  const totalDonors = personIds.length;
-  const totalDonations = yearDonations.length;
-
-  const failed = churchSettings.isError || allDonations.isError || allFundDonations.isError || funds.isError || people.isError;
-  const isLoading = !giftsReady || (personIds.length > 0 && people.isPlaceholderData);
-
-  const yearOptions = Array.from({ length: 6 }, (_, i) => currentYear - i);
-
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => {
-      setCurrency(result);
-    });
-  }, []);
 
   if (!UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) return <PermissionDenied permissions={[Permissions.givingApi.donations.viewSummary]} />;
 
@@ -204,7 +117,7 @@ export const BatchGivingStatementsPage = () => {
                         {Locale.label("donations.batchStatements.totalDonations")}
                       </Typography>
                       <Typography variant="body1" sx={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
-                        {totalDonations}
+                        {donations.length}
                       </Typography>
                     </Box>
                     <Box display="flex" justifyContent="space-between">

@@ -1,9 +1,9 @@
+import { usePublicSettings } from "../../hooks/usePublicSettings";
 import React, { useState, memo, useCallback } from "react";
 import { useForm, Controller, useFormState, useWatch } from "react-hook-form";
 import { MuiTelInput } from "mui-tel-input";
 import { B1AdminPersonHelper, DuplicateDialog, UpdateHouseHold } from ".";
 import { type PersonInterface } from "@churchapps/helpers";
-import { useQuery } from "@tanstack/react-query";
 import { PersonHelper, DateHelper, ApiHelper, Loading, ErrorMessages, Locale, PersonAvatar, UserHelper } from "@churchapps/apphelper";
 import { GdprActions } from "./GdprActions";
 import { FormCard } from "../../components/ui";
@@ -74,7 +74,7 @@ export const PersonEdit = memo((props: Props) => {
 
   // Public endpoint: people editors may lack settings.edit, which /settings requires.
   const churchId = UserHelper.currentUserChurch?.church?.id || "";
-  const publicSettings = useQuery<Record<string, string>>({ queryKey: ["/settings/public/" + churchId, "MembershipApi"], enabled: !!churchId });
+  const publicSettings = usePublicSettings(churchId);
   const localPhones = publicSettings.data?.phoneFormat === "local";
   const phoneSettingsLoading = !!churchId && publicSettings.isLoading;
   const titleOptions = React.useMemo(() => parseTitleOptions(publicSettings.data?.titleOptions), [publicSettings.data]);

@@ -21,11 +21,9 @@ import { getYouTubeKey } from "../helpers/youTubeKey";
 const AUDIO_ACCEPT = "audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a";
 
 interface Props {
-  currentSermon: PodcastSermon,
+  currentSermon: SermonInterface,
   updatedFunction?: () => void
 }
-
-export type PodcastSermon = SermonInterface & { audioUrl?: string };
 
 interface SermonFormValues {
   playlistId: string;
@@ -60,7 +58,7 @@ export const SermonEdit: React.FC<Props> = (props) => {
   const [pendingAudioUpload, setPendingAudioUpload] = React.useState(false);
   // A new sermon has no id to file its audio under: Save stores the sermon first, then uploads the chosen file to it.
   const [audioFileChosen, setAudioFileChosen] = React.useState(false);
-  const [savedSermon, setSavedSermon] = React.useState<PodcastSermon | null>(null);
+  const [savedSermon, setSavedSermon] = React.useState<SermonInterface | null>(null);
   const isNewSermon = UniqueIdHelper.isMissing(props.currentSermon?.id);
   const audioContentId = (isNewSermon ? savedSermon?.id : props.currentSermon?.id) ?? "";
 
@@ -126,14 +124,15 @@ export const SermonEdit: React.FC<Props> = (props) => {
     }
   };
 
-  const onValid = (values: SermonFormValues) => {
-    const errs: string[] = [];
-    if (!UserHelper.checkAccess(Permissions.contentApi.streamingServices.edit)) errs.push(Locale.label("sermons.sermonEdit.unauthorized"));
-    if (errs.length > 0) { setErrors(errs); return; }
+  const saveSermon = (values: SermonFormValues, copy: boolean) => {
+    if (!UserHelper.checkAccess(Permissions.contentApi.streamingServices.edit)) {
+      setErrors([Locale.label("sermons.sermonEdit.unauthorized")]);
+      return;
+    }
 
-    const sermon: PodcastSermon = {
+    const sermon: SermonInterface = {
       ...props.currentSermon,
-      playlistId: values.playlistId,
+      playlistId: copy ? additionalPlaylistId : values.playlistId,
       videoType: values.videoType,
       videoData: values.videoData,
       publishDate: values.publishDate ? DateHelper.toDate(values.publishDate) : undefined,
@@ -144,37 +143,18 @@ export const SermonEdit: React.FC<Props> = (props) => {
       audioUrl: values.audioUrl,
       videoUrl: buildVideoUrl(values.videoType, values.videoData)
     };
-    if (isNewSermon && savedSermon?.id) sermon.id = savedSermon.id;
-    if (isNewSermon && audioFileChosen) {
-      ApiHelper.post("/sermons", [sermon], "ContentApi").then((data: PodcastSermon[]) => {
+    if (copy) sermon.id = undefined;
+    else if (isNewSermon && savedSermon?.id) sermon.id = savedSermon.id;
+
+    ApiHelper.post("/sermons", [sermon], "ContentApi").then((data: SermonInterface[]) => {
+      if (!copy && isNewSermon && audioFileChosen) {
         setSavedSermon(data[0]);
         setPendingAudioUpload(true);
-      });
-      return;
-    }
-    ApiHelper.post("/sermons", [sermon], "ContentApi").then(props.updatedFunction);
-  };
-
-  const handleAdd = (values: SermonFormValues) => {
-    const errs: string[] = [];
-    if (!UserHelper.checkAccess(Permissions.contentApi.streamingServices.edit)) errs.push(Locale.label("sermons.sermonEdit.unauthorized"));
-    if (errs.length > 0) { setErrors(errs); return; }
-
-    const sermon: PodcastSermon = {
-      ...props.currentSermon,
-      playlistId: additionalPlaylistId,
-      videoType: values.videoType,
-      videoData: values.videoData,
-      publishDate: values.publishDate ? DateHelper.toDate(values.publishDate) : undefined,
-      title: values.title,
-      description: values.description,
-      thumbnail,
-      duration,
-      audioUrl: values.audioUrl,
-      videoUrl: buildVideoUrl(values.videoType, values.videoData),
-      id: undefined
-    };
-    ApiHelper.post("/sermons", [sermon], "ContentApi").then(() => { setShowOption(false); props.updatedFunction?.(); });
+        return;
+      }
+      if (copy) setShowOption(false);
+      props.updatedFunction?.();
+    });
   };
 
   const watchedVideoType = watch("videoType");
@@ -264,7 +244,15 @@ export const SermonEdit: React.FC<Props> = (props) => {
       <>
         {ConfirmDialogElement}
         {showImageEditor && <ImageEditor aspectRatio={16 / 9} outputWidth={640} outputHeight={360} photoUrl={thumbnail || ""} onCancel={() => setShowImageEditor(false)} onUpdate={handlePhotoUpdated} />}
-        <FormCard icon="calendar_month" title={(props.currentSermon?.permanentUrl) ? Locale.label("sermons.sermonEdit.editPermanentLiveUrl") : Locale.label("sermons.sermonEdit.editSermon")} onSave={handleSubmit(onValid)} onCancel={handleCancel} onDelete={checkDelete()} help="docs/b1-admin/sermons/" data-testid="sermon-edit-box">
+        <FormCard
+          icon="calendar_month"
+          title={Locale.label(props.currentSermon?.permanentUrl ? "sermons.sermonEdit.editPermanentLiveUrl" : "sermons.sermonEdit.editSermon")}
+          onSave={handleSubmit(values => saveSermon(values, false))}
+          onCancel={handleCancel}
+          onDelete={checkDelete()}
+          help="docs/b1-admin/sermons/"
+          data-testid="sermon-edit-box"
+        >
           <ErrorMessages errors={errors} data-testid="sermon-errors" />
           <>
             {!props.currentSermon?.permanentUrl && (
@@ -348,7 +336,18 @@ export const SermonEdit: React.FC<Props> = (props) => {
                 <FormControl fullWidth>
                   <InputLabel>{Locale.label("sermons.playlist")}</InputLabel>
                   <Select label={Locale.label("sermons.playlist")} name="additionalPlaylistId" value={additionalPlaylistId} onChange={(e) => { e.preventDefault(); setAdditionalPlaylistId(e.target.value as string); }}
-                    endAdornment={<Button variant="contained" size="small" disabled={!additionalPlaylistId || additionalPlaylistId === ""} onClick={handleSubmit(handleAdd)} data-testid="add-to-playlist-button" aria-label={Locale.label("sermons.sermonEdit.addToSelectedPlaylistAria")}>{Locale.label("sermons.sermonEdit.add")}</Button>}
+                    endAdornment={(
+                      <Button
+                        variant="contained"
+                        size="small"
+                        disabled={!additionalPlaylistId}
+                        onClick={handleSubmit(values => saveSermon(values, true))}
+                        data-testid="add-to-playlist-button"
+                        aria-label={Locale.label("sermons.sermonEdit.addToSelectedPlaylistAria")}
+                      >
+                        {Locale.label("sermons.sermonEdit.add")}
+                      </Button>
+                    )}
                     data-testid="additional-playlist-select"
                     inputProps={{ "aria-label": Locale.label("sermons.sermonEdit.selectAdditionalPlaylistAria") }}
                   >

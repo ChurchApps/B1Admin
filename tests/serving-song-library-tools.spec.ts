@@ -1,33 +1,24 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Song library tools: Duplicate on an arrangement copies its details, lyrics and keys (not audio),
 // the Songs page exports the library as CSV, and "Export song usage" downloads the songs used on
 // plans in a date range. Demo song "It Is Well With My Soul" (SON00000010) has the Traditional (Eb)
 // arrangement ARR00000014.
-const API = process.env.API_BASE || "http://localhost:8084";
 const SONG_ID = "SON00000010";
 const TRADITIONAL_ID = "ARR00000014";
-
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
 
 test.describe("Serving - song library tools", () => {
   test.describe.configure({ mode: "serial", retries: 0 });
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planId = "";
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    auth = { headers: { Authorization: "Bearer " + (await apiLogin(ctx)) } };
+    auth = await demoAuth(ctx);
     const keys = await (await ctx.get(`${API}/content/arrangementKeys/arrangement/${TRADITIONAL_ID}`, auth)).json();
     const planRes = await ctx.post(`${API}/doing/plans`, { ...auth, data: [{ name: "E2E Song Usage Plan", serviceDate: "2031-03-02", serviceOrder: true }] });
     planId = (await planRes.json())[0].id;

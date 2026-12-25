@@ -1,10 +1,10 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Issue #996 (fix 2): "Expand to Actions" permanently rewrote the plan with no way back.
 // The plan is seeded through DoingApi and the provider is mocked at the API proxy, since
 // no content provider is linked in the local stack.
-const API = process.env.API_BASE || "http://localhost:8084";
 
 const INSTRUCTIONS = {
   name: "Collapse Repro Lesson",
@@ -32,24 +32,14 @@ const INSTRUCTIONS = {
   ]
 };
 
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
-
 test.describe("issue-996 collapse expanded actions back to a section", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -95,7 +85,7 @@ test.describe("issue-996 collapse expanded actions back to a section", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
   });
 

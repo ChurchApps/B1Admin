@@ -1,21 +1,10 @@
-import React from "react";
 import { FormControl, FormHelperText, Grid, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
-import { Controller, useForm } from "react-hook-form";
-import { ApiHelper, Locale, UniqueIdHelper } from "@churchapps/apphelper";
-import { type GenericSettingInterface } from "@churchapps/helpers";
+import { Controller, useFormContext } from "react-hook-form";
+import { Locale } from "@churchapps/apphelper";
 import { currentStatementYear, monthName, parseStartMonth, statementYearLabel } from "../../donations/statementPeriod";
+import type { GivingFormValues } from "./givingSettings";
 
-interface Props {
-  churchId: string;
-  saveRef: React.Ref<() => Promise<void>>;
-}
-
-const KEYS = [
-  "statementFormat", "statementRegistrationNumber", "statementOrgAddress", "statementSignatory", "statementCityOfIssue", "memberGivingYears", "givingNote", "statementYearStartMonth", "statementDisclaimer"
-] as const;
-type StatementFormValues = Record<(typeof KEYS)[number], string>;
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
-const EMPTY = Object.fromEntries(KEYS.map((key) => [key, ""])) as StatementFormValues;
 
 const registrationLabelKey = (format: string) => {
   switch (format) {
@@ -26,48 +15,15 @@ const registrationLabelKey = (format: string) => {
   }
 };
 
-export const StatementFormatSettingsEdit: React.FC<Props> = (props) => {
-  "use no memo"; // compiler caches register() results, breaking RHF field re-registration after reset()
-  const [existing, setExisting] = React.useState<Record<string, GenericSettingInterface>>({});
-
-  const { register, reset, control, watch, getValues } = useForm<StatementFormValues>({ defaultValues: EMPTY });
+export const StatementFormatSettingsEdit = () => {
+  "use no memo";
+  const { register, control, watch } = useFormContext<GivingFormValues>();
   const format = watch("statementFormat");
   const memberYears = watch("memberGivingYears");
   const startMonth = parseStartMonth(watch("statementYearStartMonth"));
   const currentYear = currentStatementYear(startMonth);
   const yearOptions = Array.from({ length: 6 }, (_, i) => String(currentYear - i));
   if (/^\d{4}$/.test(memberYears) && !yearOptions.includes(memberYears)) yearOptions.push(memberYears);
-
-  const loadData = async () => {
-    const allSettings: GenericSettingInterface[] = await ApiHelper.get("/settings", "MembershipApi");
-    const found: Record<string, GenericSettingInterface> = {};
-    const next: StatementFormValues = { ...EMPTY };
-    KEYS.forEach((key) => {
-      const setting = allSettings.find((s) => s.keyName === key);
-      if (setting) {
-        found[key] = setting;
-        next[key] = setting.value ?? "";
-      }
-    });
-    setExisting(found);
-    reset(next);
-  };
-
-  const save = async () => {
-    const values = getValues();
-    const settings = KEYS.map((key) => {
-      const setting: GenericSettingInterface = existing[key] || { churchId: props.churchId, public: 1, keyName: key };
-      setting.value = values[key] || "";
-      return setting;
-    });
-    await ApiHelper.post("/settings", settings, "MembershipApi");
-  };
-
-  React.useEffect(() => {
-    if (!UniqueIdHelper.isMissing(props.churchId)) loadData();
-  }, [props.churchId]);
-
-  React.useImperativeHandle(props.saveRef, () => save);
 
   return (
     <Grid container spacing={2} marginTop={1}>

@@ -5,11 +5,12 @@ import { CalendarMonth as CalendarIcon, ContentCopyOutlined as TemplatesIcon, Me
 import { Link as RouterLink } from "react-router-dom";
 import { type GroupInterface } from "@churchapps/helpers";
 import { type PlanInterface, hasPlansEditAccess } from "../../helpers";
-import { ArrayHelper, DateHelper, Locale, Loading } from "@churchapps/apphelper";
+import { DateHelper, Locale, Loading } from "@churchapps/apphelper";
 import { PlanEdit } from "./PlanEdit";
 import { PlanTemplateManager } from "./PlanTemplateManager";
 import { LessonScheduleEdit } from "./LessonScheduleEdit";
 import { BulkLessonSchedule } from "./BulkLessonSchedule";
+import { nextServiceDate } from "../plans/lessonSchedule";
 import { ApplyYearPlan } from "./ApplyYearPlan";
 import { useQuery } from "@tanstack/react-query";
 import { queryClient } from "../../queryClient";
@@ -18,6 +19,22 @@ import { CustomCell, TableColumnsButton, useTableCustomization } from "../../cus
 
 const toolLinkSx = { display: "inline-flex", alignItems: "center", gap: 0.5, "& .MuiSvgIcon-root": { fontSize: 18 } };
 const planId = (p: PlanInterface) => p.id;
+
+const scheduleForms = { lesson: LessonScheduleEdit, bulk: BulkLessonSchedule, year: ApplyYearPlan };
+type Schedule = keyof typeof scheduleForms;
+
+function splitPlans(plans: PlanInterface[]) {
+  const today = new Date().setHours(0, 0, 0, 0);
+  const upcoming: { plan: PlanInterface; time: number }[] = [];
+  const past: PlanInterface[] = [];
+  for (const plan of plans) {
+    const time = plan.serviceDate ? DateHelper.toDate(plan.serviceDate).getTime() : Infinity;
+    if (time >= today) upcoming.push({ plan, time });
+    else past.push(plan);
+  }
+  upcoming.sort((a, b) => a.time - b.time);
+  return { upcomingPlans: upcoming.map(({ plan }) => plan), pastPlans: past };
+}
 
 interface Props {
   ministry: GroupInterface;
@@ -28,9 +45,7 @@ interface Props {
 export const PlanList = memo((props: Props) => {
   const [plan, setPlan] = React.useState<PlanInterface | null>(null);
   const [showPast, setShowPast] = React.useState(false);
-  const [showLessonSchedule, setShowLessonSchedule] = React.useState(false);
-  const [showBulkSchedule, setShowBulkSchedule] = React.useState(false);
-  const [showApplyYearPlan, setShowApplyYearPlan] = React.useState(false);
+  const [schedule, setSchedule] = React.useState<Schedule | null>(null);
   const [showTemplates, setShowTemplates] = React.useState(false);
   const [lessonMenuAnchor, setLessonMenuAnchor] = React.useState<null | HTMLElement>(null);
   const lessonAnchorRef = React.useRef<HTMLSpanElement>(null);
@@ -51,28 +66,12 @@ export const PlanList = memo((props: Props) => {
   });
 
   const allPlans = React.useMemo(() => {
-    // When planTypeId is provided, the API already returns filtered data
-    if (props.planTypeId) return plansQuery.data || [];
-    // When no planTypeId, filter by ministry only
-    return ArrayHelper.getAll(plansQuery.data || [], "ministryId", props.ministry.id);
+    const plans = plansQuery.data || [];
+    return props.planTypeId ? plans : plans.filter((p) => p.ministryId === props.ministry.id);
   }, [plansQuery.data, props.ministry.id, props.planTypeId]);
 
-  const upcomingPlans = React.useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const isUpcoming = (p: PlanInterface) => {
-      if (!p.serviceDate) return true;
-      const d = DateHelper.toDate(p.serviceDate);
-      d.setHours(0, 0, 0, 0);
-      return d >= today;
-    };
-    // The API returns newest first; upcoming weeks read soonest first, undated plans last.
-    const time = (p: PlanInterface) => p.serviceDate ? DateHelper.toDate(p.serviceDate).getTime() : Number.MAX_SAFE_INTEGER;
-    return allPlans.filter(isUpcoming).sort((a, b) => time(a) - time(b));
-  }, [allPlans]);
-
-  // Past keeps the API order (newest first).
-  const plans = React.useMemo(() => (showPast ? allPlans.filter((p) => !upcomingPlans.includes(p)) : upcomingPlans), [allPlans, upcomingPlans, showPast]);
+  const { upcomingPlans, pastPlans } = React.useMemo(() => splitPlans(allPlans), [allPlans]);
+  const plans = showPast ? pastPlans : upcomingPlans;
 
   // Church column customization ("plans.list"); with none, the columns are exactly these built-ins in this order.
   const tc = useTableCustomization({
@@ -90,9 +89,7 @@ export const PlanList = memo((props: Props) => {
   const { sorted, sortBy, sortDirection, handleSort } = useSortableData<PlanInterface>(plans, tc.defaultSort?.column || "", tc.defaultSort?.direction || "asc", tc.comparators);
 
   const addPlan = useCallback(() => {
-    const lastSunday = DateHelper.getLastSunday();
-    // Create a new date using local year/month/day to avoid timezone issues
-    const date = new Date(lastSunday.getFullYear(), lastSunday.getMonth(), lastSunday.getDate() + 7, 12, 0, 0);
+    const date = nextServiceDate();
     const name = DateHelper.prettyDate(date);
     setPlan({
       ministryId: props.ministry.id,
@@ -107,54 +104,27 @@ export const PlanList = memo((props: Props) => {
 
   const handleUpdated = useCallback(() => {
     setPlan(null);
-    setShowLessonSchedule(false);
-    setShowBulkSchedule(false);
-    setShowApplyYearPlan(false);
-    plansQuery.refetch();
-    // Invalidate both the specific plan type query and the general plans query
+    setSchedule(null);
     if (props.planTypeId) {
       queryClient.invalidateQueries({ queryKey: [`/plans/types/${props.planTypeId}`, "DoingApi"] });
     }
     queryClient.invalidateQueries({ queryKey: ["/plans", "DoingApi"] });
-  }, [plansQuery, props.planTypeId]);
+  }, [props.planTypeId]);
 
-  const handleScheduleLesson = useCallback(() => {
-    setShowLessonSchedule(true);
-  }, []);
+  const openSchedule = (form: Schedule) => {
+    setLessonMenuAnchor(null);
+    setSchedule(form);
+  };
 
-
-  if (showBulkSchedule && canEdit) {
+  if (schedule && canEdit) {
+    const ScheduleForm = scheduleForms[schedule];
     return (
-      <BulkLessonSchedule
+      <ScheduleForm
         ministryId={props.ministry.id || ""}
         planTypeId={props.planTypeId}
         plans={allPlans}
         onSave={handleUpdated}
-        onCancel={() => setShowBulkSchedule(false)}
-      />
-    );
-  }
-
-  if (showApplyYearPlan && canEdit) {
-    return (
-      <ApplyYearPlan
-        ministryId={props.ministry.id || ""}
-        planTypeId={props.planTypeId}
-        plans={allPlans}
-        onSave={handleUpdated}
-        onCancel={() => setShowApplyYearPlan(false)}
-      />
-    );
-  }
-
-  if (showLessonSchedule && canEdit) {
-    return (
-      <LessonScheduleEdit
-        ministryId={props.ministry.id || ""}
-        planTypeId={props.planTypeId}
-        plans={allPlans}
-        onSave={handleUpdated}
-        onCancel={() => setShowLessonSchedule(false)}
+        onCancel={() => setSchedule(null)}
       />
     );
   }
@@ -169,15 +139,15 @@ export const PlanList = memo((props: Props) => {
 
   const lessonMenu = (
     <Menu anchorEl={lessonMenuAnchor} open={Boolean(lessonMenuAnchor)} onClose={() => setLessonMenuAnchor(null)}>
-      <MenuItem onClick={() => { setLessonMenuAnchor(null); handleScheduleLesson(); }}>
+      <MenuItem onClick={() => openSchedule("lesson")}>
         <ListItemIcon><MenuBookIcon fontSize="small" /></ListItemIcon>
         <ListItemText>{Locale.label("plans.planList.scheduleLesson", "Schedule Lesson")}</ListItemText>
       </MenuItem>
-      <MenuItem onClick={() => { setLessonMenuAnchor(null); setShowBulkSchedule(true); }}>
+      <MenuItem onClick={() => openSchedule("bulk")}>
         <ListItemIcon><DateRangeIcon fontSize="small" /></ListItemIcon>
         <ListItemText>{Locale.label("plans.planList.bulkSchedule", "Bulk Schedule")}</ListItemText>
       </MenuItem>
-      <MenuItem onClick={() => { setLessonMenuAnchor(null); setShowApplyYearPlan(true); }} data-testid="apply-year-plan-menu">
+      <MenuItem onClick={() => openSchedule("year")} data-testid="apply-year-plan-menu">
         <ListItemIcon><CalendarIcon fontSize="small" /></ListItemIcon>
         <ListItemText>{Locale.label("plans.planList.applyYearPlan", "Apply Year Plan")}</ListItemText>
       </MenuItem>

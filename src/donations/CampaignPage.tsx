@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../hooks/useChurchCurrency";
 import React from "react";
 import { CurrencyHelper, Loading, Locale, UserHelper, Permissions } from "@churchapps/apphelper";
 import { type FundInterface, type PersonInterface } from "@churchapps/helpers";
@@ -38,7 +39,7 @@ export const CampaignPage = () => {
   const [editPledge, setEditPledge] = React.useState<PledgeInterface | null>(null);
   const [sortBy, setSortBy] = React.useState<string>("");
   const [sortDirection, setSortDirection] = React.useState<SortDirection>("asc");
-  const [currency, setCurrency] = React.useState<string>("usd");
+  const { currency } = useChurchCurrency();
 
   const progress = useQuery<CampaignProgressInterface>({ queryKey: ["/campaigns/" + params.id + "/progress", "GivingApi"], placeholderData: undefined });
   const funds = useQuery<FundInterface[]>({ queryKey: ["/funds", "GivingApi"], placeholderData: [] });
@@ -61,10 +62,6 @@ export const CampaignPage = () => {
     (people.data || []).forEach((p) => { result[p.id || ""] = p.name?.display || ""; });
     return result;
   }, [people.data]);
-
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => setCurrency(result));
-  }, []);
 
   const openEditor = (mode: "campaign" | "pledge", pledge: PledgeInterface | null = null) => {
     setEditPledge(pledge);

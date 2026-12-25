@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../hooks/useChurchCurrency";
 import React from "react";
 import { ApiHelper, CurrencyHelper, DateHelper, Loading, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import { type PersonInterface } from "@churchapps/helpers";
@@ -20,7 +21,7 @@ interface FailedDonationInterface {
 }
 
 export const FailedDonationsPage = () => {
-  const [currency, setCurrency] = React.useState<string>("usd");
+  const { currency } = useChurchCurrency();
   const [retryingId, setRetryingId] = React.useState<string>("");
   const [error, setError] = React.useState<string>("");
 
@@ -30,10 +31,6 @@ export const FailedDonationsPage = () => {
   const personIds = React.useMemo(() => [...new Set((donations.data || []).map((d) => d.personId).filter((id): id is string => !!id))], [donations.data]);
   const people = useQuery<PersonInterface[]>({ queryKey: ["people-names", personIds], queryFn: () => loadPeopleNames(personIds), placeholderData: [], enabled: personIds.length > 0 });
   const canViewPeople = UserHelper.checkAccess(Permissions.membershipApi.people.view);
-
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => setCurrency(result));
-  }, []);
 
   const refetch = donations.refetch;
   const handleRetry = React.useCallback(async (id: string) => {

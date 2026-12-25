@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../../hooks/useChurchCurrency";
 import React from "react";
 import { Checkbox, FormControl, FormControlLabel, InputAdornment, InputLabel, MenuItem, Select, TextField, type SelectChangeEvent } from "@mui/material";
 import { CurrencyHelper } from "@churchapps/helpers";
@@ -16,7 +17,7 @@ export const PaymentEdit: React.FC<Props> = (props) => {
   const [fundId, setFundId] = React.useState(props.question.choices?.find((c) => c.text === "FundId")?.value || "");
   const [amount, setAmount] = React.useState<string | number>(props.question.choices?.find((c) => c.text === "Amount")?.value || 0);
   const [customAmount, setCustomAmount] = React.useState(props.question.choices?.find((c) => c.text === "CustomAmount")?.value === "true");
-  const [currency, setCurrency] = React.useState<string>("usd");
+  const { currency } = useChurchCurrency();
 
   // CustomAmount is only stored when on, so existing fixed-amount questions keep their two entries.
   const buildChoices = (newFundId: string, newAmount: string, newCustomAmount: boolean) => {
@@ -48,12 +49,6 @@ export const PaymentEdit: React.FC<Props> = (props) => {
         setFundId(data[0].id);
         props.updatedFunction({ ...props.question, choices: buildChoices(data[0].id, String(amount), customAmount) });
       }
-    });
-  }, []);
-
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => {
-      setCurrency(result);
     });
   }, []);
 

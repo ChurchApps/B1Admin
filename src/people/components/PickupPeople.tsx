@@ -1,3 +1,4 @@
+import { usePublicSettings } from "../../hooks/usePublicSettings";
 import React from "react";
 import { type PersonInterface } from "@churchapps/helpers";
 import { ApiHelper, Locale, Permissions, PersonHelper, UniqueIdHelper, UserHelper } from "@churchapps/apphelper";
@@ -47,7 +48,7 @@ export const PickupPeople: React.FC<Props> = (props) => {
   });
   const people = peopleQuery.data || [];
   const churchId = UserHelper.currentUserChurch?.church?.id || "";
-  const publicSettings = useQuery<Record<string, string>>({ queryKey: ["/settings/public/" + churchId, "MembershipApi"], enabled: !!churchId });
+  const publicSettings = usePublicSettings(churchId);
   const localPhones = publicSettings.data?.phoneFormat === "local";
 
   // Rows added from the people search link to a person record; show that person's own phone.

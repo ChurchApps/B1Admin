@@ -1,9 +1,9 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Issue #961: an arrangement key with no key signature rendered as "Default ()"
 // in the song picker chip and in the saved plan item description.
-const API = process.env.API_BASE || "http://localhost:8084";
 
 const SEARCH_RESULTS = [
   {
@@ -17,24 +17,14 @@ const SEARCH_RESULTS = [
   }
 ];
 
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
-
 test.describe("Serving - song key formatting", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -51,7 +41,7 @@ test.describe("Serving - song key formatting", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
   });
 

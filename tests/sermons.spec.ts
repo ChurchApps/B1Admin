@@ -1,5 +1,5 @@
 import { test as plainTest, type Page } from "@playwright/test";
-import type { LoginUserChurchInterface } from "@churchapps/helpers";
+import type { LoginUserChurchInterface, SermonInterface } from "@churchapps/helpers";
 import { sermonsTest as test, expect } from "./helpers/test-fixtures";
 import { login } from "./helpers/auth";
 import { navigateToSermons, siblingNav } from "./helpers/navigation";
@@ -457,7 +457,7 @@ test.describe("Sermons Management", () => {
         { videoType: "youtube", videoData: "vid-two", title: "Zacchaeus Import Two", duration: 60, thumbnail: "" }
       ];
       await page.route("**/sermons/youtubeImport/**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(videos) }));
-      let posted: any[] = [];
+      let posted: SermonInterface[] = [];
       await page.route("**/content/sermons", async (route) => {
         if (route.request().method() !== "POST") return route.continue();
         posted = route.request().postDataJSON();
@@ -484,6 +484,37 @@ test.describe("Sermons Management", () => {
       await page.unroute("**/content/sermons");
     });
 
+    test("Vimeo validates the playlist and saves the checked videos in selection order", async () => {
+      const videos = ["First", "Second"].map((title, index) => ({ videoType: "vimeo", videoData: String(index + 1), title }));
+      await page.route("**/sermons/vimeoImport/**", route => route.fulfill({ json: videos }));
+      let posted: typeof videos = [];
+      await page.route("**/content/sermons", route => {
+        if (route.request().method() !== "POST") return route.continue();
+        posted = route.request().postDataJSON();
+        return route.fulfill({ json: posted });
+      });
+      try {
+        await page.getByTestId("import-vimeo-button").click();
+        await page.getByLabel("Vimeo Channel ID").fill("staffpicks");
+        await page.getByRole("button", { name: "Fetch" }).click();
+        for (const title of ["Second", "First"]) {
+          await page.getByRole("row", { name: title }).getByRole("checkbox").check();
+        }
+        const save = page.getByRole("button", { name: "Import", exact: true });
+        await save.click();
+        await expect(page.getByText("Please select a playlist")).toBeVisible();
+        expect(posted).toHaveLength(0);
+        await page.getByLabel("Import Into Playlist").click();
+        await page.getByRole("option").first().click();
+        await save.click();
+        await expect(page.getByTestId("import-vimeo-button")).toBeVisible();
+        expect(posted.map(sermon => sermon.videoData)).toEqual(["2", "1"]);
+      } finally {
+        await page.unroute("**/sermons/vimeoImport/**");
+        await page.unroute("**/content/sermons");
+      }
+    });
+
     test("imports only new podcast episodes into the chosen playlist", async () => {
       const feed = {
         title: "Zacchaeus Cast",
@@ -494,7 +525,7 @@ test.describe("Sermons Management", () => {
         ]
       };
       await page.route("**/podcast/feed**", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(feed) }));
-      let posted: any[] = [];
+      let posted: (Omit<SermonInterface, "publishDate"> & { publishDate: string })[] = [];
       await page.route("**/content/sermons", async (route) => {
         if (route.request().method() === "GET") {
           return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([{ id: "s1", title: "Zacchaeus Episode One", audioUrl: "https://example.com/one.mp3" }]) });

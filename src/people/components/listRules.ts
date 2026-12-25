@@ -1,5 +1,4 @@
 import { type GroupInterface, type SearchCondition } from "@churchapps/helpers";
-import { type ActiveFilter } from "./AdvancedPeopleSearch";
 
 // Mirrors the MembershipApi rules-tree model: provider-scoped conditions a saved List
 // stores instead of resolved person-id snapshots, so cross-product filters
@@ -35,14 +34,15 @@ export const getGroupIdsForCategory = (groups: GroupInterface[], categoryName: s
 export const isNotDonatedOperator = (operator: string) => operator === "notDonatedToAny" || operator === "notDonatedTo";
 export const isAnyFundOperator = (operator: string) => operator === "donatedToAny" || operator === "notDonatedToAny";
 
-const attendanceTypeByOperator: Record<string, string> = {
+export const attendanceTypeByOperator: Record<string, string> = {
   attendedCampus: "campus",
   attendedService: "service",
   attendedServiceTime: "serviceTime",
   attendedGroup: "group"
 };
 
-const parseComplexValue = (value: string): [{ value?: string }, { from?: string; to?: string }] => {
+export const parseComplexValue = (value: string): [{ value?: string; text?: string }, { from?: string; to?: string }] => {
+  if (!value) return [{}, {}];
   try {
     const parsed = JSON.parse(value);
     return [parsed?.[0] ?? {}, parsed?.[1] ?? {}];
@@ -52,7 +52,7 @@ const parseComplexValue = (value: string): [{ value?: string }, { from?: string;
 };
 
 // A category expands to its groups at save time: "is in" any of them, or "is not in" all of them.
-const convertGroupCategory = (filter: ActiveFilter, groups: GroupInterface[]): ListRuleGroup | null => {
+const convertGroupCategory = (filter: SearchCondition, groups: GroupInterface[]): ListRuleGroup | null => {
   const notIn = filter.operator === "notIn";
   const conditions = getGroupIdsForCategory(groups, filter.value).map((id): ListRuleCondition => ({ provider: "group", field: "memberOf", operator: notIn ? "notIn" : "in", entityId: id }));
   // An empty "all" group matches nobody, so excluding an empty category must add no rule at all.
@@ -60,7 +60,7 @@ const convertGroupCategory = (filter: ActiveFilter, groups: GroupInterface[]): L
   return { match: notIn ? "all" : "any", conditions };
 };
 
-const convertFilter = (filter: ActiveFilter): ListRuleCondition | null => {
+const convertFilter = (filter: SearchCondition): ListRuleCondition | null => {
   if (!filter.value || filter.value.trim() === "") return null;
   switch (filter.field) {
     case "groupMember":
@@ -93,7 +93,7 @@ const convertFilter = (filter: ActiveFilter): ListRuleCondition | null => {
   }
 };
 
-export const buildRulesFromCriteria = (criteria: Record<string, ActiveFilter> | SearchCondition[], match: "all" | "any" | "none" = "all", groups: GroupInterface[] = []): ListRuleGroup => {
+export const buildRulesFromCriteria = (criteria: Record<string, SearchCondition> | SearchCondition[], match: "all" | "any" | "none" = "all", groups: GroupInterface[] = []): ListRuleGroup => {
   const conditions: ListRuleCondition[] = [];
   const subGroups: ListRuleGroup[] = [];
   if (Array.isArray(criteria)) {

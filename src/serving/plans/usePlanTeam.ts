@@ -1,5 +1,6 @@
 import React from "react";
-import { ApiHelper, ArrayHelper } from "@churchapps/apphelper";
+import { ApiHelper } from "@churchapps/apphelper";
+import { loadAssignedPeople, loadPlanAssignments } from "./planTeam";
 import {
   type AssignmentInterface,
   type BlockoutDateInterface,
@@ -32,18 +33,16 @@ export function usePlanTeam(planId?: string): PlanTeamData {
   const reload = React.useCallback(async () => {
     if (!planId) return;
     try {
-      const [positionsData, assignmentsData, timesData, blockoutData]: [PositionInterface[], AssignmentInterface[], TimeInterface[], BlockoutDateInterface[]] = await Promise.all([
-        ApiHelper.get("/positions/plan/" + planId, "DoingApi"),
-        ApiHelper.get("/assignments/plan/" + planId, "DoingApi"),
+      const [team, timesData, blockoutData] = await Promise.all([
+        loadPlanAssignments(planId),
         ApiHelper.get("/times/plan/" + planId, "DoingApi"),
         ApiHelper.get("/blockoutDates/upcoming", "DoingApi")
       ]);
-      setPositions(positionsData || []);
-      setAssignments(assignmentsData || []);
+      setPositions(team.positions);
+      setAssignments(team.assignments);
       setTimes(timesData || []);
       setBlockoutDates(blockoutData || []);
-      const peopleIds = ArrayHelper.getUniqueValues(assignmentsData || [], "personId").filter((id: string) => id);
-      setPeople(peopleIds.length > 0 ? (await ApiHelper.get("/people/ids?ids=" + peopleIds.join(","), "MembershipApi")) || [] : []);
+      setPeople(await loadAssignedPeople(team.assignments));
       setFailed(false);
     } catch {
       setFailed(true);

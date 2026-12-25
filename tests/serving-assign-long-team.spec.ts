@@ -1,47 +1,43 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
+
+interface TeamPerson {
+  id: string;
+  name: { display: string };
+}
 
 // ChurchAppsSupport#1568: the Assign Position dialog listed a large team inside a FormCard
 // (overflow: hidden) in a height-capped Dialog, so the bottom names and the Done button were
 // clipped with no scroll bar and no way to find a member by name.
-const API = process.env.API_BASE || "http://localhost:8084";
 const MINISTRY = "GRP0000000a";
 const TEAM_SIZE = 30;
-
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
 
 test.describe("assigning a position from a large team", () => {
   test.describe.configure({ mode: "serial" });
   test.use({ viewport: { width: 1024, height: 768 } });
 
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planId: string;
   let teamId: string;
   let lastName: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    auth = { headers: { Authorization: "Bearer " + (await apiLogin(ctx)) } };
+    auth = await demoAuth(ctx);
     const groupRes = await ctx.post(`${API}/membership/groups`, { ...auth, data: [{ name: "Long Team Spec", categoryName: "Long Team Spec", tags: "team" }] });
     expect(groupRes.ok()).toBeTruthy();
     teamId = (await groupRes.json())[0].id;
 
-    const people = ((await (await ctx.get(`${API}/membership/people`, auth)).json()) as any[])
+    const people = ((await (await ctx.get(`${API}/membership/people`, auth)).json()) as TeamPerson[])
       .filter((p) => p.name?.display)
       .sort((a, b) => a.name.display.localeCompare(b.name.display))
       .slice(0, TEAM_SIZE);
     expect(people.length).toBe(TEAM_SIZE);
     const gmRes = await ctx.post(`${API}/membership/groupmembers`, { ...auth, data: people.map((p) => ({ groupId: teamId, personId: p.id })) });
     expect(gmRes.ok()).toBeTruthy();
-    const members = (await (await ctx.get(`${API}/membership/groupmembers?groupId=${teamId}`, auth)).json()) as any[];
+    const members = (await (await ctx.get(`${API}/membership/groupmembers?groupId=${teamId}`, auth)).json()) as { person: TeamPerson }[];
     lastName = members[members.length - 1].person.name.display;
 
     const planRes = await ctx.post(`${API}/doing/plans`, { ...auth, data: [{ name: "Long Team Plan", serviceDate: new Date().toISOString().slice(0, 10), ministryId: MINISTRY, planTypeId: "PLT00000001", prepared: false }] });

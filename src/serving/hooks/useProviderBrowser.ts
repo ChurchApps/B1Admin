@@ -49,11 +49,8 @@ export function useProviderBrowser(options: UseProviderBrowserOptions) {
     [availableProviders, selectedProviderId]
   );
 
-  const isCurrentProviderLinked = useMemo(() => {
-    const info = availableProviders.find(p => p.id === selectedProviderId);
-    if (info && !info.requiresAuth) return true;
-    return linkedProviders.some(lp => lp.providerId === selectedProviderId);
-  }, [linkedProviders, selectedProviderId, availableProviders]);
+  const isCurrentProviderLinked = (currentProviderInfo && !currentProviderInfo.requiresAuth)
+    || linkedProviders.some(provider => provider.providerId === selectedProviderId);
 
   const loadLinkedProviders = useCallback(async () => {
     if (!ministryId) {
@@ -185,6 +182,8 @@ export function useProviderBrowser(options: UseProviderBrowserOptions) {
   }, [includeFiles, autoLoad, loadContent, setSelectedProviderId]);
 
   const reset = useCallback(() => {
+    loadSeq.current++;
+    setLoading(false);
     setCurrentPath("");
     setBreadcrumbTitles([]);
     setCurrentItems([]);

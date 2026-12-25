@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../../hooks/useChurchCurrency";
 import { ScrollableTable } from "../../components/ui/ScrollableTable";
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Stack, Box, Divider, TableBody, TableRow, TableCell, TableHead, TextField, MenuItem, Alert } from "@mui/material";
@@ -51,7 +52,7 @@ const editErrorMessage = (raw: string) => {
 export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, typeMap, selMap, registrantName, canEdit, onSaved, onClose, onChanged }) => {
   const [reg, setReg] = useState<(Omit<CommerceRegistrationInterface, "selectionChoices" | "payments"> & { selectionChoices?: LoadedSelectionChoice[]; payments?: RegistrationPaymentInterface[] }) | null>(null);
   const [loading, setLoading] = useState(true);
-  const [currency, setCurrency] = useState("usd");
+  const { currency } = useChurchCurrency();
   const [editing, setEditing] = useState(false);
   const [members, setMembers] = useState<EditMember[]>([]);
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -65,8 +66,6 @@ export const RegistrationDetailDialog: React.FC<Props> = ({ registrationId, type
   const load = () => ApiHelper.get(`/registrations/${registrationId}`, "ContentApi").then((data) => setReg(data)).catch(() => setReg(null)).finally(() => setLoading(false));
 
   useEffect(() => { load(); }, [registrationId]);
-  useEffect(() => { CurrencyHelper.loadCurrency().then(setCurrency); }, []);
-
   const money = (n: number | null | undefined) => CurrencyHelper.formatCurrencyWithLocale(Number(n) || 0, currency);
 
   const total = Number(reg?.totalAmount) || 0;

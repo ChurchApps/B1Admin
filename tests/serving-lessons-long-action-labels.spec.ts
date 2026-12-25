@@ -1,12 +1,12 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Issue #1051: "Expand to Actions" on a lessons.church plan errored every time and dropped the
 // user back on the Assignments tab. The provider's truncateForLabel cuts content at 100 chars and
 // *then* appends "...", so real labels reach 103 chars, overflowing planItems.label varchar(100)
 // under MySQL strict mode. The provider is mocked at the API proxy, as in issue-996-collapse,
 // since no content provider is linked in the local stack.
-const API = process.env.API_BASE || "http://localhost:8084";
 
 // 103 chars — exactly what LessonsChurchConverters.truncateForLabel emits for a long "note"
 // action (100 characters of stripped content plus the ellipsis).
@@ -37,24 +37,14 @@ const INSTRUCTIONS = {
   ]
 };
 
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
-
 test.describe("issue-1051 expand a lessons.church section whose action labels hit the column limit", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -100,7 +90,7 @@ test.describe("issue-1051 expand a lessons.church section whose action labels hi
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
   });
 

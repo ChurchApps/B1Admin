@@ -1,6 +1,7 @@
 import React, { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { ElementInterface, SectionInterface } from "../../helpers";
 import { ApiHelper } from "../../helpers";
+import { indexSectionElements, isHtmlElement } from "./sectionElements";
 import { Locale } from "@churchapps/apphelper";
 import { StyleHelper, Element } from "../apphelperWebsite";
 import { Box, Container } from "@mui/material";
@@ -49,57 +50,14 @@ export const Section: React.FC<Props> = props => {
   const [isDragging, setIsDragging] = useState(false);
   const sectionContentRef = useRef<HTMLDivElement | null>(null);
 
-  const findElementById = (elements: ElementInterface[], id: string): ElementInterface | null => {
-    for (const el of elements) {
-      if (el.id === id) return el;
-      if (el.elements && el.elements.length > 0) {
-        const found = findElementById(el.elements, id);
-        if (found) return found;
-      }
-    }
-    return null;
-  };
-
-  const rawHtmlKey = (() => {
-    const parts: string[] = [];
-    const walk = (elements: ElementInterface[]) => {
-      elements.forEach(el => {
-        const type = (el.elementType || "").toLowerCase();
-        if (type === "rawhtml" || type === "html" || type === "embed") parts.push((el.id || "") + ":" + (el.answersJSON || JSON.stringify(el.answers || {})));
-        if (el.elements?.length) walk(el.elements);
-      });
-    };
-    walk(props.section?.elements || []);
-    return parts.join("|");
-  })();
+  const { byId, html } = indexSectionElements(props.section?.elements || []);
+  const rawHtmlKey = html.map(element => (element.id || "") + ":" + (element.answersJSON || JSON.stringify(element.answers || {}))).join("|");
   const isEditing = !!props.onEdit;
 
   useEffect(() => {
-    if (!sectionContentRef.current) return;
-
-    const rawHtmlWrappers = Array.from(
-      sectionContentRef.current.querySelectorAll(".elementWrapper.rawHTML")
-    ) as HTMLElement[];
-
-    const rawHtmlElements: ElementInterface[] = [];
-
-    const collect = (elements: ElementInterface[]) => {
-      elements.forEach(el => {
-        const type = (el.elementType || "").toLowerCase();
-        if (type === "rawhtml" || type === "html" || type === "embed") {
-          rawHtmlElements.push(el);
-        }
-        if (el.elements?.length) collect(el.elements);
-      });
-    };
-
-    collect(props.section?.elements || []);
-
-    rawHtmlWrappers.forEach((wrapper, index) => {
-      const element = rawHtmlElements[index];
-      if (element?.id) {
-        wrapper.setAttribute("data-element-id", element.id);
-      }
+    sectionContentRef.current?.querySelectorAll(".elementWrapper.rawHTML").forEach((wrapper, index) => {
+      const element = html[index];
+      if (element?.id) wrapper.setAttribute("data-element-id", element.id);
     });
   }, [isEditing, rawHtmlKey]);
 
@@ -108,7 +66,7 @@ export const Section: React.FC<Props> = props => {
     const root = sectionContentRef.current;
     if (!root || !props.onEdit) return;
     root.querySelectorAll('[id^="el-"]').forEach((node) => {
-      const el = findElementById(props.section?.elements || [], node.id.substring(3));
+      const el = byId.get(node.id.slice(3))?.element;
       if (!el) return;
       const wrapper = (node.closest(".elementWrapper") as HTMLElement) || (node as HTMLElement);
       wrapper.setAttribute("data-el-label", getElementTypeMeta(el.elementType).label);
@@ -118,54 +76,31 @@ export const Section: React.FC<Props> = props => {
     });
   }, [props.section, props.onEdit]);
 
-  const findRawHtmlElementByWrapper = (rawHtmlWrapper: HTMLElement): ElementInterface | null => {
+  const rawHtmlAt = (target: HTMLElement) => {
+    const wrapper = target.closest(".elementWrapper.rawHTML");
     const root = sectionContentRef.current;
-    if (!root) return null;
-
-    const rawHtmlWrappers = Array.from(root.querySelectorAll(".elementWrapper.rawHTML")) as HTMLElement[];
-    const rawHtmlIndex = rawHtmlWrappers.indexOf(rawHtmlWrapper);
-    if (rawHtmlIndex === -1) return null;
-
-    const rawHtmlElements: ElementInterface[] = [];
-
-    const collect = (elements: ElementInterface[]) => {
-      elements.forEach(el => {
-        const type = (el.elementType || "").toLowerCase();
-        if (type === "rawhtml" || type === "html" || type === "embed") rawHtmlElements.push(el);
-        if (el.elements?.length) collect(el.elements);
-      });
-    };
-
-    collect(props.section?.elements || []);
-
-    return rawHtmlElements[rawHtmlIndex] || null;
+    if (!wrapper || !root) return null;
+    const index = Array.from(root.querySelectorAll(".elementWrapper.rawHTML")).indexOf(wrapper);
+    return html[index] || null;
   };
 
-  const findInnermostNestedElement = (containerEl: HTMLElement, target: HTMLElement, containerId: string): string | null => {
-    const element = findElementById(props.section?.elements || [], containerId);
-    if (element?.elements && element.elements.length > 0) {
-      // Find innermost el-* element that contains the click target
-      const allElDivs = containerEl.querySelectorAll('[id^="el-"]');
-      let innermostId: string | null = null;
-      let innermostContainerId: string | null = null; // Track nested containers as fallback
-      for (const nestedEl of allElDivs) {
-        if (nestedEl.contains(target)) {
-          const nestedId = nestedEl.id.substring(3);
-          const nestedElement = findElementById(props.section?.elements || [], nestedId);
-          const isContainer = !!nestedElement?.elements && nestedElement.elements.length > 0;
-          if (nestedElement && !isContainer) {
-            innermostId = nestedId;
-            // Don't break - keep looking for more nested elements (innermost wins)
-          } else if (nestedElement && isContainer) {
-            // Track nested containers as fallback when there is no deeper leaf element
-            innermostContainerId = nestedId;
-          }
-        }
-      }
-      // Prefer non-container elements, but fall back to nested containers
-      return innermostId || innermostContainerId;
+  const elementIdAt = (target: HTMLElement) => {
+    const wrapper = target.closest<HTMLElement>("[data-element-id]");
+    const wrapperId = wrapper?.dataset.elementId;
+    const container = wrapperId ? wrapper : target.closest<HTMLElement>('[id^="el-"]');
+    const id = wrapperId || container?.id.slice(3);
+    if (!id || !byId.get(id)?.element.elements?.length) return id;
+
+    let nestedContainerId: string | undefined;
+    for (let node: HTMLElement | null = target; node && node !== container; node = node.parentElement) {
+      if (!node.id.startsWith("el-")) continue;
+      const nestedId = node.id.slice(3);
+      const nested = byId.get(nestedId)?.element;
+      if (!nested) continue;
+      if (!nested.elements?.length) return nestedId;
+      nestedContainerId ??= nestedId;
     }
-    return null;
+    return nestedContainerId || id;
   };
 
   // Some renderers (Embedded Page) put the el-{id} on a child that fills the wrapper. With editor frames
@@ -181,49 +116,16 @@ export const Section: React.FC<Props> = props => {
 
   const handleSectionClick = (event: React.MouseEvent) => {
     const target = resolveClickTarget(event.target as HTMLElement);
-    const rawHtmlWrapper = target.closest(".elementWrapper.rawHTML") as HTMLElement;
-    if (rawHtmlWrapper) {
-      const rawHtmlElement = findRawHtmlElementByWrapper(rawHtmlWrapper);
-      if (rawHtmlElement?.id && props.onElementClick) {
-        event.preventDefault();
-        event.stopPropagation();
-        props.onElementClick(rawHtmlElement.id);
-        return;
-      }
+    const rawHtml = rawHtmlAt(target);
+    if (rawHtml?.id && props.onElementClick) {
+      event.preventDefault();
+      event.stopPropagation();
+      props.onElementClick(rawHtml.id);
+      return;
     }
-    // Ignore clicks on droppable spacers, action buttons, and dialogs
-    if (target.closest('[data-testid="droppable-area"]')) return;
-    if (target.closest("button")) return;
-    if (target.closest(".MuiDialog-root")) return;
+    if (target.closest('[data-testid="droppable-area"], button, .MuiDialog-root')) return;
 
-    let elementId: string | null = null;
-
-    const wrapperWithId = target.closest("[data-element-id]") as HTMLElement;
-    if (wrapperWithId) {
-      elementId = wrapperWithId.getAttribute("data-element-id");
-
-      // If the found element is a row, check if there's a nested element inside that should be selected
-      if (elementId) {
-        const nestedId = findInnermostNestedElement(wrapperWithId, target, elementId);
-        if (nestedId) {
-          elementId = nestedId;
-        }
-      }
-    }
-
-    if (!elementId) {
-      const elDiv = target.closest('[id^="el-"]') as HTMLElement;
-      if (elDiv && elDiv.id.startsWith("el-")) {
-        elementId = elDiv.id.substring(3); // Remove 'el-' prefix
-
-        // If the found element is a row/container, check if there's a nested element inside
-        const nestedId = findInnermostNestedElement(elDiv, target, elementId);
-        if (nestedId) {
-          elementId = nestedId;
-        }
-      }
-    }
-
+    const elementId = elementIdAt(target);
     if (elementId && props.onElementClick) {
       event.stopPropagation();
       props.onElementClick(elementId);
@@ -241,57 +143,18 @@ export const Section: React.FC<Props> = props => {
     if (!props.onElementDoubleClick) return;
 
     const target = resolveClickTarget(event.target as HTMLElement);
-    const rawHtmlWrapper = target.closest(".elementWrapper.rawHTML") as HTMLElement;
-    if (rawHtmlWrapper) {
-      const rawHtmlElement = findRawHtmlElementByWrapper(rawHtmlWrapper);
-      if (rawHtmlElement && props.onElementDoubleClick) {
-        event.preventDefault();
-        event.stopPropagation();
-        props.onElementDoubleClick(rawHtmlElement);
-        return;
-      }
-    }
-    let elementId: string | null = null;
-
-    const wrapperWithId = target.closest("[data-element-id]") as HTMLElement;
-    if (wrapperWithId) {
-      elementId = wrapperWithId.getAttribute("data-element-id");
-
-      // If the found element is a row, check if there's a nested element inside that should be selected
-      if (elementId) {
-        const nestedId = findInnermostNestedElement(wrapperWithId, target, elementId);
-        if (nestedId) {
-          elementId = nestedId;
-        }
-      }
-    }
-
-    if (!elementId) {
-      const elDiv = target.closest('[id^="el-"]') as HTMLElement;
-      if (elDiv && elDiv.id.startsWith("el-")) {
-        elementId = elDiv.id.substring(3); // Remove 'el-' prefix
-
-        // If the found element is a row/container, check if there's a nested element inside
-        const nestedId = findInnermostNestedElement(elDiv, target, elementId);
-        if (nestedId) {
-          elementId = nestedId;
-        }
-      }
-    }
-
-    if (elementId && props.section?.elements) {
-      const element = findElementById(props.section.elements, elementId);
-      if (element) {
-        event.stopPropagation();
-        props.onElementDoubleClick(element);
-      }
-    }
+    const rawHtml = rawHtmlAt(target);
+    const element = rawHtml || byId.get(elementIdAt(target) || "")?.element;
+    if (!element) return;
+    if (rawHtml) event.preventDefault();
+    event.stopPropagation();
+    props.onElementDoubleClick(element);
   };
 
   const getElements = () => {
     const result: React.ReactElement[] = [];
+    const textColor = StyleHelper.getTextColor(props.section?.textColor || "", {}, props.churchSettings);
     props.section?.elements?.forEach(e => {
-      const textColor = StyleHelper.getTextColor(props.section?.textColor || "", {}, props.churchSettings);
       const elementComponent = <Element key={e.id} element={e} onEdit={props.onEdit} onMove={props.onMove} church={props.church} churchSettings={props.churchSettings} textColor={textColor} />;
 
       // Wrap with ElementSelection if selection handlers are provided
@@ -455,48 +318,16 @@ export const Section: React.FC<Props> = props => {
     return result;
   };
 
-  const isNestedElementSelected = () => {
-    if (!props.selectedElementId || !props.section?.elements) return false;
-    const isTopLevel = props.section.elements.some(e => e.id === props.selectedElementId);
-    if (isTopLevel) return false;
-    const found = findElementById(props.section.elements, props.selectedElementId);
-    return !!found;
-  };
-
-  const getSelectedNestedElement = (): ElementInterface | null => {
-    if (!props.selectedElementId || !props.section?.elements) return null;
-    return findElementById(props.section.elements, props.selectedElementId);
-  };
-
-  const findParentElement = (elements: ElementInterface[], id: string): ElementInterface | null => {
-    for (const el of elements) {
-      if (el.elements?.some((c) => c.id === id)) return el;
-      if (el.elements?.length) {
-        const found = findParentElement(el.elements, id);
-        if (found) return found;
-      }
-    }
-    return null;
-  };
-
   const renderFloatingSelection = () => {
-    if (!isNestedElementSelected() || !props.onElementDelete || !props.onElementDuplicate || !props.onElementMove) return null;
+    if (!props.selectedElementId || !props.onElementDelete || !props.onElementDuplicate || !props.onElementMove) return null;
+    const position = byId.get(props.selectedElementId);
+    if (!position?.parent) return null;
 
-    const selectedElement = getSelectedNestedElement();
-    if (!selectedElement) return null;
-
-    const type = (selectedElement.elementType || "").toLowerCase();
-
-    let targetSelector =
-      type === "rawhtml" || type === "html" || type === "embed"
-        ? `.elementWrapper.rawHTML[data-element-id="${props.selectedElementId}"]`
-        : `#el-${props.selectedElementId}`;
-    if (type === "column") {
-      // Columns render without an el-{id} node; target the indexed .rowColumn inside the parent row instead.
-      const parent = findParentElement(props.section?.elements || [], selectedElement.id || "");
-      const idx = parent?.elements?.findIndex((c) => c.id === selectedElement.id) ?? -1;
-      if (parent?.id && idx >= 0) targetSelector = `#el-${parent.id} .rowColumn-${idx}`;
-    }
+    const { element: selectedElement, parent, index } = position;
+    let targetSelector = isHtmlElement(selectedElement)
+      ? `.elementWrapper.rawHTML[data-element-id="${props.selectedElementId}"]`
+      : `#el-${props.selectedElementId}`;
+    if (selectedElement.elementType?.toLowerCase() === "column" && parent.id) targetSelector = `#el-${parent.id} .rowColumn-${index}`;
 
     return (
       <FloatingElementSelection

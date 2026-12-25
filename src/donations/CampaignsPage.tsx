@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../hooks/useChurchCurrency";
 import React from "react";
 import { CurrencyHelper, DateHelper, Loading, Locale, UserHelper, Permissions } from "@churchapps/apphelper";
 import { type FundInterface } from "@churchapps/helpers";
@@ -20,14 +21,10 @@ export const CampaignsPage = () => {
   const [editCampaignId, setEditCampaignId] = React.useState("notset");
   const [sortBy, setSortBy] = React.useState<string>("");
   const [sortDirection, setSortDirection] = React.useState<SortDirection>("asc");
-  const [currency, setCurrency] = React.useState<string>("usd");
+  const { currency } = useChurchCurrency();
 
   const progress = useQuery<CampaignProgressInterface[]>({ queryKey: ["/campaigns/progress", "GivingApi"] });
   const funds = useQuery<FundInterface[]>({ queryKey: ["/funds", "GivingApi"], placeholderData: [] });
-
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => setCurrency(result));
-  }, []);
 
   const openCampaign = (id: string) => {
     setEditCampaignId(id);

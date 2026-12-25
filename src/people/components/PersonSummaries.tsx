@@ -1,3 +1,5 @@
+import { giftAmount, personGiftsKey } from "../../donations/personGifts";
+import { useChurchCurrency } from "../../hooks/useChurchCurrency";
 import React, { useMemo } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { useQueries, useQuery } from "@tanstack/react-query";
@@ -184,18 +186,17 @@ interface GivingProps {
 }
 
 export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, householdMembers, onViewAll, onLogGift, hidden, title: titleProp }) => {
-  const [currency, setCurrency] = React.useState("usd");
+  const { currency } = useChurchCurrency();
   // The church's hideGivingOnPerson setting keeps amounts off the record (and unfetched) until someone asks for them.
   const [revealed, setRevealed] = React.useState(false);
   React.useEffect(() => { setRevealed(false); }, [personId]);
   const concealed = !!hidden && !revealed;
-  React.useEffect(() => { CurrencyHelper.loadCurrency().then(setCurrency); }, []);
   // Giving follows the household: the summary covers every member, "All giving" is this person's ledger.
   const donors = useMemo(() => {
     const list = (householdMembers || []).filter((m) => m.id);
     return list.some((m) => m.id === personId) ? list : [{ id: personId } as PersonInterface];
   }, [householdMembers, personId]);
-  const results = useQueries({ queries: donors.map((m) => ({ queryKey: ["/donations?personId=" + m.id + "&includeNonDeductible=1", "GivingApi"], enabled: !UniqueIdHelper.isMissing(m.id) && !concealed })) });
+  const results = useQueries({ queries: donors.map((m) => ({ queryKey: personGiftsKey(m.id), enabled: !UniqueIdHelper.isMissing(m.id) && !concealed })) });
   const isLoading = results.some((r) => r.isLoading);
   const isError = results.some((r) => r.isError);
   const year = new Date().getFullYear();
@@ -203,12 +204,18 @@ export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, household
   const household = donors.length > 1;
 
   const { yearRows, total, lastGift } = (() => {
-    const dated = results.flatMap((r) => (r.data as DonationInterface[] | undefined) || [])
-      .map((d) => ({ d, day: toDay(d.donationDate) }))
-      .filter((x): x is { d: DonationInterface; day: Date } => !!x.day)
-      .sort((a, b) => b.day.getTime() - a.day.getTime());
-    const rows = dated.filter((x) => x.day.getFullYear() === year);
-    return { yearRows: rows, total: rows.reduce((sum, x) => sum + (x.d.fund?.amount ?? x.d.amount ?? 0), 0), lastGift: dated[0]?.day };
+    const rows: { d: DonationInterface; day: Date }[] = [];
+    let latest: Date | undefined;
+    for (const result of results) {
+      for (const d of (result.data as DonationInterface[] | undefined) || []) {
+        const day = toDay(d.donationDate);
+        if (!day) continue;
+        if (!latest || day > latest) latest = day;
+        if (day.getFullYear() === year) rows.push({ d, day });
+      }
+    }
+    rows.sort((a, b) => b.day.getTime() - a.day.getTime());
+    return { yearRows: rows, total: rows.reduce((sum, row) => sum + giftAmount(row.d), 0), lastGift: latest };
   })();
 
   const giverName = (id?: string) => donors.find((m) => m.id === id)?.name?.display || "";
@@ -269,7 +276,7 @@ export const PersonGivingSummary: React.FC<GivingProps> = ({ personId, household
                   <TableCell>{pretty(day)}</TableCell>
                   <TableCell>{d.fund?.name || "—"}</TableCell>
                   {showGiver && <TableCell>{giverName(d.personId)}</TableCell>}
-                  <TableCell sx={numericCellSx}>{money(d.fund?.amount ?? d.amount ?? 0)}</TableCell>
+                  <TableCell sx={numericCellSx}>{money(giftAmount(d))}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

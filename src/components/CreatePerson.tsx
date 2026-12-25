@@ -1,5 +1,6 @@
 "use client";
 
+import { usePublicSettings } from "../hooks/usePublicSettings";
 import React from "react";
 import { UserHelper, ApiHelper, Locale } from "../helpers";
 import { Permissions } from "@churchapps/helpers";
@@ -8,7 +9,6 @@ import { Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle
 import { ErrorMessages } from "@churchapps/apphelper";
 import { useMountedState } from "@churchapps/apphelper";
 import { DuplicateDialog } from "../people/components/DuplicateDialog";
-import { useQuery } from "@tanstack/react-query";
 import { HOUSEHOLD_ROLES, parseTitleOptions } from "../helpers/PersonConstants";
 import { CustomSlot } from "../customizations/slots/CustomSlot";
 import { useEditScreenFields } from "../customizations/hooks/useEditScreenFields";
@@ -33,7 +33,7 @@ export function CreatePerson({ onCreate = () => {}, showInModal = false, showHou
   const [householdRole, setHouseholdRole] = React.useState("Other");
   const isMounted = useMountedState();
   const churchId = UserHelper.currentUserChurch?.church?.id || "";
-  const publicSettings = useQuery<Record<string, string>>({ queryKey: ["/settings/public/" + churchId, "MembershipApi"], enabled: !!churchId });
+  const publicSettings = usePublicSettings(churchId);
   const titleOptions = React.useMemo(() => parseTitleOptions(publicSettings.data?.titleOptions), [publicSettings.data]);
   // Inputs a church adds to "Add person" (person.create fields.extra); saved once the person exists.
   const extra = useEditScreenFields({ screenId: "person.create", slots: ["fields.extra"], record: person });

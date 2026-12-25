@@ -1,29 +1,20 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Song categories (#1730): each church song can carry one optional category, and the Songs page
 // narrows its list with category chips. Demo seed: the modern worship songs are "Sunday", the
 // classic hymns are "Hymns", and "Graves Into Gardens" (SON00000005) has no category.
-const API = process.env.API_BASE || "http://localhost:8084";
 const UNCATEGORIZED_ID = "SON00000005";
-
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
 
 test.describe("Serving - song categories", () => {
   test.describe.configure({ mode: "serial", retries: 0 });
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    auth = { headers: { Authorization: "Bearer " + (await apiLogin(ctx)) } };
+    auth = await demoAuth(ctx);
   });
 
   test.afterAll(async () => {

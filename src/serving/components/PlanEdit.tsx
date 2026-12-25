@@ -9,10 +9,12 @@ import { FormCard } from "../../components/ui";
 import { type PlanInterface, type PlanTemplateInterface } from "../../helpers";
 import { CampusSelect } from "../../components/CampusSelect";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { queryClient } from "../../queryClient";
 import { useConfirmDelete, useFirstDayOfWeek, applyWeekStart } from "../../hooks";
 import { getPlanRepeatDates, type PlanRepeatFrequency, type PlanRepeatMonthMode } from "./planRepeatDates";
 import { formatDayjs, getDayjsLocale } from "../../helpers/uiLocale";
+import { getLatestPlan } from "../plans/planNavigation";
+import type { CopyMode } from "../plans/lessonSchedule";
+import { CopyModeSelect } from "./CopyModeSelect";
 
 interface Props {
   plan: PlanInterface;
@@ -40,7 +42,7 @@ const MAX_REPEAT_COUNT = 12;
 const clampRepeat = (value: string, max: number) => Math.min(max, Math.max(1, parseInt(value) || 1));
 
 export const PlanEdit = (props: Props) => {
-  const [copyMode, setCopyMode] = React.useState<string>("all");
+  const [copyMode, setCopyMode] = React.useState<CopyMode>("all");
   const [copyServiceOrder, setCopyServiceOrder] = React.useState<boolean>(false);
   const [templateId, setTemplateId] = React.useState<string>("");
   const [repeatInterval, setRepeatInterval] = React.useState<string>("1");
@@ -89,21 +91,7 @@ export const PlanEdit = (props: Props) => {
 
   const watchedDate = watch("serviceDate");
 
-  const previousPlan = React.useMemo(() => {
-    if (props.plans.length === 0 || !watchedDate) return null;
-    const currentDate = new Date(watchedDate).getTime();
-    const sorted = [...props.plans]
-      .filter(p => {
-        const planDate = p.serviceDate ? new Date(p.serviceDate).getTime() : 0;
-        return planDate < currentDate;
-      })
-      .sort((a, b) => {
-        const dateA = a.serviceDate ? new Date(a.serviceDate).getTime() : 0;
-        const dateB = b.serviceDate ? new Date(b.serviceDate).getTime() : 0;
-        return dateB - dateA;
-      });
-    return sorted[0] || null;
-  }, [props.plans, watchedDate]);
+  const previousPlan = React.useMemo(() => getLatestPlan(props.plans, { serviceDate: watchedDate }), [props.plans, watchedDate]);
 
   // A new plan starts with the previous plan's signup deadline unless the user has typed one.
   React.useEffect(() => {
@@ -180,20 +168,14 @@ export const PlanEdit = (props: Props) => {
         return first;
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/plans", "DoingApi"] });
-      props.updatedFunction();
-    }
+    onSuccess: props.updatedFunction
   });
 
   const deletePlanMutation = useMutation({
     mutationFn: async () => {
       return ApiHelper.delete("/plans/" + props.plan.id, "DoingApi");
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/plans", "DoingApi"] });
-      props.updatedFunction();
-    }
+    onSuccess: props.updatedFunction
   });
 
   const onValid = (values: PlanFormValues) => {
@@ -262,14 +244,7 @@ export const PlanEdit = (props: Props) => {
         )}
         {!props.plan?.id && !templateId && previousPlan && (
           <>
-            <FormControl fullWidth>
-              <InputLabel id="copyMode">{Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"}:</InputLabel>
-              <Select name="copyMode" labelId="copyMode" label={Locale.label("plans.planEdit.copyPrevious") || "Copy from previous plan"} value={copyMode} onChange={(e) => setCopyMode(e.target.value)} data-testid="copy-mode-select">
-                <MenuItem value="none">{Locale.label("plans.planEdit.copyNothing") || "Nothing"}</MenuItem>
-                <MenuItem value="positions">{Locale.label("plans.planEdit.copyPositions") || "Positions Only"}</MenuItem>
-                <MenuItem value="all">{Locale.label("plans.planEdit.copyAll") || "Positions and Assignments"}</MenuItem>
-              </Select>
-            </FormControl>
+            <CopyModeSelect value={copyMode} onChange={setCopyMode} name="copyMode" testId="copy-mode-select" />
             <FormControlLabel control={<Checkbox checked={copyServiceOrder} onChange={(e) => setCopyServiceOrder(e.target.checked)} />} label={Locale.label("plans.planEdit.copyServiceOrder") || "Copy Order of Service"} />
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: repeatFrequency === "month" ? 3 : 6 }}>

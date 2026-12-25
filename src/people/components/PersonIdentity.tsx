@@ -1,3 +1,4 @@
+import { usePublicSettings } from "../../hooks/usePublicSettings";
 import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { type HouseholdInterface, type PersonInterface } from "@churchapps/helpers";
@@ -50,7 +51,7 @@ export const PersonIdentity: React.FC<Props> = (props) => {
   const [exporting, setExporting] = React.useState(false);
   const campuses = useCampuses();
   const churchId = UserHelper.currentUserChurch?.church?.id || "";
-  const publicSettings = useQuery<Record<string, string>>({ queryKey: ["/settings/public/" + churchId, "MembershipApi"], enabled: !!churchId });
+  const publicSettings = usePublicSettings(churchId);
   const localPhones = publicSettings.data?.phoneFormat === "local";
 
   const canEdit = useMemo(() => UserHelper.checkAccess(Permissions.membershipApi.people.edit), []);

@@ -1,32 +1,23 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Plan page: previous/next arrows step through plans of the same plan type by service date.
 // Print page: the remembered "Include chord charts" checkbox appends each song's chart in the
 // plan's key. Demo song "It Is Well With My Soul" Traditional arrangement (ARR00000014) is in Eb.
-const API = process.env.API_BASE || "http://localhost:8084";
 const PLAN_TYPE_ID = "PLT00000001";
 const TRADITIONAL_ID = "ARR00000014";
-
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
 
 test.describe("Serving - plan navigation and chord chart print", () => {
   test.describe.configure({ mode: "serial", retries: 0 });
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   const planIds: string[] = [];
   let keyId = "";
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    auth = { headers: { Authorization: "Bearer " + (await apiLogin(ctx)) } };
+    auth = await demoAuth(ctx);
     const planType = await (await ctx.get(`${API}/doing/planTypes/${PLAN_TYPE_ID}`, auth)).json();
     // Created out of date order so the arrows must sort by service date.
     for (const [name, serviceDate] of [["E2E Nav Third", "2032-01-18"], ["E2E Nav First", "2032-01-04"], ["E2E Nav Second", "2032-01-11"]]) {
