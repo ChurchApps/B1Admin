@@ -10,6 +10,9 @@ const DISPOSABLE_TAB = "Zacchaeus Test Tab";
 const API = process.env.API_BASE || "http://localhost:8084";
 const CHURCH_ID = "CHU00000001";
 
+// The App Theme and B1 Mobile pages save every field at once, so tests side by side put back each other's old values.
+test.describe.configure({ mode: "default" });
+
 async function openMobileSettings(page: import("@playwright/test").Page) {
   await navigateToMobile(page);
   await page.waitForURL(/\/mobile\/navigation/, { timeout: 15000 });
@@ -832,11 +835,18 @@ test.describe("B1 Mobile page saves", () => {
       const save = page.getByRole("button", { name: /^Save$/ });
       await expect(save).toBeVisible({ timeout: 15000 });
       await expect(save).toBeDisabled();
+      // A switch changed now would be set back when the saved settings arrive.
+      const label = page.getByText("Show the Verse of the Day over a picture on Home");
+      await expect(label.click({ timeout: 1000 })).rejects.toThrow();
 
       const loaded = page.waitForResponse((r) => r.url().endsWith("/membership/settings") && r.request().method() === "GET");
       release();
       await loaded;
       await expect(save).toBeEnabled();
+      const votd = page.getByTestId("mobile-home-votd-image-switch").locator("input");
+      const before = await votd.isChecked();
+      await label.click();
+      await expect(votd).toBeChecked({ checked: !before });
     });
   });
 

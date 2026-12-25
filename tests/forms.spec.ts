@@ -148,6 +148,7 @@ test.describe("Printing forms", () => {
   // ChurchAppsSupport#1230: the church's Light Background Logo heads the paper copy, above its name.
   test("a blank form prints the church logo when the church has one", async ({ page }) => {
     await mockChurchLogo(page);
+    await page.reload();
     await openFormsPage(page);
     const row = page.locator("table tbody tr").filter({ hasText: "Visitor Information Card" }).first();
     await expect(row).toBeVisible({ timeout: 10000 });

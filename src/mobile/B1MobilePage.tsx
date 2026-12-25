@@ -179,7 +179,7 @@ export const B1MobilePage: React.FC = () => {
   return (
     <MobileChrome title={Locale.label("mobile.b1MobilePage.title")} subtitle={Locale.label("mobile.b1MobilePage.subtitle")}>
       <AppInstallLink />
-      <FormCard title={Locale.label("mobile.b1MobilePage.title")} icon="phone_iphone" onSave={handleSave} isSubmitting={saving} disabled={!loaded}>
+      <FormCard title={Locale.label("mobile.b1MobilePage.title")} icon="phone_iphone" onSave={handleSave} isSubmitting={saving} loading={!loaded}>
         <Stack direction="row" alignItems="center" sx={{ mb: 2 }}>
           <Typography variant="h3">{Locale.label("settings.directoryApprovalSettingsEdit.directoryApprovalGroup")}</Typography>
           <Tooltip title={Locale.label("settings.directoryApprovalSettingsEdit.forceMsg")} arrow>

@@ -154,3 +154,12 @@ export async function dismissSendInviteIfPresent(page: Page, timeout = 8000) {
     await dialog.waitFor({ state: "hidden", timeout: 5000 }).catch(() => { });
   }
 }
+
+// The plan's cards grow as their rows load, which moves these links out from under a click.
+export async function openPlanTeam(page: Page) {
+  await page.getByTestId("plan-team-link").press("Enter");
+}
+
+export async function openPlanOrder(page: Page) {
+  await page.getByTestId("plan-order-link").press("Enter");
+}

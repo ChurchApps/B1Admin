@@ -770,8 +770,8 @@ export function ContentEditor(props: Props) {
   const handleDone = () => {
     let url = "";
     if (props.pageId) {
-      const page = container as PageInterface;
-      if (page.layout === "embed") {
+      const page = container as PageInterface | null;
+      if (page?.layout === "embed") {
         if (page.url?.includes("/stream")) url = "/sermons/times";
       }
     }

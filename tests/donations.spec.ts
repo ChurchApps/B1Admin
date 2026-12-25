@@ -458,7 +458,7 @@ test.describe("Fund visibility", () => {
 
     const visibleInput = page.locator('[data-testid="fund-visible-checkbox"] input');
     await expect(visibleInput).toBeChecked();
-    await visibleInput.click({ force: true });
+    await visibleInput.click();
     await expect(visibleInput).not.toBeChecked();
 
     const fundPost1 = page.waitForResponse((r) => r.url().includes("/giving/funds") && r.request().method() === "POST", { timeout: 15000 });
@@ -474,7 +474,7 @@ test.describe("Fund visibility", () => {
     const visibleInput2 = page.locator('[data-testid="fund-visible-checkbox"] input');
     await expect(visibleInput2).toBeVisible({ timeout: 10000 });
     await expect(visibleInput2).not.toBeChecked();
-    await visibleInput2.click({ force: true });
+    await visibleInput2.click();
     await expect(visibleInput2).toBeChecked();
     const fundPost2 = page.waitForResponse((r) => r.url().includes("/giving/funds") && r.request().method() === "POST", { timeout: 15000 });
     await page.locator("#fundsBox").getByRole("button", { name: "Save" }).click();

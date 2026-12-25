@@ -136,6 +136,9 @@ export const Header: React.FC = () => {
       const scopes = document.querySelectorAll("header:not(#page-header), .MuiDrawer-root");
       const navLinks = Array.from(scopes).flatMap((scope) => Array.from(scope.querySelectorAll('a[href^="/"], button[role="menuitem"], .MuiListItemButton-root')));
       navLinks.forEach((link) => {
+        // Page drawers match the scope too; leave links that carry their own test id alone.
+        const own = link.getAttribute("data-testid");
+        if (own && !own.startsWith("nav-item-")) return;
         const href = link.getAttribute("href");
         if (href && urlToTestId[href]) {
           link.setAttribute("data-testid", urlToTestId[href]);

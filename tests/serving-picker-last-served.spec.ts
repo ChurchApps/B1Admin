@@ -24,9 +24,10 @@ test.describe("serving picker last served and same-day conflicts", () => {
   let auth: DemoAuth;
   const planIds: string[] = [];
   let planId: string;
+  let planTypeId: string;
 
   async function addPlan(name: string, serviceDate: string, positionName: string, personId?: string) {
-    const planRes = await ctx.post(`${API}/doing/plans`, { ...auth, data: [{ name, serviceDate, ministryId: MINISTRY, planTypeId: "PLT00000001", prepared: false }] });
+    const planRes = await ctx.post(`${API}/doing/plans`, { ...auth, data: [{ name, serviceDate, ministryId: MINISTRY, planTypeId, prepared: false }] });
     expect(planRes.ok()).toBeTruthy();
     const id = (await planRes.json())[0].id as string;
     planIds.push(id);
@@ -43,6 +44,10 @@ test.describe("serving picker last served and same-day conflicts", () => {
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
     auth = await demoAuth(ctx);
+    // Its own plan type: serving-matrix auto-schedules every upcoming plan of the demo one, which fills the open position here.
+    const typeRes = await ctx.post(`${API}/doing/planTypes`, { ...auth, data: [{ ministryId: MINISTRY, name: "Picker Plans" }] });
+    expect(typeRes.ok()).toBeTruthy();
+    planTypeId = (await typeRes.json())[0].id;
     planId = await addPlan("Picker Morning", day, "Picker Keys");
     await addPlan("Picker Evening", day, "Picker Vocals", LAURA_LOPEZ);
     await addPlan("Picker Last Week", dayFromToday(-7), "Picker Bass", REBECCA_JONES);
@@ -50,6 +55,7 @@ test.describe("serving picker last served and same-day conflicts", () => {
 
   test.afterAll(async () => {
     for (const id of planIds) await ctx.delete(`${API}/doing/plans/${id}`, auth);
+    if (planTypeId) await ctx.delete(`${API}/doing/planTypes/${planTypeId}`, auth);
     await ctx.dispose();
   });
 
