@@ -1,29 +1,19 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // A song in a plan is a chosen arrangement and key. Its length, key and details
 // come from that arrangement and key, not the shared song library.
 // Demo: Amazing Grace is in G in the library; its "Modern" arrangement has key D (ARK00000012).
-const API = process.env.API_BASE || "http://localhost:8084";
-
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
 
 test.describe("Serving - plan songs use the chosen arrangement", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
     const planRes = await ctx.post(`${API}/doing/plans`, { ...auth, data: [{ name: "Arrangement Songs Plan", serviceDate: "2030-05-02", serviceOrder: true }] });
     expect(planRes.ok()).toBeTruthy();
     planId = (await planRes.json())[0].id;
@@ -38,7 +28,7 @@ test.describe("Serving - plan songs use the chosen arrangement", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
   });
 

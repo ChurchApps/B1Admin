@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import { Routes, Route, useNavigate, useLocation, Navigate, Outlet } from "react-router-dom";
+import { publicSettingsKey } from "./hooks/usePublicSettings";
 import { useQueryClient } from "@tanstack/react-query";
 // Direct imports, not the ./components barrel: the barrel pulls CreatePerson (and with it the customization
 // renderers, the phone input and markdown preview) into the initial bundle.
@@ -135,6 +136,7 @@ export const Authenticated: React.FC = () => {
     ApiHelper.getAnonymous("/settings/public/" + churchId, "MembershipApi")
       .then((settings: { region?: string; worshipDay?: string; appTheme?: string; primaryColor?: string; customContentProviders?: string }) => {
         if (cancelled) return;
+        queryClient.setQueryData(publicSettingsKey(churchId), settings);
         DateHelper.setLocale(settings?.region || getDefaultRegion());
         WorshipDayHelper.set(settings?.worshipDay);
         setBrandColor(churchBrandColor(settings));

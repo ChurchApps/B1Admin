@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Alert, Box, FormControl, FormHelperText, InputLabel, MenuItem, Select, Typography } from "@mui/material";
-import { UniqueIdHelper, ApiHelper, Locale, DateHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale, DateHelper } from "@churchapps/apphelper";
 import { type GenericSettingInterface } from "@churchapps/helpers";
 import { WorshipDayHelper, weekdayName } from "../../helpers/WorshipDayHelper";
 import { getDefaultRegion } from "../../helpers/uiLocale";
@@ -21,31 +21,25 @@ export const regionSample = (region: string) => new Intl.DateTimeFormat(region, 
 
 interface Props {
   churchId: string;
+  settings: ReadonlyMap<string, GenericSettingInterface>;
   saveTrigger: Date | null;
   onSaveComplete?: (ok: boolean) => void;
 }
 
 export const RegionSettingsEdit: React.FC<Props> = (props) => {
-  const [value, setValue] = useState<string>(getDefaultRegion() || "en-US");
-  const [setting, setSetting] = useState<GenericSettingInterface | null>(null);
-  const [phoneFormat, setPhoneFormat] = useState<string>("international");
-  const [phoneSetting, setPhoneSetting] = useState<GenericSettingInterface | null>(null);
-  const [worshipDay, setWorshipDay] = useState<string>("0");
-  const [worshipDaySetting, setWorshipDaySetting] = useState<GenericSettingInterface | null>(null);
+  const { churchId, settings } = props;
+  const [value, setValue] = useState(() => {
+    const region = settings.get("region");
+    return region ? DateHelper.normalizeLocale(region.value) : getDefaultRegion() || "en-US";
+  });
+  const [phoneFormat, setPhoneFormat] = useState(settings.get("phoneFormat")?.value === "local" ? "local" : "international");
+  const [worshipDay, setWorshipDay] = useState(() => String(WorshipDayHelper.parse(settings.get("worshipDay")?.value)));
   const [error, setError] = useState("");
 
   const save = async () => {
-    const s: GenericSettingInterface = setting === null ? { churchId: props.churchId, public: 1, keyName: "region" } : setting;
-    s.value = value;
-    s.public = 1;
-    const ps: GenericSettingInterface = phoneSetting === null ? { churchId: props.churchId, public: 1, keyName: "phoneFormat" } : phoneSetting;
-    ps.value = phoneFormat;
-    ps.public = 1;
-    const ws: GenericSettingInterface = worshipDaySetting === null ? { churchId: props.churchId, public: 1, keyName: "worshipDay" } : worshipDaySetting;
-    ws.value = worshipDay;
-    ws.public = 1;
+    const rows = Object.entries({ region: value, phoneFormat, worshipDay }).map(([keyName, next]) => ({ ...settings.get(keyName), churchId, keyName, value: next, public: 1 }));
     try {
-      await ApiHelper.post("/settings", [s, ps, ws], "MembershipApi");
+      await ApiHelper.post("/settings", rows, "MembershipApi");
       DateHelper.setLocale(value);
       WorshipDayHelper.set(worshipDay);
       setError("");
@@ -56,33 +50,9 @@ export const RegionSettingsEdit: React.FC<Props> = (props) => {
     }
   };
 
-  const checkSave = () => {
-    if (props.saveTrigger !== null) save();
-  };
-
-  const loadData = async () => {
-    const settings = await ApiHelper.get("/settings", "MembershipApi");
-    const regionSetting = settings.filter((c: GenericSettingInterface) => c.keyName === "region");
-    if (regionSetting.length > 0) {
-      setSetting(regionSetting[0]);
-      setValue(DateHelper.normalizeLocale(regionSetting[0].value));
-    }
-    const phone = settings.find((c: GenericSettingInterface) => c.keyName === "phoneFormat");
-    if (phone) {
-      setPhoneSetting(phone);
-      setPhoneFormat(phone.value === "local" ? "local" : "international");
-    }
-    const day = settings.find((c: GenericSettingInterface) => c.keyName === "worshipDay");
-    if (day) {
-      setWorshipDaySetting(day);
-      setWorshipDay(String(WorshipDayHelper.parse(day.value)));
-    }
-  };
-
   useEffect(() => {
-    if (!UniqueIdHelper.isMissing(props.churchId)) loadData();
-  }, [props.churchId]);
-  useEffect(checkSave, [props.saveTrigger]);
+    if (props.saveTrigger !== null) void save();
+  }, [props.saveTrigger]);
 
   const options = REGIONS.includes(value) ? REGIONS : [...REGIONS, value];
 

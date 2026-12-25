@@ -1,15 +1,12 @@
+import { usePublicSettings } from "../hooks/usePublicSettings";
 import React, { useContext, useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import UserContext from "../UserContext";
 
 // The church's "Light Background Logo" from Website → Appearance, for white paper.
 // `ready` turns true once the settings are in and the image has loaded (or failed,
 // or 3s passed), so autoprint pages can wait for it before calling window.print().
 export const usePrintLogo = (churchId?: string) => {
-  const settings = useQuery<Record<string, string>>({
-    queryKey: ["/settings/public/" + churchId, "MembershipApi"],
-    enabled: !!churchId
-  });
+  const settings = usePublicSettings(churchId);
   const logoUrl = settings.data?.logoLight || "";
   const loaded = !churchId || settings.isFetched;
   const [ready, setReady] = useState(false);

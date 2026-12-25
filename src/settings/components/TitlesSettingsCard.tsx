@@ -1,3 +1,4 @@
+import { publicSettingsKey } from "../../hooks/usePublicSettings";
 import React from "react";
 import type { GenericSettingInterface } from "@churchapps/helpers";
 import { Locale } from "@churchapps/apphelper";
@@ -48,7 +49,7 @@ export const TitlesSettingsCard: React.FC = () => {
       const s: GenericSettingInterface = { ...(setting || { churchId, public: 1, keyName: TITLE_OPTIONS_KEY }), value: JSON.stringify(titles) };
       await ApiHelper.post("/settings", [s], "MembershipApi");
       await queryClient.invalidateQueries({ queryKey: ["/settings", "MembershipApi"] });
-      await queryClient.invalidateQueries({ queryKey: ["/settings/public/" + churchId, "MembershipApi"] });
+      await queryClient.invalidateQueries({ queryKey: publicSettingsKey(churchId) });
       setSaved(true);
     } catch (e) {
       setError((e instanceof Error ? e.message : "") || String(e));

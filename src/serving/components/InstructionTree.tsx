@@ -7,29 +7,21 @@ import { type InstructionItem } from "@churchapps/content-providers";
 
 interface InstructionTreeProps {
   items: InstructionItem[];
-  providerId: string;
   expandedSections: Set<string>;
   onToggleExpanded: (sectionId: string) => void;
-  onAddSection: (section: InstructionItem, provId: string, pathIndices: number[]) => void;
-  onAddAction: (action: InstructionItem, provId: string, pathIndices: number[]) => void;
-  excludeHeaders?: boolean;  // When true, skip header items and show their children directly
-  excludeActions?: boolean;  // When true, don't show action items (only headers/sections)
-  /** When set, rows show a checkbox that reports through onAddSection/onAddAction instead of an immediate Add button. */
+  onSelect: (item: InstructionItem, pathIndices: number[]) => void;
+  excludeHeaders?: boolean;
+  excludeActions?: boolean;
   isSelected?: (item: InstructionItem, pathIndices: number[]) => boolean;
 }
 
-const InstructionItemRow: React.FC<{
+interface RowProps extends Omit<InstructionTreeProps, "items" | "excludeHeaders"> {
   item: InstructionItem;
-  providerId: string;
   depth: number;
   pathIndices: number[];
-  expandedSections: Set<string>;
-  onToggleExpanded: (sectionId: string) => void;
-  onAddSection: (section: InstructionItem, provId: string, pathIndices: number[]) => void;
-  onAddAction: (action: InstructionItem, provId: string, pathIndices: number[]) => void;
-  excludeActions?: boolean;
-  isSelected?: (item: InstructionItem, pathIndices: number[]) => boolean;
-}> = ({ item, providerId, depth, pathIndices, expandedSections, onToggleExpanded, onAddSection, onAddAction, excludeActions, isSelected }) => {
+}
+
+const InstructionItemRow: React.FC<RowProps> = ({ item, depth, pathIndices, expandedSections, onToggleExpanded, onSelect, excludeActions, isSelected }) => {
   const itemId = item.relatedId || item.id || "";
   const visibleChildren = item.children?.filter(child => {
     if (child.itemType === "file") return false;
@@ -40,7 +32,7 @@ const InstructionItemRow: React.FC<{
   const isExpanded = expandedSections.has(itemId);
   const isSection = item.itemType === "section" || item.itemType === "header";
   const isAction = item.itemType === "action" || item.itemType === "providerPresentation";
-  const handleAdd = () => (isSection ? onAddSection(item, providerId, pathIndices) : onAddAction(item, providerId, pathIndices));
+  const handleAdd = () => onSelect(item, pathIndices);
   const selectCheckbox = isSelected ? (
     <Checkbox
       checked={isSelected(item, pathIndices)}
@@ -111,13 +103,11 @@ const InstructionItemRow: React.FC<{
                 <InstructionItemRow
                   key={child.relatedId || child.id || originalIndex}
                   item={child}
-                  providerId={providerId}
                   depth={depth + 1}
                   pathIndices={[...pathIndices, originalIndex]}
                   expandedSections={expandedSections}
                   onToggleExpanded={onToggleExpanded}
-                  onAddSection={onAddSection}
-                  onAddAction={onAddAction}
+                  onSelect={onSelect}
                   excludeActions={excludeActions}
                   isSelected={isSelected}
                 />
@@ -204,7 +194,7 @@ const InstructionItemRow: React.FC<{
   );
 };
 
-export const InstructionTree: React.FC<InstructionTreeProps> = ({ items, providerId, expandedSections, onToggleExpanded, onAddSection, onAddAction, excludeHeaders, excludeActions, isSelected }) => {
+export const InstructionTree: React.FC<InstructionTreeProps> = ({ items, expandedSections, onToggleExpanded, onSelect, excludeHeaders, excludeActions, isSelected }) => {
   const itemsToRender: { item: InstructionItem; pathIndices: number[] }[] = [];
 
   if (excludeHeaders) {
@@ -235,13 +225,11 @@ export const InstructionTree: React.FC<InstructionTreeProps> = ({ items, provide
           <InstructionItemRow
             key={item.relatedId || item.id || index}
             item={item}
-            providerId={providerId}
             depth={0}
             pathIndices={pathIndices}
             expandedSections={expandedSections}
             onToggleExpanded={onToggleExpanded}
-            onAddSection={onAddSection}
-            onAddAction={onAddAction}
+            onSelect={onSelect}
             excludeActions={excludeActions}
             isSelected={isSelected}
           />

@@ -1,5 +1,6 @@
-import { serviceSchedule } from "./serviceSchedule";
-import { ApiHelper, ArrayHelper, DateHelper, type PersonInterface, Locale, Loading, SmallButton } from "@churchapps/apphelper";
+import { positionRoster, serviceSchedule, serviceTimesOnly } from "./serviceSchedule";
+import { loadAssignedPeople, loadPlanAssignments } from "./planTeam";
+import { ApiHelper, DateHelper, type PersonInterface, Locale, Loading, SmallButton } from "@churchapps/apphelper";
 import { Box, Checkbox, FormControlLabel, Grid } from "@mui/material";
 import React, { useContext, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
@@ -10,7 +11,7 @@ import { type AssignmentInterface, type PlanInterface, type PositionInterface, t
 import { OlfPrintPreview } from "../components/print/OlfPrintPreview";
 import { type FeedVenueInterface, type FeedSectionInterface, type FeedActionInterface } from "../../helpers";
 import { getProvider, type InstructionItem, type Instructions } from "@churchapps/content-providers";
-import { getProviderInstructions, filterFeedByPlanItems, buildPositionLabels, isSongType } from "../components/planItemUtils";
+import { getProviderInstructions, filterFeedByPlanItems, isSongType } from "../components/planItemUtils";
 import UserContext from "../../UserContext";
 import { PrintChurchHeader, usePrintLogo } from "../../components/PrintChurchHeader";
 
@@ -170,34 +171,22 @@ export const PrintPlan = () => {
   };
 
   const fetchPrintData = async () => {
-    const promises = [
+    const [planData, team, planItemsData, timesData, exclusionsData] = await Promise.all([
       ApiHelper.get("/plans/" + params.id, "DoingApi"),
-      ApiHelper.get("/positions/plan/" + params.id, "DoingApi"),
+      loadPlanAssignments(params.id!),
       ApiHelper.get("/planItems/plan/" + params.id?.toString(), "DoingApi"),
       ApiHelper.get("/times/plan/" + params.id, "DoingApi"),
       // Without the exclusions the order still prints, just with every item in every service (ChurchAppsSupport#1127).
-      ApiHelper.get("/planItemTimes/plan/" + params.id, "DoingApi").catch((): PlanItemTimeInterface[] => []),
-      ApiHelper.get("/assignments/plan/" + params.id, "DoingApi")
-    ];
-
-    const [planData, positionsData, planItemsData, timesData, exclusionsData, assignmentsData] = await Promise.all(promises);
+      ApiHelper.get("/planItemTimes/plan/" + params.id, "DoingApi").catch((): PlanItemTimeInterface[] => [])
+    ]);
 
     setPlan(planData);
-    setPositions(positionsData);
+    setPositions(team.positions);
     setPlanItems(planItemsData);
-
-    const services = (timesData || []).filter((t: TimeInterface) => (t.serviceTimeType ?? "service") === "service");
-    services.sort((a: TimeInterface, b: TimeInterface) => new Date(a.startTime || 0).getTime() - new Date(b.startTime || 0).getTime());
-    setServiceTimes(services);
-
+    setServiceTimes(serviceTimesOnly(timesData || []));
     setExclusions(exclusionsData || []);
-    setAssignments((assignmentsData || []).filter((a: AssignmentInterface) => a.status !== "Declined"));
-
-    const peopleIds = ArrayHelper.getUniqueValues(assignmentsData, "personId");
-    if (peopleIds.length > 0) {
-      const peopleData = await ApiHelper.get("/people/ids?ids=" + peopleIds.join(","), "MembershipApi");
-      setPeople(peopleData);
-    }
+    setAssignments(team.assignments.filter(a => a.status !== "Declined"));
+    setPeople(await loadAssignedPeople(team.assignments));
 
     const flattenItems = (items: PlanItemInterface[]): PlanItemInterface[] => {
       let result: PlanItemInterface[] = [];
@@ -267,44 +256,17 @@ export const PrintPlan = () => {
     [serviceTimes, planItems, exclusions]);
   const isExcluded = (planItemId: string, timeId: string) => schedules.get(timeId)?.excluded.has(planItemId);
 
-  const getPositionCategories = () => {
-    const cats: string[] = [];
-    positions.forEach((p) => {
-      const categoryName = p.categoryName || "";
-      if (!cats.includes(categoryName)) cats.push(categoryName);
-    });
-    const result: JSX.Element[] = [];
-    cats.forEach((c) => {
-      result.push(
-        <div key={c}>
-          <h3 style={{ marginTop: 15, marginBottom: 5 }}>{c}</h3>
-          {getPositions(c)}
+  const { labels: positionLabels, names } = React.useMemo(() => positionRoster(positions, assignments, people), [positions, assignments, people]);
+  const getPositionCategories = () => [...new Set(positions.map(p => p.categoryName || ""))].map(category => (
+    <div key={category}>
+      <h3 style={{ marginTop: 15, marginBottom: 5 }}>{category}</h3>
+      {positions.filter(p => p.categoryName === category).map(p => (
+        <div key={p.id}>
+          <b>{p.name}:</b> {names.get(p.id)?.join(", ")}
         </div>
-      );
-    });
-    return result;
-  };
-
-  const getPositions = (categoryName: string) => {
-    const result: JSX.Element[] = [];
-    positions
-      .filter((p) => p.categoryName === categoryName)
-      .forEach((p) => {
-        const names: string[] = [];
-        people.forEach((person) => {
-          if (assignments.some((a) => a.positionId === p.id && a.personId === person.id)) names.push(person?.name?.display || "");
-        });
-
-        result.push(
-          <div key={p.id}>
-            <b>{p.name}:</b> {names.join(", ")}
-          </div>
-        );
-      });
-    return result;
-  };
-
-  const positionLabels = React.useMemo(() => buildPositionLabels(positions, assignments, people), [positions, assignments, people]);
+      ))}
+    </div>
+  ));
 
   // An item can point at a different position per service time, so the printed sheet shows every
   // distinct name it resolves to across the services it appears in (ChurchAppsSupport#1045).
@@ -334,7 +296,8 @@ export const PrintPlan = () => {
   }, [planItems]);
   const showClock = serviceTimes.length > 0 || hasLengths;
   const timeColumnCount = serviceTimes.length || (showClock ? 1 : 0);
-  const hasAssignments = assignments.some((a) => a.personId && positions.some((p) => p.id === a.positionId));
+  const positionIds = new Set(positions.map(p => p.id));
+  const hasAssignments = assignments.some(a => a.personId && positionIds.has(a.positionId));
 
   // Per-column accumulators are mutated as the recursive renderer walks the tree.
   // Single-column fallback uses index 0; multi-column uses one entry per service time.

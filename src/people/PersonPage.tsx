@@ -1,5 +1,6 @@
+import { usePublicSettings } from "../hooks/usePublicSettings";
 import React, { useContext, useCallback, useMemo } from "react";
-import { HouseholdEdit, Merge, PersonAttendance, PersonDonations, PersonEdit, PersonExportDialog, PersonForms, PersonNotes, type PersonFormOption } from "./components";
+import { HouseholdEdit, Merge, PersonAttendance, PersonEdit, PersonExportDialog, PersonForms, PersonNotes, type PersonFormOption } from "./components";
 import { type PersonInterface, type ConversationInterface } from "@churchapps/helpers";
 import { ApiHelper, ImageEditor, Locale, Permissions, PersonHelper, SocketHelper, SubscriptionManager, UserHelper } from "@churchapps/apphelper";
 import { Box } from "@mui/material";
@@ -10,6 +11,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PersonIdentity } from "./components/PersonIdentity";
 import { useHousehold } from "./components/Household";
 import { PersonAttendanceSummary, PersonDeliveryProblemsSummary, PersonFormsSummary, PersonGivingSummary, PersonGroupsSummary, PersonNotesSummary, PersonRequestsSummary, PersonTasksSummary } from "./components/PersonSummaries";
+import { DonationPage } from "../donationComponents";
+import { personGiftsKey } from "../donations/personGifts";
 import { LogGiftDialog } from "../donations/components/LogGiftDialog";
 import { PersonDocumentsSummary } from "./components/PersonDocumentsSummary";
 import { CustomBlocks, CustomSlot, useSectionLayout, type SlotContext } from "../customizations";
@@ -32,7 +35,7 @@ export const PersonPage = () => {
   const canViewAttendance = useMemo(() => UserHelper.checkAccess(Permissions.attendanceApi.attendance.view), []);
   const canViewGiving = useMemo(() => UserHelper.checkAccess(Permissions.givingApi.donations.view), []);
   const churchId = UserHelper.currentUserChurch?.church?.id || "";
-  const publicSettings = useQuery<Record<string, string>>({ queryKey: ["/settings/public/" + churchId, "MembershipApi"], enabled: !!churchId && canViewGiving });
+  const publicSettings = usePublicSettings(churchId, canViewGiving);
   const givingHidden = publicSettings.data?.hideGivingOnPerson === "true";
   const canLogGift = useMemo(() => UserHelper.checkAccess(Permissions.givingApi.donations.edit), []);
   const [showLogGift, setShowLogGift] = React.useState(false);
@@ -274,7 +277,11 @@ export const PersonPage = () => {
               {canLogGift && <TextAction onClick={() => setShowLogGift(true)} data-testid="person-log-gift">{Locale.label("donations.logGift.title", "Log a gift")}</TextAction>}
               <CustomSlot screenId="person.giving" slot="header.actions" layout="row" context={slotContext} />
             </VerbRow>
-            <PersonDonations key={giftVersion} personId={person.id!} person={person} onSaved={refetch} />
+            <CustomSlot screenId="person.giving" slot="summary.top" context={slotContext} sx={{ mb: 2 }} />
+            <div className="donationPage">
+              <DonationPage key={`${person.id}-${giftVersion}`} person={person} statementYearStartMonth={publicSettings.data?.statementYearStartMonth} />
+            </div>
+            <CustomSlot screenId="person.giving" slot="summary.bottom" context={slotContext} sx={{ mt: 2 }} />
           </>
         );
       case "notes":
@@ -347,7 +354,7 @@ export const PersonPage = () => {
           onClose={() => setShowLogGift(false)}
           onSaved={() => {
             setShowLogGift(false);
-            queryClient.invalidateQueries({ queryKey: ["/donations?personId=" + person.id + "&includeNonDeductible=1", "GivingApi"] });
+            queryClient.invalidateQueries({ queryKey: personGiftsKey(person.id) });
             setGiftVersion((v) => v + 1);
             setView("giving");
           }}

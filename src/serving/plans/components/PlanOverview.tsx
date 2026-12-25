@@ -1,9 +1,9 @@
-import { coverage, serviceException, serviceSchedule } from "../serviceSchedule";
+import { coverage, serviceException, serviceSchedule, serviceTimesOnly } from "../serviceSchedule";
 import React from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, LinearProgress, Stack, Typography } from "@mui/material";
 import { ArrowForward as ArrowForwardIcon } from "@mui/icons-material";
-import { ApiHelper, ArrayHelper, Locale } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { type PlanInterface, type PlanItemTimeInterface, type PlanItemInterface } from "../../../helpers";
 import { Pill, RecordHeading, Surface } from "../../../components/ui";
 import { formatTime, formatClockTime } from "../../components/PlanUtils";
@@ -60,12 +60,10 @@ export const PlanOverview = ({ plan, canEdit, onPlanChanged }: Props) => {
     return () => { cancelled = true; };
   }, [plan.id, hasOrder]);
 
-  const services = team.times.filter(t => (t.serviceTimeType ?? "service") === "service")
-    .sort((a, b) => new Date(a.startTime || 0).getTime() - new Date(b.startTime || 0).getTime())
-    .map(t => ({
-      label: formatClockTime(t.startTime, 0) || t.displayName,
-      schedule: serviceSchedule(planItems, rules, t.id, pi => estimateSeconds(pi))
-    }));
+  const services = React.useMemo(() => serviceTimesOnly(team.times).map(t => ({
+    label: formatClockTime(t.startTime, 0) || t.displayName,
+    schedule: serviceSchedule(planItems, rules, t.id, pi => estimateSeconds(pi))
+  })), [team.times, planItems, rules]);
   const exception = (id?: string) => {
     const visible = serviceException(services, id);
     if (visible === undefined) return "";
@@ -94,13 +92,19 @@ export const PlanOverview = ({ plan, canEdit, onPlanChanged }: Props) => {
   // Serving team: filled vs needed, response counts, and positions grouped by team.
   const { positions, assignments, people } = team;
   const totalNeeded = positions.reduce((s, p) => s + (p.count || 0), 0);
-  const { active, assigned, totalFilled, filled } = React.useMemo(() => coverage(positions, assignments), [positions, assignments]);
+  const { active, assigned, totalFilled, filled, declinedPositions } = React.useMemo(() => coverage(positions, assignments), [positions, assignments]);
   const remaining = Math.max(0, totalNeeded - totalFilled);
   const accepted = assignments.filter((a) => a.status === "Accepted").length;
   const declined = assignments.filter((a) => a.status === "Declined").length;
   const pending = assignments.length - accepted - declined;
-  const categories: string[] = ArrayHelper.getUniqueValues(positions, "categoryName");
-  const personName = (personId?: string) => ArrayHelper.getOne(people, "id", personId)?.name?.display || "";
+  const categories = [...new Set(positions.map(position => position.categoryName))];
+  const personNames = React.useMemo(() => {
+    const names = new Map<string | undefined, string | undefined>();
+    for (const person of people) {
+      if (!names.has(person.id)) names.set(person.id, person.name?.display);
+    }
+    return names;
+  }, [people]);
 
   if (team.failed) return <Typography role="alert" color="error">{Locale.label("plans.assignment.loadError")} <Button onClick={team.reload}>{Locale.label("common.retry")}</Button></Typography>;
   const orderCard = (
@@ -149,13 +153,13 @@ export const PlanOverview = ({ plan, canEdit, onPlanChanged }: Props) => {
             <Box sx={sectionSx}>{cat} · {Locale.label("plans.planPage.filledOf", "{filled} of {total}").replace("{filled}", String(catFilled)).replace("{total}", String(catNeeded))}</Box>
             {catPositions.map((p) => {
               const pa = assigned(p.id);
-              const declinedHere = assignments.some(a => a.positionId === p.id && a.status === "Declined");
+              const declinedHere = declinedPositions.has(p.id);
               const open = Math.max(0, (p.count || 0) - pa.length);
               return (
                 <Box key={p.id} sx={{ ...rowSx, alignItems: "flex-start" }}>
                   <Box component="span" sx={{ flex: "0 0 40%", minWidth: 0, color: "text.secondary", overflowWrap: "anywhere" }}>{p.name}</Box>
                   <Box component="span" sx={{ flex: 1, minWidth: 0, textAlign: "right", overflowWrap: "anywhere" }}>
-                    {pa.map((a) => personName(a.personId) + (a.status === "Accepted" ? "" : " · " + Locale.label("plans.servingOverviewPage.pending"))).filter(Boolean).join(", ")}
+                    {pa.map((a) => (personNames.get(a.personId) || "") + (a.status === "Accepted" ? "" : " · " + Locale.label("plans.servingOverviewPage.pending"))).filter(Boolean).join(", ")}
                     {declinedHere && open > 0 && <Typography variant="body2" color="error">{Locale.label("plans.servingOverviewPage.declined")}</Typography>}
                     {open > 0 && <Box component="span" sx={{ color: "var(--b1-warning)", fontWeight: 600 }}>{(pa.length > 0 ? " + " : "") + Locale.label("plans.planPage.openCount", "{count} needed").replace("{count}", String(open))}</Box>}
                     {canEdit && open > 0 && <Button component={RouterLink} size="small" to={basePath + "/team?fill=" + p.id}>{Locale.label("plans.serviceOrder.fill")}</Button>}

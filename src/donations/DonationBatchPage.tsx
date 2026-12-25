@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../hooks/useChurchCurrency";
 import React from "react";
 import { DonationEdit, Donations, BatchEdit, BulkDonationEntry, CsvImportDialog } from "./components";
 import { type DonationDraft } from "./components/BulkDonationEntry";
@@ -21,7 +22,7 @@ export const DonationBatchPage = () => {
   const [editBatch, setEditBatch] = React.useState(false);
   const [importOpen, setImportOpen] = React.useState(false);
   const [donationsKey, setDonationsKey] = React.useState(0);
-  const [currency, setCurrency] = React.useState<string>("usd");
+  const { currency } = useChurchCurrency();
   // The date the last gift was keyed with; new gifts start on it, or on the batch date until one is changed.
   const [entryDate, setEntryDate] = React.useState("");
 
@@ -87,12 +88,6 @@ export const DonationBatchPage = () => {
     return result;
   };
 
-
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => {
-      setCurrency(result);
-    });
-  }, []);
 
   if (!canSeeBatches() || (batch.isError && !canViewDonations()) || (batch.data && !canOpen)) return <PermissionDenied permissions={[Permissions.givingApi.donations.view, enterDonationsPermission]} />;
 

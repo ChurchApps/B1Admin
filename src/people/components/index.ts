@@ -7,7 +7,6 @@ export { Merge } from "./Merge";
 export { PeopleColumns } from "./PeopleColumns";
 export { PeopleSearchResults } from "./PeopleSearchResults";
 export { PersonAttendance } from "./PersonAttendance";
-export { PersonDonations } from "./PersonDonations";
 export { PersonEdit } from "./PersonEdit";
 export { PersonExportDialog } from "./PersonExportDialog";
 export { PersonForms } from "./PersonForms";

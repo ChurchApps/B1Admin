@@ -1,6 +1,7 @@
+import { useChurchCurrency } from "../../hooks/useChurchCurrency";
 import React from "react";
 import { type DonationBatchInterface, type DonationInterface, type FundDonationInterface, type FundInterface, type PersonInterface } from "@churchapps/helpers";
-import { ApiHelper, CurrencyHelper, DateHelper, Locale } from "@churchapps/apphelper";
+import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { FormControl, FormHelperText, Grid, InputAdornment, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
 import { Sheet } from "../../components/ui";
 import { isNoAmountInKind } from "./inKindGift";
@@ -16,7 +17,7 @@ interface Props {
 // Same write path as BulkDonationEntry: one /donations post carrying the fund row.
 export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved }) => {
   const [funds, setFunds] = React.useState<FundInterface[]>([]);
-  const [currency, setCurrency] = React.useState("usd");
+  const { currency } = useChurchCurrency(open);
   const [date, setDate] = React.useState(DateHelper.formatHtml5Date(new Date()));
   const [amount, setAmount] = React.useState("");
   const [fundId, setFundId] = React.useState("");
@@ -47,7 +48,6 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
     setAmountError("");
     setSaveError("");
     extra.reset();
-    CurrencyHelper.loadCurrency().then(setCurrency).catch(() => setCurrency("usd"));
     ApiHelper.get("/funds", "GivingApi")
       .then((data: FundInterface[]) => {
         setFunds(data || []);

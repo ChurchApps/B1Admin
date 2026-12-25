@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../hooks/useChurchCurrency";
 import React from "react";
 import { BatchEdit, DonationEvents } from "./components";
 import { DateHelper, Loading, CurrencyHelper, Locale } from "@churchapps/apphelper";
@@ -12,6 +13,7 @@ import { useSortableData } from "../hooks";
 import { PermissionDenied } from "../components/PermissionDenied";
 import { Lede } from "./components/GivingParts";
 import { type BatchWithStatus, canChangeBatch, canEditDonations, canEnterDonations, canOpenBatch, canSeeBatches, canSeeClosedBatches, canViewDonations, enterDonationsPermission, isBatchClosed } from "./batchAccess";
+import { useFailedDonationEvents } from "./useFailedDonationEvents";
 import { canImportMissingGifts } from "./stripeGateway";
 import { ROW_ACTIONS_COLUMN, TableColumnsButton, toSortableColumns, useTableCustomization, exportHeadersWithCustom } from "../customizations";
 
@@ -23,15 +25,14 @@ const getBatchId = (b: BatchRow) => b.id;
 
 export const DonationBatchesPage = () => {
   const [editBatchId, setEditBatchId] = React.useState("notset");
-  const [currency, setCurrency] = React.useState<string>("usd");
+  const { currency, gateways } = useChurchCurrency();
   const [year, setYear] = React.useState<number | null>(null);
   const [status, setStatus] = React.useState<BatchStatusFilter>("open");
   const [eventsOpen, setEventsOpen] = React.useState(false);
 
   // Each batch's totalAmount arrives already converted into the church currency by the Api, so they can be added up.
   const batches = useQuery<BatchRow[]>({ queryKey: ["/donationbatches", "GivingApi"] });
-  const eventLogs = useQuery<{ resolved?: boolean }[]>({ queryKey: ["/eventLog/type/failed", "GivingApi"], placeholderData: [] });
-  const gateways = useQuery<{ provider?: string }[]>({ queryKey: ["/gateways", "GivingApi"], placeholderData: [], enabled: canEditDonations() });
+  const { events, unresolved: unresolvedEvents } = useFailedDonationEvents();
 
   const nativeColumns = {
     name: { key: "name", label: Locale.label("common.name"), sortable: true },
@@ -69,12 +70,6 @@ export const DonationBatchesPage = () => {
     refetchBatches();
   }, [refetchBatches]);
 
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => {
-      setCurrency(result);
-    });
-  }, []);
-
   // Enter Donations needs the batch list to find the batch it is entering into.
   if (!canSeeBatches()) return <PermissionDenied permissions={[Permissions.givingApi.donations.viewSummary, enterDonationsPermission]} />;
 
@@ -85,7 +80,6 @@ export const DonationBatchesPage = () => {
   const totalDonations = yearBatches.reduce((sum, b) => sum + (b.donationCount || 0), 0);
   const totalAmount = yearBatches.reduce((sum, b) => sum + (b.totalAmount || 0), 0);
   const isConverted = yearBatches.some((b) => b.isConverted);
-  const unresolvedEvents = (eventLogs.data || []).filter((log) => !log.resolved).length;
 
   // Print covers the batches on screen: the selected year, or every batch date when All is picked.
   const batchDates = yearBatches.map((b) => (b.batchDate || "").toString().split("T")[0]).filter(Boolean).sort();
@@ -94,7 +88,7 @@ export const DonationBatchesPage = () => {
   const printLink = "/donations/batches/print-all" + (printStart && printEnd ? "?start=" + printStart + "&end=" + printEnd : "");
 
   const canEdit = canEditDonations();
-  const canImport = canImportMissingGifts(gateways.data);
+  const canImport = canImportMissingGifts(gateways);
   const canAdd = canEnterDonations();
   // Enter Donations on its own gets only open batches from the Api, so the status pills, Print and Export are left off.
   const showClosed = canSeeClosedBatches();
@@ -169,7 +163,7 @@ export const DonationBatchesPage = () => {
     <>
       <PageHeader title={Locale.label("donations.donations.batches")} subtitle={Locale.label("donations.donationBatchesPage.subtitle")}>
         {canEdit && canImport && <HeaderTextButton component={Link} to="/donations/stripe-import">{Locale.label("donations.donationBatchesPage.importMissingGiftsLink")}</HeaderTextButton>}
-        {(eventLogs.data?.length || 0) > 0 && (
+        {events.length > 0 && (
           <HeaderTextButton startIcon={<FailedIcon />} onClick={() => setEventsOpen(!eventsOpen)} data-testid="failed-events-verb">
             {Locale.label("donations.donationBatchesPage.failedEvents", "Failed events ({count})").replace("{count}", unresolvedEvents.toString())}
           </HeaderTextButton>

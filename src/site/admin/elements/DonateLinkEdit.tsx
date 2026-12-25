@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../../../hooks/useChurchCurrency";
 import { useEffect, useState } from "react";
 import type { SelectChangeEvent } from "@mui/material";
 import { Button, Chip, FormControl, Icon, InputAdornment, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
@@ -20,7 +21,7 @@ export function DonateLinkEdit({ parsedData, onRealtimeChange }: Props) {
   const [funds, setFunds] = useState<FundInterface[] | null>(null);
   const [amounts, setAmounts] = useState<number[]>([]);
   const [amountValue, setAmountValue] = useState<number>();
-  const [currency, setCurrency] = useState<string>("usd");
+  const { currency } = useChurchCurrency();
   const [errors, setErrors] = useState<string[]>([]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent<string>) => {
@@ -71,10 +72,6 @@ export function DonateLinkEdit({ parsedData, onRealtimeChange }: Props) {
     if (parsedData?.amounts) {
       setAmounts(JSON.parse(parsedData.amounts));
     }
-
-    CurrencyHelper.loadCurrency().then((result) => {
-      setCurrency(result);
-    });
   }, []);
 
   return (

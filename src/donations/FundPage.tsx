@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../hooks/useChurchCurrency";
 import React from "react";
 import { ApiHelper, DateHelper, Permissions, UniqueIdHelper, ArrayHelper, Loading, CurrencyHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import { type DonationInterface, type FundDonationInterface, type FundInterface, type PersonInterface } from "@churchapps/helpers";
@@ -31,7 +32,7 @@ export const FundPage = () => {
   });
   const [isConverted, setIsConverted] = React.useState(false);
   const [period, setPeriod] = React.useState("");
-  const [currency, setCurrency] = React.useState<string>("usd");
+  const { currency } = useChurchCurrency();
   // Hoisted to avoid compiler emitting non-optional guard reads on null fundDonations
   const donationList = fundDonations || [];
 
@@ -225,12 +226,6 @@ export const FundPage = () => {
   };
 
   React.useEffect(loadData, [params.id]);
-
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => {
-      setCurrency(result);
-    });
-  }, []);
 
   const getTable = () => {
     if (!fundDonations) return <Loading />;

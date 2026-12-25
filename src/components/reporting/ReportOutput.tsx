@@ -1,10 +1,10 @@
 "use client";
 
+import { useChurchCurrency } from "../../hooks/useChurchCurrency";
 import React, { useContext, useRef } from "react";
 import { ArrayHelper, type PersonInterface, type ReportInterface, type ReportResultInterface } from "@churchapps/helpers";
 import { DisplayBox, ExportLink, Loading, PrintStyles } from "../";
 import { PrintChurchHeader } from "../PrintChurchHeader";
-import { CurrencyHelper } from "@churchapps/apphelper";
 import { ApiHelper, Locale } from "../../helpers";
 import { withBase } from "../../helpers/basePath";
 import { loadPeopleByIds } from "../../helpers/loadPeopleByIds";
@@ -42,7 +42,7 @@ export const ReportOutput = (props: Props) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [downloadData, setDownloadData] = React.useState<ReportResultInterface | null>(null);
   const [kpis, setKpis] = React.useState<GivingKpis | null>(null);
-  const [currency, setCurrency] = React.useState<string>("usd");
+  const { currency } = useChurchCurrency();
 
   const churchName = useContext(UserContext)?.userChurch?.church?.name || "";
 
@@ -53,12 +53,6 @@ export const ReportOutput = (props: Props) => {
   // Hoisted: the compiler merges optional member deps (reportResult?.table) into a
   // non-optional guard read that crashes while reportResult is still null.
   const reportTable = reportResult ? reportResult.table : null;
-
-  React.useEffect(() => {
-    CurrencyHelper.loadCurrency().then((result) => {
-      if (result && isMounted()) setCurrency(result);
-    });
-  }, [isMounted]);
 
   const handlePrint = useReactToPrint({ contentRef });
 

@@ -2,43 +2,30 @@ import React from "react";
 import { Box, Typography, CircularProgress } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
+import { previewMediaType, type ProviderContent } from "../providerContent";
 
 interface ContentRendererProps {
   url?: string;
-  mediaType?: "video" | "image" | "audio" | "text" | "iframe";
+  mediaType?: ProviderContent["mediaType"];
   title?: string;
   description?: string;
   loading?: boolean;
   error?: string;
-  iframeHeight?: number;
-  onIframeLoad?: (iframe: HTMLIFrameElement) => void;
 }
 
-// Helper to detect if a URL is a video
-function isVideoUrl(url: string): boolean {
-  const videoExtensions = [".mp4", ".webm", ".ogg", ".m3u8", ".mov", ".avi"];
-  const lowerUrl = url.toLowerCase();
-  return videoExtensions.some(ext => lowerUrl.includes(ext));
-}
+const PreviewFrame = ({ url, title }: { url: string; title: string }) => {
+  const [height, setHeight] = React.useState(() => typeof window === "undefined" ? 500 : window.innerHeight * 0.7);
 
-// Helper to detect if a URL is audio (.ogg stays in the video list; provider content already relies on it)
-export function isAudioUrl(url: string): boolean {
-  const audioExtensions = [".mp3", ".m4a", ".aac", ".wav", ".flac", ".oga"];
-  const lowerUrl = url.toLowerCase();
-  return audioExtensions.some(ext => lowerUrl.includes(ext));
-}
+  React.useEffect(() => {
+    const resize = (event: MessageEvent) => {
+      if (typeof event.data?.height === "number") setHeight(Math.max(event.data.height + 20, window.innerHeight * 0.7));
+    };
+    window.addEventListener("message", resize);
+    return () => window.removeEventListener("message", resize);
+  }, []);
 
-// Helper to detect if a URL is an iframe embed URL
-function isIframeUrl(url: string): boolean {
-  return url.includes("/embed/");
-}
-
-// Helper to detect if URL is an image
-function isImageUrl(url: string): boolean {
-  const imageExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp"];
-  const lowerUrl = url.toLowerCase();
-  return imageExtensions.some(ext => lowerUrl.includes(ext));
-}
+  return <iframe src={url} title={title} style={{ width: "100%", height, border: "none", display: "block" }} />;
+};
 
 // A picture that fails to load shows the "unable to load" text instead of the browser's broken-image icon.
 const PreviewImage: React.FC<{ url: string; alt: string }> = ({ url, alt }) => {
@@ -55,9 +42,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
   title,
   description,
   loading,
-  error,
-  iframeHeight = window.innerHeight * 0.7,
-  onIframeLoad
+  error
 }) => {
   // Loading state
   if (loading) {
@@ -110,25 +95,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
     );
   }
 
-  // Determine content type from URL if not explicitly provided
-  let effectiveMediaType = mediaType;
-  if (!effectiveMediaType) {
-    if (isAudioUrl(url)) {
-      effectiveMediaType = "audio";
-    } else if (isVideoUrl(url)) {
-      effectiveMediaType = "video";
-    } else if (isIframeUrl(url)) {
-      effectiveMediaType = "iframe";
-    } else if (isImageUrl(url)) {
-      effectiveMediaType = "image";
-    } else {
-      // Default to image for unknown types
-      effectiveMediaType = "image";
-    }
-  }
-
-  // Render based on media type
-  switch (effectiveMediaType) {
+  switch (mediaType || previewMediaType(url)) {
     case "video":
       return (
         <Box sx={{ width: "100%", display: "flex", justifyContent: "center", bgcolor: "black" }}>
@@ -153,23 +120,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
       );
 
     case "iframe":
-      return (
-        <iframe
-          src={url}
-          title={title || Locale.label("plans.contentRenderer.fallbackTitle")}
-          style={{
-            width: "100%",
-            height: iframeHeight,
-            border: "none",
-            display: "block"
-          }}
-          ref={(iframe) => {
-            if (iframe && onIframeLoad) {
-              onIframeLoad(iframe);
-            }
-          }}
-        />
-      );
+      return <PreviewFrame url={url} title={title || Locale.label("plans.contentRenderer.fallbackTitle")} />;
 
     case "text":
       return (

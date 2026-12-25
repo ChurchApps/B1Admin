@@ -1,13 +1,7 @@
 import React from "react";
-import { type GenericSettingInterface } from "@churchapps/helpers";
-import { ApiHelper, UniqueIdHelper, Locale, DateHelper } from "@churchapps/apphelper";
+import { useSettingSave, type SettingEditorProps } from "./useSettingSave";
+import { Locale, DateHelper } from "@churchapps/apphelper";
 import { Alert, Box, FormControl, Grid, InputLabel, MenuItem, Select, Stack, Switch, Typography } from "@mui/material";
-
-interface Props {
-  churchId: string;
-  saveTrigger: Date | null;
-  onSaveComplete?: (ok: boolean) => void;
-}
 
 const MONTHS = [
   "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"
@@ -15,53 +9,13 @@ const MONTHS = [
 const monthLabel = (m: string) => new Date(2000, Number(m) - 1, 1).toLocaleString(DateHelper.locale, { month: "long" });
 const daysInMonth = (m: string) => new Date(2001, Number(m), 0).getDate();
 
-export const GradePromotionSettingsEdit: React.FC<Props> = (props) => {
-  const [enabled, setEnabled] = React.useState(false);
-  const [month, setMonth] = React.useState("08");
-  const [day, setDay] = React.useState("01");
-  const [setting, setSetting] = React.useState<GenericSettingInterface | null>(null);
-  const [error, setError] = React.useState("");
-
-  const loadData = async () => {
-    const allSettings: GenericSettingInterface[] = await ApiHelper.get("/settings", "MembershipApi");
-    const found = allSettings.filter((s) => s.keyName === "gradePromotionDate");
-    if (found.length > 0) {
-      setSetting(found[0]);
-      const [m, d] = (found[0].value || "").split("-");
-      if (m && d) {
-        setEnabled(true);
-        setMonth(m);
-        setDay(d);
-      }
-    }
-  };
-
-  const save = async () => {
-    try {
-      if (enabled) {
-        const s: GenericSettingInterface = setting === null ? { churchId: props.churchId, public: 1, keyName: "gradePromotionDate" } : setting;
-        s.value = `${month}-${day}`;
-        await ApiHelper.post("/settings", [s], "MembershipApi");
-      } else if (setting?.id) {
-        await ApiHelper.delete("/settings/" + setting.id, "MembershipApi");
-        setSetting(null);
-      }
-      setError("");
-      props.onSaveComplete?.(true);
-    } catch (e) {
-      setError((e instanceof Error ? e.message : "") || Locale.label("common.saveError"));
-      props.onSaveComplete?.(false);
-    }
-  };
-
-  const checkSave = () => {
-    if (props.saveTrigger !== null) save();
-  };
-
-  React.useEffect(() => {
-    if (!UniqueIdHelper.isMissing(props.churchId)) loadData();
-  }, [props.churchId]);
-  React.useEffect(checkSave, [props.saveTrigger]);
+export const GradePromotionSettingsEdit: React.FC<SettingEditorProps> = (props) => {
+  const [initialMonth, initialDay] = (props.setting.value || "").split("-");
+  const hasDate = !!initialMonth && !!initialDay;
+  const [enabled, setEnabled] = React.useState(hasDate);
+  const [month, setMonth] = React.useState(hasDate ? initialMonth : "08");
+  const [day, setDay] = React.useState(hasDate ? initialDay : "01");
+  const error = useSettingSave(props, enabled ? `${month}-${day}` : null);
 
   const dayCount = daysInMonth(month);
   const days = Array.from({ length: dayCount }, (_, i) => String(i + 1).padStart(2, "0"));

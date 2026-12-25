@@ -1,21 +1,13 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Assign Position picker: each team member's last-served date, a "Serving that day" flag for anyone
 // already on a plan that day, and free people listed first, least recently served first.
-const API = process.env.API_BASE || "http://localhost:8084";
 const MINISTRY = "GRP0000000a";
 const BAND_TEAM = "GRP0000000b";
 const REBECCA_JONES = "PER00000017";
 const LAURA_LOPEZ = "PER00000043";
-
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  return uc.jwt as string;
-}
 
 const dayFromToday = (offset: number) => {
   const d = new Date();
@@ -29,7 +21,7 @@ test.describe("serving picker last served and same-day conflicts", () => {
 
   const day = dayFromToday(35);
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   const planIds: string[] = [];
   let planId: string;
 
@@ -50,7 +42,7 @@ test.describe("serving picker last served and same-day conflicts", () => {
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    auth = { headers: { Authorization: "Bearer " + (await apiLogin(ctx)) } };
+    auth = await demoAuth(ctx);
     planId = await addPlan("Picker Morning", day, "Picker Keys");
     await addPlan("Picker Evening", day, "Picker Vocals", LAURA_LOPEZ);
     await addPlan("Picker Last Week", dayFromToday(-7), "Picker Bass", REBECCA_JONES);

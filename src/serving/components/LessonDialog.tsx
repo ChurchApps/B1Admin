@@ -4,7 +4,8 @@ import { ArrowBack as ArrowBackIcon, Close as CloseIcon, Undo as UndoIcon, Resta
 import { Locale } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
-import { useProviderContent, type ProviderContentChild } from "../hooks/useProviderContent";
+import { useProviderContent, type ProviderContentProps } from "../hooks/useProviderContent";
+import { lessonMediaType, type ProviderContentChild } from "../providerContent";
 import { ContentRenderer } from "./ContentRenderer";
 import { ContentItemRow } from "./planItem/ContentItemRow";
 import { InlineEditableText } from "./planItem/InlineEditableText";
@@ -12,37 +13,10 @@ import { type PlanItemInterface } from "../../helpers";
 import { type SectionEdits } from "./planItem/usePlanItemExpand";
 import { findRowForChild } from "./planItemUtils";
 
-function detectMediaType(url: string): "video" | "image" | "iframe" {
-  const lowerUrl = url.toLowerCase();
-  const videoExtensions = [".mp4", ".webm", ".ogg", ".m3u8", ".mov", ".avi"];
-  const imageExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp"];
-
-  if (videoExtensions.some(ext => lowerUrl.includes(ext))) {
-    return "video";
-  }
-  if (imageExtensions.some(ext => lowerUrl.includes(ext))) {
-    return "image";
-  }
-  if (lowerUrl.includes("/embed/")) {
-    return "iframe";
-  }
-  return "image";
-}
-
-interface Props {
+interface Props extends ProviderContentProps {
   sectionId: string;
   sectionName?: string;
   onClose: () => void;
-  providerId?: string;
-  downloadUrl?: string;
-  /** Provider path for fetching content dynamically */
-  providerPath?: string;
-  /** Dot-notation path to specific content item */
-  providerContentPath?: string;
-  /** Stable content id, preferred over the index-based path */
-  relatedId?: string;
-  /** Ministry ID for auth */
-  ministryId?: string;
   /** Enables editing: lines can be reworded or taken out, then saved back to the plan. */
   onSaveEdits?: (edits: SectionEdits) => Promise<void>;
   /** Plan rows this section was already turned into; the dialog shows the original with those changes applied. */
@@ -51,30 +25,8 @@ interface Props {
 }
 
 export const LessonDialog: React.FC<Props> = (props) => {
-  const [iframeHeight, setIframeHeight] = useState(window.innerHeight * 0.7);
   const [selectedChild, setSelectedChild] = useState<ProviderContentChild | null>(null);
-
-  const { content, loading, error } = useProviderContent({
-    providerId: props.providerId,
-    providerPath: props.providerPath,
-    providerContentPath: props.providerContentPath,
-    relatedId: props.relatedId,
-    ministryId: props.ministryId,
-    fallbackUrl: props.downloadUrl
-  });
-
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (typeof event.data?.height === "number") {
-        const contentHeight = event.data.height + 20;
-        const minHeight = window.innerHeight * 0.7;
-        setIframeHeight(Math.max(contentHeight, minHeight));
-      }
-    };
-
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, []);
+  const { content, loading, error } = useProviderContent(props);
 
   const hasChildren = content?.children && content.children.length > 0;
 
@@ -195,10 +147,9 @@ export const LessonDialog: React.FC<Props> = (props) => {
         return (
           <ContentRenderer
             url={childUrl}
-            mediaType={detectMediaType(childUrl)}
+            mediaType={lessonMediaType(childUrl)}
             title={selectedChild.label}
             description={selectedChild.description}
-            iframeHeight={iframeHeight}
           />
         );
       } else {
@@ -221,7 +172,6 @@ export const LessonDialog: React.FC<Props> = (props) => {
           mediaType={content.mediaType}
           title={props.sectionName}
           description={content.description}
-          iframeHeight={iframeHeight}
         />
       );
     }

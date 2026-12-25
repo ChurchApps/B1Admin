@@ -4,6 +4,8 @@ import { dismissSendInviteIfPresent, confirmDelete, personAddButton } from "./he
 import { login } from "./helpers/auth";
 import { navigateToServing, siblingNav } from "./helpers/navigation";
 import { STORAGE_STATE_PATH } from "./global-setup";
+import type { PlanItemInterface } from "../src/helpers/Interfaces";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // ZACCHAEUS/ZEBEDEE are test marker names; the file is one serial chain to avoid state conflicts.
 test.describe.serial("Serving Management - Plans", () => {
@@ -524,39 +526,60 @@ loggedInTest.describe("Plan overview and subpages", () => {
   });
 });
 
+const openAddPlan = async (page: Page) => {
+  await page.goto("/serving/planTypes/PLT00000001");
+  const addBtn = page.getByTestId("add-plan-button").first();
+  await expect(addBtn).toBeVisible({ timeout: 15000 });
+  await addBtn.click();
+  await expect(page.getByTestId("copy-mode-select")).toBeVisible({ timeout: 10000 });
+};
+
+const setServiceDate = async (page: Page, digits: string) => {
+  await page.getByRole("spinbutton", { name: "Month" }).click();
+  await page.keyboard.type(digits);
+};
+
 // ChurchAppsSupport#1183: a new plan copied from the previous plan lost that plan's notes.
 test.describe("Copy plan from previous plan", () => {
-  test("a plan copied from the previous plan keeps its notes", async ({ page }) => {
-    await page.goto("/serving/planTypes/PLT00000001");
-    const addBtn = page.getByTestId("add-plan-button").first();
-    await expect(addBtn).toBeVisible({ timeout: 15000 });
-    await addBtn.click();
-    await expect(page.getByTestId("copy-mode-select")).toBeVisible({ timeout: 10000 });
-
-    const copyPost = page.waitForResponse(r => r.url().includes("/plans/copy/") && r.request().method() === "POST", { timeout: 15000 });
-    await page.locator("button").getByText("Save").click();
-    const newPlan = await (await copyPost).json();
-
-    await page.goto("/serving/plans/" + newPlan.id);
-    await expect(page.getByTestId("plan-notes-text")).toHaveText("Upcoming worship services including special seasonal service", { timeout: 15000 });
+  test("a plan copied from the previous plan keeps its notes", async ({ page, request }) => {
+    const auth = await demoAuth(request);
+    const notes = "Notes for the previous worship service";
+    const source = await request.post(API + "/doing/plans", {
+      ...auth,
+      data: [{ name: "Notes Source", notes, serviceDate: "2035-04-01", ministryId: "GRP0000000a", planTypeId: "PLT00000001" }]
+    });
+    expect(source.ok()).toBeTruthy();
+    const [original] = await source.json();
+    const planIds = [original.id];
+    try {
+      await openAddPlan(page);
+      await setServiceDate(page, "04082035");
+      const copyPost = page.waitForResponse(r => r.url().includes("/plans/copy/") && r.request().method() === "POST", { timeout: 15000 });
+      await page.locator("button").getByText("Save").click();
+      const response = await copyPost;
+      expect(response.ok()).toBeTruthy();
+      const copy = await response.json();
+      planIds.push(copy.id);
+      expect(response.url()).toContain("/plans/copy/" + original.id);
+      expect(copy.id).not.toBe(original.id);
+      await page.goto("/serving/plans/" + copy.id);
+      await expect(page.getByTestId("plan-notes-text")).toHaveText(notes, { timeout: 15000 });
+    } finally {
+      for (const id of planIds) await request.delete(API + "/doing/plans/" + id, auth);
+    }
   });
 });
 
 // ChurchAppsSupport#1183: a weekly plan can be copied forward for several weeks in one step,
 // and "Copy from Previous" inside an empty plan fills that plan instead of adding a duplicate.
 test.describe("Copy plan forward", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   const createdPlanIds: string[] = [];
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
   });
 
   test.afterAll(async () => {
@@ -564,27 +587,13 @@ test.describe("Copy plan forward", () => {
     await ctx.dispose();
   });
 
-  const openAddPlan = async (page: Page) => {
-    await page.goto("/serving/planTypes/PLT00000001");
-    const addBtn = page.getByTestId("add-plan-button").first();
-    await expect(addBtn).toBeVisible({ timeout: 15000 });
-    await addBtn.click();
-    await expect(page.getByTestId("copy-mode-select")).toBeVisible({ timeout: 10000 });
-  };
-
-  // A date far ahead of any other spec's, so a previous plan to copy from always exists.
-  const setServiceDate = async (page: Page, digits: string) => {
-    await page.getByRole("spinbutton", { name: "Month" }).click();
-    await page.keyboard.type(digits);
-  };
-
   const selectOption = async (page: Page, testId: string, option: string) => {
     await page.getByTestId(testId).locator('[role="combobox"]').click();
     await page.getByRole("option", { name: option }).click();
   };
 
   const saveAndCollectCopies = (page: Page) => {
-    const copies: any[] = [];
+    const copies: { id: string; name: string; serviceDate: string }[] = [];
     page.on("response", async (r) => {
       if (r.url().includes("/plans/copy/") && r.request().method() === "POST" && r.ok()) copies.push(await r.json());
     });
@@ -592,11 +601,7 @@ test.describe("Copy plan forward", () => {
   };
 
   test("repeat weekly creates one copied plan per week", async ({ page }) => {
-    await page.goto("/serving/planTypes/PLT00000001");
-    const addBtn = page.getByTestId("add-plan-button").first();
-    await expect(addBtn).toBeVisible({ timeout: 15000 });
-    await addBtn.click();
-    await expect(page.getByTestId("copy-mode-select")).toBeVisible({ timeout: 10000 });
+    await openAddPlan(page);
     await expect(page.locator("#signupDeadlineHours")).toBeVisible();
     await page.getByTestId("repeat-count-input").locator("input").fill("3");
 
@@ -655,7 +660,7 @@ test.describe("Copy plan forward", () => {
       ]
     });
     expect(planRes.ok()).toBeTruthy();
-    const [sourceId, planId] = (await planRes.json()).map((p: any) => p.id);
+    const [sourceId, planId] = (await planRes.json()).map((p: { id: string }) => p.id);
     createdPlanIds.push(sourceId, planId);
     const posRes = await ctx.post(`${API}/doing/positions`, { ...auth, data: [{ planId: sourceId, categoryName: "Band", name: "Copy Source Vocals", count: 1 }] });
     expect(posRes.ok()).toBeTruthy();
@@ -669,7 +674,7 @@ test.describe("Copy plan forward", () => {
 
     expect(copied.id).toBe(planId);
     const positions = await (await ctx.get(`${API}/doing/positions/plan/${planId}`, auth)).json();
-    expect(positions.map((p: any) => p.name)).toEqual(["Copy Source Vocals"]);
+    expect(positions.map((p: { name: string }) => p.name)).toEqual(["Copy Source Vocals"]);
   });
 });
 
@@ -701,20 +706,13 @@ test.describe("Plans page navigation", () => {
 // ChurchAppsSupport#1084: a slow or failing /songs/search left the Service Order song
 // picker spinning forever, recoverable only by closing and reopening the dialog.
 test.describe("Service Order song search error handling", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    expect(uc?.jwt).toBeTruthy();
-    jwt = uc.jwt as string;
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -728,7 +726,7 @@ test.describe("Service Order song search error handling", () => {
   });
 
   test.afterAll(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
   });
 
@@ -795,23 +793,19 @@ test.describe("Plan type row links to the schedule matrix overview", () => {
   // Unique per run: a retry re-executes beforeAll in a fresh worker, and a fixed name would duplicate rows.
   const PLAN_TYPE_NAME = "Overview Row Link Spec " + Date.now().toString().slice(-6);
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planTypeId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post((process.env.API_BASE || "http://localhost:8084") + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
-    const typeRes = await ctx.post((process.env.API_BASE || "http://localhost:8084") + "/doing/planTypes", { ...auth, data: [{ ministryId: WORSHIP_MINISTRY_ID, name: PLAN_TYPE_NAME }] });
+    auth = await demoAuth(ctx);
+    const typeRes = await ctx.post(API + "/doing/planTypes", { ...auth, data: [{ ministryId: WORSHIP_MINISTRY_ID, name: PLAN_TYPE_NAME }] });
     expect(typeRes.ok()).toBeTruthy();
     planTypeId = (await typeRes.json())[0].id;
   });
 
   test.afterAll(async () => {
-    if (planTypeId) await ctx.delete(`${process.env.API_BASE || "http://localhost:8084"}/doing/planTypes/${planTypeId}`, auth);
+    if (planTypeId) await ctx.delete(`${API}/doing/planTypes/${planTypeId}`, auth);
     await ctx.dispose();
   });
 
@@ -919,21 +913,14 @@ test.describe.serial("Plan pickers honor First Day of Week", () => {
 test.describe.serial("Service Order bulk delete inside a section", () => {
   test.describe.configure({ retries: 0 });
 
-  const API = process.env.API_BASE || "http://localhost:8084";
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
   let page: Page;
 
   test.beforeAll(async ({ browser }) => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    expect(uc?.jwt).toBeTruthy();
-    jwt = uc.jwt as string;
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -965,7 +952,7 @@ test.describe.serial("Service Order bulk delete inside a section", () => {
 
   test.afterAll(async () => {
     await page?.context().close();
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
   });
 
@@ -1027,9 +1014,8 @@ test.describe.serial("Service Order bulk delete inside a section", () => {
 test.describe.serial("Service Order multi-select import from the External Item picker", () => {
   test.describe.configure({ retries: 0 });
 
-  const API = process.env.API_BASE || "http://localhost:8084";
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
   let page: Page;
 
@@ -1066,13 +1052,7 @@ test.describe.serial("Service Order multi-select import from the External Item p
 
   test.beforeAll(async ({ browser }) => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    expect(uc?.jwt).toBeTruthy();
-    jwt = uc.jwt as string;
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
+    auth = await demoAuth(ctx);
 
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
@@ -1103,7 +1083,7 @@ test.describe.serial("Service Order multi-select import from the External Item p
 
   test.afterAll(async () => {
     await page?.context().close();
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
   });
 
@@ -1167,7 +1147,6 @@ test.describe.serial("Service Order multi-select import from the External Item p
 test.describe.serial("Service Order heading position per service time", () => {
   test.describe.configure({ retries: 0 });
 
-  const API = process.env.API_BASE || "http://localhost:8084";
   const DEMO_PLAN = "/serving/plans/PLA00000001";
 
   // Demo seed: POS00000001 "Worship Leader" is filled by Michael Davis, POS00000002
@@ -1178,17 +1157,12 @@ test.describe.serial("Service Order heading position per service time", () => {
   const PER_SERVICE_VOLUNTEER = "David Lopez";
 
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let page: Page;
 
   test.beforeAll(async ({ browser }) => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    expect(uc?.jwt).toBeTruthy();
-    jwt = uc.jwt as string;
+    auth = await demoAuth(ctx);
 
     const context = await browser.newContext({ storageState: STORAGE_STATE_PATH });
     page = await context.newPage();
@@ -1199,11 +1173,10 @@ test.describe.serial("Service Order heading position per service time", () => {
   // next run would add a second one and the "Second Service" lookups would be ambiguous.
   test.afterAll(async () => {
     await page?.context().close();
-    const auth = { headers: { Authorization: "Bearer " + jwt } };
     const timesRes = await ctx.get(`${API}/doing/times/plan/PLA00000001`, auth);
     if (timesRes.ok()) {
       const times = await timesRes.json();
-      for (const t of times.filter((t: any) => t.displayName === "Second Service")) {
+      for (const t of times.filter((t: { displayName: string }) => t.displayName === "Second Service")) {
         await ctx.delete(`${API}/doing/times/${t.id}`, auth);
       }
     }
@@ -1289,7 +1262,6 @@ loggedInTest("FreePlay wizard opens the Plans page on the ministry it created", 
 test.describe.serial("Assign a position directly to a person", () => {
   test.describe.configure({ retries: 0 });
 
-  const API = process.env.API_BASE || "http://localhost:8084";
   const DEMO_PLAN = "/serving/plans/PLA00000001";
   const CATEGORY = "Zephaniah";
   const GROUPLESS = "Zephaniah Preacher";
@@ -1299,18 +1271,13 @@ test.describe.serial("Assign a position directly to a person", () => {
   const TEAM_NAME = "Band Members";
 
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let page: Page;
   const positionIds: string[] = [];
 
   test.beforeAll(async ({ browser }) => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    expect(uc?.jwt).toBeTruthy();
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
 
     const res = await ctx.post(`${API}/doing/positions`, {
       ...auth,
@@ -1377,20 +1344,15 @@ test.describe.serial("Assign a position directly to a person", () => {
 
 // ChurchAppsSupport#1241: the Upcoming list puts the next week on top; Past stays newest-first.
 test.describe("Plan list order", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
   const PLAN_TYPE_NAME = "Plan Order Spec " + Date.now().toString().slice(-6);
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planTypeId: string;
   const planIds: string[] = [];
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
     const typeRes = await ctx.post(`${API}/doing/planTypes`, { ...auth, data: [{ ministryId: "GRP0000000a", name: PLAN_TYPE_NAME }] });
     planTypeId = (await typeRes.json())[0].id;
     const planRes = await ctx.post(`${API}/doing/plans`, {
@@ -1403,7 +1365,7 @@ test.describe("Plan list order", () => {
         { name: "Order Last Month", serviceDate: "2020-02-02", ministryId: "GRP0000000a", planTypeId }
       ]
     });
-    planIds.push(...(await planRes.json()).map((p: any) => p.id));
+    planIds.push(...(await planRes.json()).map((p: { id: string }) => p.id));
   });
 
   test.afterAll(async () => {
@@ -1427,20 +1389,15 @@ test.describe("Plan list order", () => {
 
 // ChurchAppsSupport#1242: a plan type with only upcoming plans shows an empty Past tab, pills intact.
 test.describe("Plan list empty Past tab", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
   const PLAN_TYPE_NAME = "Plan Past Empty Spec " + Date.now().toString().slice(-6);
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planTypeId: string;
   let planId: string;
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
     const typeRes = await ctx.post(`${API}/doing/planTypes`, { ...auth, data: [{ ministryId: "GRP0000000a", name: PLAN_TYPE_NAME }] });
     planTypeId = (await typeRes.json())[0].id;
     const planRes = await ctx.post(`${API}/doing/plans`, {
@@ -1472,7 +1429,6 @@ test.describe("Plan list empty Past tab", () => {
 // Customize must wrap them in a lesson section bar; Add From Lesson must list a provider folder's files.
 // Providers are mocked at the API proxy, since no content provider is linked in the local stack.
 test.describe("Service Order customized flat lessons and Add From Lesson files", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
   const MINISTRY_ID = "GRP0000000a";
   const FLAT_INSTRUCTIONS = {
     name: "Angels Big Announcement",
@@ -1486,19 +1442,14 @@ test.describe("Service Order customized flat lessons and Add From Lesson files",
     { type: "file", id: "DBXFILE1", title: "This Weeks Song.mp4", mediaType: "video", url: "https://example.com/song.mp4", downloadUrl: "https://example.com/song.mp4", thumbnail: "https://example.com/song.jpg" }
   ];
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
   test.beforeEach(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    expect(uc?.jwt).toBeTruthy();
-    jwt = uc.jwt as string;
+    auth = await demoAuth(ctx);
     const planRes = await ctx.post(`${API}/doing/plans`, {
-      headers: { Authorization: "Bearer " + jwt },
+      ...auth,
       data: [
         {
           name: "GO Lesson Repro Plan",
@@ -1517,8 +1468,30 @@ test.describe("Service Order customized flat lessons and Add From Lesson files",
   });
 
   test.afterEach(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, { headers: { Authorization: "Bearer " + jwt } });
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
+  });
+
+  test("one provider request supplies the preview and missing lesson name", async ({ page }) => {
+    let lessonRequests = 0;
+    let typeRequests = 0;
+    await page.route(`**/doing/plans/${planId}`, async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), providerPlanName: "" } });
+    });
+    await page.route("**/providerProxy/getInstructions", route => {
+      lessonRequests++;
+      return route.fulfill({ json: FLAT_INSTRUCTIONS });
+    });
+    page.on("request", request => {
+      if (new URL(request.url()).pathname === "/doing/planTypes/PLT00000001") typeRequests++;
+    });
+
+    await page.goto(`/serving/plans/${planId}/order`);
+    await expect(page.getByRole("button", { name: "Customize" })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("service-order")).toContainText(FLAT_INSTRUCTIONS.name);
+    expect(lessonRequests).toBe(1);
+    expect(typeRequests).toBe(1);
   });
 
   test("customizing a flat lesson puts its items under a lesson section bar", async ({ page }) => {
@@ -1559,18 +1532,13 @@ test.describe("Service Order customized flat lessons and Add From Lesson files",
 });
 
 test.describe("Clear a plan's signup deadline", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planId = "";
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
     const planRes = await ctx.post(`${API}/doing/plans`, {
       ...auth,
       data: [{ name: "Signup Deadline Clear", serviceDate: "2033-03-06", ministryId: "GRP0000000a", planTypeId: "PLT00000001", signupDeadlineHours: 24 }]
@@ -1608,7 +1576,6 @@ test.describe("Clear a plan's signup deadline", () => {
 // local stack, so lessons it trims itself report that it couldn't read them, which exercises the warning path.
 test.describe.serial("Lesson trim reused for every lesson in a plan type", () => {
   test.describe.configure({ retries: 0 });
-  const API = process.env.API_BASE || "http://localhost:8084";
   const MINISTRY_ID = "GRP0000000a";
   const PLAN_TYPE_NAME = "Elementary Trim " + Date.now().toString().slice(-6);
   const GO_LESSON = {
@@ -1622,7 +1589,7 @@ test.describe.serial("Lesson trim reused for every lesson in a plan type", () =>
     ]
   };
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planTypeId = "";
   const planIds: string[] = [];
 
@@ -1639,11 +1606,7 @@ test.describe.serial("Lesson trim reused for every lesson in a plan type", () =>
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
     const typeRes = await ctx.post(`${API}/doing/planTypes`, { ...auth, data: [{ ministryId: MINISTRY_ID, name: PLAN_TYPE_NAME }] });
     expect(typeRes.ok()).toBeTruthy();
     planTypeId = (await typeRes.json())[0].id;
@@ -1663,12 +1626,12 @@ test.describe.serial("Lesson trim reused for every lesson in a plan type", () =>
     await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 20000 });
     await expect(page.getByTestId("lesson-trim-link")).toHaveCount(0);
     await page.getByRole("button", { name: "Customize" }).click();
-    const loadRows = async () => (await (await ctx.get(`${API}/doing/planItems/plan/${planIds[0]}`, auth)).json()) as any[];
+    const loadRows = async () => (await (await ctx.get(`${API}/doing/planItems/plan/${planIds[0]}`, auth)).json()) as PlanItemInterface[];
     await expect.poll(async () => (await loadRows())[0]?.children?.length || 0, { timeout: 15000 }).toBe(5);
 
     // Delete the read-aloud sections, as the church does by hand every week today.
     const rows = await loadRows();
-    for (const s of rows[0].children.filter((r: any) => ["The Fab Five Intro", "Giving God the Glory"].includes(r.label))) {
+    for (const s of (rows[0].children || []).filter((r) => ["The Fab Five Intro", "Giving God the Glory"].includes(r.label || ""))) {
       expect((await ctx.delete(`${API}/doing/planItems/${s.id}`, auth)).ok()).toBeTruthy();
     }
     await page.reload();
@@ -1686,7 +1649,7 @@ test.describe.serial("Lesson trim reused for every lesson in a plan type", () =>
     await expect(page.getByTestId("lesson-trim-link")).toHaveText(`Replace the saved trim for ${PLAN_TYPE_NAME}`);
 
     const planType = await (await ctx.get(`${API}/doing/planTypes/${planTypeId}`, auth)).json();
-    expect(JSON.parse(planType.lessonTrim).keep.map((k: any) => k.section)).toEqual(["Opening", "Journey Today Show", "Big Bible Story Questions"]);
+    expect(JSON.parse(planType.lessonTrim).keep.map((k: { section: string }) => k.section)).toEqual(["Opening", "Journey Today Show", "Big Bible Story Questions"]);
   });
 
   test("a lesson scheduled into the plan type is trimmed on save and a miss is flagged in the plan list", async ({ page }) => {
@@ -1730,18 +1693,13 @@ test.describe.serial("Lesson trim reused for every lesson in a plan type", () =>
 // ChurchAppsSupport#1678: items and sections delete straight from their row, and an earlier
 // plan's order of service can be pulled into a plan that already exists.
 loggedInTest.describe("Order of Service management", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   const createdPlanIds: string[] = [];
 
   loggedInTest.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
   });
 
   loggedInTest.afterAll(async () => {
@@ -1767,7 +1725,7 @@ loggedInTest.describe("Order of Service management", () => {
 
   const labelsFor = async (planId: string) => {
     const items = await (await ctx.get(`${API}/doing/planItems/plan/${planId}`, auth)).json();
-    return (items as any[]).map((h) => [h.label, ...(h.children || []).map((c: any) => c.label)]);
+    return (items as PlanItemInterface[]).map((h) => [h.label, ...(h.children || []).map((c) => c.label)]);
   };
 
   loggedInTest("an item row deletes after confirming", async ({ page }) => {

@@ -2,8 +2,34 @@ import { request as pwRequest, type APIRequestContext, type Page } from "@playwr
 import { settingsTest as test, loggedInTest, expect } from "./helpers/test-fixtures";
 import { dismissSendInviteIfPresent, confirmDelete, openPersonRow, personDetailsEditButton, SEED_PEOPLE, personAddButton } from "./helpers/fixtures";
 import { login } from "./helpers/auth";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 import { navigateToSettings, navigateToRoles, navigateToForms, navigateTo, siblingNav } from "./helpers/navigation";
 import { STORAGE_STATE_PATH } from "./global-setup";
+
+async function clearSettings(ctx: APIRequestContext, auth: DemoAuth, ...keys: string[]) {
+  const response = await ctx.get(`${API}/membership/settings`, auth);
+  expect(response.ok()).toBeTruthy();
+  const settings: { id: string; keyName: string }[] = await response.json();
+  for (const setting of settings) {
+    if (setting.id && keys.includes(setting.keyName)) await ctx.delete(`${API}/membership/settings/${setting.id}`, auth);
+  }
+}
+
+async function openRegion(page: Page) {
+  await page.goto("/settings#region");
+  await expect(page.getByTestId("settings-section-region")).toHaveAttribute("aria-current", "page", { timeout: 15000 });
+  return page.getByTestId("settings-region");
+}
+
+async function changeRegionSetting(page: Page, field: "region" | "phone-format", value: string) {
+  const section = await openRegion(page);
+  await section.getByTestId("small-button-edit").click();
+  const select = section.getByTestId(`${field}-select`);
+  await select.click();
+  await page.getByTestId(`${field}-option-${value}`).click();
+  await section.getByRole("button", { name: "Save" }).click();
+  await expect(select).toHaveCount(0, { timeout: 10000 });
+}
 
 // ZACCHAEUS/ZEBEDEE are the names used for testing. If you see Zacchaeus or Zebedee entered anywhere, it is a result of these tests.
 test.describe.serial("Settings Management", () => {
@@ -463,6 +489,8 @@ test.describe.serial("Settings Management", () => {
       await expect(page.locator('[data-testid="settings-section-campuses"]')).toBeVisible();
       const rolesNav = (await siblingNav(page)).getByText("Roles", { exact: true });
       await expect(rolesNav).toBeVisible({ timeout: 10000 });
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("command-palette")).toBeHidden();
     });
   });
 
@@ -546,17 +574,14 @@ test.describe.serial("Settings Management", () => {
 
     // The phone-format tests save a local number on Donald; later specs (texting STOP replies)
     // match him by his seeded mobile, so put it back once this group is done.
-    const API = process.env.API_BASE || "http://localhost:8084";
     const DONALD_ID = "PER00000080";
     let regionCtx: APIRequestContext;
-    let regionAuth: { headers: { Authorization: string } };
+    let regionAuth: DemoAuth;
     let originalMobile: string | undefined;
 
     test.beforeAll(async () => {
       regionCtx = await pwRequest.newContext();
-      const body = await (await regionCtx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
-      const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-      regionAuth = { headers: { Authorization: "Bearer " + uc.jwt } };
+      regionAuth = await demoAuth(regionCtx);
       originalMobile = (await (await regionCtx.get(`${API}/membership/people/${DONALD_ID}`, regionAuth)).json()).contactInfo?.mobilePhone;
     });
 
@@ -570,22 +595,11 @@ test.describe.serial("Settings Management", () => {
     const DAY_FIRST = new RegExp(`^\\d{1,2} ${MONTH} \\d{4}$`);
     const MONTH_FIRST = new RegExp(`^${MONTH} \\d{1,2}, \\d{4}$`);
 
-    const chooseRegion = async (region: string) => {
-      await page.goto("/settings#region");
-      const section = page.locator('[data-testid="settings-section-region"]');
-      await expect(section).toHaveClass(/Mui-selected/, { timeout: 15000 });
-      await page.locator('[data-testid="settings-region"] [data-testid="small-button-edit"]').dispatchEvent("click");
-      await page.locator('[data-testid="region-select"]').click();
-      await page.locator(`[data-testid="region-option-${region}"]`).click();
-      await page.locator('[data-testid="settings-region"]').getByRole("button", { name: "Save" }).click();
-      await expect(page.locator('[data-testid="region-select"]')).toHaveCount(0, { timeout: 10000 });
-    };
-
     const batchDates = () => page.locator("table tbody tr td:nth-child(2) p");
 
     test("a UK region shows batch dates day-first, and switching back to US restores month-first", async () => {
       try {
-        await chooseRegion("en-GB");
+        await changeRegionSetting(page, "region", "en-GB");
         await expect(page.locator('[data-testid="settings-section-region"]')).toContainText("United Kingdom");
         await expect(page.locator('[data-testid="settings-region"]')).toContainText("28/09/2026");
 
@@ -596,7 +610,7 @@ test.describe.serial("Settings Management", () => {
         await page.reload();
         await expect(batchDates().first()).toHaveText(DAY_FIRST, { timeout: 15000 });
       } finally {
-        await chooseRegion("en-US");
+        await changeRegionSetting(page, "region", "en-US");
       }
       await page.goto("/donations/batches");
       await expect(batchDates().first()).toHaveText(MONTH_FIRST, { timeout: 15000 });
@@ -604,12 +618,10 @@ test.describe.serial("Settings Management", () => {
 
     // ChurchAppsSupport#1598: churches pick their main worship day; Sunday until they change it.
     test("region settings offer a worship day that defaults to Sunday", async () => {
-      await page.goto("/settings#region");
-      await expect(page.locator('[data-testid="settings-section-region"]')).toHaveClass(/Mui-selected/, { timeout: 15000 });
-      const region = page.locator('[data-testid="settings-region"]');
+      const region = await openRegion(page);
       await expect(region).toContainText("Worship day");
       await expect(region).toContainText("Sunday");
-      await region.locator('[data-testid="small-button-edit"]').dispatchEvent("click");
+      await region.getByTestId("small-button-edit").click();
       const select = page.locator('[data-testid="worship-day-select"]');
       await expect(select).toHaveText(/Sunday/, { timeout: 10000 });
       await select.click();
@@ -619,19 +631,9 @@ test.describe.serial("Settings Management", () => {
       await expect(select).toHaveCount(0, { timeout: 10000 });
     });
 
-    const choosePhoneFormat = async (format: "international" | "local") => {
-      await page.goto("/settings#region");
-      await expect(page.locator('[data-testid="settings-section-region"]')).toHaveClass(/Mui-selected/, { timeout: 15000 });
-      await page.locator('[data-testid="settings-region"] [data-testid="small-button-edit"]').dispatchEvent("click");
-      await page.locator('[data-testid="phone-format-select"]').click();
-      await page.locator(`[data-testid="phone-format-option-${format}"]`).click();
-      await page.locator('[data-testid="settings-region"]').getByRole("button", { name: "Save" }).click();
-      await expect(page.locator('[data-testid="phone-format-select"]')).toHaveCount(0, { timeout: 10000 });
-    };
-
     test("local phone format saves a person's number as typed, without a country code", async () => {
       try {
-        await choosePhoneFormat("local");
+        await changeRegionSetting(page, "phone-format", "local");
         await expect(page.locator('[data-testid="settings-section-region"]')).toContainText("Local phone numbers");
         await expect(page.locator('[data-testid="settings-region"]')).toContainText("Local phone numbers");
 
@@ -653,7 +655,7 @@ test.describe.serial("Settings Management", () => {
         await expect(page.locator("#mobilePhone")).toHaveValue("0701234567", { timeout: 10000 });
         await page.locator("button").getByText("Cancel").click();
       } finally {
-        await choosePhoneFormat("international");
+        await changeRegionSetting(page, "phone-format", "international");
       }
       await expect(page.locator('[data-testid="settings-section-region"]')).not.toContainText("Local phone numbers");
     });
@@ -663,7 +665,7 @@ test.describe.serial("Settings Management", () => {
       const held = new Promise<void>((resolve) => { release = resolve; });
       const route = "**/membership/settings/public/**";
       try {
-        await choosePhoneFormat("local");
+        await changeRegionSetting(page, "phone-format", "local");
         await page.goto("/people");
         await openPersonRow(page, SEED_PEOPLE.DONALD);
         const editBtn = personDetailsEditButton(page);
@@ -685,7 +687,7 @@ test.describe.serial("Settings Management", () => {
       } finally {
         release();
         await page.unroute(route);
-        await choosePhoneFormat("international");
+        await changeRegionSetting(page, "phone-format", "international");
       }
     });
   });
@@ -1040,10 +1042,9 @@ test.describe("Email template editor merge fields", () => {
 // ChurchAppsSupport#1241: a church setting limits the app's volunteer signup list to the next week of each plan type.
 test.describe.serial("Volunteer signup next week only", () => {
   test.describe.configure({ retries: 0 });
-  const API = process.env.API_BASE || "http://localhost:8084";
   const PLAN_TYPE_NAME = "Next Week Only Spec " + Date.now().toString().slice(-6);
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planTypeId: string;
   const planIds: string[] = [];
 
@@ -1051,19 +1052,11 @@ test.describe.serial("Volunteer signup next week only", () => {
     const res = await ctx.get(`${API}/doing/plans/public/signup/CHU00000001`);
     return ((await res.json()) as { plan: { id: string } }[]).map((r) => r.plan.id).filter((id: string) => planIds.includes(id));
   };
-  const deleteSetting = async () => {
-    const settings = await (await ctx.get(`${API}/membership/settings`, auth)).json();
-    const found = (settings || []).find((s: { keyName?: string }) => s.keyName === "volunteerSignupNextOnly");
-    if (found?.id) await ctx.delete(`${API}/membership/settings/${found.id}`, auth);
-  };
+  const deleteSetting = () => clearSettings(ctx, auth, "volunteerSignupNextOnly");
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
     await deleteSetting();
     const typeRes = await ctx.post(`${API}/doing/planTypes`, { ...auth, data: [{ ministryId: "GRP0000000a", name: PLAN_TYPE_NAME }] });
     planTypeId = (await typeRes.json())[0].id;
@@ -1123,15 +1116,10 @@ test.describe.serial("Volunteer signup next week only", () => {
 // ChurchAppsSupport#1247: a church setting keeps each person's giving off their record until someone clicks Show giving.
 test.describe.serial("Giving privacy on person records", () => {
   test.describe.configure({ retries: 0 });
-  const API = process.env.API_BASE || "http://localhost:8084";
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
 
-  const deleteSetting = async () => {
-    const settings = await (await ctx.get(`${API}/membership/settings`, auth)).json();
-    const found = (settings || []).find((s: { keyName?: string }) => s.keyName === "hideGivingOnPerson");
-    if (found?.id) await ctx.delete(`${API}/membership/settings/${found.id}`, auth);
-  };
+  const deleteSetting = () => clearSettings(ctx, auth, "hideGivingOnPerson");
   const openDemoUser = async (page: Page) => {
     await page.goto("/people");
     await openPersonRow(page, SEED_PEOPLE.DEMO);
@@ -1142,11 +1130,7 @@ test.describe.serial("Giving privacy on person records", () => {
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
     await deleteSetting();
   });
 
@@ -1230,25 +1214,11 @@ test.describe("Region list includes Hungary", () => {
     return { name, sample };
   }, { region, d: SAMPLE_DATE });
 
-  const chooseRegion = async (page: Page, region: string) => {
-    await page.goto("/settings#region");
-    await expect(page.locator('[data-testid="settings-section-region"]')).toBeVisible({ timeout: 15000 });
-    await page.locator('[data-testid="settings-section-region"]').click();
-    const section = page.locator('[data-testid="settings-region"]');
-    await section.locator('[data-testid="small-button-edit"]').dispatchEvent("click");
-    await section.locator('[data-testid="region-select"]').click();
-    const option = page.locator(`[data-testid="region-option-${region}"]`);
-    await expect(option).toBeVisible({ timeout: 10000 });
-    await option.click();
-    await section.locator("button").getByText("Save").click();
-    await expect(page.locator('[data-testid="region-select"]')).toHaveCount(0, { timeout: 10000 });
-  };
-
   test.afterAll(async ({ browser }) => {
     const page = await browser.newPage();
     try {
       await login(page);
-      await chooseRegion(page, "en-US");
+      await changeRegionSetting(page, "region", "en-US");
     } finally {
       await page.close();
     }
@@ -1260,12 +1230,12 @@ test.describe("Region list includes Hungary", () => {
     expect(hu.sample).not.toBe(us.sample);
     const section = page.locator('[data-testid="settings-region"]');
     try {
-      await chooseRegion(page, "hu-HU");
+      await changeRegionSetting(page, "region", "hu-HU");
       await expect(section).toContainText(hu.name, { timeout: 10000 });
       await expect(section).toContainText(hu.sample);
       await expect(section).not.toContainText(us.sample);
     } finally {
-      await chooseRegion(page, "en-US");
+      await changeRegionSetting(page, "region", "en-US");
     }
     await expect(section).toContainText(us.sample, { timeout: 10000 });
     await expect(section).not.toContainText(hu.sample);
@@ -1277,14 +1247,10 @@ test.describe("Region list includes Hungary", () => {
 // the real gateway is never touched and the saved "currency" setting is removed afterwards.
 test.describe.serial("Church currency without a giving provider", () => {
   test.describe.configure({ retries: 0 });
-  const API = process.env.API_BASE || "http://localhost:8084";
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
 
-  const deleteCurrencySetting = async () => {
-    const settings = await (await ctx.get(`${API}/membership/settings`, auth)).json();
-    for (const s of (settings || []).filter((r: { id: string; keyName?: string }) => r.keyName === "currency")) await ctx.delete(`${API}/membership/settings/${s.id}`, auth);
-  };
+  const deleteCurrencySetting = () => clearSettings(ctx, auth, "currency");
   const openGivingSettings = async (page: Page) => {
     await page.route(/\/giving\/gateways$/, (route) => (route.request().method() === "GET" ? route.fulfill({ json: [] }) : route.continue()));
     await page.goto("/settings");
@@ -1297,11 +1263,7 @@ test.describe.serial("Church currency without a giving provider", () => {
 
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    const loginRes = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    expect(loginRes.ok()).toBeTruthy();
-    const body = await loginRes.json();
-    const uc = (body.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-    auth = { headers: { Authorization: "Bearer " + uc.jwt } };
+    auth = await demoAuth(ctx);
     await deleteCurrencySetting();
   });
 
@@ -1340,8 +1302,37 @@ test.describe.serial("Church currency without a giving provider", () => {
     await expect(reopened.getByTestId("church-currency-select").getByRole("combobox")).toHaveText("PHP", { timeout: 10000 });
   });
 
-  test("the church currency setting is public so donors and donation-only staff can read it", async () => {
-    const res = await ctx.get(`${API}/membership/settings/public/CHU00000001`);
+  test("the church currency setting is public so donors and donation-only staff can read it", async ({ request }) => {
+    const res = await request.get(`${API}/membership/settings/public/CHU00000001`);
+    expect(res.ok()).toBeTruthy();
     expect((await res.json()).currency).toBe("php");
   });
+});
+
+loggedInTest("support contact reuses the loaded settings and refreshes after saving", async ({ page }) => {
+  const original = { id: "SET00000001", keyName: "supportContact", churchId: "CHU00000001", public: 1, value: "office@example.com" };
+  const updated = { ...original, value: "contact@example.com" };
+  let current = original;
+  let reads = 0;
+  await page.route("**/membership/settings", async route => {
+    if (route.request().method() === "POST") {
+      [current] = route.request().postDataJSON();
+    } else {
+      reads++;
+    }
+    await route.fulfill({ json: [current] });
+  });
+  await page.goto("/settings#general");
+  const section = page.getByTestId("settings-general");
+  await expect(section).toContainText(original.value);
+  const initialReads = reads;
+  await section.getByTestId("small-button-edit").click();
+  const link = section.getByRole("textbox", { name: "Link" });
+  await expect(link).toHaveValue(original.value);
+  await link.fill(updated.value);
+  expect(reads).toBe(initialReads);
+  await section.getByRole("button", { name: "Save" }).click();
+  await expect(section).toContainText(updated.value);
+  expect(current).toEqual(updated);
+  expect(reads).toBe(initialReads + 1);
 });

@@ -1,14 +1,15 @@
 import { OrderActions, type QuickActions } from "./planItem/QuickEdit";
-import { serviceSchedule } from "../plans/serviceSchedule";
+import { positionRoster, serviceSchedule, serviceTimesOnly, type PositionLabel } from "../plans/serviceSchedule";
+import { loadAssignedPeople, loadPlanAssignments } from "../plans/planTeam";
+import { usePlanLesson } from "../hooks/usePlanLesson";
 import React, { memo, useCallback, useMemo } from "react";
 import { Stack, Box, Menu, MenuItem, Snackbar, Alert, TextField, Typography } from "@mui/material";
 import { Add as AddIcon, Album as AlbumIcon, MenuBook as MenuBookIcon, ArrowDropDown as ArrowDropDownIcon, FormatListBulleted as FormatListBulletedIcon, MusicNote as MusicNoteIcon } from "@mui/icons-material";
 import { EmptyState, RecordHeading, TextAction, VerbRow } from "../../components/ui";
-import { type GroupInterface, type TimeInterface, type PositionInterface, type AssignmentInterface } from "@churchapps/helpers";
-import { type PlanInterface, type PlanItemInterface, type PlanItemTimeInterface, type PlanTypeInterface, hasPlansEditAccess } from "../../helpers";
-import { ApiHelper, ArrayHelper, Locale, type PersonInterface, DateHelper } from "@churchapps/apphelper";
+import type { TimeInterface, PositionInterface } from "@churchapps/helpers";
+import type { PlanInterface, PlanItemInterface, PlanItemTimeInterface, PlanTypeInterface } from "../../helpers";
+import { ApiHelper, Locale, DateHelper } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
-import { getProvider, type InstructionItem, type IProvider } from "@churchapps/content-providers";
 import { PlanItemEdit } from "./PlanItemEdit";
 import { LessonSelector } from "./LessonSelector";
 import { LessonHeaderSelector } from "./LessonHeaderSelector";
@@ -20,57 +21,32 @@ import { LessonPreview } from "./LessonPreview";
 import { DraggableWrapper } from "../../components/DraggableWrapper";
 import { RowDropZone, type PlanItemDragItem } from "./RowDropZone";
 import { formatClockTime, formatTime } from "./PlanUtils";
-import { findThumbnailRecursive, buildProviderMediaLookup, buildSectionLabels, matchProviderMedia, isVideoMedia, getVideoDuration, estimateSeconds, getProviderInstructions, buildPositionLabels, type ProviderMediaInfo, type SectionLabel } from "./planItemUtils";
+import { matchProviderMedia, isVideoMedia, getVideoDuration, estimateSeconds, type ProviderMediaInfo } from "./planItemUtils";
 
 interface Props {
   plan: PlanInterface;
-  onPlanUpdate?: () => void;
+  canEdit: boolean;
+  planType?: PlanTypeInterface;
+  onPlanUpdate: () => void;
+  onPlanTypeUpdate: () => void;
 }
 
-
-// Helper to convert InstructionItem to PlanItemInterface
-function instructionToPlanItem(item: InstructionItem, providerId?: string, providerPath?: string, pathIndices: number[] = []): PlanItemInterface {
-  // Map provider item types to plan item types
-  let itemType = item.itemType || "item";
-  if (itemType === "section") itemType = "providerSection";
-  else if (itemType === "action") itemType = "providerPresentation";
-  else if (itemType === "file") itemType = "providerFile";
-
-  // Generate dot-notation path from indices (e.g., [0, 2, 1] -> "0.2.1")
-  const contentPath = pathIndices.length > 0 ? pathIndices.join(".") : undefined;
-
-  // Get thumbnail, searching recursively through children if needed
-  const thumbnail = findThumbnailRecursive(item);
-
-  return {
-    itemType,
-    actionType: item.actionType,
-    // Falls back to the item id so a TV paired to the plan type can match customized rows (GO! sets no relatedId).
-    relatedId: item.relatedId || item.id,
-    label: item.label || "",
-    description: item.content,
-    seconds: item.seconds ?? 0,
-    providerId,
-    providerPath,
-    providerContentPath: contentPath,
-    thumbnailUrl: thumbnail,
-    children: item.children?.map((child, index) => instructionToPlanItem(child, providerId, providerPath, [...pathIndices, index]))
-  };
+async function appendLessonItems(planId: string, items: PlanItemInterface[], startSort = 0, parentId?: string): Promise<void> {
+  if (!items.length) return;
+  const rows = items.map(({ id: _id, children: _children, ...item }, index) => ({ ...item, planId, parentId, sort: startSort + index + 1 }));
+  const saved: PlanItemInterface[] = await ApiHelper.post("/planItems", rows, "DoingApi");
+  for (const [index, item] of items.entries()) {
+    const id = saved[index]?.id;
+    if (id && item.children?.length) await appendLessonItems(planId, item.children, 0, id);
+  }
 }
 
 export const ServiceOrder = memo((props: Props) => {
   const [planItems, setPlanItems] = React.useState<PlanItemInterface[]>([]);
   const [loaded, setLoaded] = React.useState(false);
-  const hasPlansEdit = hasPlansEditAccess();
-
-  const myMinistriesQuery = useQuery<GroupInterface[]>({
-    queryKey: ["/groups/my/ministry", "MembershipApi"],
-    enabled: !hasPlansEdit && !!props.plan?.ministryId,
-    placeholderData: []
-  });
-
-  const isMinistryMember = !hasPlansEdit && !!props.plan?.ministryId && (myMinistriesQuery.data || []).some((g) => g.id === props.plan.ministryId);
-  const canEdit = hasPlansEdit || isMinistryMember;
+  const { canEdit, planType } = props;
+  const { contentPath, contentName, previewLessonItems, mediaLookup, sectionLabels, loadSections } = usePlanLesson(props.plan);
+  const hasAssociatedContent = !!contentPath;
   const [editPlanItem, setEditPlanItem] = React.useState<PlanItemInterface | null>(null);
   const [showHeaderDrop, setShowHeaderDrop] = React.useState(false);
   const [showItemDrop, setShowItemDrop] = React.useState(false);
@@ -78,8 +54,6 @@ export const ServiceOrder = memo((props: Props) => {
   const [showLessonHeaderSelector, setShowLessonHeaderSelector] = React.useState(false);
   const [addMenuAnchor, setAddMenuAnchor] = React.useState<null | HTMLElement>(null);
   const addMenuButtonRef = React.useRef<HTMLSpanElement>(null);
-  const [contentName, setContentName] = React.useState<string>("");
-  const [previewLessonItems, setPreviewLessonItems] = React.useState<PlanItemInterface[]>([]);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [serviceTimes, setServiceTimes] = React.useState<TimeInterface[]>([]);
   const [exclusions, setExclusions] = React.useState<PlanItemTimeInterface[]>([]);
@@ -88,19 +62,9 @@ export const ServiceOrder = memo((props: Props) => {
   const [showCopyOrder, setShowCopyOrder] = React.useState(false);
   const [showLessonTrim, setShowLessonTrim] = React.useState(false);
   const [infoMessage, setInfoMessage] = React.useState<string | null>(null);
-  const [mediaLookup, setMediaLookup] = React.useState<Record<string, ProviderMediaInfo>>({});
-  const [sectionLabels, setSectionLabels] = React.useState<Record<string, SectionLabel>>({});
   const [settingTimes, setSettingTimes] = React.useState(false);
   const [positions, setPositions] = React.useState<PositionInterface[]>([]);
-  const [positionLabels, setPositionLabels] = React.useState<Record<string, { text: string; assigned: boolean }>>({});
-
-  // Get the provider dynamically based on plan's providerId
-  const provider: IProvider | null = useMemo(() => {
-    if (props.plan?.providerId) {
-      return getProvider(props.plan.providerId);
-    }
-    return null;
-  }, [props.plan?.providerId]);
+  const [positionLabels, setPositionLabels] = React.useState<Record<string, PositionLabel>>({});
 
   const [scheduleError, setScheduleError] = React.useState(false);
   const [itemsError, setItemsError] = React.useState(false);
@@ -132,14 +96,10 @@ export const ServiceOrder = memo((props: Props) => {
   const loadPositions = useCallback(async () => {
     if (!props.plan?.id) return;
     try {
-      const [positionsData, assignmentsData]: [PositionInterface[], AssignmentInterface[]] = await Promise.all([
-        ApiHelper.get("/positions/plan/" + props.plan.id, "DoingApi"),
-        ApiHelper.get("/assignments/plan/" + props.plan.id, "DoingApi")
-      ]);
-      const peopleIds = ArrayHelper.getUniqueValues(assignmentsData || [], "personId");
-      const people: PersonInterface[] = peopleIds.length > 0 ? await ApiHelper.get("/people/ids?ids=" + peopleIds.join(","), "MembershipApi") : [];
-      setPositions(positionsData || []);
-      setPositionLabels(buildPositionLabels(positionsData || [], assignmentsData || [], people));
+      const { positions, assignments } = await loadPlanAssignments(props.plan.id);
+      const people = await loadAssignedPeople(assignments);
+      setPositions(positions);
+      setPositionLabels(positionRoster(positions, assignments, people).labels);
     } catch (error) {
       console.error("Error loading positions:", error);
     }
@@ -152,8 +112,7 @@ export const ServiceOrder = memo((props: Props) => {
         ApiHelper.get("/times/plan/" + props.plan.id, "DoingApi"),
         ApiHelper.get("/planItemTimes/plan/" + props.plan.id, "DoingApi")
       ]);
-      const services = ((times || []) as TimeInterface[]).filter((t) => (t.serviceTimeType ?? "service") === "service");
-      services.sort((a, b) => new Date(a.startTime || 0).getTime() - new Date(b.startTime || 0).getTime());
+      const services = serviceTimesOnly(times || []);
       setScheduleError(false);
       setServiceTimes(services);
       setExclusions(ex || []);
@@ -167,6 +126,11 @@ export const ServiceOrder = memo((props: Props) => {
       console.error("Error loading service times:", error);
     }
   }, [props.plan?.id]);
+
+  const reloadOrder = useCallback(() => {
+    loadData();
+    loadTimesAndExclusions();
+  }, [loadData, loadTimesAndExclusions]);
 
   const selectedServiceTime = useMemo(() => serviceTimes.find((s) => s.id === selectedServiceTimeId) || null, [serviceTimes, selectedServiceTimeId]);
 
@@ -189,8 +153,7 @@ export const ServiceOrder = memo((props: Props) => {
         contentId: contentId
       };
       await ApiHelper.post("/plans", [updatedPlan], "DoingApi");
-      setContentName(selectedContentName || "");
-      if (props.onPlanUpdate) props.onPlanUpdate();
+      props.onPlanUpdate();
     } catch (error) {
       console.error("Error associating content:", error);
       setErrorMessage(Locale.label("plans.serviceOrder.associateError") || "Failed to associate lesson");
@@ -208,15 +171,12 @@ export const ServiceOrder = memo((props: Props) => {
         providerPlanName: null
       };
       await ApiHelper.post("/plans", [updatedPlan], "DoingApi");
-      setContentName("");
-      if (props.onPlanUpdate) props.onPlanUpdate();
+      props.onPlanUpdate();
     } catch (error) {
       console.error("Error disassociating content:", error);
       setErrorMessage(Locale.label("plans.serviceOrder.disassociateError") || "Failed to unlink lesson");
     }
   }, [props.plan, props.onPlanUpdate]);
-
-  const hasAssociatedContent = !!(props.plan?.providerId && props.plan?.providerPlanId);
 
   // Earlier plans of the same ministry whose order of service can be pulled into this one (ChurchAppsSupport#1678).
   const ministryPlansQuery = useQuery<PlanInterface[]>({
@@ -248,175 +208,40 @@ export const ServiceOrder = memo((props: Props) => {
       console.error("Error copying order of service:", error);
       setErrorMessage(Locale.label("common.saveError"));
     }
-    loadData();
-    loadTimesAndExclusions();
-  }, [planItems, props.plan?.id, props.plan?.ministryId, loadData, loadTimesAndExclusions]);
+    reloadOrder();
+  }, [planItems, props.plan?.id, props.plan?.ministryId, reloadOrder]);
 
-  const planTypeQuery = useQuery<PlanTypeInterface>({
-    queryKey: ["/planTypes/" + props.plan?.planTypeId, "DoingApi"],
-    enabled: !!props.plan?.planTypeId && hasAssociatedContent && canEdit
-  });
   const hasProviderRows = useMemo(() => {
     const walk = (items: PlanItemInterface[]): boolean => items.some((i) => !!i.providerId || walk(i.children || []));
     return walk(planItems);
   }, [planItems]);
-  const showLessonTrimLink = canEdit && hasAssociatedContent && hasProviderRows && !!planTypeQuery.data?.id;
-
-  const getContentPath = useCallback((): string | null => {
-    if (!hasAssociatedContent) return null;
-    return props.plan?.providerPlanId || null;
-  }, [hasAssociatedContent, props.plan?.providerPlanId]);
+  const showLessonTrimLink = canEdit && hasAssociatedContent && hasProviderRows && !!planType?.id;
 
   const showPreviewMode = hasAssociatedContent && planItems.length === 0 && previewLessonItems.length > 0;
-
-  const saveHierarchicalItems = async (items: PlanItemInterface[], parentId?: string, startSort = 0): Promise<void> => {
-    if (!items || items.length === 0) return;
-
-    // Prepare top-level items for this batch
-    const itemsToSave = items.map((item, index): PlanItemInterface => {
-      const cleanItem = { ...item };
-      delete cleanItem.id; // Completely remove the id property
-      return {
-        ...cleanItem,
-        planId: props.plan.id,
-        parentId,
-        sort: startSort + index + 1,
-        children: undefined // Remove children for the API call
-      };
-    });
-
-    // Post the current level items
-    const savedItems = await ApiHelper.post("/planItems", itemsToSave, "DoingApi");
-
-    // Process children for each saved item
-    for (let i = 0; i < items.length; i++) {
-      const children = items[i].children;
-      if (children && children.length > 0) {
-        const newParentId = savedItems[i]?.id;
-        if (newParentId) {
-          await saveHierarchicalItems(children, newParentId);
-        }
-      }
-    }
-  };
-
-  // Import only sections (not actions/presentations) as editable plan items
   const customizingRef = React.useRef(false);
+
   const handleCustomizeLesson = useCallback(async (): Promise<number> => {
-    if (!hasAssociatedContent || !provider || customizingRef.current) return 0;
+    if (!props.plan.id || customizingRef.current) return 0;
     customizingRef.current = true;
     try {
-      const contentPath = getContentPath();
-      if (!contentPath) return 0;
-
-      const currentProviderId = props.plan?.providerId;
-      const instructions = await getProviderInstructions(provider, contentPath, props.plan?.ministryId, currentProviderId);
-
-      if (instructions?.items && instructions.items.length > 0) {
-        // Convert InstructionItems to PlanItemInterface with providerId and providerPath
-        const converted = instructions.items.map((item, index) => instructionToPlanItem(item, currentProviderId, contentPath, [index]));
-
-        // File-based providers (GO!, Dropbox, ...) send a flat list with no header; wrap it in one
-        // named after the lesson so the customized plan still has a section bar to add into.
-        const planItemsFromInstructions = converted.some((item) => item.itemType === "header")
-          ? converted
-          : [{ itemType: "header", label: instructions.name || contentName || props.plan?.providerPlanName || "", children: converted }];
-
-        // Keep top-level headers with their section children, but strip grandchildren (actions)
-        const sectionsOnly = planItemsFromInstructions.map((item: PlanItemInterface): PlanItemInterface => ({
-          ...item,
-          // Keep children (sections) but strip their children (actions)
-          children: item.children?.map((section: PlanItemInterface): PlanItemInterface => ({
-            ...section,
-            children: undefined // Remove actions from sections
-          }))
-        }));
-        await saveHierarchicalItems(sectionsOnly);
-        loadData();
-        return sectionsOnly.length;
-      }
+      const sections = await loadSections();
+      if (!sections.length) return 0;
+      await appendLessonItems(props.plan.id, sections);
+      loadData();
+      return sections.length;
     } catch (error) {
       console.error("Error customizing lesson:", error);
+      return 0;
     } finally {
       customizingRef.current = false;
     }
-    return 0;
-  }, [
-    hasAssociatedContent, getContentPath, provider, props.plan?.providerId, props.plan?.ministryId, props.plan?.providerPlanName, contentName, loadData
-  ]);
+  }, [props.plan.id, loadSections, loadData]);
 
-  const addHeader = useCallback(async () => {
-    // If in preview mode, first customize (import sections only), then add header
+  const addPlanItem = useCallback(async (itemType: "header" | "item" | "arrangementKey") => {
+    setAddMenuAnchor(null);
     const imported = showPreviewMode ? await handleCustomizeLesson() : 0;
-    setEditPlanItem({ itemType: "header", planId: props.plan.id, sort: (planItems?.length || 0) + imported + 1 });
-  }, [props.plan.id, planItems?.length, showPreviewMode, handleCustomizeLesson]);
-
-  const addItem = useCallback(async () => {
-    const imported = showPreviewMode ? await handleCustomizeLesson() : 0;
-    setEditPlanItem({ itemType: "item", planId: props.plan.id, sort: (planItems?.length || 0) + imported + 1 });
-  }, [props.plan.id, planItems?.length, showPreviewMode, handleCustomizeLesson]);
-
-  const addSong = useCallback(async () => {
-    const imported = showPreviewMode ? await handleCustomizeLesson() : 0;
-    setEditPlanItem({ itemType: "arrangementKey", planId: props.plan.id, sort: (planItems?.length || 0) + imported + 1 });
-  }, [props.plan.id, planItems?.length, showPreviewMode, handleCustomizeLesson]);
-
-  const loadContentName = useCallback(async () => {
-    if (!hasAssociatedContent) {
-      setContentName("");
-      return;
-    }
-    if (props.plan?.providerPlanName) {
-      setContentName(props.plan.providerPlanName);
-      return;
-    }
-    if (!provider) return;
-    try {
-      const contentPath = getContentPath();
-      if (!contentPath) return;
-
-      const instructions = await getProviderInstructions(provider, contentPath, props.plan?.ministryId, props.plan?.providerId);
-      if (instructions?.name) setContentName(instructions.name);
-    } catch (error) {
-      console.error("Error loading content name:", error);
-    }
-  }, [hasAssociatedContent, getContentPath, provider, props.plan?.providerPlanName, props.plan?.ministryId, props.plan?.providerId]);
-
-  // Fetches provider instructions once per load: builds the fresh media lookup (thumbnails)
-  // for saved items, and doubles as the preview source when the plan has no items yet.
-  const loadPreviewLessonItems = useCallback(async () => {
-    if (hasAssociatedContent && provider) {
-      try {
-        const contentPath = getContentPath();
-        if (!contentPath) {
-          setPreviewLessonItems([]);
-          setMediaLookup({});
-          return;
-        }
-
-        const currentProviderId = props.plan?.providerId;
-        const instructions = await getProviderInstructions(provider, contentPath, props.plan?.ministryId, currentProviderId);
-
-        setMediaLookup(instructions?.items ? buildProviderMediaLookup(instructions.items) : {});
-        setSectionLabels(instructions?.items ? buildSectionLabels(instructions.items) : {});
-
-        if (instructions?.items) {
-          // Convert InstructionItems to PlanItemInterface for preview with providerId and providerPath
-          const planItemsFromInstructions = instructions.items.map((item, index) => instructionToPlanItem(item, currentProviderId, contentPath, [index]));
-          setPreviewLessonItems(planItemsFromInstructions);
-        } else {
-          setPreviewLessonItems([]);
-        }
-        if (instructions?.name) setContentName(instructions.name);
-      } catch (error) {
-        console.error("Error loading preview lesson items:", error);
-        setPreviewLessonItems([]);
-      }
-    } else {
-      setPreviewLessonItems([]);
-      setMediaLookup({});
-    }
-  }, [hasAssociatedContent, getContentPath, provider, props.plan?.providerId, props.plan?.ministryId]);
+    setEditPlanItem({ itemType, planId: props.plan.id, sort: planItems.length + imported + 1 });
+  }, [props.plan.id, planItems.length, showPreviewMode, handleCustomizeLesson]);
 
   // Videos still at 0:00 get their real length saved; images intentionally stay at 0
   // (playback leaves the volunteer in control — the plan shows a ~5:00 estimate instead).
@@ -468,24 +293,17 @@ export const ServiceOrder = memo((props: Props) => {
     handleSyncTimes(pending);
   }, [timeSyncTargets, canEdit, settingTimes, handleSyncTimes]);
 
-  const handleAddContent = useCallback(() => {
-    // Always show the LessonHeaderSelector - it now supports provider browsing
-    setShowLessonHeaderSelector(true);
-  }, []);
-
-  // Handle selection from LessonHeaderSelector
   const handleLessonHeaderSelect = useCallback(async (items: PlanItemInterface[]) => {
-    if (items.length > 0) {
-      await saveHierarchicalItems(items, undefined, planItems.length);
-      loadData();
-    }
-  }, [loadData, planItems.length]);
+    if (!props.plan.id || !items.length) return;
+    await appendLessonItems(props.plan.id, items, planItems.length);
+    loadData();
+  }, [props.plan.id, loadData, planItems.length]);
 
   const editContent = useMemo(
     () => canEdit && (
       <>
         <VerbRow>
-          <TextAction small onClick={addHeader}>{Locale.label("plans.serviceOrder.addSection")}</TextAction>
+          <TextAction small onClick={() => addPlanItem("header")}>{Locale.label("plans.serviceOrder.addSection")}</TextAction>
           <TextAction small onClick={() => addMenuButtonRef.current && setAddMenuAnchor(addMenuButtonRef.current)} aria-label={Locale.label("serving.planPage.addMenu", "More ways to add")}>
             <Box component="span" ref={addMenuButtonRef} sx={{ display: "inline-flex", alignItems: "center" }}>
               {Locale.label("common.add")}
@@ -505,24 +323,22 @@ export const ServiceOrder = memo((props: Props) => {
           open={Boolean(addMenuAnchor)}
           onClose={() => setAddMenuAnchor(null)}
         >
-          <MenuItem onClick={() => { setAddMenuAnchor(null); addHeader(); }}>
+          <MenuItem onClick={() => addPlanItem("header")}>
             <AddIcon sx={{ mr: 1 }} /> {Locale.label("plans.serviceOrder.addSection")}
           </MenuItem>
-          <MenuItem onClick={() => { setAddMenuAnchor(null); addItem(); }}>
+          <MenuItem onClick={() => addPlanItem("item")}>
             <FormatListBulletedIcon sx={{ mr: 1 }} /> {Locale.label("plans.planItem.item")}
           </MenuItem>
-          <MenuItem onClick={() => { setAddMenuAnchor(null); addSong(); }}>
+          <MenuItem onClick={() => addPlanItem("arrangementKey")}>
             <MusicNoteIcon sx={{ mr: 1 }} /> {Locale.label("plans.planItem.song")}
           </MenuItem>
-          <MenuItem onClick={() => { setAddMenuAnchor(null); handleAddContent(); }}>
+          <MenuItem onClick={() => { setAddMenuAnchor(null); setShowLessonHeaderSelector(true); }}>
             <MenuBookIcon sx={{ mr: 1 }} /> {Locale.label("plans.serviceOrder.addFromLesson") || "Add from Lesson"}
           </MenuItem>
         </Menu>
       </>
     ),
-    [
-      addHeader, addItem, addSong, canEdit, addMenuAnchor, hasAssociatedContent, handleAddContent, earlierPlans.length
-    ]
+    [addPlanItem, canEdit, addMenuAnchor, hasAssociatedContent, earlierPlans.length]
   );
 
   const [busy, setBusy] = React.useState(false);
@@ -589,81 +405,50 @@ export const ServiceOrder = memo((props: Props) => {
   );
 
   const renderPlanItems = () => {
-    const result: JSX.Element[] = [];
     let cumulativeTime = 0;
-
-    planItems.forEach((pi, index) => {
-      const sectionStartTime = cumulativeTime;
-      const excluded = schedule.excluded.has(pi.id || "");
-
-      result.push(
-        <React.Fragment key={pi.id || `temp-${index}`}>
-          {canEdit ? (
-            <RowDropZone
-              accept={["planItemHeader", "planItem"]}
-              onDrop={(item, position) => {
-                handleDrop(item, index + (position === "before" ? 0.5 : 1.5));
-              }}>
-              <DraggableWrapper
-                dndType={pi.itemType === "header" ? "planItemHeader" : "planItem"}
-                data={pi}
-                handleClassName="dragHandle"
-                draggingCallback={(isDragging) => {
-                  setShowHeaderDrop(isDragging);
-                }}>
-                <PlanItem
-                  planItem={pi} schedule={schedule}
-                  setEditPlanItem={setEditPlanItem}
-                  showItemDrop={showItemDrop}
-                  onDragChange={(dragging) => {
-                    setShowItemDrop(dragging);
-                  }}
-                  onChange={() => {
-                    loadData();
-                    loadTimesAndExclusions();
-                  }}
-                  startTime={sectionStartTime}
-                  associatedContentPath={hasAssociatedContent ? (getContentPath() ?? undefined) : undefined}
-                  associatedProviderId={props.plan?.providerId}
-                  ministryId={props.plan?.ministryId}
-                  serviceTime={selectedServiceTime}
-                  exclusions={exclusions}
-                  selectedServiceTimeId={selectedServiceTimeId}
-                  excluded={excluded}
-                  mediaLookup={mediaLookup}
-                  sectionLabels={sectionLabels}
-                  positionLabels={positionLabels}
-                />
-              </DraggableWrapper>
-            </RowDropZone>
-          ) : (
-            <PlanItem
-              planItem={pi} schedule={schedule}
-              setEditPlanItem={() => { }}
-              showItemDrop={false}
-              onDragChange={() => { }}
-              onChange={() => { }}
-              readOnly={true}
-              startTime={sectionStartTime}
-              associatedContentPath={hasAssociatedContent ? (getContentPath() ?? undefined) : undefined}
-              associatedProviderId={props.plan?.providerId}
-              ministryId={props.plan?.ministryId}
-              serviceTime={selectedServiceTime}
-              exclusions={exclusions}
-              selectedServiceTimeId={selectedServiceTimeId}
-              excluded={excluded}
-              mediaLookup={mediaLookup}
-              sectionLabels={sectionLabels}
-              positionLabels={positionLabels}
-            />
-          )}
-        </React.Fragment>
+    return planItems.map((item, index) => {
+      const startTime = cumulativeTime;
+      cumulativeTime += schedule.seconds.get(item.id || "") || 0;
+      const key = item.id || `temp-${index}`;
+      const row = (
+        <PlanItem
+          key={key}
+          planItem={item}
+          schedule={schedule}
+          readOnly={!canEdit}
+          setEditPlanItem={canEdit ? setEditPlanItem : null}
+          showItemDrop={canEdit && showItemDrop}
+          onDragChange={canEdit ? setShowItemDrop : undefined}
+          onChange={canEdit ? reloadOrder : undefined}
+          startTime={startTime}
+          associatedContentPath={contentPath}
+          associatedProviderId={props.plan.providerId}
+          ministryId={props.plan.ministryId}
+          serviceTime={selectedServiceTime}
+          exclusions={exclusions}
+          selectedServiceTimeId={selectedServiceTimeId}
+          excluded={schedule.excluded.has(item.id || "")}
+          mediaLookup={mediaLookup}
+          sectionLabels={sectionLabels}
+          positionLabels={positionLabels}
+        />
       );
-
-      cumulativeTime += schedule.seconds.get(pi.id || "") || 0;
+      if (!canEdit) return row;
+      return (
+        <RowDropZone
+          key={key}
+          accept={["planItemHeader", "planItem"]}
+          onDrop={(dragged, position) => handleDrop(dragged, index + (position === "before" ? 0.5 : 1.5))}>
+          <DraggableWrapper
+            dndType={item.itemType === "header" ? "planItemHeader" : "planItem"}
+            data={item}
+            handleClassName="dragHandle"
+            draggingCallback={setShowHeaderDrop}>
+            {row}
+          </DraggableWrapper>
+        </RowDropZone>
+      );
     });
-
-    return result;
   };
 
   // While dragging, scroll the page when the cursor nears the top/bottom edge.
@@ -693,25 +478,9 @@ export const ServiceOrder = memo((props: Props) => {
   }, [showHeaderDrop, showItemDrop]);
 
   React.useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  React.useEffect(() => {
-    loadTimesAndExclusions();
-  }, [loadTimesAndExclusions]);
-
-  React.useEffect(() => {
+    reloadOrder();
     loadPositions();
-  }, [loadPositions]);
-
-  React.useEffect(() => {
-    loadContentName();
-  }, [loadContentName]);
-
-  // Load preview lesson items when plan has associated lesson but no plan items
-  React.useEffect(() => {
-    loadPreviewLessonItems();
-  }, [loadPreviewLessonItems]);
+  }, [reloadOrder, loadPositions]);
 
   return (
     <OrderActions.Provider value={canEdit ? actions : null}>
@@ -722,8 +491,7 @@ export const ServiceOrder = memo((props: Props) => {
             positions={positions}
             onDone={() => {
               setEditPlanItem(null);
-              loadData();
-              loadTimesAndExclusions();
+              reloadOrder();
             }}
           />
         )}
@@ -742,16 +510,16 @@ export const ServiceOrder = memo((props: Props) => {
           onClose={() => setShowLessonHeaderSelector(false)}
           onSelect={handleLessonHeaderSelect}
           providerId={props.plan?.providerId}
-          providerPath={getContentPath() || undefined}
+          providerPath={contentPath}
           ministryId={props.plan?.ministryId}
         />
 
-        {showLessonTrim && planTypeQuery.data && (
+        {showLessonTrim && planType && (
           <LessonTrimConfirm
             plan={props.plan}
-            planTypeName={planTypeQuery.data.name || ""}
+            planTypeName={planType.name || ""}
             onClose={() => setShowLessonTrim(false)}
-            onSaved={(message) => { setShowLessonTrim(false); setInfoMessage(message); planTypeQuery.refetch(); }}
+            onSaved={(message) => { setShowLessonTrim(false); setInfoMessage(message); props.onPlanTypeUpdate(); }}
           />
         )}
 
@@ -805,7 +573,7 @@ export const ServiceOrder = memo((props: Props) => {
           </Stack>
 
           {itemsError || scheduleError ? (
-            <Alert severity="error" action={<TextAction onClick={() => { loadData(); loadTimesAndExclusions(); }}>{Locale.label("common.retry")}</TextAction>}>{Locale.label("common.loadError")}</Alert>
+            <Alert severity="error" action={<TextAction onClick={reloadOrder}>{Locale.label("common.retry")}</TextAction>}>{Locale.label("common.loadError")}</Alert>
           ) : !loaded ? (
             <Typography variant="body2" color="text.secondary" data-testid="service-order-loading">{Locale.label("common.loading")}</Typography>
           ) : planItems.length === 0 ? (
@@ -815,7 +583,7 @@ export const ServiceOrder = memo((props: Props) => {
                 contentName={contentName}
                 onCustomize={canEdit ? handleCustomizeLesson : undefined}
                 associatedProviderId={props.plan?.providerId}
-                associatedContentPath={getContentPath() || undefined}
+                associatedContentPath={contentPath}
                 ministryId={props.plan?.ministryId}
                 mediaLookup={mediaLookup}
               />
@@ -828,7 +596,7 @@ export const ServiceOrder = memo((props: Props) => {
           {showLessonTrimLink && (
             <VerbRow sx={{ mt: 1 }}>
               <TextAction small onClick={() => setShowLessonTrim(true)} data-testid="lesson-trim-link">
-                {fillLabel(Locale.label(planTypeQuery.data?.lessonTrim ? "plans.lessonTrim.replaceSaved" : "plans.lessonTrim.useForEvery"), planTypeQuery.data?.name || "")}
+                {fillLabel(Locale.label(planType?.lessonTrim ? "plans.lessonTrim.replaceSaved" : "plans.lessonTrim.useForEvery"), planType?.name || "")}
               </TextAction>
             </VerbRow>
           )}

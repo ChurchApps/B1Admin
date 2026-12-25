@@ -1,12 +1,14 @@
 import { InstallAdmin } from "./InstallAdmin";
 import { OpenMemberApp } from "./OpenMemberApp";
-import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
+import { Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import React, { useEffect, useMemo } from "react";
 
 import { SecondaryMenuHelper } from "../helpers/SecondaryMenuHelper";
 import { canRecordAttendance, hasPlansEditAccess } from "../helpers";
 import { canEditContent, canOpenRegistrations, canResolveApprovals } from "../helpers/calendarAccess";
 import { canSeeBatches } from "../donations/batchAccess";
+import { useGivingGateways } from "../hooks/useChurchCurrency";
+import { useFailedDonationEvents } from "../donations/useFailedDonationEvents";
 import { canImportMissingGifts } from "../donations/stripeGateway";
 import { useQuery } from "@tanstack/react-query";
 import type { GroupInterface, MemberPermissionInterface } from "@churchapps/helpers";
@@ -22,28 +24,26 @@ export const Header: React.FC = () => {
   // Subscribe to route changes: the labels below are derived from the URL, and this header stays mounted across navigation.
   const location = useLocation();
   const formPermission = UserHelper.checkAccess(Permissions.membershipApi.forms.admin) || UserHelper.checkAccess(Permissions.membershipApi.forms.edit);
-  const [donationError, setDonationError] = React.useState<boolean>(false);
-  const [isFormMember, setIsFormMember] = React.useState<boolean>(false);
-  const [isMinistryMember, setIsMinistryMember] = React.useState<boolean>(false);
+  const personId = context?.person?.id;
   const canEditDonations = UserHelper.checkAccess(Permissions.givingApi.donations.edit);
-  const gateways = useQuery<{ provider?: string }[]>({ queryKey: ["/gateways", "GivingApi"], placeholderData: [], enabled: canEditDonations });
-  const canImport = canImportMissingGifts(gateways.data);
-
-  useEffect(() => {
-    if (UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) {
-      ApiHelper.get("/eventLog/type/failed/", "GivingApi").then((data: { resolved?: boolean }[]) => {
-        if (data?.length > 0 && data.find((error) => !error.resolved)) setDonationError(true);
-      });
-    }
-
-    if (!formPermission && context?.person?.id) {
-      ApiHelper.get("/memberpermissions/member/" + context.person?.id, "MembershipApi").then((data: MemberPermissionInterface[]) => setIsFormMember(data?.length > 0));
-    }
-
-    if (!hasPlansEditAccess()) {
-      ApiHelper.get("/groups/my/ministry", "MembershipApi").then((data: GroupInterface[]) => setIsMinistryMember(data?.length > 0));
-    }
-  }, [formPermission, context?.person?.id]);
+  const canViewSummary = UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary);
+  const canEditPlans = hasPlansEditAccess();
+  const gateways = useGivingGateways(canEditDonations);
+  const { unresolved } = useFailedDonationEvents(canViewSummary);
+  const formMemberships = useQuery<MemberPermissionInterface[]>({
+    queryKey: ["/memberpermissions/member/" + personId, "MembershipApi"],
+    enabled: !formPermission && !!personId,
+    refetchOnWindowFocus: false
+  });
+  const ministries = useQuery<GroupInterface[]>({
+    queryKey: ["/groups/my/ministry", "MembershipApi"],
+    enabled: !canEditPlans,
+    refetchOnWindowFocus: false
+  });
+  const canImport = canEditDonations && canImportMissingGifts(gateways.data);
+  const donationError = canViewSummary && unresolved > 0;
+  const isFormMember = !!formMemberships.data?.length;
+  const isMinistryMember = !canEditPlans && !!ministries.data?.length;
 
   const primaryMenu = useMemo(() => {
     const donationIcon = donationError ? "error" : "volunteer_activism";
@@ -55,7 +55,7 @@ export const Header: React.FC = () => {
     if (UserHelper.checkAccess(Permissions.givingApi.donations.viewSummary)) menuItems.push({ url: "/donations", label: Locale.label("components.wrapper.don"), icon: donationIcon });
     else if (canSeeBatches()) menuItems.push({ url: "/donations/batches", label: Locale.label("components.wrapper.don"), icon: donationIcon });
 
-    const canViewPlans = hasPlansEditAccess() || isMinistryMember;
+    const canViewPlans = canEditPlans || isMinistryMember;
     if (canViewPlans) menuItems.push({ url: "/serving", label: Locale.label("components.wrapper.serving"), icon: "assignment" });
     else menuItems.push({ url: "/serving/tasks", label: Locale.label("components.wrapper.serving"), icon: "assignment" });
 
@@ -67,7 +67,7 @@ export const Header: React.FC = () => {
     if (UserHelper.checkAccess(Permissions.membershipApi.settings.edit)) menuItems.push({ url: "/settings", label: Locale.label("components.wrapper.set"), icon: "settings" });
     else if (UserHelper.checkAccess(Permissions.membershipApi.roles.view)) menuItems.push({ url: "/settings/roles", label: Locale.label("components.wrapper.set"), icon: "settings" });
     return menuItems;
-  }, [donationError, formPermission, isFormMember, isMinistryMember]);
+  }, [donationError, formPermission, isFormMember, canEditPlans, isMinistryMember]);
   /*
   const getSecondaryMenu = () => {
     const menuItems:{ url: string, label: string }[] = []

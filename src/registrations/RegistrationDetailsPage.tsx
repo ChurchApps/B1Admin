@@ -1,3 +1,4 @@
+import { useChurchCurrency } from "../hooks/useChurchCurrency";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -112,7 +113,7 @@ export const RegistrationDetailsPage = () => {
   const [sharing, setSharing] = useState(false);
   const [reminderResult, setReminderResult] = useState<{ severity: "success" | "error"; message: string } | null>(null);
   const [sendingReminders, setSendingReminders] = useState(false);
-  const [currency, setCurrency] = useState("usd");
+  const { currency } = useChurchCurrency();
   const [registrantNames, setRegistrantNames] = useState<Map<string, PersonInterface>>(new Map());
   const { view: requestedView, setView } = useRecordView("view", { replace: ["settings"] });
   // Settings save the event (Content Edit); the roster and its actions are guarded by the Registrations permissions.
@@ -175,8 +176,6 @@ export const RegistrationDetailsPage = () => {
   const getPeopleCount = (reg: CommerceRegistrationInterface) => (reg.members?.length || 0) + (isRegistrantMissing(reg) ? 1 : 0);
 
   useEffect(() => { loadData(); }, [eventId]);
-  useEffect(() => { CurrencyHelper.loadCurrency().then(setCurrency); }, []);
-
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
   const runAction = async (action: () => Promise<unknown>, fallbackKey: string) => {

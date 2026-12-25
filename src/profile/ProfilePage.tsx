@@ -1,3 +1,4 @@
+import { usePublicSettings } from "../hooks/usePublicSettings";
 import { InstallAdmin } from "../components/InstallAdmin";
 import { Grid, Icon, TextField, Typography, InputAdornment, Box, Alert, Button } from "@mui/material";
 import React, { useState } from "react";
@@ -35,7 +36,7 @@ export const ProfilePage = () => {
   const [deletionRequested, setDeletionRequested] = useState(false);
 
   // Churches with a directory approval group review account deletions instead of the login vanishing on click.
-  const publicSettings = useQuery<Record<string, string>>({ queryKey: ["/settings/public/" + churchId, "MembershipApi"], enabled: !!churchId });
+  const publicSettings = usePublicSettings(churchId);
   const requiresApproval = !!publicSettings.data?.directoryApprovalGroupId;
   const myTasks = useQuery<TaskInterface[]>({ queryKey: ["/tasks", "DoingApi"], placeholderData: [] });
   const pendingDeletion = deletionRequested || !!myTasks.data?.find((t) => t.taskType === "accountDeletion" && t.status === "Open");

@@ -1,9 +1,9 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Digital signage feed: a plan type acts like a lessons.church classroom — the feed url
 // resolves the current plan and emits the SignPresenter external-playlist format.
-const API = process.env.API_BASE || "http://localhost:8084";
 const WORSHIP_MINISTRY_ID = "GRP0000000a";
 // Venue/section on api.lessons.church that the demo data also uses; its "play" actions carry files.
 const VENUE_ID = "keYYf8Z8ZD1";
@@ -16,18 +16,9 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
-
 test.describe("Digital Signage feed", () => {
   let ctx: APIRequestContext;
-  let auth: { headers: { Authorization: string } };
+  let auth: DemoAuth;
   let planTypeId: string;
   let planId: string;
 
@@ -35,7 +26,7 @@ test.describe("Digital Signage feed", () => {
   // weekday, so this spec owns a plan type whose only plan is today's lesson plan.
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
-    auth = { headers: { Authorization: "Bearer " + (await apiLogin(ctx)) } };
+    auth = await demoAuth(ctx);
 
     const typeRes = await ctx.post(`${API}/doing/planTypes`, { ...auth, data: [{ ministryId: WORSHIP_MINISTRY_ID, name: PLAN_TYPE_NAME }] });
     expect(typeRes.ok()).toBeTruthy();

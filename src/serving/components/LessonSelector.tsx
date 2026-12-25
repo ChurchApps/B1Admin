@@ -190,7 +190,6 @@ export const LessonSelector: React.FC<Props> = ({ open, onClose, onSelect, retur
           ) : (
             <BrowseGrid
               folders={searchText ? browser.currentItems.filter(f => f.title.toLowerCase().includes(searchText.toLowerCase())) : browser.currentItems}
-              selectedProviderId={browser.selectedProviderId}
               selectedFolderId={selectedFolder?.id}
               isLeafFolder={browser.isLeafFolder}
               onFolderClick={handleFolderClick}

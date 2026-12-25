@@ -1,16 +1,17 @@
 import React from "react";
 import { useReactToPrint } from "react-to-print";
 import { useNavigate } from "react-router-dom";
-import { ArrayHelper, ApiHelper, UserHelper, DateHelper, CurrencyHelper, Permissions, UniqueIdHelper, Loading, Locale } from "@churchapps/apphelper";
+import { ApiHelper, UserHelper, DateHelper, CurrencyHelper, Permissions, UniqueIdHelper, Loading, Locale } from "@churchapps/apphelper";
 import { type DonationBatchInterface, type FundInterface, type FundDonationInterface } from "@churchapps/helpers";
 import { Box, Table, TableBody, TableCell, TableRow, TableHead, Typography, Stack } from "@mui/material";
 import { EmptyState } from "../../components";
 import { RecordHeading, StatusBadge, TextAction, VerbRow, hoverRowSx, numericCellSx, tableScrollSx } from "../../components/ui";
 import { CsvVerb } from "./GivingParts";
 import UserContext from "../../UserContext";
-import { BatchPrintDocument, getFundTotals, setEnteredByName } from "./BatchPrintDocument";
-import { loadPeopleNames } from "../loadPeopleNames";
-import { isReceived, isRefundRow, type DonationRecord } from "../types";
+import { BatchPrintDocument } from "./BatchPrintDocument";
+import { populateDonationPeople } from "../loadPeopleNames";
+import { batchTotals } from "../batchTotals";
+import { isRefundRow, type DonationRecord } from "../types";
 import { usePrintLogo } from "../../components/PrintChurchHeader";
 import { CustomCell, ROW_ACTIONS_COLUMN, TableColumnsButton, useTableCustomization, exportHeadersWithCustom } from "../../customizations";
 import { paymentMethodLabel } from "../../helpers/enumLabels";
@@ -34,16 +35,16 @@ const QBO_HEADERS = [
 ];
 
 // QBO Journal Entry import format: one debit line (Undeposited Funds) plus one credit line per fund.
-const buildQboJournalRows = (batch: DonationBatchInterface, donationIds: string[], fundDonations: FundDonationInterface[], funds: FundInterface[], currency: string, rates: Record<string, number>) => {
+const buildQboJournalRows = (batch: DonationBatchInterface, fundTotals: Map<string, number>, funds: FundInterface[]) => {
   const journalNo = batch.id || "";
   const journalDate = batch.batchDate ? batch.batchDate.split("T")[0] : "";
   const description = "Donation batch: " + (batch.name || journalNo);
 
-  const fundTotals = getFundTotals(donationIds, fundDonations, currency, rates);
+  const fundsById = new Map(funds.map((fund) => [fund.id, fund]));
   const total = Array.from(fundTotals.values()).reduce((sum, amount) => sum + amount, 0);
   const rows = [{ JournalNo: journalNo, JournalDate: journalDate, AccountName: "Undeposited Funds", Debits: total.toFixed(2), Credits: "", Description: description, Name: "" }];
   fundTotals.forEach((amount, fundId) => {
-    const fund = ArrayHelper.getOne(funds, "id", fundId);
+    const fund = fundsById.get(fundId);
     rows.push({ JournalNo: journalNo, JournalDate: journalDate, AccountName: fund?.name || "Unknown Fund", Debits: "", Credits: amount.toFixed(2), Description: description, Name: "" });
   });
   return rows;
@@ -98,18 +99,6 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
     getRowId: getDonationId
   });
 
-  const populatePeople = React.useCallback(async (data: DonationRecord[]) => {
-    const peopleIds = [...ArrayHelper.getIds(data, "personId"), ...ArrayHelper.getIds(data, "enteredBy")];
-    if (peopleIds.length > 0) {
-      const people = await loadPeopleNames(peopleIds);
-      data.forEach((d) => {
-        if (!UniqueIdHelper.isMissing(d.personId)) d.person = ArrayHelper.getOne(people, "id", d.personId);
-        setEnteredByName(d, people);
-      });
-    }
-    setDonations(data);
-  }, []);
-
   const loadData = React.useCallback(() => {
     if (!batch?.id) return;
     Promise.all([
@@ -117,17 +106,22 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
       ApiHelper.get("/funddonations?batchId=" + batch.id, "GivingApi"),
       // Server-owned exchange rates for the church currency; the total row converts gifts made in other currencies.
       ApiHelper.get("/donations/exchange-rates", "GivingApi").catch(() => null)
-    ]).then(([donationsData, fundDonationsData, rateTable]: [DonationRecord[], FundDonationInterface[], { rates?: Record<string, number> } | null]) => {
+    ]).then(async ([donationsData, fundDonationsData, rateTable]: [DonationRecord[], FundDonationInterface[], { rates?: Record<string, number> } | null]) => {
       setRates(rateTable?.rates || {});
       setFundDonations(fundDonationsData || []);
-      populatePeople(donationsData);
+      await populateDonationPeople(donationsData);
+      setDonations(donationsData);
     });
-  }, [batch, populatePeople]);
+  }, [batch]);
+
+  const { donationsTotal, isConverted, fundTotals } = React.useMemo(
+    () => batchTotals(donations || [], fundDonations, currency, rates),
+    [donations, fundDonations, currency, rates]
+  );
 
   const getHeaderActions = React.useCallback(() => {
     if (funds.length === 0 || !donations) return null;
-    const donationIds = donations.filter(isReceived).map((d) => d.id || "");
-    const qboRows = buildQboJournalRows(batch, donationIds, fundDonations, funds, currency, rates);
+    const qboRows = buildQboJournalRows(batch, fundTotals, funds);
     return (
       <VerbRow>
         {donations.length > 0 && <TextAction small onClick={() => setPrinting(true)}>{Locale.label("common.print")}</TextAction>}
@@ -138,21 +132,7 @@ export const Donations: React.FC<Props> = ({ currency = "usd", ...props }) => {
         {tc.active && <TableColumnsButton tableId="donations.batchItems" columns={tc.pickerColumns} isColumnVisible={tc.isColumnVisible} setColumnVisible={tc.setColumnVisible} resetToChurchDefault={tc.resetToChurchDefault} hasUserOverrides={tc.hasUserOverrides} />}
       </VerbRow>
     );
-  }, [funds, donations, fundDonations, batch, currency, rates, tc]);
-
-  // Memoize the total calculation to avoid recalculating on every render
-  const donationsTotal = React.useMemo(() => {
-    if (!donations || donations.length === 0) return 0;
-    return donations.reduce((sum, donation) => {
-      if (!isReceived(donation)) return sum;
-      return sum + CurrencyHelper.convertAmount(donation.amount || 0, donation.currency || currency, currency, rates);
-    }, 0);
-  }, [donations, currency, rates]);
-
-  const isConverted = React.useMemo(
-    () => (donations || []).some((d) => d.currency && d.currency.toLowerCase() !== currency.toLowerCase() && !!rates[d.currency.toUpperCase()]),
-    [donations, currency, rates]
-  );
+  }, [funds, donations, fundTotals, batch, tc]);
 
   const getTableHeader = React.useCallback(() => {
     if (props.funds.length === 0 || !donations || donations.length === 0) {

@@ -4,7 +4,7 @@ import { Box, Typography } from "@mui/material";
 import { RecordHeading, TextAction } from "../../components/ui";
 import { DateHelper, ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import { loadPeopleNames } from "../loadPeopleNames";
-import { type GatewayEventLogInterface } from "../types";
+import { failedEventsKey, useFailedDonationEvents } from "../useFailedDonationEvents";
 import { getPaymentProvider } from "@churchapps/apphelper/donations";
 import { type PersonInterface } from "@churchapps/helpers";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,15 +12,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 export const DonationEvents = memo(() => {
   const queryClient = useQueryClient();
 
-  const errorLogs = useQuery<GatewayEventLogInterface[]>({
-    queryKey: ["/eventLog/type/failed", "GivingApi"],
-    placeholderData: []
-  });
+  const { events, unresolved } = useFailedDonationEvents();
 
   const personIds = useMemo(() => {
-    if (!errorLogs.data?.length) return "";
-    return [...new Set(errorLogs.data.map((log) => log.personId).filter(Boolean))].join(",");
-  }, [errorLogs.data]);
+    if (!events.length) return "";
+    return [...new Set(events.map((log) => log.personId).filter(Boolean))].join(",");
+  }, [events]);
 
   const people = useQuery<PersonInterface[]>({
     queryKey: ["people-names", personIds],
@@ -30,16 +27,11 @@ export const DonationEvents = memo(() => {
   });
   const canViewPeople = UserHelper.checkAccess(Permissions.membershipApi.people.view);
 
-  const unresolvedErrorCount = useMemo(() => {
-    if (!errorLogs.data?.length) return 0;
-    return errorLogs.data.filter((log) => !log.resolved).length;
-  }, [errorLogs.data]);
-
   const handleClick = useCallback(
     (id: string, resolved: boolean) => {
       resolved = !resolved;
       ApiHelper.post("/eventLog", [{ id, resolved }], "GivingApi").then(() => {
-        queryClient.invalidateQueries({ queryKey: ["/eventLog/type/failed", "GivingApi"] });
+        queryClient.invalidateQueries({ queryKey: failedEventsKey });
       });
     },
     [queryClient]
@@ -53,12 +45,12 @@ export const DonationEvents = memo(() => {
     [people.data]
   );
 
-  if (!errorLogs.data?.length) return null;
+  if (!events.length) return null;
 
   return (
     <Box data-cy="eventLogs">
-      <RecordHeading label={Locale.label("donations.donationEvents.failed") + unresolvedErrorCount + Locale.label("donations.donationEvents.unres")} />
-      {errorLogs.data.map((log) => {
+      <RecordHeading label={Locale.label("donations.donationEvents.failed") + unresolved + Locale.label("donations.donationEvents.unres")} />
+      {events.map((log) => {
         const eventType = log.eventType?.replace(".", " ") || "";
         const eventUrl = getPaymentProvider(log.provider).descriptor.eventUrl?.(log.id);
         return (

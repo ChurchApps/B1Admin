@@ -7,16 +7,15 @@ import { type ContentFolder, type ContentFile } from "@churchapps/content-provid
 interface BrowseGridProps {
   folders: ContentFolder[];
   files?: ContentFile[];
-  selectedProviderId: string;
   selectedFolderId?: string;
   isLeafFolder: (folder: ContentFolder) => boolean;
   onFolderClick: (folder: ContentFolder) => void;
-  onFileClick?: (file: ContentFile, provId: string, pathIndices?: number[]) => void;
+  onFileClick?: (file: ContentFile, pathIndices: number[]) => void;
   /** When set, file cards toggle in and out of a selection (onFileClick) and show their selected state. */
-  isFileSelected?: (file: ContentFile) => boolean;
+  isFileSelected?: (file: ContentFile, pathIndices: number[]) => boolean;
 }
 
-export const BrowseGrid: React.FC<BrowseGridProps> = ({ folders, files = [], selectedProviderId, selectedFolderId, isLeafFolder, onFolderClick, onFileClick, isFileSelected }) => (
+export const BrowseGrid: React.FC<BrowseGridProps> = ({ folders, files = [], selectedFolderId, isLeafFolder, onFolderClick, onFileClick, isFileSelected }) => (
   <Box
     sx={{
       display: "grid",
@@ -50,14 +49,15 @@ export const BrowseGrid: React.FC<BrowseGridProps> = ({ folders, files = [], sel
       );
     })}
     {files.map((file, fileIndex) => {
-      const fileSelected = !!isFileSelected?.(file);
+      const indices = [0, fileIndex];
+      const fileSelected = !!isFileSelected?.(file, indices);
       return (
         <Card
           key={`file-${file.id}`}
           data-testid="browse-file-card"
           sx={{ position: "relative", border: fileSelected ? 2 : 1, borderColor: fileSelected ? "primary.main" : "divider", bgcolor: fileSelected ? "action.selected" : "background.paper" }}
         >
-          <CardActionArea onClick={() => onFileClick?.(file, selectedProviderId, [0, fileIndex])} aria-pressed={isFileSelected ? fileSelected : undefined}>
+          <CardActionArea onClick={() => onFileClick?.(file, indices)} aria-pressed={isFileSelected ? fileSelected : undefined}>
             {file.thumbnail ? (
               <CardMedia component="img" height="80" image={file.thumbnail} alt={file.title} sx={{ objectFit: "contain", width: "100%" }} />
             ) : (

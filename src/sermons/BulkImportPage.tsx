@@ -1,12 +1,12 @@
 import React, { memo } from "react";
 import { Permissions, Locale } from "@churchapps/apphelper";
 import { Box, Stack, Typography } from "@mui/material";
-import { YouTubeImport, VimeoImport, PodcastImport } from "./components";
+import { SermonImport, type ImportSource } from "./components/SermonImport";
 import { SermonChrome } from "./components/SermonChrome";
 import { useRequirePermission } from "../hooks";
 import { PillTabs, Surface, TextAction } from "../components/ui";
 
-type ImportType = "youtube" | "vimeo" | "podcast" | "";
+type ImportType = ImportSource | "";
 
 export const BulkImportPage = memo(() => {
   const [importType, setImportType] = React.useState<ImportType>("");
@@ -20,24 +20,16 @@ export const BulkImportPage = memo(() => {
     { key: "podcast" as const, title: Locale.label("sermons.bulkImport.podcast"), description: Locale.label("sermons.bulkImport.podcastDescription"), action: Locale.label("sermons.bulkImport.importFromPodcast"), testId: "import-podcast-button" }
   ];
 
-  const renderImport = () => {
-    const handleDone = () => setImportType("");
-    switch (importType) {
-      case "youtube": return <YouTubeImport handleDone={handleDone} />;
-      case "vimeo": return <VimeoImport handleDone={handleDone} />;
-      case "podcast": return <PodcastImport handleDone={handleDone} />;
-      default: return null;
-    }
-  };
+  const handleDone = () => setImportType("");
 
   return (
     <SermonChrome
       selected="bulk"
       actions={importType && (
-        <TextAction onClick={() => setImportType("")} aria-label={Locale.label("common.back")} data-testid="bulk-import-back">{"← " + Locale.label("common.back")}</TextAction>
+        <TextAction onClick={handleDone} aria-label={Locale.label("common.back")} data-testid="bulk-import-back">{"← " + Locale.label("common.back")}</TextAction>
       )}>
       {importType
-        ? renderImport()
+        ? <SermonImport source={importType} onDone={handleDone} />
         : (
           <Surface sx={{ maxWidth: 720 }}>
             <Typography variant="h3" component="h2" sx={{ mb: 2 }}>{Locale.label("sermons.bulkImport.chooseSource")}</Typography>

@@ -1,5 +1,5 @@
+import { usePublicSettings } from "../../hooks/usePublicSettings";
 import React from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Locale } from "@churchapps/apphelper";
 import { UserHelper } from "../../helpers";
 
@@ -105,7 +105,7 @@ export function buildMembershipStatusOptions(config: MembershipStatusConfig, opt
 // Reads the church's public settings (people editors may lack Settings access).
 export function useMembershipStatusConfig(): MembershipStatusConfig {
   const churchId = UserHelper.currentUserChurch?.church?.id || "";
-  const publicSettings = useQuery<Record<string, string>>({ queryKey: ["/settings/public/" + churchId, "MembershipApi"], enabled: !!churchId });
+  const publicSettings = usePublicSettings(churchId);
   const raw = publicSettings.data?.[MEMBERSHIP_STATUSES_KEY];
   return React.useMemo(() => parseMembershipStatuses(raw), [raw]);
 }

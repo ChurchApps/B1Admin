@@ -1,10 +1,11 @@
 import { request as pwRequest, type APIRequestContext, type Page } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import type { PlanItemInterface } from "../src/helpers/Interfaces";
+import { API, demoAuth, type DemoAuth } from "./helpers/demo-api";
 
 // Issue #980: removing or rewording part of a lesson section took a chain of hidden steps.
 // Clicking a section now opens an editor; saving keeps the section as one row in the plan.
 // The provider is mocked at the API proxy, since no content provider is linked in the local stack.
-const API = process.env.API_BASE || "http://localhost:8084";
 
 const clip = (n: number) => ({ id: `EDF${n}`, itemType: "file", label: `Editor Clip ${n}`, downloadUrl: `https://example.com/editor-clip${n}.mp4`, mediaType: "video", seconds: 30 });
 
@@ -41,41 +42,31 @@ const INSTRUCTIONS = {
   ]
 };
 
-async function apiLogin(ctx: APIRequestContext): Promise<string> {
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  expect(res.ok()).toBeTruthy();
-  const body = await res.json();
-  const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || body.userChurches?.[0];
-  expect(uc?.jwt).toBeTruthy();
-  return uc.jwt as string;
-}
-
 test.describe("issue-980 section editor", () => {
   let ctx: APIRequestContext;
-  let jwt: string;
+  let auth: DemoAuth;
   let planId: string;
 
-  const auth = () => ({ headers: { Authorization: "Bearer " + jwt } });
-  const childRows = async (): Promise<any[]> => {
-    const items = await (await ctx.get(`${API}/doing/planItems/plan/${planId}`, auth())).json();
+  const childRows = async (): Promise<PlanItemInterface[]> => {
+    const items = await (await ctx.get(`${API}/doing/planItems/plan/${planId}`, auth)).json();
     return items[0].children;
   };
 
   test.beforeEach(async () => {
     ctx = await pwRequest.newContext();
-    jwt = await apiLogin(ctx);
+    auth = await demoAuth(ctx);
     const planRes = await ctx.post(`${API}/doing/plans`, {
-      ...auth(),
+      ...auth,
       data: [{ name: "Editor Repro Plan", serviceDate: "2030-05-08", ministryId: "GRP0000000a", planTypeId: "PLT00000001", serviceOrder: true, contentType: "venue", contentId: "EDVENUE1" }]
     });
     expect(planRes.ok()).toBeTruthy();
     planId = (await planRes.json())[0].id;
 
-    const headerRes = await ctx.post(`${API}/doing/planItems`, { ...auth(), data: [{ planId, sort: 1, itemType: "header", label: "Editor Repro Header" }] });
+    const headerRes = await ctx.post(`${API}/doing/planItems`, { ...auth, data: [{ planId, sort: 1, itemType: "header", label: "Editor Repro Header" }] });
     const headerId = (await headerRes.json())[0].id;
     const section = (label: string, sort: number, extra: object) => ({ planId, parentId: headerId, sort, itemType: "providerSection", label, providerId: "lessonschurch", providerPath: "EDVENUE1", ...extra });
     const sectionRes = await ctx.post(`${API}/doing/planItems`, {
-      ...auth(),
+      ...auth,
       data: [
         section("Editor Script Section", 1, { relatedId: "EDSEC1", providerContentPath: "0.0" }),
         { planId, parentId: headerId, sort: 2, itemType: "item", label: "Editor Offering" },
@@ -86,7 +77,7 @@ test.describe("issue-980 section editor", () => {
   });
 
   test.afterEach(async () => {
-    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth());
+    if (planId) await ctx.delete(`${API}/doing/plans/${planId}`, auth);
     await ctx.dispose();
   });
 

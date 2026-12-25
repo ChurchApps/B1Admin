@@ -352,7 +352,7 @@ export function ElementEdit(props: Props) {
     </>
   );
 
-  const getTextWithPhotoFields = () => (
+  const getPhotoFields = (image = false) => (
     <>
       {parsedData.photo && (
         <>
@@ -371,9 +371,16 @@ export function ElementEdit(props: Props) {
         value={parsedData.photoAlt || ""}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
-        data-testid="photo-alt-input"
-        aria-label={Locale.label("site.elements.photoAlternativeText")}
+        placeholder={image ? Locale.label("placeholders.element.imageDescription") : undefined}
+        data-testid={image ? undefined : "photo-alt-input"}
+        aria-label={image ? undefined : Locale.label("site.elements.photoAlternativeText")}
       />
+    </>
+  );
+
+  const getTextWithPhotoFields = () => (
+    <>
+      {getPhotoFields()}
       <FormControl fullWidth>
         <InputLabel>{Locale.label("site.elements.photoPosition")}</InputLabel>
         <Select
@@ -406,26 +413,7 @@ export function ElementEdit(props: Props) {
 
   const getCardFields = () => (
     <>
-      {parsedData.photo && (
-        <>
-          <img src={parsedData.photo} style={{ maxHeight: 100, maxWidth: "100%", width: "auto" }} alt={parsedData.photoAlt || Locale.label("site.elements.imageDescribingTopic")} />
-          <br />
-        </>
-      )}
-      <Button variant="contained" onClick={() => setSelectPhotoField("photo")} data-testid="select-photo-button" aria-label={Locale.label("site.elements.selectPhoto")}>
-        {Locale.label("site.elements.selectPhoto")}
-      </Button>
-      <TextField
-        fullWidth
-        size="small"
-        label={Locale.label("site.elements.photoLabel")}
-        name="photoAlt"
-        value={parsedData.photoAlt || ""}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        data-testid="photo-alt-input"
-        aria-label={Locale.label("site.elements.photoAlternativeText")}
-      />
+      {getPhotoFields()}
       <TextField fullWidth size="small" label={Locale.label("site.elements.linkUrlOptional")} name="url" value={parsedData.url || ""} onChange={handleChange} onKeyDown={handleKeyDown} placeholder={Locale.label("placeholders.page.linkUrl")} />
       {getTextAlignment("titleAlignment", Locale.label("site.elements.titleAlignment"))}
       <TextField fullWidth size="small" label={Locale.label("site.elements.title")} name="title" value={parsedData.title || ""} onChange={handleChange} onKeyDown={handleKeyDown} placeholder={Locale.label("placeholders.element.cardTitle")} />
@@ -751,16 +739,7 @@ export function ElementEdit(props: Props) {
 
   const getImageFields = () => (
     <>
-      {parsedData.photo && (
-        <>
-          <img src={parsedData.photo} style={{ maxHeight: 100, maxWidth: "100%", width: "auto" }} alt={parsedData.photoAlt || Locale.label("site.elements.imageDescribingTopic")} />
-          <br />
-        </>
-      )}
-      <Button variant="contained" onClick={() => setSelectPhotoField("photo")} data-testid="select-photo-button" aria-label={Locale.label("site.elements.selectPhoto")}>
-        {Locale.label("site.elements.selectPhoto")}
-      </Button>
-      <TextField fullWidth size="small" label={Locale.label("site.elements.photoLabel")} name="photoAlt" value={parsedData.photoAlt || ""} onChange={handleChange} onKeyDown={handleKeyDown} placeholder={Locale.label("placeholders.element.imageDescription")} />
+      {getPhotoFields(true)}
       <TextField fullWidth size="small" label={Locale.label("site.elements.linkUrlOptional")} name="url" value={parsedData.url || ""} onChange={handleChange} onKeyDown={handleKeyDown} placeholder={Locale.label("placeholders.page.linkUrl")} />
       <FormGroup sx={{ marginLeft: 0.5 }}>
         <FormControlLabel
