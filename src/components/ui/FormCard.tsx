@@ -22,6 +22,8 @@ interface FormCardProps {
   footerActions?: ReactNode;
   isSubmitting?: boolean;
   disabled?: boolean;
+  /** Saved values are still loading: the fields can't be used and Save is off. */
+  loading?: boolean;
   headerActions?: ReactNode;
   stickyFooter?: boolean;
   "data-testid"?: string;
@@ -45,7 +47,7 @@ export const FormCard: React.FC<FormCardProps> = (props) => {
           {props.headerActions}
         </Stack>
       </Box>
-      <Box className="om-body" sx={{ px: { xs: 2, md: 3 }, pb: hasFooter ? 1 : { xs: 2, md: 3 }, "& > *:not(:last-child)": { mb: 2 } }}>{props.children}</Box>
+      <Box className="om-body" inert={!!props.loading} sx={{ px: { xs: 2, md: 3 }, pb: hasFooter ? 1 : { xs: 2, md: 3 }, "& > *:not(:last-child)": { mb: 2 } }}>{props.children}</Box>
       {hasFooter && (
         <Box className="om-foot" sx={{ px: { xs: 2, md: 3 }, py: 2, ...(props.stickyFooter ? { position: "sticky", bottom: 0, borderTop: 1, borderColor: "divider", backgroundColor: "background.paper", zIndex: 2 } : {}) }}>
           <Stack direction="row" spacing={1} alignItems="center" justifyContent="flex-end" flexWrap="wrap" useFlexGap>
@@ -58,7 +60,7 @@ export const FormCard: React.FC<FormCardProps> = (props) => {
             <Box sx={{ flex: 1 }} />
             {props.onCancel && <Button variant="outlined" onClick={props.onCancel}>{props.cancelText || Locale.label("common.cancel")}</Button>}
             {props.onSave && (
-              <LoadingButton variant="contained" loading={!!props.isSubmitting} disabled={props.disabled} onClick={props.onSave} data-testid={props.saveTestId}>
+              <LoadingButton variant="contained" loading={!!props.isSubmitting} disabled={props.disabled || props.loading} onClick={props.onSave} data-testid={props.saveTestId}>
                 {props.saveText || Locale.label("common.save")}
               </LoadingButton>
             )}

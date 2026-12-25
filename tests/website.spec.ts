@@ -49,6 +49,16 @@ test.describe("Website Management", () => {
   }); */
 
 
+  loggedInTest("Exit works before the page has loaded in the editor", async ({ page }) => {
+    let release: () => void = () => { };
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route("**/content/pages/*/tree?**", async (route) => { await held; await route.continue(); });
+    await page.goto("/site/pages/PAG00000004");
+    await page.locator('[data-testid="content-editor-done-button"]').click();
+    await expect(page).toHaveURL(/\/site\/pages\/preview\/PAG00000004/, { timeout: 10000 });
+    release();
+  });
+
   test.describe.serial("Pages", () => {
     // Pages tests share data — a retry would create duplicate "Zacchaeus
     // Test Page" rows (URL slug collision throws 500) and break the chain.

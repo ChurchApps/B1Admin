@@ -1,6 +1,6 @@
 import { request as pwRequest, type APIRequestContext, type Page } from "@playwright/test";
 import { servingTest as test, loggedInTest, expect } from "./helpers/test-fixtures";
-import { dismissSendInviteIfPresent, confirmDelete, personAddButton } from "./helpers/fixtures";
+import { dismissSendInviteIfPresent, confirmDelete, personAddButton, openPlanTeam, openPlanOrder } from "./helpers/fixtures";
 import { login } from "./helpers/auth";
 import { navigateToServing, siblingNav } from "./helpers/navigation";
 import { STORAGE_STATE_PATH } from "./global-setup";
@@ -514,12 +514,12 @@ loggedInTest.describe("Plan overview and subpages", () => {
     await expect(page.getByTestId("plan-notes")).toBeVisible();
     await expect(page.getByTestId("service-order")).toHaveCount(0);
 
-    await page.getByTestId("plan-order-link").click();
+    await openPlanOrder(page);
     await expect(page).toHaveURL(/\/serving\/plans\/PLA00000001\/order$/);
     await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 15000 });
 
     await page.getByTestId("plan-back-link").click();
-    await page.getByTestId("plan-team-link").click();
+    await openPlanTeam(page);
     await expect(page).toHaveURL(/\/serving\/plans\/PLA00000001\/team$/);
     await expect(page.locator(".positionsTable")).toBeVisible({ timeout: 15000 });
     await expect(page.getByTestId("edit-plan-button")).toHaveCount(0);
@@ -1195,7 +1195,7 @@ test.describe.serial("Service Order heading position per service time", () => {
     await page.locator("button").getByText("Save").last().click();
     await expect(page.locator("td button").getByText("Second Service")).toHaveCount(1, { timeout: 15000 });
 
-    await page.getByTestId("plan-order-link").click();
+    await openPlanOrder(page);
     await expect(page.getByTestId("service-order")).toBeVisible({ timeout: 15000 });
 
     const worshipHeader = page.locator(".planItemHeader").filter({ hasText: "Worship" }).first();

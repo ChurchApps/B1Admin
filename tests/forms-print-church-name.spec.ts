@@ -6,6 +6,7 @@ import { mockChurchLogo } from "./helpers/print-logo";
 
 test("printed form keeps the church name under the logo", async ({ page }) => {
   await mockChurchLogo(page);
+  await page.reload();
   await navigateToForms(page);
   const row = page.locator("table tbody tr").filter({ hasText: "Visitor Information Card" }).first();
   await expect(row).toBeVisible({ timeout: 15000 });

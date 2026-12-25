@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { servingTest as test, expect } from "./helpers/test-fixtures";
-import { dismissSendInviteIfPresent, confirmDelete } from "./helpers/fixtures";
+import { dismissSendInviteIfPresent, confirmDelete, openPlanTeam } from "./helpers/fixtures";
 import { login } from "./helpers/auth";
 import { navigateToServing } from "./helpers/navigation";
 import { STORAGE_STATE_PATH } from "./global-setup";
@@ -47,7 +47,7 @@ test.describe.serial("Auto-Scheduling (2.14/2.15)", () => {
     await planLink.click();
     await expect(page).toHaveURL(/\/serving\/plans\/[^/]+/);
     // Positions and assignments live on the plan's Serving team subpage.
-    await page.getByTestId("plan-team-link").click();
+    await openPlanTeam(page);
     await expect(page).toHaveURL(/\/serving\/plans\/[^/]+\/team/);
   };
 
@@ -206,7 +206,7 @@ test.describe.serial("Auto-Scheduling (2.14/2.15)", () => {
     await expect(page).toHaveURL(/\/serving\/plans\/[^/]+/);
     await expect(page.locator('[data-testid="penciled-in-chip"]')).toBeVisible({ timeout: 15000 });
     // Penciled-in copy + publish action surface in the team page's validation panel.
-    await page.getByTestId("plan-team-link").click();
+    await openPlanTeam(page);
     await expect(page).toHaveURL(/\/serving\/plans\/[^/]+\/team/);
     await expect(page.locator('[data-testid="penciled-in-chip"]')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('[data-testid="publish-plan-button"]')).toBeVisible({ timeout: 15000 });
