@@ -2,7 +2,8 @@
 import React, { useState } from "react";
 import { Accordion, AccordionDetails, AccordionSummary, Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, TextField, Typography } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
+import { DOMAIN_ADMIN } from "../../helpers/domainAdmin";
 import { downloadPersonData } from "./personDataExport";
 
 interface Props {
@@ -41,7 +42,7 @@ export const GdprActions: React.FC<Props> = (props) => {
     }
   };
 
-  if (!UserHelper.checkAccess(Permissions.membershipApi.people.edit)) return null;
+  if (!UserHelper.checkAccess(DOMAIN_ADMIN)) return null;
 
   return (
     <>
