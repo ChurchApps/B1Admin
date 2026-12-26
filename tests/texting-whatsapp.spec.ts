@@ -9,6 +9,7 @@ const ANNOUNCEMENT = { id: "T2", name: "b1_church_announcement", language: "en",
 
 async function stubTemplates(page: Page, templates: unknown[]) {
   await page.route("**/texting/status", (route) => route.fulfill({ json: { enabled: true, channel: "whatsapp" } }));
+  await page.route("**/texting/whatsapp/number", (route) => route.fulfill({ json: { displayNumber: "+234 803 000 0000", verifiedName: "Grace Church", status: "CONNECTED" } }));
   await page.route("**/texting/whatsapp/templates", (route) => route.fulfill({ json: { templates, starters: STARTERS, languages: ["en", "fr", "pt_PT", "sw"] } }));
 }
 
@@ -21,6 +22,39 @@ async function openTextDialog(page: Page) {
 }
 
 settingsTest.describe("WhatsApp texting settings", () => {
+  settingsTest("a church registers its number, and sees why Meta refused", async ({ page }) => {
+    const pins: string[] = [];
+    let status = "PENDING";
+    await stubTemplates(page, []);
+    await page.route("**/texting/providers", (route) => route.fulfill({ json: [{ id: "TXP00000001", provider: "WhatsApp", apiKey: "********", apiSecret: "********", fromNumber: "2000", enabled: true }] }));
+    await page.route("**/texting/whatsapp/number", (route) => route.fulfill({ json: { displayNumber: "+234 803 000 0000", verifiedName: "Grace Church", status } }));
+    await page.route("**/texting/whatsapp/number/register", async (route) => {
+      pins.push(route.request().postDataJSON().pin);
+      if (pins.length === 1) return route.fulfill({ status: 400, json: { error: "133005: Two-step verification PIN mismatch" } });
+      status = "CONNECTED";
+      await route.fulfill({ json: { success: true } });
+    });
+
+    await page.locator('[data-testid="settings-section-texting"]').click();
+    await page.getByTestId("settings-texting").getByTestId("small-button-edit").click();
+    const panel = page.getByTestId("whatsapp-number");
+    const register = panel.getByRole("button", { name: "Register number" });
+    await expect(panel.getByText("Not connected")).toBeVisible({ timeout: 10000 });
+    await panel.getByLabel("6-digit PIN").fill("12345");
+    await expect(register).toBeDisabled();
+    await panel.getByLabel("6-digit PIN").fill("111111");
+    await register.click();
+    await expect(panel.getByText("133005: Two-step verification PIN mismatch")).toBeVisible();
+    await panel.getByLabel("6-digit PIN").fill("012345");
+    await register.click();
+    await expect(panel.getByText("The number is registered with Meta.")).toBeVisible();
+    await expect(panel.getByText("Connected", { exact: true })).toBeVisible();
+    await expect(register).toHaveCount(0);
+    expect(pins).toEqual(["111111", "012345"]);
+    await panel.getByRole("button", { name: "Register again" }).click();
+    await expect(register).toBeDisabled();
+  });
+
   settingsTest("a church enters its own account and submits a general template", async ({ page }) => {
     let provider: any = { id: "TXP00000001", provider: "twilio", apiKey: "********", apiSecret: "********", fromNumber: "+12175550000", enabled: true };
     const templates: unknown[] = [];

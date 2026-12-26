@@ -3,6 +3,7 @@ import { FormControl, InputLabel, MenuItem, Select, TextField, Grid, Typography,
 import { ApiHelper, ErrorMessages, UniqueIdHelper, Locale } from "@churchapps/apphelper";
 import { type TextingProviderInterface } from "@churchapps/helpers";
 import { MINISTRYSTUFF_ENABLED } from "../../helpers/MinistryStuffFlag";
+import { WhatsAppNumberPanel } from "./WhatsAppNumberPanel";
 import { WhatsAppTemplatesPanel } from "./WhatsAppTemplatesPanel";
 
 interface Props {
@@ -251,6 +252,7 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
             <Grid size={{ xs: 12 }}>
               <TextField fullWidth size="small" label={Locale.label("settings.textingSettingsEdit.verifyToken")} value={verifyToken} InputProps={{ readOnly: true }} onFocus={(e) => e.target.select()} data-testid="texting-verify-token" />
             </Grid>
+            <Grid size={{ xs: 12 }}><WhatsAppNumberPanel /></Grid>
             <Grid size={{ xs: 12 }}><WhatsAppTemplatesPanel /></Grid>
           </>
         )}

@@ -23,3 +23,9 @@ const BLANK = /\{\{\s*(\w+)\s*\}\}/g;
 export const templateBlanks = (body: string): string[] => [...new Set([...body.matchAll(BLANK)].map((m) => m[1]))];
 
 export const fillTemplate = (body: string, values: Record<string, string>): string => body.replace(BLANK, (_m, name) => values[name] || "____");
+
+/** The Api answers a refusal with JSON that carries Meta's own explanation. */
+export const whatsAppErrorText = (e: unknown, fallback: string): string => {
+  const message = e instanceof Error ? e.message : "";
+  try { return JSON.parse(message).error || fallback; } catch { return message || fallback; }
+};

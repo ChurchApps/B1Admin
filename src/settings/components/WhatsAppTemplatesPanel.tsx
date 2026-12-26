@@ -2,18 +2,13 @@ import React from "react";
 import { Alert, Box, Button, Chip, FormControl, InputLabel, MenuItem, Select, Stack, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
-import type { WhatsAppStarter, WhatsAppTemplate, WhatsAppTemplates } from "../../helpers/WhatsAppTemplates";
+import { whatsAppErrorText, type WhatsAppStarter, type WhatsAppTemplate, type WhatsAppTemplates } from "../../helpers/WhatsAppTemplates";
 
 const LANGUAGE_NAMES: Record<string, string> = { en: "English", fr: "Français", pt_PT: "Português", sw: "Kiswahili" };
 const label = (key: string) => Locale.label("settings.whatsAppTemplates." + key);
 
 const statusColor = (status: string) => (status === "APPROVED" ? "success" : status === "PENDING" || status === "IN_APPEAL" ? "warning" : "error");
 const statusLabel = (status: string) => (status === "APPROVED" ? label("approved") : status === "PENDING" ? label("pending") : status === "REJECTED" ? label("rejected") : status);
-
-const errorText = (e: unknown) => {
-  const message = e instanceof Error ? e.message : "";
-  try { return JSON.parse(message).error || label("submitError"); } catch { return message || label("submitError"); }
-};
 
 // Shown once the church has saved its WhatsApp account: what Meta has approved, and the general templates it can send for review.
 export const WhatsAppTemplatesPanel: React.FC = () => {
@@ -32,7 +27,7 @@ export const WhatsAppTemplatesPanel: React.FC = () => {
       if (result?.webhookError) setWarning(label("webhookError").replace("{error}", result.webhookError));
       await refetch();
     } catch (e) {
-      setError(errorText(e));
+      setError(whatsAppErrorText(e, label("submitError")));
     }
     setSubmitting("");
   };

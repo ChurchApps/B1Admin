@@ -5742,6 +5742,22 @@
       "title": "Webhooks",
       "url": "URL"
     },
+    "whatsAppNumber": {
+      "again": "Register again",
+      "againHelper": "This is only needed after Meta approves a new display name for the number.",
+      "connected": "Connected",
+      "description": "Meta won't send from this number until it is registered. First add the number and verify it in WhatsApp Manager, then register it here.",
+      "loadError": "Your number could not be loaded. Check the access token and Phone Number ID.",
+      "loading": "Loading your number...",
+      "notConnected": "Not connected",
+      "pin": "6-digit PIN",
+      "pinHelper": "If the number already has a two-step verification PIN, enter that one. If not, the PIN you choose here becomes it, so keep it somewhere safe. B1 does not save it. Meta blocks a number for 72 hours after 10 tries.",
+      "register": "Register number",
+      "registerError": "The number could not be registered.",
+      "registered": "The number is registered with Meta.",
+      "registering": "Registering...",
+      "title": "WhatsApp number"
+    },
     "whatsAppTemplates": {
       "announcement": "General announcement",
       "announcementHelper": "For anything staff write themselves. Meta may charge for it as marketing, limit how many each person gets, or reject it.",
