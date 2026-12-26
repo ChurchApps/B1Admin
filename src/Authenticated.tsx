@@ -57,6 +57,7 @@ const CampaignsPage = React.lazy(() => import("./donations/CampaignsPage").then(
 const CampaignPage = React.lazy(() => import("./donations/CampaignPage").then((module) => ({ default: module.CampaignPage })));
 const SongsPage = React.lazy(() => import("./serving/songs/SongsPage").then((module) => ({ default: module.SongsPage })));
 const SongPage = React.lazy(() => import("./serving/songs/SongPage").then((module) => ({ default: module.SongPage })));
+import { NotFramed } from "./components/NotFramed";
 const PrintPlan = React.lazy(() => import("./serving/plans/PrintPlan").then((module) => ({ default: module.PrintPlan })));
 const DevicesPage = React.lazy(() => import("./profile/DevicesPage").then((module) => ({ default: module.DevicesPage })));
 const PrintDonationPage = React.lazy(() => import("./donations/PrintDonationPage").then((module) => ({ default: module.PrintDonationPage })));
@@ -240,7 +241,7 @@ export const Authenticated: React.FC = () => {
           path="/oauth"
           element={
             <Suspense fallback={<LoadingFallback />}>
-              <OAuthPage />
+              <NotFramed><OAuthPage /></NotFramed>
             </Suspense>
           }
         />
@@ -248,7 +249,7 @@ export const Authenticated: React.FC = () => {
           path="/device"
           element={
             <Suspense fallback={<LoadingFallback />}>
-              <DeviceAuthPage />
+              <NotFramed><DeviceAuthPage /></NotFramed>
             </Suspense>
           }
         />

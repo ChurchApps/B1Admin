@@ -44,6 +44,7 @@ import { RegistrationDetailDialog } from "./components/RegistrationDetailDialog"
 import { AppIconButton } from "../components/ui/AppIconButton";
 import { BackVerb, CardWithHeader, ErrorState, FilterChip, PageContainer, Pill, RecordLayout, SearchField, StatusBadge, TextAction, numericCellSx, tableScrollSx, useRecordView, RecordActions } from "../components/ui";
 import { mapLimit } from "../helpers/batching";
+import { plainCsvText } from "../helpers/plainCsvText";
 import { loadPeopleByIds } from "../helpers/loadPeopleByIds";
 import { formatDateSafe } from "../helpers/DateFormatHelper";
 import { EventReminderEdit } from "../calendars/components/EventReminderEdit";
@@ -340,7 +341,7 @@ export const RegistrationDetailsPage = () => {
         ...questionTitles.map((t) => answers?.[t] || "")
       ]);
     });
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = rows.map((r) => r.map((c) => `"${plainCsvText(String(c)).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
