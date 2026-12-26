@@ -5,7 +5,7 @@ import { Box, Typography } from "@mui/material";
 import { Loading, Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import { type GroupInterface } from "@churchapps/helpers";
-import { type PlanTypeInterface, hasPlansEditAccess } from "../../helpers";
+import { type PlanTypeInterface, hasPlansEditAccess, leadsMinistry } from "../../helpers";
 import { PlanList } from "../components/PlanList";
 import { PlanTypeGroups } from "../components/PlanTypeGroups";
 import { SignageFeedDialog } from "../components/SignageFeedDialog";
@@ -15,7 +15,6 @@ export const PlanTypePage = () => {
   const params = useParams();
   const [showSignageFeed, setShowSignageFeed] = useState(false);
   const [addRequest, setAddRequest] = useState(0);
-  const hasPlansEdit = hasPlansEditAccess();
 
   const planType = useQuery<PlanTypeInterface>({
     queryKey: [`/planTypes/${params.id}`, "DoingApi"],
@@ -27,12 +26,7 @@ export const PlanTypePage = () => {
     enabled: !!planType.data?.ministryId
   });
 
-  const myMinistries = useQuery<GroupInterface[]>({
-    queryKey: ["/groups/my/ministry", "MembershipApi"],
-    enabled: !hasPlansEdit,
-    placeholderData: []
-  });
-  const canEdit = hasPlansEdit || (myMinistries.data || []).some((g) => g.id === ministry.data?.id);
+  const canEdit = hasPlansEditAccess() || leadsMinistry(ministry.data?.id);
 
   if (planType.isLoading || ministry.isLoading) return <Loading />;
 

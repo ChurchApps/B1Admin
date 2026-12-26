@@ -16,7 +16,7 @@ export { EnvironmentHelper } from "./EnvironmentHelper";
 export { getPublicEventUrl } from "./EventLinkHelper";
 export { getPublicGroupUrl, getPublicGroupsUrl, hasPublicGroupPage } from "./GroupLinkHelper";
 export { PageHelper } from "./PageHelper";
-export { hasPlansEditAccess } from "./PlanPermissionHelper";
+export { hasPlansEditAccess, leadsMinistry } from "./PlanPermissionHelper";
 export { canRecordAttendance, canSeeConfidentialGroups, hasAllGroupsAccess, leadsGroup, useCanPrintRoster } from "./GroupPermissionHelper";
 export { GRADE_OPTIONS } from "./GradeOptions";
 export { StyleHelper } from "@churchapps/apphelper/dist/website/helpers/StyleHelper.js";
