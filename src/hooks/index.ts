@@ -2,7 +2,7 @@
 export { useMountedState } from "@churchapps/apphelper";
 
 export { useCampuses } from "./useCampuses";
-export { useTextingEnabled } from "./useTextingEnabled";
+export { useTextingEnabled, useTextsAreWhatsApp } from "./useTextingEnabled";
 export { useCopyText } from "./useCopyText";
 export { useConfirmDelete } from "./useConfirmDelete";
 export { useSortableData } from "./useSortableData";

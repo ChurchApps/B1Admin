@@ -42,7 +42,7 @@
     },
     "groups": {
       "src": ["src/groups/**", "src/helpers/emailMergeFields.ts"],
-      "specs": ["groups*.spec.ts", "group-*.spec.ts", "attendance-checkout-details.spec.ts", "form-group-auto-add.spec.ts", "text-*.spec.ts", "texting-stop-replies.spec.ts"]
+      "specs": ["groups*.spec.ts", "group-*.spec.ts", "attendance-checkout-details.spec.ts", "form-group-auto-add.spec.ts", "text-*.spec.ts", "texting-stop-replies.spec.ts", "texting-whatsapp.spec.ts"]
     },
     "attendance": {
       "src": ["src/attendance/**"],
@@ -62,12 +62,12 @@
     },
     "tasks": {
       "src": ["src/serving/tasks/**"],
-      "specs": ["serving-task*.spec.ts", "serving-workflow*.spec.ts", "serving-songs-tasks.spec.ts", "serving-event-triggers.spec.ts", "account-deletion-approval.spec.ts", "lapsed-givers.spec.ts", "person-tasks-summary.spec.ts", "text-templates.spec.ts", "texting-stop-replies.spec.ts"]
+      "specs": ["serving-task*.spec.ts", "serving-workflow*.spec.ts", "serving-songs-tasks.spec.ts", "serving-event-triggers.spec.ts", "account-deletion-approval.spec.ts", "lapsed-givers.spec.ts", "person-tasks-summary.spec.ts", "text-templates.spec.ts", "texting-stop-replies.spec.ts", "texting-whatsapp.spec.ts"]
     },
     "serving": {
       "exclude": ["src/serving/songs/**", "src/serving/tasks/**"],
       "src": ["src/serving/**"],
-      "specs": ["serving-*.spec.ts", "song-arrangements.spec.ts", "chordpro-transpose.spec.ts", "plan-validation.spec.ts", "auto-scheduling.spec.ts", "assignment-confirmation-preview.spec.ts", "account-deletion-approval.spec.ts", "lapsed-givers.spec.ts", "text-templates.spec.ts", "texting-stop-replies.spec.ts"]
+      "specs": ["serving-*.spec.ts", "song-arrangements.spec.ts", "chordpro-transpose.spec.ts", "plan-validation.spec.ts", "auto-scheduling.spec.ts", "assignment-confirmation-preview.spec.ts", "account-deletion-approval.spec.ts", "lapsed-givers.spec.ts", "text-templates.spec.ts", "texting-stop-replies.spec.ts", "texting-whatsapp.spec.ts"]
     },
     "sermons": {
       "src": ["src/sermons/**"],
@@ -96,7 +96,7 @@
     },
     "settings": {
       "src": ["src/settings/**", "src/helpers/emailMergeFields.ts"],
-      "specs": ["settings*.spec.ts", "membership-statuses.spec.ts", "register-church-refresh.spec.ts", "webhooks.spec.ts", "audit-log.spec.ts", "developer.spec.ts", "campus.spec.ts", "custom-fields.spec.ts", "ministrystuff-settings.spec.ts", "everyone-role.spec.ts", "import-export.spec.ts", "code-review-settings-donations.spec.ts", "donation-statement-settings.spec.ts", "texting-stop-replies.spec.ts", "text-templates.spec.ts", "checkin-safety.spec.ts"]
+      "specs": ["settings*.spec.ts", "membership-statuses.spec.ts", "register-church-refresh.spec.ts", "webhooks.spec.ts", "audit-log.spec.ts", "developer.spec.ts", "campus.spec.ts", "custom-fields.spec.ts", "ministrystuff-settings.spec.ts", "everyone-role.spec.ts", "import-export.spec.ts", "code-review-settings-donations.spec.ts", "donation-statement-settings.spec.ts", "texting-stop-replies.spec.ts", "texting-whatsapp.spec.ts", "text-templates.spec.ts", "checkin-safety.spec.ts"]
     },
     "pwa": {
       "src": ["public/sw.js", "public/offline.html", "public/manifest.webmanifest", "src/helpers/AdminPushHelper.ts", "src/helpers/memberAppUrl.ts", "src/components/InstallAdmin.tsx", "src/components/OpenMemberApp.tsx", "src/profile/components/PushSettings.tsx", "src/Login.tsx", "src/Logout.tsx"],

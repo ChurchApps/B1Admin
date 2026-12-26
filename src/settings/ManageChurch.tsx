@@ -133,6 +133,7 @@ export const ManageChurch = () => {
     textinchurch: Locale.label("settings.textingSettingsEdit.textInChurch"),
     nalo: Locale.label("settings.textingSettingsEdit.nalo"),
     twilio: Locale.label("settings.textingSettingsEdit.twilio"),
+    whatsapp: Locale.label("settings.textingSettingsEdit.whatsApp"),
     ministrystuff: Locale.label("settings.textingSettingsEdit.ministryStuff")
   };
   const textingName = textingProvider ? (textingNames[String(textingProvider).toLowerCase()] || textingProvider) : "";
