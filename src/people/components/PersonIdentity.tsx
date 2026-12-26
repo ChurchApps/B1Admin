@@ -18,6 +18,7 @@ import { Pill, RecordActions, TextAction, srOnlySx } from "../../components/ui";
 import { MembershipStatusChip } from "./MembershipStatusChip";
 import { CustomSlot, blocksNeedCustom, useCustomizations, useEntityCustomFields, useSectionLayout, type SlotContext } from "../../customizations";
 import { genderLabel, maritalStatusLabel } from "../../helpers/enumLabels";
+import { DOMAIN_ADMIN } from "../../helpers/domainAdmin";
 import { ageLabel } from "../../helpers/personAge";
 
 interface Props {
@@ -55,6 +56,7 @@ export const PersonIdentity: React.FC<Props> = (props) => {
   const localPhones = publicSettings.data?.phoneFormat === "local";
 
   const canEdit = useMemo(() => UserHelper.checkAccess(Permissions.membershipApi.people.edit), []);
+  const canExportData = useMemo(() => UserHelper.checkAccess(DOMAIN_ADMIN), []);
   const canEmail = useMemo(() => UserHelper.checkAccess(Permissions.membershipApi.groupMembers.edit), []);
   const canText = useMemo(() => UserHelper.checkAccess(Permissions.messagingApi.texting.send), []);
   const canViewPeople = useMemo(() => UserHelper.checkAccess(Permissions.membershipApi.people.view) || UserHelper.checkAccess(Permissions.membershipApi.people.edit), []);
@@ -252,7 +254,7 @@ export const PersonIdentity: React.FC<Props> = (props) => {
             <TextAction key={v.id} small onClick={() => onView("custom:" + v.id)} data-testid={`person-custom-view-${v.id}`}>{v.label}</TextAction>
           ))}
           {formPermission && <TextAction small onClick={props.onExport}>{Locale.label("people.peoplePage.export")}</TextAction>}
-          {canEdit && (
+          {canExportData && (
             <TextAction small onClick={handleExportData} disabled={exporting} data-testid="export-person-data-button">
               {exporting ? Locale.label("people.gdprActions.exporting") : Locale.label("people.gdprActions.exportData")}
             </TextAction>
