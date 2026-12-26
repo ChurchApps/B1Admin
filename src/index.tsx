@@ -7,6 +7,7 @@ import { DateHelper } from "@churchapps/helpers";
 import * as Sentry from "@sentry/react";
 import { registerServiceWorker } from "./helpers/AdminPushHelper";
 import { sentryEnabled } from "./helpers/sentryEnabled";
+import { hasTokenInUrl, REPLAY_BLOCK, scrubEvent } from "./helpers/sentryPrivacy";
 
 const originalGetDisplayDuration = DateHelper.getDisplayDuration;
 
@@ -37,18 +38,21 @@ setTimeout(() => {
   try { sessionStorage.removeItem("preload-error-reloaded"); } catch { /* storage unavailable */ }
 }, 10000);
 
+// A page opened with a token in its address is not recorded; replay stores the address it started on.
+const recordReplay = !hasTokenInUrl(window.location.href);
 Sentry.init({
   dsn: "https://0fa8dbad4eea6ffc6b2ffc157c43cff2@o4510432524107776.ingest.us.sentry.io/4510432531251200",
   enabled: sentryEnabled(process.env.REACT_APP_STAGE, window.location.hostname),
   sendDefaultPii: true,
   integrations: [
     Sentry.browserTracingIntegration(),
-    Sentry.replayIntegration()
+    ...(recordReplay ? [Sentry.replayIntegration({ block: REPLAY_BLOCK })] : [])
   ],
   replaysSessionSampleRate: 0.1,
   replaysOnErrorSampleRate: 1.0,
   enableLogs: true
 });
+Sentry.addEventProcessor(scrubEvent);
 
 
 EnvironmentHelper.init().then(() => {

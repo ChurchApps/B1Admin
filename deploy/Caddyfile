@@ -29,6 +29,7 @@
 	redir /admin /admin/ permanent
 
 	handle_path /admin/* {
+		header Content-Security-Policy "frame-ancestors 'self'"
 		reverse_proxy b1admin:3101
 	}
 
