@@ -149,7 +149,7 @@ export const BulkDonationEntry = memo((props: Props) => {
     if (props.funds?.[0]?.id && !defaultValues.fundId) setDefaultValues(prev => ({ ...prev, fundId: props.funds[0].id }));
   }, [props.funds, defaultValues.fundId]);
 
-  const methodDetailsLabel = defaultValues.method === "Check" ? Locale.label("donations.donationEdit.checkNum") : defaultValues.method === "In-Kind" ? Locale.label("donations.donationEdit.item") : Locale.label("donations.donationEdit.lastDig");
+  const methodDetailsLabel = defaultValues.method === "Check" ? Locale.label("donations.donationEdit.checkNum") : defaultValues.method === "In-Kind" ? Locale.label("donations.donationEdit.item") : defaultValues.method === "Mobile Money" ? Locale.label("donations.donationEdit.mobileDetails") : Locale.label("donations.donationEdit.lastDig");
 
   if (showPersonSearch) {
     return (
@@ -209,6 +209,7 @@ export const BulkDonationEntry = memo((props: Props) => {
               <MenuItem value="Check">{Locale.label("donations.donationEdit.check")}</MenuItem>
               <MenuItem value="Cash">{Locale.label("donations.donationEdit.cash")}</MenuItem>
               <MenuItem value="Card">{Locale.label("donations.donationEdit.card")}</MenuItem>
+              <MenuItem value="Mobile Money">{Locale.label("donations.donationEdit.mobileMoney")}</MenuItem>
               <MenuItem value="In-Kind">{Locale.label("donations.donationEdit.inKind")}</MenuItem>
             </Select>
           </FormControl>

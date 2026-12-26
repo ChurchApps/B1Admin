@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { givingSettingsToSave, givingValues } from "./givingSettings.ts";
 
-const gateway = { provider: "Stripe", payFees: true, currency: "USD", privateKey: "test-only", publicKey: "public", webhookKey: "hook" };
+const gateway = { provider: "Stripe", payFees: true, currency: "USD", privateKey: "test-only", publicKey: "public", webhookKey: "hook", environment: "production" };
 
 describe("giving settings", () => {
   it("uses provider fees only for unsaved fields and keeps saved zeroes", () => {
@@ -36,6 +36,6 @@ describe("giving settings", () => {
     assert.equal(saved.find((row) => row.keyName === "flatRateKFACH")?.value, "0");
     assert.equal(saved.find((row) => row.id === "fee")?.value, "");
     const blank = givingSettingsToSave("church", new Map(), { ...gateway, ...givingValues(new Map()) });
-    assert.ok(!blank.some((row) => row.keyName?.endsWith("KFACH")));
+    assert.ok(!blank.some((row) => row.keyName?.endsWith("KFACH") || row.keyName?.endsWith("Mobile")));
   });
 });
