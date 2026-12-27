@@ -1,4 +1,4 @@
-import { Locale } from "@churchapps/apphelper";
+import { CurrencyHelper, Locale } from "@churchapps/apphelper";
 import { getPaymentProvider } from "@churchapps/apphelper/donations";
 import { Grid, Icon, InputAdornment, TextField, Typography } from "@mui/material";
 import React from "react";
@@ -31,6 +31,7 @@ export const FeeOptionsSettingsEdit: React.FC<Props> = ({ provider, currency, se
   const showStripeFields = feeFields.includes("card");
   const showPayPalFields = feeFields.includes("paypal");
   const showKFFields = feeFields.includes("kf");
+  const showMobileFields = feeFields.includes("mobile");
   const showACHFields = currentCurrency === "usd";
 
   return (
@@ -62,6 +63,19 @@ export const FeeOptionsSettingsEdit: React.FC<Props> = ({ provider, currency, se
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField fullWidth margin="dense" type="number" label={Locale.label("settings.feeOptionsSettings.paypalTransactionFee")} InputProps={{ endAdornment: <Icon fontSize="small">percent</Icon> }} {...register("transFeePayPal")} />
+          </Grid>
+        </>
+      )}
+      {showMobileFields && (
+        <>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <TextField fullWidth margin="dense" type="number" label={Locale.label("settings.feeOptionsSettings.mobileFlatRate")} placeholder="0" slotProps={{ inputLabel: { shrink: true }, input: { startAdornment: <InputAdornment position="start">{CurrencyHelper.getCurrencySymbol(currentCurrency)}</InputAdornment> } }} {...register("flatRateMobile")} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <TextField fullWidth margin="dense" type="number" label={Locale.label("settings.feeOptionsSettings.mobileTransactionFee")} placeholder="0" slotProps={{ inputLabel: { shrink: true }, input: { endAdornment: <Icon fontSize="small">percent</Icon> } }} {...register("transFeeMobile")} />
+          </Grid>
+          <Grid size={{ xs: 12 }}>
+            <Typography variant="caption" color="text.secondary">{Locale.label("settings.feeOptionsSettings.mobileFeeHelp")}</Typography>
           </Grid>
         </>
       )}

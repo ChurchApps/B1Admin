@@ -49,6 +49,7 @@ export const DonationEdit = memo((props: Props) => {
   const [showSelectPerson, setShowSelectPerson] = React.useState(false);
   const [refunding, setRefunding] = React.useState(false);
   const [refundError, setRefundError] = React.useState("");
+  const [refundPending, setRefundPending] = React.useState(false);
   const [saveError, setSaveError] = React.useState("");
   const [batches, setBatches] = React.useState<DonationBatchInterface[]>([]);
 
@@ -86,8 +87,10 @@ export const DonationEdit = memo((props: Props) => {
     setRefunding(true);
     setRefundError("");
     try {
-      await ApiHelper.post("/donate/refund/" + donation.id, {}, "GivingApi");
-      props.updatedFunction();
+      const result = await ApiHelper.post("/donate/refund/" + donation.id, {}, "GivingApi");
+      // The gateway is still sending the money back; the gift changes to refunded once it confirms.
+      if (result?.pending) setRefundPending(true);
+      else props.updatedFunction();
     } catch (e) {
       // ApiHelper rethrows the raw JSON body as the message, so dig the gateway error out of it.
       let message = e instanceof Error ? e.message : "";
@@ -98,13 +101,13 @@ export const DonationEdit = memo((props: Props) => {
   }, [donation.id, props.updatedFunction, confirm]);
 
   const refundButton = useMemo(() => {
-    if (!UserHelper.checkAccess(Permissions.givingApi.donations.edit) || donation.status !== "complete" || !donation.transactionId) return null;
+    if (!UserHelper.checkAccess(Permissions.givingApi.donations.edit) || donation.status !== "complete" || !donation.transactionId || refundPending) return null;
     return (
       <LoadingButton color="warning" loading={refunding} onClick={handleRefund} data-testid="refund-donation">
         {Locale.label("donations.donationEdit.refund")}
       </LoadingButton>
     );
-  }, [donation, refunding, handleRefund]);
+  }, [donation, refunding, refundPending, handleRefund]);
 
   const footerActions = useMemo(() => {
     if (UniqueIdHelper.isMissing(props.donationId)) return refundButton;
@@ -218,8 +221,8 @@ export const DonationEdit = memo((props: Props) => {
 
   const methodDetailsField = useMemo(() => {
     if (method === "Cash" || detailsO.hidden) return null;
-    const label = method === "Check" ? Locale.label("donations.donationEdit.checkNum") : method === "In-Kind" ? Locale.label("donations.donationEdit.item") : Locale.label("donations.donationEdit.lastDig");
-    const placeholder = method === "Check" ? Locale.label("placeholders.donation.checkNumber") : method === "In-Kind" ? Locale.label("placeholders.donation.item") : Locale.label("placeholders.donation.lastDigits");
+    const label = method === "Check" ? Locale.label("donations.donationEdit.checkNum") : method === "In-Kind" ? Locale.label("donations.donationEdit.item") : method === "Mobile Money" ? Locale.label("donations.donationEdit.mobileDetails") : Locale.label("donations.donationEdit.lastDig");
+    const placeholder = method === "Check" ? Locale.label("placeholders.donation.checkNumber") : method === "In-Kind" ? Locale.label("placeholders.donation.item") : method === "Mobile Money" ? "" : Locale.label("placeholders.donation.lastDigits");
     return <TextField fullWidth label={detailsO.label ?? label} InputLabelProps={{ shrink: !!methodDetails }} placeholder={detailsO.placeholder ?? placeholder} helperText={detailsO.helperText} inputProps={detailsO.readOnly ? { readOnly: true } : undefined} {...register("methodDetails")} />;
   }, [method, methodDetails, register, detailsO]);
 
@@ -290,6 +293,7 @@ export const DonationEdit = memo((props: Props) => {
     <>
       {ConfirmDialogElement}
       <FormCard id="donationBox" icon="volunteer_activism" title={Locale.label("common.edit")} onCancel={handleCancel} onDelete={getDeleteFunction()} onSave={handleSubmit(onValid)} footerActions={footerActions} help="docs/b1-admin/donations/">
+        {refundPending && <Alert severity="info" data-testid="refund-pending">{Locale.label("donations.donationEdit.refundPending")}</Alert>}
         {refundError && <Alert severity="error" data-testid="refund-error">{refundError}</Alert>}
         {saveError && <Alert severity="error">{saveError}</Alert>}
         <Box>
@@ -315,6 +319,7 @@ export const DonationEdit = memo((props: Props) => {
                     <MenuItem value="Check">{Locale.label("donations.donationEdit.check")}</MenuItem>
                     <MenuItem value="Cash">{Locale.label("donations.donationEdit.cash")}</MenuItem>
                     <MenuItem value="Card">{Locale.label("donations.donationEdit.card")}</MenuItem>
+                    <MenuItem value="Mobile Money">{Locale.label("donations.donationEdit.mobileMoney")}</MenuItem>
                     <MenuItem value="In-Kind">{Locale.label("donations.donationEdit.inKind")}</MenuItem>
                   </Select>
                 </FormControl>

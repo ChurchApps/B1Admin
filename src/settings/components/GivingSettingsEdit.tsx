@@ -50,12 +50,14 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
       privateKey: "",
       webhookKey: "",
       payFees: gateway?.payFees || false,
+      environment: gateway?.environment || "production",
       currency: initialCurrency
     }
   });
-  const { register, control, watch, getValues } = form;
+  const { register, control, watch, getValues, setValue } = form;
   const provider = watch("provider");
   const currency = watch("currency");
+  const environment = watch("environment");
 
   // Detect unknown providers to suppress wrong fields instead of silently showing Stripe labels.
   const knownProvider = !provider || listPaymentProviders().some((p) => p.descriptor.adminValue?.toLowerCase() === String(provider).toLowerCase());
@@ -92,7 +94,10 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
         }
         const gw: PaymentGatewaysInterface = gateway ? { ...gateway } : { churchId };
         gw.provider = values.provider;
-        gw.publicKey = values.publicKey;
+        const known = getPaymentProvider(values.provider).descriptor;
+        gw.publicKey = known.keyLabels.public ? values.publicKey : "";
+        if (known.environments) gw.environment = values.environment;
+        else if (providerChanged) gw.environment = null;
         gw.payFees = values.payFees;
         gw.currency = String(values.currency || "usd").toLowerCase();
         if (values.privateKey !== "") gw.privateKey = values.privateKey;
@@ -127,21 +132,51 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
   // Only Kingdom Funding keeps a signing key the church enters. An Api that doesn't report the key leaves this undefined.
   const missingWebhookKey = provider.toLowerCase() === "kingdomfunding" && gateway?.provider?.toLowerCase() === "kingdomfunding" && gateway.webhookKeyConfigured === false;
 
+  // The list can't show a currency the new provider lacks, so move to one it has instead of saving a hidden value.
+  const changeProvider = (value: string) => {
+    const accepted = listPaymentProviders().find((p) => p.descriptor.adminValue === value)?.descriptor.currencies;
+    if (Array.isArray(accepted) && accepted.length && !accepted.includes(String(getValues("currency")).toLowerCase())) {
+      const local = CurrencyDefaults.currencyForCountry(props.churchInfo?.country);
+      setValue("currency", local && accepted.includes(local) ? local : accepted[0]);
+    }
+  };
+
   const getKeys = () => {
     if (!descriptor) return null;
-    const publicLabel = Locale.label(descriptor.keyLabels.public);
+    const publicLabel = descriptor.keyLabels.public ? Locale.label(descriptor.keyLabels.public) : "";
     const privateLabel = Locale.label(descriptor.keyLabels.private);
     return (
       <>
-        <Grid size={{ xs: 12, md: 4 }}>
-          <TextField fullWidth label={publicLabel} placeholder={Locale.label("placeholders.giving.publicKey")} {...register("publicKey")} />
-        </Grid>
+        {publicLabel && (
+          <Grid size={{ xs: 12, md: 4 }}>
+            <TextField fullWidth label={publicLabel} placeholder={Locale.label("placeholders.giving.publicKey")} {...register("publicKey")} />
+          </Grid>
+        )}
+        {descriptor.environments && (
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Controller
+              control={control}
+              name="environment"
+              render={({ field }) => (
+                <TextField select fullWidth label={Locale.label("settings.givingSettingsEdit.environment")} data-testid="gateway-environment" {...field}>
+                  <MenuItem value="production">{Locale.label("settings.givingSettingsEdit.environmentLive")}</MenuItem>
+                  <MenuItem value="sandbox">{Locale.label("settings.givingSettingsEdit.environmentTest")}</MenuItem>
+                </TextField>
+              )}
+            />
+          </Grid>
+        )}
         <Grid size={{ xs: 12, md: 4 }}>
           <TextField fullWidth label={privateLabel} placeholder={Locale.label("settings.giving.secretPlaceholder")} type="password" {...register("privateKey")} />
         </Grid>
         {descriptor.keyLabels.webhook && (
           <Grid size={{ xs: 12, md: 4 }}>
             <TextField fullWidth label={Locale.label(descriptor.keyLabels.webhook)} placeholder={Locale.label("settings.giving.secretPlaceholder")} type="password" helperText={Locale.label("settings.givingSettingsEdit.webhookKeyHelper")} {...register("webhookKey")} />
+          </Grid>
+        )}
+        {descriptor.environments && environment === "sandbox" && (
+          <Grid size={{ xs: 12 }}>
+            <Alert severity="info" data-testid="gateway-test-mode">{Locale.label("settings.givingSettingsEdit.environmentTestHelp")}</Alert>
           </Grid>
         )}
         {missingWebhookKey && (
@@ -208,7 +243,7 @@ export const GivingSettingsEdit: React.FC<Props> = (props) => {
             render={({ field }) => (
               <FormControl fullWidth>
                 <InputLabel>{Locale.label("settings.givingSettingsEdit.prov")}</InputLabel>
-                <Select inputProps={{ "aria-label": Locale.label("settings.givingSettingsEdit.prov") }} {...field} label={Locale.label("settings.givingSettingsEdit.prov")}>
+                <Select inputProps={{ "aria-label": Locale.label("settings.givingSettingsEdit.prov") }} {...field} onChange={(e) => { changeProvider(e.target.value); field.onChange(e); }} label={Locale.label("settings.givingSettingsEdit.prov")}>
                   <MenuItem value="">{Locale.label("settings.givingSettingsEdit.none")}</MenuItem>
                   {providerOptions.map((p) => (
                     <MenuItem key={p.key} value={p.descriptor.adminValue}>{p.descriptor.label}</MenuItem>
