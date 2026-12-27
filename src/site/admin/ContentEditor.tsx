@@ -251,18 +251,18 @@ export function ContentEditor(props: Props) {
   }, [container, saveSnapshot]);
 
   useEffect(() => {
+    // The Api restores by inserting new rows, so the ids in the snapshot no longer exist. Editing with
+    // them fails or is lost. Load the restored rows instead.
     const handleRestore = (e: CustomEvent) => {
-      const snapshot = e.detail;
-      if (snapshot && snapshot.sections) {
-        const restored = { ...container, sections: snapshot.sections };
-        setContainer(restored);
+      if (e.detail?.sections) {
         setHasUnpublishedChanges(true);
+        loadDataInternal();
       }
     };
 
     window.addEventListener("undoredo:restore", handleRestore as unknown as EventListener);
     return () => window.removeEventListener("undoredo:restore", handleRestore as unknown as EventListener);
-  }, [container]);
+  }, [props.pageId, props.blockId]);
 
 
   const [templateDrop, setTemplateDrop] = useState<{ sort: number; zone: string } | null>(null);
