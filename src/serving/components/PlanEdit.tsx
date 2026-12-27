@@ -11,6 +11,7 @@ import { CampusSelect } from "../../components/CampusSelect";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useConfirmDelete, useFirstDayOfWeek, applyWeekStart } from "../../hooks";
 import { getPlanRepeatDates, type PlanRepeatFrequency, type PlanRepeatMonthMode } from "./planRepeatDates";
+import { planNameForDate } from "./planAutoName";
 import { formatDayjs, getDayjsLocale } from "../../helpers/uiLocale";
 import { getLatestPlan } from "../plans/planNavigation";
 import type { CopyMode } from "../plans/lessonSchedule";
@@ -66,7 +67,7 @@ export const PlanEdit = (props: Props) => {
     placeholderData: []
   });
 
-  const { control, register, handleSubmit, watch, setValue, getFieldState } = useForm<PlanFormValues>({
+  const { control, register, handleSubmit, watch, setValue, getValues, getFieldState } = useForm<PlanFormValues>({
     defaultValues: {
       name: props.plan?.name ?? "",
       serviceDate: DateHelper.formatHtml5Date(props.plan?.serviceDate) ?? "",
@@ -99,6 +100,17 @@ export const PlanEdit = (props: Props) => {
     setValue("signupDeadlineHours", previousPlan?.signupDeadlineHours ?? "");
   }, [previousPlan, props.plan?.id]);
 
+  // A name that is exactly the service date follows it; any other name is the user's own. A cleared date keeps the last real one.
+  const lastServiceDate = React.useRef(DateHelper.formatHtml5Date(props.plan?.serviceDate) ?? "");
+  React.useEffect(() => {
+    if (!watchedDate || watchedDate === lastServiceDate.current) return;
+    const next = DateHelper.prettyDate(DateHelper.toDate(watchedDate));
+    if (!next) return;
+    const previous = lastServiceDate.current ? DateHelper.prettyDate(DateHelper.toDate(lastServiceDate.current)) : "";
+    if (previous && getValues("name") === previous) setValue("name", next);
+    lastServiceDate.current = watchedDate;
+  }, [watchedDate]);
+
   const isCopying = !templateId && !!previousPlan && (copyMode !== "none" || copyServiceOrder);
 
   const getRepeatDates = (first: Date) => getPlanRepeatDates(first, {
@@ -111,12 +123,11 @@ export const PlanEdit = (props: Props) => {
   // Each extra plan is copied from the plan created before it, like BulkLessonSchedule.
   const copyForwardPlans = async (plan: PlanSaveInterface, firstId: string) => {
     const firstDate = new Date(plan.serviceDate!);
-    const autoName = plan.name === DateHelper.prettyDate(firstDate);
     const dates = getRepeatDates(firstDate);
     let sourceId = firstId;
     for (let i = 1; i < dates.length && sourceId; i++) {
       const serviceDate = dates[i];
-      const name = autoName ? DateHelper.prettyDate(serviceDate) : plan.name;
+      const name = planNameForDate(plan.name ?? "", firstDate, serviceDate, DateHelper.locale);
       try {
         const copied = await ApiHelper.post("/plans/copy/" + sourceId, { ...plan, name, serviceDate, copyMode, copyServiceOrder }, "DoingApi");
         sourceId = copied?.id;

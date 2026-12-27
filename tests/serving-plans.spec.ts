@@ -592,6 +592,13 @@ test.describe("Copy plan forward", () => {
     await page.getByRole("option", { name: option }).click();
   };
 
+  // A source plan the day before the new one, so the copy never starts from a plan another worker is deleting.
+  const addSourcePlan = async (serviceDate: string) => {
+    const res = await ctx.post(`${API}/doing/plans`, { ...auth, data: [{ name: "Repeat Source", serviceDate, ministryId: "GRP0000000a", planTypeId: "PLT00000001", serviceOrder: true }] });
+    expect(res.ok()).toBeTruthy();
+    createdPlanIds.push((await res.json())[0].id);
+  };
+
   const saveAndCollectCopies = (page: Page) => {
     const copies: { id: string; name: string; serviceDate: string }[] = [];
     page.on("response", async (r) => {
@@ -632,6 +639,7 @@ test.describe("Copy plan forward", () => {
   });
 
   test("repeat monthly on the nth weekday keeps the weekday and lists the dates before saving", async ({ page }) => {
+    await addSourcePlan("2033-11-11");
     await openAddPlan(page);
     await setServiceDate(page, "11122033");
     await selectOption(page, "repeat-frequency-select", "Month");
@@ -648,6 +656,41 @@ test.describe("Copy plan forward", () => {
     expect(dates.map((d) => d.getDay())).toEqual([6, 6, 6, 6, 6, 6]);
     expect(dates.map((d) => Math.floor((d.getDate() - 1) / 7))).toEqual([1, 1, 1, 1, 1, 1]);
     expect(dates.map((d) => d.getMonth())).toEqual([10, 11, 0, 1, 2, 3]);
+    expect(new Set(copies.map((c) => c.name)).size).toBe(6);
+  });
+
+  // ChurchAppsSupport#1889. Date text depends on the church's Region setting, so only the year is checked.
+  test("the name follows the service date", async ({ page }) => {
+    await openAddPlan(page);
+    const name = page.getByTestId("plan-name-input").locator("input");
+    const original = await name.inputValue();
+    await setServiceDate(page, "03092036");
+    await expect(name).toHaveValue(/2036/);
+    expect(await name.inputValue()).not.toBe(original);
+  });
+
+  test("a typed name stays when the service date changes", async ({ page }) => {
+    await openAddPlan(page);
+    const name = page.getByTestId("plan-name-input").locator("input");
+    await name.fill("Easter Service");
+    await setServiceDate(page, "04132036");
+    await expect(page.getByRole("spinbutton", { name: "Year" })).toHaveText("2036");
+    await expect(name).toHaveValue("Easter Service");
+  });
+
+  test("repeated plans keep the date format typed in the name", async ({ page }) => {
+    await addSourcePlan("2036-05-03");
+    await openAddPlan(page);
+    await setServiceDate(page, "05042036");
+    await page.getByTestId("plan-name-input").locator("input").fill("2036-05-04 Worship");
+    await page.getByTestId("repeat-count-input").locator("input").fill("3");
+
+    const copies = saveAndCollectCopies(page);
+    await page.locator("button").getByText("Save").click();
+    await expect.poll(() => copies.length, { timeout: 20000 }).toBe(3);
+    createdPlanIds.push(...copies.map((c) => c.id));
+
+    expect(copies.map((c) => c.name)).toEqual(["2036-05-04 Worship", "2036-05-11 Worship", "2036-05-18 Worship"]);
   });
 
   test("copy from previous inside an empty plan fills that plan", async ({ page }) => {
