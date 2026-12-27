@@ -582,6 +582,8 @@ const getBaseThemeOptions = (mode: PaletteMode, themeId: ThemeId, brand: string)
         styleOverrides: {
           paper: {
             borderRadius: 10,
+            // A card clips its overflow, so a FormCard placed straight in a dialog has to scroll itself.
+            "& > .MuiCard-root": { overflowY: "auto" },
             "@media (max-width:599px)": {
               "&:not(.MuiDialog-paperFullScreen)": { margin: 12, maxWidth: "calc(100% - 24px)", maxHeight: "calc(100% - 24px)" },
               "&.MuiDialog-paperFullWidth:not(.MuiDialog-paperFullScreen)": { width: "calc(100% - 24px)" }

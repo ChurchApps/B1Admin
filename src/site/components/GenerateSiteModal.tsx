@@ -146,6 +146,7 @@ export function GenerateSiteModal(props: Props) {
         saveText={phase === "form" ? Locale.label("site.generateSite.createPlan") : Locale.label("site.generateSite.generate")}
         isSubmitting={busy}
         elevation={0}
+        stickyFooter
         data-testid="generate-site-modal"
       >
         {errors.length > 0 && <Alert severity="error" sx={{ mb: 2 }}>{errors.map((m) => <div key={m}>{m}</div>)}</Alert>}

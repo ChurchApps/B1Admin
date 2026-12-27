@@ -180,7 +180,7 @@ export function PageLinkEdit(props: Props) {
         onCancel={handleCancel}
         onDelete={handleDelete}
         elevation={0}
-
+        stickyFooter
         headerActions={
           props.page?.id && (
             <a href="about:blank" onClick={handleDuplicate}>
