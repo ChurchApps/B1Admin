@@ -158,6 +158,36 @@ test.describe.serial("Website undo/redo", () => {
     await expect(sections()).toHaveCount(before + 1, { timeout: 10000 });
   });
 
+  // Production: after an undo the editor kept the old section ids, so the next duplicate or delete returned 404.
+  test("should keep editing the restored sections after an undo", async () => {
+    await openContentEditor();
+    await expect(sections().first()).toBeVisible({ timeout: 15000 });
+    const before = await sections().count();
+    const isDuplicate = (url: string) => url.includes("/content/sections/duplicate/");
+    const duplicate = async () => {
+      const post = page.waitForResponse(r => isDuplicate(r.url()) && r.request().method() === "POST", { timeout: 15000 });
+      await sections().first().hover();
+      await sections().first().locator('[data-testid="section-toolbar-duplicate"]').click();
+      return (await post).status();
+    };
+
+    const oldId = await sections().first().getAttribute("data-section-id");
+    const historyPosts = page.waitForResponse(r => r.url().endsWith("/content/pageHistory") && r.request().method() === "POST", { timeout: 15000 })
+      .then(() => page.waitForResponse(r => r.url().endsWith("/content/pageHistory") && r.request().method() === "POST", { timeout: 15000 }));
+    expect(await duplicate()).toBe(200);
+    await expect(sections()).toHaveCount(before + 1, { timeout: 10000 });
+    await historyPosts;
+
+    const restore = page.waitForResponse(r => r.url().includes("/content/pageHistory/restore") && r.request().method() === "POST", { timeout: 15000 });
+    await undoButton().click();
+    expect((await restore).status()).toBe(200);
+    await expect(sections()).toHaveCount(before, { timeout: 10000 });
+    await expect(sections().first()).not.toHaveAttribute("data-section-id", oldId!, { timeout: 10000 });
+
+    expect(await duplicate()).toBe(200);
+    await expect(sections()).toHaveCount(before + 1, { timeout: 10000 });
+  });
+
   test("should leave Ctrl+Z to the focused text field", async () => {
     await openContentEditor();
     await expect(sections().first()).toBeVisible({ timeout: 15000 });
