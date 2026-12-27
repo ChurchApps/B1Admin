@@ -230,7 +230,7 @@ export function AddPageModal(props: Props) {
     return (
 
       <Dialog aria-labelledby="dialogForm-title" open={true} onClose={props.onDone} className="dialogForm" fullWidth>
-        <FormCard id="dialogForm" title={(pageTemplate === "link") ? Locale.label("site.addPage.newLink") : Locale.label("site.addPage.newPage")} icon="article" onSave={handleSave} onCancel={handleCancel} data-testid="add-page-modal" isSubmitting={isSubmitting} elevation={0}>
+        <FormCard id="dialogForm" title={(pageTemplate === "link") ? Locale.label("site.addPage.newLink") : Locale.label("site.addPage.newPage")} icon="article" onSave={handleSave} onCancel={handleCancel} data-testid="add-page-modal" isSubmitting={isSubmitting} elevation={0} stickyFooter>
 
           <ErrorMessages errors={errors} />
 

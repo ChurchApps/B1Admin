@@ -89,7 +89,7 @@ export function NavLinkEdit(props: Props) {
   if (!props.link) return <></>;
   return (
     <Dialog aria-labelledby="pageDetailsBox-title" open={true} onClose={props.onDone} fullWidth maxWidth="sm" sx={{ zIndex: 2000 }}>
-      <FormCard id="pageDetailsBox" title={props.link?.id ? Locale.label("site.navLink.linkSettings") : Locale.label("site.navLink.addLink")} icon="article" onSave={handleSubmit(onValid)} onCancel={handleCancel} onDelete={props.link?.id ? handleDelete : undefined} elevation={0}>
+      <FormCard id="pageDetailsBox" title={props.link?.id ? Locale.label("site.navLink.linkSettings") : Locale.label("site.navLink.addLink")} icon="article" onSave={handleSubmit(onValid)} onCancel={handleCancel} onDelete={props.link?.id ? handleDelete : undefined} elevation={0} stickyFooter>
 
         {summaryErrors.length > 0 && <Alert severity="error" sx={{ mb: 2 }}>{summaryErrors.map((msg) => <div key={msg}>{msg}</div>)}</Alert>}
         <Controller name="url" control={control} render={({ field }) => (

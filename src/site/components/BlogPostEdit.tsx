@@ -97,7 +97,7 @@ export function BlogPostEdit(props: Props) {
   };
 
   return (
-    <Dialog aria-labelledby="blogPostEdit-title" open={true} onClose={props.onDone} className="dialogForm" maxWidth="md" fullWidth PaperProps={{ sx: { "& > .MuiCard-root": { overflowY: "auto" } } }}>
+    <Dialog aria-labelledby="blogPostEdit-title" open={true} onClose={props.onDone} className="dialogForm" maxWidth="md" fullWidth>
       <FormCard id="blogPostEdit" title={props.post.id ? Locale.label("site.blogEdit.editPost") : Locale.label("site.blogEdit.newPost")} icon="rss_feed" onSave={handleSave} onCancel={props.onDone} isSubmitting={isSubmitting} elevation={0} stickyFooter data-testid="blog-post-edit">
         {errors.length > 0 && <Alert severity="error" sx={{ mb: 2 }}>{errors.map((m) => <div key={m}>{m}</div>)}</Alert>}
         <Grid container spacing={2}>
