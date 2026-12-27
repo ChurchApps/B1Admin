@@ -2195,6 +2195,16 @@
       "description": "Turn on attendance tracking to record sessions and check-ins for this group.",
       "enable": "Enable Attendance",
       "title": "Attendance tracking isn't enabled"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Your own wording goes out as a general announcement, on one line. Meta may charge for it as marketing or not deliver it to everyone.",
+      "blank": "Blank: {name}",
+      "characters": "{count} of {max} characters.",
+      "choose": "Choose a template",
+      "loadError": "Your WhatsApp templates could not be loaded, so nothing can be sent right now.",
+      "none": "Meta has not approved any of your WhatsApp templates yet. Submit them in Settings, under Texting.",
+      "template": "WhatsApp template",
+      "writeOwn": "Write your own message"
     }
   },
   "helpers": {
@@ -5598,10 +5608,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Access Token",
       "accountSid": "Account SID",
       "apiKey": "API Key",
       "apiSecret": "API Secret",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business Account ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Create an API Key in your",
       "clearstreamHelperLink": "Clearstream Account Settings",
@@ -5617,6 +5629,8 @@
       "naloHelper": "Enter the auth key from your Nalo Solutions account and a sender ID that Nalo has approved for you. Get an account at",
       "naloHelperLink": "nalosolutions.com",
       "none": "None",
+      "phoneNumberId": "Phone Number ID",
+      "phoneNumberIdHelper": "The ID Meta shows under the number, not the number itself.",
       "provider": "Provider",
       "saveError": "Error saving texting settings.",
       "senderId": "Sender ID",
@@ -5627,7 +5641,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Your church uses its own Twilio account and pays Twilio directly. Copy the Account SID and Auth Token from the",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "and enter a Twilio number (or Messaging Service SID) registered for A2P 10DLC. After saving, paste the inbound URL below into the number's \"A message comes in\" webhook so STOP replies are recorded here too."
+      "twilioHelperSuffix": "and enter a Twilio number (or Messaging Service SID) registered for A2P 10DLC. After saving, paste the inbound URL below into the number's \"A message comes in\" webhook so STOP replies are recorded here too.",
+      "verifyToken": "Webhook verify token",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Your church uses its own WhatsApp Business account and pays Meta directly. Copy the phone number ID and WhatsApp Business Account ID from",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "and use a permanent access token from a system user with WhatsApp messaging and management permission. Only text people who agreed to get WhatsApp messages from your church.",
+      "whatsAppInboundHelper": "In your Meta app's WhatsApp settings, enter this as the callback URL with the verify token below, and subscribe to \"messages\". People who reply STOP are then opted out here too, and messages that can't be delivered are marked as failed."
     },
     "titles": {
       "addTitle": "Add Title",
@@ -5734,6 +5754,44 @@
       "status": "Status",
       "title": "Webhooks",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Register again",
+      "againHelper": "This is only needed after Meta approves a new display name for the number.",
+      "connected": "Connected",
+      "description": "Meta won't send from this number until it is registered. First add the number and verify it in WhatsApp Manager, then register it here.",
+      "loadError": "Your number could not be loaded. Check the access token and Phone Number ID.",
+      "loading": "Loading your number...",
+      "notConnected": "Not connected",
+      "pin": "6-digit PIN",
+      "pinHelper": "If the number already has a two-step verification PIN, enter that one. If not, the PIN you choose here becomes it, so keep it somewhere safe. B1 does not save it. Meta blocks a number for 72 hours after 10 tries.",
+      "register": "Register number",
+      "registerError": "The number could not be registered.",
+      "registered": "The number is registered with Meta.",
+      "registering": "Registering...",
+      "title": "WhatsApp number"
+    },
+    "whatsAppTemplates": {
+      "announcement": "General announcement",
+      "announcementHelper": "For anything staff write themselves. Meta may charge for it as marketing, limit how many each person gets, or reject it.",
+      "approved": "Approved",
+      "description": "WhatsApp only delivers wording that Meta has approved, which can take a day. Submit the general templates here, and write templates for messages you send often in WhatsApp Manager.",
+      "language": "Language",
+      "loadError": "Your templates could not be loaded. Check the access token and WhatsApp Business Account ID.",
+      "loading": "Loading templates...",
+      "manageLink": "Open WhatsApp Manager",
+      "marketing": "Marketing",
+      "notice": "Reminder",
+      "noticeHelper": "For event, serving and task reminders, volunteer requests and check-in messages.",
+      "own": "Your own templates",
+      "pending": "In review",
+      "rejected": "Rejected",
+      "submit": "Submit to Meta",
+      "submitError": "The template could not be submitted.",
+      "submitting": "Submitting...",
+      "title": "Message templates",
+      "utility": "Utility",
+      "webhookError": "The template was submitted, but Meta did not connect replies: {error}"
     }
   },
   "site": {

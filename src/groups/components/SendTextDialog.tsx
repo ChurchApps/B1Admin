@@ -6,6 +6,10 @@ import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelpe
 import { useSendDialog, type SendJob } from "./useSendDialog";
 import { SendDialogShell } from "./SendDialogShell";
 import { withBase } from "../../helpers/basePath";
+import { useQuery } from "@tanstack/react-query";
+import { useTextsAreWhatsApp } from "../../hooks/useTextingEnabled";
+import { fillTemplate, templateBlanks, type WhatsAppTemplate, type WhatsAppTemplates } from "../../helpers/WhatsAppTemplates";
+import { WhatsAppTemplatePicker } from "./WhatsAppTemplatePicker";
 
 export const MERGE_FIELD_KEYS = [
   { key: "{{firstName}}", label: "groups.sendEmailDialog.mergeFieldFirstName" },
@@ -17,7 +21,9 @@ export const MERGE_FIELD_KEYS = [
 // Same for every recipient, so the dialog fills it in before sending.
 const GROUP_NAME_FIELD = { key: "{{groupName}}", label: "groups.sendEmailDialog.mergeFieldGroupName" };
 
-const MAX_LENGTH = 1600;
+const MAX_SMS_LENGTH = 1600;
+// Meta allows 1,024 characters including the general announcement's own words.
+const MAX_WHATSAPP_LENGTH = 900;
 
 export const keepFocus = (ev: React.MouseEvent) => ev.preventDefault();
 
@@ -72,7 +78,25 @@ export const SendTextDialog: React.FC<Props> = (props) => {
   const mergeFields = isGroupSend ? [...MERGE_FIELD_KEYS, GROUP_NAME_FIELD] : MERGE_FIELD_KEYS;
   const resolveGroup = (text: string) => (isGroupSend ? text.replaceAll(GROUP_NAME_FIELD.key, props.groupName || "") : text);
 
+  const isWhatsApp = useTextsAreWhatsApp();
+  const MAX_LENGTH = isWhatsApp ? MAX_WHATSAPP_LENGTH : MAX_SMS_LENGTH;
+  const whatsApp = useQuery<WhatsAppTemplates>({ queryKey: ["/texting/whatsapp/templates", "MessagingApi"], enabled: isWhatsApp });
+  const [whatsAppTemplate, setWhatsAppTemplate] = React.useState<WhatsAppTemplate | null>(null);
+  const [blankValues, setBlankValues] = React.useState<Record<string, string>>({});
+  const focusedBlank = React.useRef("");
+  const approved = (whatsApp.data?.templates || []).filter((t) => t.status === "APPROVED");
+  const starters = whatsApp.data?.starters || [];
+  const canWriteOwn = approved.some((t) => t.name === starters.find((s) => s.key === "announcement")?.name);
+  const text = whatsAppTemplate ? fillTemplate(whatsAppTemplate.body, blankValues) : message;
+  const isFilled = whatsAppTemplate ? templateBlanks(whatsAppTemplate.body).every((b) => blankValues[b]?.trim()) : message.trim().length > 0 && (!isWhatsApp || canWriteOwn);
+  const showMessage = !whatsAppTemplate && (!isWhatsApp || canWriteOwn);
+
   const insertMergeField = (field: string) => {
+    if (whatsAppTemplate) {
+      const blank = focusedBlank.current || templateBlanks(whatsAppTemplate.body)[0];
+      if (blank) setBlankValues((v) => ({ ...v, [blank]: (v[blank] || "") + field }));
+      return;
+    }
     const input = inputRef.current;
     const start = input?.selectionStart ?? message.length;
     const end = input?.selectionEnd ?? message.length;
@@ -107,7 +131,7 @@ export const SendTextDialog: React.FC<Props> = (props) => {
   const isGroupMode = !!props.groupId || !!range || isPeopleMode;
   const rangeQuery = range ? new URLSearchParams({ startDate: range.startDate, endDate: range.endDate, ministryId: range.ministryId, planTypeId: range.planTypeId || "" }).toString() : "";
   const previewUrl = range ? "/plans/textRange?" + rangeQuery : props.groupId ? "/texting/preview/" + props.groupId : isPeopleMode ? "/texting/preview" : null;
-  const charCount = resolveGroup(message).length;
+  const charCount = resolveGroup(text).length;
   const segmentCount = charCount <= 160 ? 1 : Math.ceil(charCount / 153);
 
   const { sending, result, error, preview, loadingPreview, handleSend } = useSendDialog<PreviewData, SendResult>({
@@ -116,12 +140,12 @@ export const SendTextDialog: React.FC<Props> = (props) => {
     sendUrl: range ? "/plans/textRange" : isGroupMode ? "/texting/send" : "/texting/sendPerson",
     apiName: range ? "DoingApi" : "MessagingApi",
     buildPayload: () => {
-      if (!message.trim()) return null;
-      if (range) return { ...range, message };
-      if (isPeopleMode) return { personIds: props.personIds, message };
+      if (!isFilled) return null;
+      if (range) return { ...range, message: text };
+      if (isPeopleMode) return { personIds: props.personIds, message: text };
       return isGroupMode
-        ? { groupId: props.groupId, message: resolveGroup(message) }
-        : { personId: props.personId, phoneNumber: props.phoneNumber, personName: props.personName, message };
+        ? { groupId: props.groupId, message: resolveGroup(text) }
+        : { personId: props.personId, phoneNumber: props.phoneNumber, personName: props.personName, message: text };
     },
     fallbackError: Locale.label("groups.sendTextDialog.fallbackError")
   });
@@ -183,7 +207,7 @@ export const SendTextDialog: React.FC<Props> = (props) => {
     );
   };
 
-  const canSend = !sending && message.trim().length > 0 && charCount <= MAX_LENGTH && (!isGroupMode || !preview || preview.eligibleCount > 0);
+  const canSend = !sending && isFilled && charCount <= MAX_LENGTH && (!isGroupMode || !preview || preview.eligibleCount > 0);
 
   return (
     <SendDialogShell
@@ -208,7 +232,20 @@ export const SendTextDialog: React.FC<Props> = (props) => {
             : error}
         </Alert>
       )}
-      {(templates.length > 0 || UserHelper.checkAccess(Permissions.membershipApi.settings.edit)) && (
+      {isWhatsApp && !whatsApp.isLoading && (
+        <WhatsAppTemplatePicker
+          templates={approved.filter((t) => !starters.some((s) => s.name === t.name))}
+          canWriteOwn={canWriteOwn}
+          loadFailed={whatsApp.isError || !!whatsApp.data?.error}
+          selected={whatsAppTemplate}
+          values={blankValues}
+          disabled={sending}
+          onSelect={(t) => { setWhatsAppTemplate(t); setBlankValues({}); focusedBlank.current = ""; }}
+          onChange={setBlankValues}
+          onFocusBlank={(blank) => { focusedBlank.current = blank; }}
+        />
+      )}
+      {showMessage && (templates.length > 0 || UserHelper.checkAccess(Permissions.membershipApi.settings.edit)) && (
         <Box sx={{ mb: 2, display: "flex", alignItems: "center", gap: 1 }}>
           {templates.length > 0 && (
             <FormControl sx={{ flex: 1 }}>
@@ -228,7 +265,7 @@ export const SendTextDialog: React.FC<Props> = (props) => {
           {UserHelper.checkAccess(Permissions.membershipApi.settings.edit) && <a href={withBase("/settings/email-templates")} style={{ whiteSpace: "nowrap" }}>{Locale.label("groups.sendTextDialog.manageTemplates")}</a>}
         </Box>
       )}
-      <TextField
+      {showMessage && <TextField
         fullWidth
         multiline
         minRows={3}
@@ -239,7 +276,7 @@ export const SendTextDialog: React.FC<Props> = (props) => {
         disabled={sending}
         inputRef={inputRef}
         inputProps={{ maxLength: MAX_LENGTH }}
-      />
+      />}
       <Typography variant="caption" color="text.secondary" sx={{ mt: 1, mb: 0.5, display: "block" }}>
         {Locale.label("groups.sendTextDialog.mergeFieldHint")}
       </Typography>
@@ -249,7 +286,7 @@ export const SendTextDialog: React.FC<Props> = (props) => {
         ))}
       </Stack>
       <Typography variant="caption" color="textSecondary" sx={{ mt: 1, display: "block" }}>
-        {(charCount !== 1
+        {isWhatsApp ? Locale.label("groups.whatsAppTemplatePicker.characters").replace("{count}", charCount.toString()).replace("{max}", MAX_LENGTH.toString()) : (charCount !== 1
           ? Locale.label("groups.sendTextDialog.characterCount")
           : Locale.label("groups.sendTextDialog.characterCountSingular")
         ).replace("{count}", charCount.toString()).replace("{segments}", segmentCount.toString())}

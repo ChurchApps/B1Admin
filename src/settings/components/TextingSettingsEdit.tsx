@@ -3,6 +3,8 @@ import { FormControl, InputLabel, MenuItem, Select, TextField, Grid, Typography,
 import { ApiHelper, ErrorMessages, UniqueIdHelper, Locale } from "@churchapps/apphelper";
 import { type TextingProviderInterface } from "@churchapps/helpers";
 import { MINISTRYSTUFF_ENABLED } from "../../helpers/MinistryStuffFlag";
+import { WhatsAppNumberPanel } from "./WhatsAppNumberPanel";
+import { WhatsAppTemplatesPanel } from "./WhatsAppTemplatesPanel";
 
 interface Props {
   churchId: string;
@@ -19,6 +21,7 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
   const [fromNumber, setFromNumber] = React.useState("");
   const [errors, setErrors] = React.useState<string[]>([]);
   const [inboundUrl, setInboundUrl] = React.useState("");
+  const [verifyToken, setVerifyToken] = React.useState("");
   const [credits, setCredits] = React.useState<{ supported?: boolean; hasCredits?: boolean; remaining?: number } | null>(null);
 
   React.useEffect(() => {
@@ -27,10 +30,21 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
     } else setCredits(null);
   }, [provider, textingProvider]);
 
+  const isSavedProvider = (name: string) => name.toLowerCase() === (textingProvider?.provider || "").toLowerCase();
+
+  // Another provider's keys must never be sent to this one, so its fields start empty.
+  const changeProvider = (name: string) => {
+    const saved = isSavedProvider(name) ? textingProvider : null;
+    setProvider(name);
+    setApiKey(saved?.apiKey || "");
+    setApiSecret(saved?.apiSecret || "");
+    setFromNumber(saved?.fromNumber || "");
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement> | SelectChangeEvent) => {
     e.preventDefault();
     switch (e.target.name) {
-      case "provider": setProvider(e.target.value); break;
+      case "provider": changeProvider(e.target.value); break;
       case "apiKey": setApiKey(e.target.value); break;
       case "apiSecret": setApiSecret(e.target.value); break;
       case "fromNumber": setFromNumber(e.target.value); break;
@@ -73,6 +87,21 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
         </>
       );
     }
+    if (provider === "WhatsApp") {
+      return (
+        <>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <TextField fullWidth name="apiKey" label={Locale.label("settings.textingSettingsEdit.accessToken")} value={apiKey} onChange={handleChange} type="password" />
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <TextField fullWidth name="apiSecret" label={Locale.label("settings.textingSettingsEdit.businessAccountId")} value={apiSecret} onChange={handleChange} />
+          </Grid>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <TextField fullWidth name="fromNumber" label={Locale.label("settings.textingSettingsEdit.phoneNumberId")} value={fromNumber} onChange={handleChange} helperText={Locale.label("settings.textingSettingsEdit.phoneNumberIdHelper")} />
+          </Grid>
+        </>
+      );
+    }
     // Default: show both key and secret
     return (
       <>
@@ -92,10 +121,15 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
         if (!UniqueIdHelper.isMissing(textingProvider?.id)) await ApiHelper.delete("/texting/providers/" + textingProvider?.id, "MessagingApi");
       } else {
         const tp: TextingProviderInterface = textingProvider === null ? { churchId: props.churchId } : { ...textingProvider };
+        if (!isSavedProvider(provider)) {
+          tp.apiKey = "";
+          tp.apiSecret = "";
+          tp.fromNumber = "";
+        }
         tp.provider = provider;
         if (apiKey !== "" && apiKey !== "********") tp.apiKey = apiKey;
         if (apiSecret !== "" && apiSecret !== "********") tp.apiSecret = apiSecret;
-        tp.fromNumber = (provider === "Nalo" || provider === "Twilio") ? fromNumber : textingProvider?.fromNumber;
+        tp.fromNumber = (provider === "Nalo" || provider === "Twilio" || provider === "WhatsApp") ? fromNumber.trim() : tp.fromNumber;
         tp.enabled = true;
         await ApiHelper.post("/texting/providers", [tp], "MessagingApi");
       }
@@ -131,7 +165,7 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
       setFromNumber("");
     } else {
       setTextingProvider(providers[0]);
-      ApiHelper.get("/texting/inboundUrl", "MessagingApi").then((d: { url?: string }) => setInboundUrl(d?.url || "")).catch(() => setInboundUrl(""));
+      ApiHelper.get("/texting/inboundUrl", "MessagingApi").then((d: { url?: string; verifyToken?: string }) => { setInboundUrl(d?.url || ""); setVerifyToken(d?.verifyToken || ""); }).catch(() => setInboundUrl(""));
       setProvider(providers[0].provider || "");
       setApiKey(providers[0].apiKey || "");
       setApiSecret(providers[0].apiSecret || "");
@@ -158,6 +192,7 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
               <MenuItem value="TextInChurch">{Locale.label("settings.textingSettingsEdit.textInChurch")}</MenuItem>
               <MenuItem value="Nalo">{Locale.label("settings.textingSettingsEdit.nalo")}</MenuItem>
               <MenuItem value="Twilio">{Locale.label("settings.textingSettingsEdit.twilio")}</MenuItem>
+              <MenuItem value="WhatsApp">{Locale.label("settings.textingSettingsEdit.whatsApp")}</MenuItem>
             </Select>
           </FormControl>
         </Grid>
@@ -199,11 +234,27 @@ export const TextingSettingsEdit: React.FC<Props> = (props) => {
             </Typography>
           </Grid>
         )}
+        {provider === "WhatsApp" && (
+          <Grid size={{ xs: 12 }}>
+            <Typography variant="body2" color="textSecondary" component="div">
+              {Locale.label("settings.textingSettingsEdit.whatsAppHelper")} <a href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noopener noreferrer">{Locale.label("settings.textingSettingsEdit.whatsAppHelperLink")}</a> {Locale.label("settings.textingSettingsEdit.whatsAppHelperSuffix")}
+            </Typography>
+          </Grid>
+        )}
         {getKeys()}
         {inboundUrl && textingProvider?.id && provider === textingProvider.provider && (
           <Grid size={{ xs: 12 }}>
-            <TextField fullWidth size="small" label={Locale.label("settings.textingSettingsEdit.inboundUrl")} value={inboundUrl} InputProps={{ readOnly: true }} onFocus={(e) => e.target.select()} helperText={Locale.label("settings.textingSettingsEdit.inboundUrlHelper")} data-testid="texting-inbound-url" />
+            <TextField fullWidth size="small" label={Locale.label("settings.textingSettingsEdit.inboundUrl")} value={inboundUrl} InputProps={{ readOnly: true }} onFocus={(e) => e.target.select()} helperText={Locale.label(provider === "WhatsApp" ? "settings.textingSettingsEdit.whatsAppInboundHelper" : "settings.textingSettingsEdit.inboundUrlHelper")} data-testid="texting-inbound-url" />
           </Grid>
+        )}
+        {provider === "WhatsApp" && textingProvider?.id && isSavedProvider(provider) && (
+          <>
+            <Grid size={{ xs: 12 }}>
+              <TextField fullWidth size="small" label={Locale.label("settings.textingSettingsEdit.verifyToken")} value={verifyToken} InputProps={{ readOnly: true }} onFocus={(e) => e.target.select()} data-testid="texting-verify-token" />
+            </Grid>
+            <Grid size={{ xs: 12 }}><WhatsAppNumberPanel /></Grid>
+            <Grid size={{ xs: 12 }}><WhatsAppTemplatesPanel /></Grid>
+          </>
         )}
       </Grid>
     </>
