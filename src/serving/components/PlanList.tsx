@@ -4,7 +4,7 @@ import { PillTabs, Surface, TextAction, VerbRow, srOnlySx, tableScrollSx } from 
 import { CalendarMonth as CalendarIcon, ContentCopyOutlined as TemplatesIcon, MenuBook as MenuBookIcon, DateRange as DateRangeIcon, WarningAmber as WarningIcon } from "@mui/icons-material";
 import { Link as RouterLink } from "react-router-dom";
 import { type GroupInterface } from "@churchapps/helpers";
-import { type PlanInterface, hasPlansEditAccess } from "../../helpers";
+import { type PlanInterface, hasPlansEditAccess, leadsMinistry } from "../../helpers";
 import { DateHelper, Locale, Loading } from "@churchapps/apphelper";
 import { PlanEdit } from "./PlanEdit";
 import { PlanTemplateManager } from "./PlanTemplateManager";
@@ -49,16 +49,7 @@ export const PlanList = memo((props: Props) => {
   const [showTemplates, setShowTemplates] = React.useState(false);
   const [lessonMenuAnchor, setLessonMenuAnchor] = React.useState<null | HTMLElement>(null);
   const lessonAnchorRef = React.useRef<HTMLSpanElement>(null);
-  const hasPlansEdit = hasPlansEditAccess();
-
-  const myMinistriesQuery = useQuery<GroupInterface[]>({
-    queryKey: ["/groups/my/ministry", "MembershipApi"],
-    enabled: !hasPlansEdit,
-    placeholderData: []
-  });
-
-  const isMinistryMember = !hasPlansEdit && (myMinistriesQuery.data || []).some((g) => g.id === props.ministry.id);
-  const canEdit = hasPlansEdit || isMinistryMember;
+  const canEdit = hasPlansEditAccess() || leadsMinistry(props.ministry.id);
 
   const plansQuery = useQuery<PlanInterface[]>({
     queryKey: props.planTypeId ? [`/plans/types/${props.planTypeId}`, "DoingApi"] : ["/plans", "DoingApi"],

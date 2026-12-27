@@ -1,7 +1,7 @@
 import { Alert, Box, Button, LinearProgress, Checkbox, Chip, FormControlLabel, IconButton, ListSubheader, MenuItem, Select, Stack, TextField, Typography, Paper } from "@mui/material";
 import React from "react";
 import { flushSync } from "react-dom";
-import { ApiHelper, Locale } from "@churchapps/apphelper";
+import { ApiHelper, Locale, Permissions, UserHelper } from "@churchapps/apphelper";
 import { Add as AddIcon, Delete as DeleteIcon } from "@mui/icons-material";
 import { type WorkflowInterface } from "@churchapps/helpers";
 import { ContentPicker } from "../../components/ContentPicker";
@@ -19,6 +19,19 @@ const WORKFLOW_TEXT_MERGE_FIELDS = [
   { key: "{{fund}}", label: "tasks.workflowActions.mergeFund" },
   { key: "{{receipt}}", label: "tasks.workflowActions.mergeReceipt" }
 ];
+
+// The server refuses an action its author couldn't do by hand, so those types aren't offered.
+const canAddAction = (type: string): boolean => {
+  switch (type) {
+    case "sendEmail":
+    case "addToGroup":
+    case "removeFromGroup": return UserHelper.checkAccess(Permissions.membershipApi.groupMembers.edit);
+    case "sendText": return UserHelper.checkAccess(Permissions.messagingApi.texting.send);
+    case "recordAttendance": return UserHelper.checkAccess(Permissions.attendanceApi.attendance.edit) || UserHelper.checkAccess(Permissions.attendanceApi.attendance.checkin);
+    case "webhook": return UserHelper.checkAccess(Permissions.membershipApi.settings.edit);
+    default: return true;
+  }
+};
 
 interface EmailTemplateInterface { id?: string; name?: string; category?: string }
 interface EmailSendStatus { approved?: boolean; paused?: boolean }
@@ -351,7 +364,7 @@ export const WorkflowStepActions = (props: Props) => {
             <Stack spacing={1}>
               <Stack direction="row" spacing={1} alignItems="center">
                 <Select inputProps={{ "aria-label": Locale.label("common.actionType") }} size="small" value={a.actionType || "delay"} data-testid={"action-type-" + index} onChange={(e) => setType(index, e.target.value)} sx={{ minWidth: 150 }}>
-                  {ACTION_TYPES.filter((t) => props.assignmentConfirmation ? !["sendEmail", "sendText", "addToWorkflow"].includes(t) : t !== "sendAssignmentRequest").map((t) => <MenuItem key={t} value={t}>{Locale.label("tasks.workflowActions.type." + t)}</MenuItem>)}
+                  {ACTION_TYPES.filter((t) => props.assignmentConfirmation ? !["sendEmail", "sendText", "addToWorkflow"].includes(t) : t !== "sendAssignmentRequest").filter((t) => t === a.actionType || canAddAction(t)).map((t) => <MenuItem key={t} value={t}>{Locale.label("tasks.workflowActions.type." + t)}</MenuItem>)}
                 </Select>
                 <Box sx={{ flexGrow: 1 }} />
                 <IconButton aria-label={Locale.label("common.delete")} size="small" data-testid={"action-delete-" + index} onClick={() => deleteAction(index)}><DeleteIcon fontSize="small" /></IconButton>

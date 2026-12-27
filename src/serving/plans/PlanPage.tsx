@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
-import { type PlanInterface, type PlanTypeInterface, hasPlansEditAccess } from "../../helpers";
+import { type PlanInterface, type PlanTypeInterface, hasPlansEditAccess, leadsMinistry } from "../../helpers";
 import { type GroupInterface } from "@churchapps/helpers";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import { queryClient } from "../../queryClient";
@@ -33,14 +33,7 @@ export const PlanPage = () => {
     queryKey: ["/planTypes/" + plan?.planTypeId, "DoingApi"],
     enabled: !!plan?.planTypeId
   });
-  const hasPlansEdit = hasPlansEditAccess();
-
-  const myMinistriesQuery = useQuery<GroupInterface[]>({
-    queryKey: ["/groups/my/ministry", "MembershipApi"],
-    enabled: !hasPlansEdit && !!plan?.ministryId,
-    placeholderData: []
-  });
-  const canEdit = hasPlansEdit || (!!plan?.ministryId && (myMinistriesQuery.data || []).some((g) => g.id === plan.ministryId));
+  const canEdit = hasPlansEditAccess() || leadsMinistry(plan?.ministryId);
 
   const loadData = React.useCallback(async () => {
     const data: PlanInterface = await ApiHelper.get("/plans/" + params.id, "DoingApi");
