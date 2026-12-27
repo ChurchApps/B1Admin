@@ -209,7 +209,6 @@ export const Section: React.FC<Props> = props => {
     }
 
     result = { ...result };
-    //console.log("SECTION STYLE", result)
     return result;
   };
 
