@@ -87,6 +87,7 @@ export interface PaymentGatewaysInterface {
   payFees?: boolean;
   currency?: string;
   enabled?: boolean;
+  environment?: string | null;
   settings?: Record<string, unknown>;
 }
 

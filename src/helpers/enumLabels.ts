@@ -46,6 +46,7 @@ export const paymentMethodLabel = (value?: string) => {
     case "Check": return Locale.label("donations.donationEdit.check");
     case "Card": return Locale.label("donations.donationEdit.card");
     case "In-Kind": return Locale.label("donations.donationEdit.inKind");
+    case "Mobile Money": return Locale.label("donations.donationEdit.mobileMoney");
     default: return value || "";
   }
 };

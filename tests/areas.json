@@ -50,7 +50,7 @@
     },
     "donations": {
       "src": ["src/donations/**", "src/donationComponents/**"],
-      "specs": ["*donation*.spec.ts", "lapsed-givers.spec.ts", "failed-recurring-gifts.spec.ts", "giving-paystack.spec.ts", "campaigns.spec.ts"]
+      "specs": ["*donation*.spec.ts", "lapsed-givers.spec.ts", "failed-recurring-gifts.spec.ts", "giving-paystack.spec.ts", "giving-pawapay.spec.ts", "campaigns.spec.ts"]
     },
     "forms": {
       "src": ["src/forms/**"],

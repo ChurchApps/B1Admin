@@ -746,6 +746,7 @@ test.describe("Donation refunds", () => {
   let gatewayDonationId: string;
   let manualDonationId: string;
   let refundedDonationId: string;
+  let mobileDonationId: string;
 
   test.beforeAll(async () => {
     const ctx = await request.newContext();
@@ -757,11 +758,12 @@ test.describe("Donation refunds", () => {
       data: [
         { batchId, donationDate: "2025-11-02", amount: 25, method: "Card", status: "complete", transactionId: "pi_zacchaeus" },
         { batchId, donationDate: "2025-11-02", amount: 10, method: "Check", status: "complete" },
-        { batchId, donationDate: "2025-11-02", amount: 40, method: "Card", status: "refunded", transactionId: "pi_zebedee" }
+        { batchId, donationDate: "2025-11-02", amount: 40, method: "Card", status: "refunded", transactionId: "pi_zebedee" },
+        { batchId, donationDate: "2025-11-02", amount: 15, method: "Mobile Money", methodDetails: "MTN MOMO ****6789", status: "complete", transactionId: "5f06879e-1506-4c98-a79d-1e93c9dcd17f" }
       ]
     });
     const donations = await donationRes.json();
-    [gatewayDonationId, manualDonationId, refundedDonationId] = donations.map((d: any) => d.id);
+    [gatewayDonationId, manualDonationId, refundedDonationId, mobileDonationId] = donations.map((d: any) => d.id);
     await ctx.dispose();
   });
 
@@ -794,8 +796,8 @@ test.describe("Donation refunds", () => {
     await page.goto(`/donations/batches/${batchId}`);
     const row = page.getByTestId("donation-row-" + refundedDonationId);
     await expect(row.getByText("Refunded", { exact: true })).toBeVisible({ timeout: 15000 });
-    // 25 + 10 complete, the 40 refunded gift is left out of the batch total.
-    await expect(page.getByRole("row", { name: /Total/ })).toContainText("35.00");
+    // 25 + 10 + 15 complete, the 40 refunded gift is left out of the batch total.
+    await expect(page.getByRole("row", { name: /Total/ })).toContainText("50.00");
 
     await openDonation(page, refundedDonationId);
     await expect(page.locator("#donationBox")).toBeVisible({ timeout: 10000 });
@@ -815,6 +817,19 @@ test.describe("Donation refunds", () => {
 
     await refundPost;
     await expect(page.locator("#donationBox")).toHaveCount(0, { timeout: 10000 });
+  });
+
+  test("a refund the gateway is still sending says so and is not offered again", async ({ page }) => {
+    await page.goto(`/donations/batches/${batchId}`);
+    await page.route("**/donate/refund/**", (route) => route.fulfill({ json: { success: true, pending: true, refundId: "re_2" } }));
+
+    await openDonation(page, mobileDonationId);
+    await expect(page.locator("#donationBox").getByRole("combobox", { name: "Method" })).toHaveText("Mobile Money", { timeout: 10000 });
+    await page.getByTestId("refund-donation").click();
+    await confirmDelete(page);
+
+    await expect(page.getByTestId("refund-pending")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId("refund-donation")).toHaveCount(0);
   });
 
   test("a failed refund shows the gateway error and leaves the editor open", async ({ page }) => {

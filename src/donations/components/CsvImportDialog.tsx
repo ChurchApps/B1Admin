@@ -25,7 +25,7 @@ interface Row {
   error?: string;
 }
 
-const METHODS = ["Check", "Cash", "Card", "In-Kind"];
+const METHODS = ["Check", "Cash", "Card", "Mobile Money", "In-Kind"];
 const COLUMNS: Record<string, string[]> = {
   date: ["date", "donationdate"],
   amount: ["amount", "total"],
@@ -151,7 +151,7 @@ export const CsvImportDialog: React.FC<Props> = ({ open, batchId, batchDate, fun
       data-testid="csv-import-form"
       saveTestId="csv-import-save">
       <Typography variant="body2" color="text.secondary">
-        {Locale.label("donations.csvImport.help", "Columns: Amount (required), Date, Fund, Method (Check, Cash, Card, In-Kind), Check Number, Notes, and Email or Name (or First Name + Last Name) to match the donor. Blank date uses the batch date; blank fund uses the first fund. Unmatched donors are imported as anonymous with their name in the notes.")}
+        {Locale.label("donations.csvImport.help", "Columns: Amount (required), Date, Fund, Method (Check, Cash, Card, Mobile Money, In-Kind), Check Number, Notes, and Email or Name (or First Name + Last Name) to match the donor. Blank date uses the batch date; blank fund uses the first fund. Unmatched donors are imported as anonymous with their name in the notes.")}
       </Typography>
       <Box>
         <Button component="label" variant="outlined" startIcon={<UploadIcon />} disabled={loading} data-testid="csv-import-file">

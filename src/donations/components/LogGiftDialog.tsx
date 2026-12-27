@@ -107,7 +107,7 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
     }
   };
 
-  const detailsLabel = method === "Check" ? Locale.label("donations.donationEdit.checkNum") : method === "Card" ? Locale.label("donations.donationEdit.lastDig") : method === "In-Kind" ? Locale.label("donations.donationEdit.item") : "";
+  const detailsLabel = method === "Check" ? Locale.label("donations.donationEdit.checkNum") : method === "Card" ? Locale.label("donations.donationEdit.lastDig") : method === "In-Kind" ? Locale.label("donations.donationEdit.item") : method === "Mobile Money" ? Locale.label("donations.donationEdit.mobileDetails") : "";
   const currencyCode = (currency || "usd").toUpperCase();
 
   return (
@@ -160,6 +160,7 @@ export const LogGiftDialog: React.FC<Props> = ({ open, person, onClose, onSaved 
             <MenuItem value="Check">{Locale.label("donations.donationEdit.check")}</MenuItem>
             <MenuItem value="Cash">{Locale.label("donations.donationEdit.cash")}</MenuItem>
             <MenuItem value="Card">{Locale.label("donations.donationEdit.card")}</MenuItem>
+            <MenuItem value="Mobile Money">{Locale.label("donations.donationEdit.mobileMoney")}</MenuItem>
             <MenuItem value="In-Kind">{Locale.label("donations.donationEdit.inKind")}</MenuItem>
           </Select>
           {methodO.helperText && <FormHelperText>{methodO.helperText}</FormHelperText>}
