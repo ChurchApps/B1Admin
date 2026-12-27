@@ -5,7 +5,7 @@ import { ApiHelper, Locale, Loading } from "@churchapps/apphelper";
 import { AppIconButton } from "../../components/ui/AppIconButton";
 import { useQuery } from "@tanstack/react-query";
 import { type GroupInterface } from "@churchapps/helpers";
-import { type AssociatedGroupInterface, hasPlansEditAccess } from "../../helpers";
+import { type AssociatedGroupInterface, hasPlansEditAccess, leadsMinistry } from "../../helpers";
 import { CardWithHeader, EmptyState, tableScrollSx } from "../../components/ui";
 import { useConfirmDelete } from "../../hooks";
 
@@ -18,16 +18,7 @@ type TimeFilter = "past" | "future" | "both";
 const CONTENT_TYPE = "planType";
 
 export const PlanTypeGroups = React.memo(({ planTypeId, ministryId }: Props) => {
-  const hasPlansEdit = hasPlansEditAccess();
-
-  const myMinistriesQuery = useQuery<GroupInterface[]>({
-    queryKey: ["/groups/my/ministry", "MembershipApi"],
-    enabled: !hasPlansEdit && !!ministryId,
-    placeholderData: []
-  });
-
-  const isMinistryMember = !hasPlansEdit && !!ministryId && (myMinistriesQuery.data || []).some((g) => g.id === ministryId);
-  const canEdit = hasPlansEdit || isMinistryMember;
+  const canEdit = hasPlansEditAccess() || leadsMinistry(ministryId);
   const [showPicker, setShowPicker] = React.useState(false);
   const [pickerValue, setPickerValue] = React.useState<GroupInterface | null>(null);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();

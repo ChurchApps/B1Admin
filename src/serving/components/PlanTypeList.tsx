@@ -4,7 +4,7 @@ import { Add as AddIcon, Assignment as AssignmentIcon } from "@mui/icons-materia
 import { Locale, Loading } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import { type GroupInterface } from "@churchapps/helpers";
-import { type PlanTypeInterface, hasPlansEditAccess } from "../../helpers";
+import { type PlanTypeInterface, hasPlansEditAccess, leadsMinistry } from "../../helpers";
 import { PlanTypeEdit } from "./PlanTypeEdit";
 import { CardWithHeader, TextAction, VerbRow, srOnlySx, tableScrollSx } from "../../components/ui";
 import { Link } from "react-router-dom";
@@ -16,16 +16,7 @@ interface Props {
 export const PlanTypeList = React.memo(({ ministry }: Props) => {
   const [showAdd, setShowAdd] = React.useState(false);
   const [editItem, setEditItem] = React.useState<PlanTypeInterface | null>(null);
-  const hasPlansEdit = hasPlansEditAccess();
-
-  const myMinistriesQuery = useQuery<GroupInterface[]>({
-    queryKey: ["/groups/my/ministry", "MembershipApi"],
-    enabled: !hasPlansEdit,
-    placeholderData: []
-  });
-
-  const isMinistryMember = !hasPlansEdit && (myMinistriesQuery.data || []).some((g) => g.id === ministry.id);
-  const canEdit = hasPlansEdit || isMinistryMember;
+  const canEdit = hasPlansEditAccess() || leadsMinistry(ministry.id);
 
   const planTypes = useQuery<PlanTypeInterface[]>({
     queryKey: [`/planTypes/ministryId/${ministry.id}`, "DoingApi"],
