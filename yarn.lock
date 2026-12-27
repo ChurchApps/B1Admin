@@ -1686,59 +1686,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-hook/debounce@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "@react-hook/debounce@npm:3.0.0"
-  dependencies:
-    "@react-hook/latest": "npm:^1.0.2"
-  peerDependencies:
-    react: ">=16.8"
-  checksum: 10c0/12db70a62b82061f3aaa9cbcc3d4c2ec6c40b150f4edf658f22931349743a91d8297a75b65edb1b946f8feb7e3110aae8fde22694770d10f30bf2302e007f5a0
-  languageName: node
-  linkType: hard
-
-"@react-hook/event@npm:^1.2.1":
-  version: 1.2.6
-  resolution: "@react-hook/event@npm:1.2.6"
-  peerDependencies:
-    react: ">=16.8"
-  checksum: 10c0/72a185b6ffd4e7e6729a2807c83c4d8cca3f83cf9c03065b9be2ae47f6623998799c0effe939fd70602efe148537353f03d7250cc876372d2b092d52fd4c3513
-  languageName: node
-  linkType: hard
-
-"@react-hook/latest@npm:^1.0.2":
-  version: 1.0.3
-  resolution: "@react-hook/latest@npm:1.0.3"
-  peerDependencies:
-    react: ">=16.8"
-  checksum: 10c0/d6a166c21121da519a516e8089ba28a2779d37b6017732ab55476c0d354754ad215394135765254f8752a7c6661c3fb868d088769a644848602f00f8821248ed
-  languageName: node
-  linkType: hard
-
-"@react-hook/throttle@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "@react-hook/throttle@npm:2.2.0"
-  dependencies:
-    "@react-hook/latest": "npm:^1.0.2"
-  peerDependencies:
-    react: ">=16.8"
-  checksum: 10c0/a8c99314fcd4401cb482330c5d1e16fa871371d327a8529efdbcfc1c2b97cc11bf43b668dadaf4e993286fb6b8904275f8ee6f80721631ece4f2bdc7a9612e18
-  languageName: node
-  linkType: hard
-
-"@react-hook/window-size@npm:^3.1.1":
-  version: 3.1.1
-  resolution: "@react-hook/window-size@npm:3.1.1"
-  dependencies:
-    "@react-hook/debounce": "npm:^3.0.0"
-    "@react-hook/event": "npm:^1.2.1"
-    "@react-hook/throttle": "npm:^2.2.0"
-  peerDependencies:
-    react: ">=16.8"
-  checksum: 10c0/01b6ebc9d184c203bf9bc18db47172b30d2df697e1acd38865511afc7124cc6b5bd4311906667ae713b0e0e836f79e9498ae123f9d37a85a1a1301629941dae4
-  languageName: node
-  linkType: hard
-
 "@restart/hooks@npm:^0.4.7":
   version: 0.4.16
   resolution: "@restart/hooks@npm:0.4.16"
@@ -2496,7 +2443,6 @@ __metadata:
     "@mui/material": "npm:^7.3.11"
     "@mui/x-date-pickers": "npm:^8"
     "@playwright/test": "npm:^1.59.1"
-    "@react-hook/window-size": "npm:^3.1.1"
     "@rolldown/plugin-babel": "npm:^0.2.3"
     "@sentry/react": "npm:^10.52.0"
     "@sentry/vite-plugin": "npm:^5.3.0"

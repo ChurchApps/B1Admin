@@ -77,20 +77,6 @@ export function DonateLinkEdit({ parsedData, onRealtimeChange }: Props) {
   return (
     <>
       <ErrorMessages errors={errors} />
-      {/* <FormControl fullWidth>
-        <InputLabel>Link Alignment</InputLabel>
-        <Select
-          fullWidth
-          label="Link Alignment"
-          name="alignment"
-          value={parsedData.alignment}
-          onChange={handleChange}
-        >
-          <MenuItem value="center">Center</MenuItem>
-          <MenuItem value="left">Left</MenuItem>
-          <MenuItem value="right">Right</MenuItem>
-        </Select>
-      </FormControl> */}
       <TextField fullWidth size="small" placeholder={Locale.label("site.donateLink.urlPlaceholder")} helperText={Locale.label("site.donateLink.urlHelper")} label={Locale.label("site.donateLink.urlLabel")} name="url" value={parsedData.url || ""} onChange={handleChange} data-testid="donate-link-url-input" aria-label={Locale.label("site.donateLink.urlAria")} />
       <TextField fullWidth size="small" helperText={Locale.label("site.donateLink.textHelper")} label={Locale.label("site.donateLink.textLabel")} name="text" value={parsedData.text || ""} onChange={handleChange} placeholder={Locale.label("placeholders.element.donateText")} data-testid="donate-link-text-input" aria-label={Locale.label("site.donateLink.textAria")} />
 

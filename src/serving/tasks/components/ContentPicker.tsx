@@ -93,7 +93,6 @@ export const ContentPicker: React.FC<Props> = (props) => {
         )}
         <Paper variant="outlined" sx={{ overflow: "hidden", p: 2 }}>
           <SmartTabs tabs={tabs} value={activeKey} onChange={(k) => setActiveKey(k)} ariaLabel="content-picker-tabs" />
-          {/* <Box sx={{ minHeight: 400 }} /> */}
         </Paper>
       </DialogContent>
       <DialogActions sx={{ p: 2, pt: 0, justifyContent: props.allowNone ? "space-between" : "flex-end" }}>
