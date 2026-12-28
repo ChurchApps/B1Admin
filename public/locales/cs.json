@@ -1247,12 +1247,15 @@
       "memo": "Poznámka (tiskne se na výpisu)",
       "method": "Metoda",
       "methodDetails": "Podrobnosti o platební metodě",
+      "mobileDetails": "Síť a telefon (poslední 4 číslice)",
+      "mobileMoney": "Mobilní peníze",
       "notesInternal": "Poznámky (interní)",
       "partlyRefunded": "Částka {refunded} byla vrácena online. Zbývá {amount} a tato částka se započítává do součtů a výkazů.",
       "refund": "Refund",
       "refundConfirm": "Vrátit tento dar v plné výši přes platební bránu? Tuto akci nelze vrátit zpět.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Vrácení peněz bylo přijato a peníze jsou na cestě zpět. Tento dar se změní na Vráceno, jakmile to poskytovatel plateb potvrdí."
     },
     "donationEvents": {
       "event": "Událost: ",
@@ -2192,6 +2195,16 @@
       "description": "Zapněte sledování docházky pro zaznamenávání relací a přihlášení v této skupině.",
       "enable": "Zapnout docházku",
       "title": "Sledování docházky není zapnuté"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Váš vlastní text se odešle jako obecné oznámení na jednom řádku. Meta ho může účtovat jako marketing nebo ho nemusí doručit všem.",
+      "blank": "Pole k vyplnění: {name}",
+      "characters": "{count} z {max} znaků.",
+      "choose": "Vyberte šablonu",
+      "loadError": "Vaše šablony WhatsApp se nepodařilo načíst, takže teď nelze nic odeslat.",
+      "none": "Meta zatím neschválila žádnou z vašich šablon WhatsApp. Odešlete je v Nastavení v části SMS zprávy.",
+      "template": "Šablona WhatsApp",
+      "writeOwn": "Napsat vlastní zprávu"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Začněte přidáním svého prvního kázání",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Přizpůsobit vzhled",
-        "editUsers": "Upravit uživatele",
-        "title": "Externí zdroje",
         "viewYourStream": "Zobrazit váš stream"
       },
       "linkEdit": {
-        "cancel": "Zrušit",
-        "configureSettings": "Nakonfigurujte nastavení navigačního odkazu",
-        "createNewLink": "Vytvořit nový odkaz",
-        "delete": "Smazat",
-        "deleteConfirm": "Opravdu chcete smazat tento navigační odkaz? Tuto akci nelze vrátit zpět.",
-        "deleteLink": "Smazat odkaz",
-        "deleteNestedLinksFirst": "Tento odkaz má vnořené pododkazy. Prosím nejprve je smažte.",
-        "deleting": "Mazání...",
-        "displayText": "Zobrazovaný text",
-        "displayTextPlaceholder": "Zadejte text pro zobrazení v navigaci",
-        "editNavigationLink": "Upravit navigační odkaz",
-        "errors": {
-          "deleteFailed": "Nepodařilo se smazat odkaz. Zkuste to prosím znovu.",
-          "deleteNestedFirst": "Nejprve smažte vnořené odkazy",
-          "saveFailed": "Nepodařilo se uložit odkaz. Zkuste to prosím znovu.",
-          "textRequired": "Prosím zadejte platný text",
-          "unauthorized": "Nemáte oprávnění vytvářet odkazy",
-          "unauthorizedDelete": "Nemáte oprávnění mazat odkazy",
-          "urlRequired": "Prosím zadejte odkaz"
-        },
-        "linkDetails": "Podrobnosti odkazu",
-        "linkDisplayTextAria": "Zobrazovaný text odkazu",
-        "linkUrl": "URL odkazu",
-        "linkUrlAria": "URL odkazu",
-        "linkUrlPlaceholder": "https://example.com nebo /interní-stránka",
-        "menuOrganization": "Organizace menu",
-        "optionalSubmenuMessage": "Volitelně organizujte tento odkaz pod existující podmenu:",
-        "saveLink": "Uložit odkaz",
-        "saving": "Ukládání...",
-        "submenuMessage": "Tento odkaz bude umístěn pod podmenu:",
         "submenuUnderAria": "Nastavit jako podnabídku pod {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Dary kartou používají první dvojici a dary z bankovního účtu (ACH) druhou. Ponechte pole ACH prázdná, chcete-li účtovat poplatek jako u karty, nebo zadejte 0 pro žádný poplatek. Procento se uplatní tak, aby sbor obdržel celý dar: 3 % přidají k daru 100 $ částku 3,09 $.",
       "kfFlatRate": "Pevná sazba [ Kingdom Funding ]",
       "kfTransactionFee": "Transakční poplatek [ Kingdom Funding ]",
+      "mobileFeeHelp": "Použije se, když se dárci rozhodnou uhradit poplatek. Zadejte sazby ze své smlouvy s PawaPay; pokud žádný poplatek není, nechte prázdné.",
+      "mobileFlatRate": "Paušální sazba [mobilní peníze]",
+      "mobileTransactionFee": "Transakční poplatek [mobilní peníze]",
       "paypalFlatRate": "Paušální sazba [PayPal]",
       "paypalTransactionFee": "Transakční poplatek [PayPal]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Soukromí darů"
     },
     "givingSettingsEdit": {
+      "apiToken": "API token",
       "clientId": "ID klienta",
       "clientSecret": "Tajný klíč klienta",
       "copyWebhookUrl": "Kopírovat URL webhooku",
       "currency": "Měna",
       "currencyHelper": "Ujistěte se, že tato měna je povolena i ve vašem řídicím panelu Stripe. Povolte měnu zde:",
       "currencyHelperNoProvider": "Měna, ve které vaše církev eviduje dary.",
+      "environment": "Režim",
+      "environmentLive": "Ostrý provoz",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Testovací režim: dárci mohou projít dárcovským formulářem, ale žádné skutečné peníze se nepřevádějí. Až budete připraveni, přepněte na Ostrý provoz s ostrým API tokenem.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automaticky nutí uživatele pokrýt transakční poplatky",
       "giving": "Darování",
       "kfSetup": "Zadejte Tokenizační klíč a Zdrojový klíč z vašeho přehledu Kingdom Funding. Začněte na",
       "kfWebhookInstructions": "Přidejte tuto URL jako koncový bod webhooku v nástěnce vašeho poskytovatele plateb:",
       "none": "Žádný",
+      "pawapaySetup": "Přijímejte mobilní peníze, jako jsou M-Pesa, MTN MoMo, Airtel Money a Orange Money. V ovládacím panelu PawaPay nejprve nastavte níže uvedenou callback URL, pak vytvořte API token (System Configuration → API Tokens) a vložte ho sem. PawaPay má oddělené panely pro test a ostrý provoz, každý s vlastním tokenem. Jste v PawaPay noví? Vytvořte si účet na",
+      "pawapayWebhookInstructions": "Nastavte tuto adresu jako callback URL pro vklady i vrácení peněz ve svém ovládacím panelu PawaPay (System Configuration → Callback URLs), aby se dary zaznamenaly, i když dárce stránku zavře:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Vytvořte aplikaci PayPal REST a vložte níže její Client ID a Secret. Začněte na",
       "paystackSetup": "Zkopírujte svůj veřejný a tajný klíč z Paystack Dashboard (Settings → API Keys & Webhooks) a vložte je níže. Otevřete",
@@ -5585,10 +5575,12 @@
       "supportContact": "Kontakt podpory"
     },
     "textingSettingsEdit": {
+      "accessToken": "Přístupový token",
       "accountSid": "Account SID",
       "apiKey": "API klíč",
       "apiSecret": "API tajemství",
       "authToken": "Auth Token",
+      "businessAccountId": "ID účtu WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Vytvořte API klíč ve svém",
       "clearstreamHelperLink": "Nastavení účtu Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Zadejte autorizační klíč ze svého účtu Nalo Solutions a ID odesílatele, které vám Nalo schválilo. Účet získáte na",
       "naloHelperLink": "nalosolutions.com",
       "none": "Žádný",
+      "phoneNumberId": "ID telefonního čísla",
+      "phoneNumberIdHelper": "ID, které Meta zobrazuje pod číslem, ne samotné číslo.",
       "provider": "Poskytovatel",
       "saveError": "Chyba při ukládání nastavení SMS.",
       "senderId": "ID odesílatele",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Vaše církev používá vlastní účet Twilio a platí Twiliu přímo. Zkopírujte Account SID a Auth Token z",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "a zadejte číslo Twilio (nebo Messaging Service SID) registrované pro A2P 10DLC. Po uložení vložte níže uvedenou příchozí URL do webhooku „A message comes in“ daného čísla, aby se zde zaznamenávaly i odpovědi STOP."
+      "twilioHelperSuffix": "a zadejte číslo Twilio (nebo Messaging Service SID) registrované pro A2P 10DLC. Po uložení vložte níže uvedenou příchozí URL do webhooku „A message comes in“ daného čísla, aby se zde zaznamenávaly i odpovědi STOP.",
+      "verifyToken": "Ověřovací token webhooku",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Vaše církev používá vlastní účet WhatsApp Business a platí přímo společnosti Meta. Zkopírujte ID telefonního čísla a ID účtu WhatsApp Business z",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "a použijte trvalý přístupový token systémového uživatele s oprávněním k zasílání zpráv a správě WhatsApp. Pište jen lidem, kteří souhlasili s příjmem zpráv WhatsApp od vaší církve.",
+      "whatsAppInboundHelper": "V nastavení WhatsApp své aplikace Meta zadejte toto jako callback URL s níže uvedeným ověřovacím tokenem a přihlaste se k odběru \"messages\". Lidé, kteří odpoví STOP, pak budou odhlášeni i zde a zprávy, které nelze doručit, se označí jako neúspěšné."
     },
     "titles": {
       "addTitle": "Přidat titul",
@@ -5721,6 +5721,44 @@
       "status": "Stav",
       "title": "Webhooky",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Zaregistrovat znovu",
+      "againHelper": "Je to potřeba jen poté, co Meta schválí nový zobrazovaný název čísla.",
+      "connected": "Připojeno",
+      "description": "Meta nebude z tohoto čísla odesílat, dokud nebude zaregistrované. Nejprve číslo přidejte a ověřte ve WhatsApp Manager, pak ho zaregistrujte zde.",
+      "loadError": "Vaše číslo se nepodařilo načíst. Zkontrolujte přístupový token a ID telefonního čísla.",
+      "loading": "Načítání vašeho čísla...",
+      "notConnected": "Nepřipojeno",
+      "pin": "6místný PIN",
+      "pinHelper": "Pokud už číslo má PIN pro dvoufázové ověření, zadejte ten. Pokud ne, stane se jím PIN, který zvolíte zde, proto si ho bezpečně uschovejte. B1 ho neukládá. Meta po 10 pokusech číslo na 72 hodin zablokuje.",
+      "register": "Zaregistrovat číslo",
+      "registerError": "Číslo se nepodařilo zaregistrovat.",
+      "registered": "Číslo je zaregistrováno u společnosti Meta.",
+      "registering": "Registrace...",
+      "title": "Číslo WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Obecné oznámení",
+      "announcementHelper": "Pro cokoli, co pracovníci napíší sami. Meta to může účtovat jako marketing, omezit, kolik zpráv každý dostane, nebo to zamítnout.",
+      "approved": "Schváleno",
+      "description": "WhatsApp doručuje jen texty schválené společností Meta, což může trvat den. Obecné šablony odešlete zde a šablony pro často posílané zprávy vytvořte ve WhatsApp Manager.",
+      "language": "Jazyk",
+      "loadError": "Vaše šablony se nepodařilo načíst. Zkontrolujte přístupový token a ID účtu WhatsApp Business.",
+      "loading": "Načítání šablon...",
+      "manageLink": "Otevřít WhatsApp Manager",
+      "marketing": "Marketing",
+      "notice": "Připomínka",
+      "noticeHelper": "Pro připomínky událostí, služby a úkolů, žádosti o dobrovolníky a zprávy k přihlášení na místě.",
+      "own": "Vaše vlastní šablony",
+      "pending": "Posuzuje se",
+      "rejected": "Zamítnuto",
+      "submit": "Odeslat společnosti Meta",
+      "submitError": "Šablonu se nepodařilo odeslat.",
+      "submitting": "Odesílání...",
+      "title": "Šablony zpráv",
+      "utility": "Služební",
+      "webhookError": "Šablona byla odeslána, ale Meta nepřipojila odpovědi: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Přidat sekci",
-      "blockPreview": "Náhled bloku",
       "discard": "Zahodit",
       "discardElementMessage": "Zahodit neuložené změny tohoto prvku?",
       "discardElementTitle": "Zahodit změny?",

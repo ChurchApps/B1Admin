@@ -1247,12 +1247,15 @@
       "memo": "Memo (se imprime en el estado de cuenta)",
       "method": "Método",
       "methodDetails": "Detalles del método",
+      "mobileDetails": "Red y teléfono (últimos 4 dígitos)",
+      "mobileMoney": "Dinero móvil",
       "notesInternal": "Notas (internas)",
       "partlyRefunded": "Se reembolsaron {refunded} en línea. Quedan {amount}, que es lo que cuentan los totales y los estados de donaciones.",
       "refund": "Refund",
       "refundConfirm": "¿Reembolsar esta donación por completo a través de la pasarela de pago? Esta acción no se puede deshacer.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "El reembolso fue aceptado y el dinero está en camino de vuelta. Esta donación cambiará a Reembolsado cuando el proveedor de pagos lo confirme."
     },
     "donationEvents": {
       "event": "Evento: ",
@@ -2192,6 +2195,16 @@
       "description": "Active el seguimiento de asistencia para registrar sesiones y registros de entrada para este grupo.",
       "enable": "Habilitar asistencia",
       "title": "El seguimiento de asistencia no está habilitado"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Su propio texto se envía como anuncio general, en una sola línea. Meta puede cobrarlo como marketing o no entregarlo a todos.",
+      "blank": "Espacio en blanco: {name}",
+      "characters": "{count} de {max} caracteres.",
+      "choose": "Elija una plantilla",
+      "loadError": "No se pudieron cargar sus plantillas de WhatsApp, así que no se puede enviar nada en este momento.",
+      "none": "Meta aún no ha aprobado ninguna de sus plantillas de WhatsApp. Envíelas en Configuración, en Mensajería de Texto.",
+      "template": "Plantilla de WhatsApp",
+      "writeOwn": "Escriba su propio mensaje"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Comience agregando su primer sermón",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Personalizar Apariencia",
-        "editUsers": "Editar Usuarios",
-        "title": "Recursos Externos",
         "viewYourStream": "Ver Su Transmisión"
       },
       "linkEdit": {
-        "cancel": "Cancelar",
-        "configureSettings": "Configurar ajustes del enlace de navegación",
-        "createNewLink": "Crear Nuevo Enlace",
-        "delete": "Eliminar",
-        "deleteConfirm": "¿Está seguro de que desea eliminar este enlace de navegación? Esta acción no se puede deshacer.",
-        "deleteLink": "Eliminar Enlace",
-        "deleteNestedLinksFirst": "Este enlace tiene subenlaces anidados. Por favor elimínelos primero.",
-        "deleting": "Eliminando...",
-        "displayText": "Texto a Mostrar",
-        "displayTextPlaceholder": "Ingrese el texto a mostrar en la navegación",
-        "editNavigationLink": "Editar Enlace de Navegación",
-        "errors": {
-          "deleteFailed": "Error al eliminar el enlace. Por favor intente de nuevo.",
-          "deleteNestedFirst": "Elimine primero los enlaces anidados",
-          "saveFailed": "Error al guardar el enlace. Por favor intente de nuevo.",
-          "textRequired": "Por favor ingrese un texto válido",
-          "unauthorized": "No autorizado para crear enlaces",
-          "unauthorizedDelete": "No autorizado para eliminar enlaces",
-          "urlRequired": "Por favor ingrese el enlace"
-        },
-        "linkDetails": "Detalles del Enlace",
-        "linkDisplayTextAria": "Texto de visualización del enlace",
-        "linkUrl": "URL del Enlace",
-        "linkUrlAria": "URL del enlace",
-        "linkUrlPlaceholder": "https://example.com o /pagina-interna",
-        "menuOrganization": "Organización del Menú",
-        "optionalSubmenuMessage": "Opcionalmente organice este enlace bajo un submenú existente:",
-        "saveLink": "Guardar Enlace",
-        "saving": "Guardando...",
-        "submenuMessage": "Este enlace se colocará bajo el submenú:",
         "submenuUnderAria": "Establecer como submenú bajo {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Las donaciones con tarjeta usan el primer par y las donaciones desde cuenta bancaria (ACH) usan el segundo. Deje vacíos los campos ACH para cobrar la comisión de la tarjeta, o introduzca 0 para no cobrar comisión. El porcentaje se aplica para que la iglesia reciba la donación completa: un 3% añade $3.09 a una donación de $100.",
       "kfFlatRate": "Tarifa fija [ Kingdom Funding ]",
       "kfTransactionFee": "Comisión por transacción [ Kingdom Funding ]",
+      "mobileFeeHelp": "Se usa cuando los donantes eligen cubrir la comisión. Ingrese las tarifas de su acuerdo con PawaPay; déjelo vacío si no hay comisión.",
+      "mobileFlatRate": "Tarifa Plana [ Dinero Móvil ]",
+      "mobileTransactionFee": "Tarifa de Transacción [ Dinero Móvil ]",
       "paypalFlatRate": "Tarifa Plana [ PayPal ]",
       "paypalTransactionFee": "Tarifa de Transacción [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Privacidad de donaciones"
     },
     "givingSettingsEdit": {
+      "apiToken": "Token de API",
       "clientId": "ID de Cliente",
       "clientSecret": "Secreto de Cliente",
       "copyWebhookUrl": "Copiar URL de webhook",
       "currency": "Moneda",
       "currencyHelper": "Asegúrese de que esta moneda también esté habilitada en su Panel de Stripe. Habilite la moneda aquí:",
       "currencyHelperNoProvider": "La moneda en la que su iglesia registra las donaciones.",
+      "environment": "Modo",
+      "environmentLive": "Producción",
+      "environmentTest": "Prueba (sandbox)",
+      "environmentTestHelp": "Modo de prueba: los donantes pueden completar el formulario de donación, pero no se mueve dinero real. Cambie a Producción con un token de API de producción cuando esté listo.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Forzar automáticamente a los usuarios a cubrir las tarifas de transacción",
       "giving": "Donaciones",
       "kfSetup": "Ingrese la Clave de tokenización y la Clave de origen de su panel de Kingdom Funding. Comience en",
       "kfWebhookInstructions": "Agrega esta URL como endpoint de webhook en el panel de tu proveedor de pagos:",
       "none": "Ninguno",
+      "pawapaySetup": "Acepte dinero móvil como M-Pesa, MTN MoMo, Airtel Money y Orange Money. En el panel de PawaPay, configure primero la URL de callback que aparece abajo; luego cree un token de API (System Configuration → API Tokens) y péguelo aquí. PawaPay tiene paneles separados de prueba y de producción, cada uno con su propio token. ¿Es nuevo en PawaPay? Cree una cuenta en",
+      "pawapayWebhookInstructions": "Configure esta dirección como URL de callback tanto para depósitos como para reembolsos en su panel de PawaPay (System Configuration → Callback URLs), para que las donaciones se registren aunque el donante cierre la página:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Cree una aplicación REST de PayPal y pegue su Client ID y Secret a continuación. Comience en",
       "paystackSetup": "Copia tus claves pública y secreta desde el panel de Paystack (Settings → API Keys & Webhooks) y pégalas abajo. Abre el",
@@ -5585,10 +5575,12 @@
       "supportContact": "Contacto de Soporte"
     },
     "textingSettingsEdit": {
+      "accessToken": "Token de acceso",
       "accountSid": "Account SID",
       "apiKey": "Clave API",
       "apiSecret": "Secreto API",
       "authToken": "Auth Token",
+      "businessAccountId": "ID de la cuenta de WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Cree una Clave API en su",
       "clearstreamHelperLink": "Configuración de Cuenta de Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Ingresa la clave de autenticación de tu cuenta de Nalo Solutions y un ID de remitente que Nalo te haya aprobado. Crea una cuenta en",
       "naloHelperLink": "nalosolutions.com",
       "none": "Ninguno",
+      "phoneNumberId": "ID del número de teléfono",
+      "phoneNumberIdHelper": "El ID que Meta muestra debajo del número, no el número en sí.",
       "provider": "Proveedor",
       "saveError": "Error al guardar la configuración de mensajería.",
       "senderId": "ID de remitente",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Su iglesia usa su propia cuenta de Twilio y le paga directamente a Twilio. Copie el Account SID y el Auth Token desde la",
       "twilioHelperLink": "Consola de Twilio",
-      "twilioHelperSuffix": "e ingrese un número de Twilio (o un Messaging Service SID) registrado para A2P 10DLC. Después de guardar, pegue la URL de entrada de abajo en el webhook \"A message comes in\" del número para que las respuestas STOP también se registren aquí."
+      "twilioHelperSuffix": "e ingrese un número de Twilio (o un Messaging Service SID) registrado para A2P 10DLC. Después de guardar, pegue la URL de entrada de abajo en el webhook \"A message comes in\" del número para que las respuestas STOP también se registren aquí.",
+      "verifyToken": "Token de verificación del webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Su iglesia usa su propia cuenta de WhatsApp Business y paga directamente a Meta. Copie el ID del número de teléfono y el ID de la cuenta de WhatsApp Business desde",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "y use un token de acceso permanente de un usuario del sistema con permisos de mensajería y administración de WhatsApp. Escriba solo a personas que aceptaron recibir mensajes de WhatsApp de su iglesia.",
+      "whatsAppInboundHelper": "En la configuración de WhatsApp de su aplicación de Meta, ingrese esto como URL de callback con el token de verificación de abajo y suscríbase a \"messages\". Así, las personas que respondan STOP también se darán de baja aquí, y los mensajes que no se puedan entregar se marcarán como fallidos."
     },
     "titles": {
       "addTitle": "Agregar título",
@@ -5721,6 +5721,44 @@
       "status": "Estado",
       "title": "Webhooks",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Registrar de nuevo",
+      "againHelper": "Esto solo es necesario después de que Meta apruebe un nuevo nombre para mostrar del número.",
+      "connected": "Conectado",
+      "description": "Meta no enviará desde este número hasta que esté registrado. Primero agregue el número y verifíquelo en WhatsApp Manager; luego regístrelo aquí.",
+      "loadError": "No se pudo cargar su número. Revise el token de acceso y el ID del número de teléfono.",
+      "loading": "Cargando su número...",
+      "notConnected": "No conectado",
+      "pin": "PIN de 6 dígitos",
+      "pinHelper": "Si el número ya tiene un PIN de verificación en dos pasos, ingréselo. Si no, el PIN que elija aquí pasará a serlo, así que guárdelo en un lugar seguro. B1 no lo guarda. Meta bloquea un número durante 72 horas después de 10 intentos.",
+      "register": "Registrar número",
+      "registerError": "No se pudo registrar el número.",
+      "registered": "El número está registrado en Meta.",
+      "registering": "Registrando...",
+      "title": "Número de WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Anuncio general",
+      "announcementHelper": "Para cualquier texto que escriba el personal. Meta puede cobrarlo como marketing, limitar cuántos recibe cada persona o rechazarlo.",
+      "approved": "Aprobado",
+      "description": "WhatsApp solo entrega textos que Meta haya aprobado, lo que puede tardar un día. Envíe aquí las plantillas generales y cree en WhatsApp Manager las plantillas para los mensajes que envía con frecuencia.",
+      "language": "Idioma",
+      "loadError": "No se pudieron cargar sus plantillas. Revise el token de acceso y el ID de la cuenta de WhatsApp Business.",
+      "loading": "Cargando plantillas...",
+      "manageLink": "Abrir WhatsApp Manager",
+      "marketing": "Marketing",
+      "notice": "Recordatorio",
+      "noticeHelper": "Para recordatorios de eventos, servicio y tareas, solicitudes de voluntarios y mensajes de registro de asistencia.",
+      "own": "Sus propias plantillas",
+      "pending": "En revisión",
+      "rejected": "Rechazado",
+      "submit": "Enviar a Meta",
+      "submitError": "No se pudo enviar la plantilla.",
+      "submitting": "Enviando...",
+      "title": "Plantillas de mensajes",
+      "utility": "Utilidad",
+      "webhookError": "La plantilla se envió, pero Meta no conectó las respuestas: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Agregar sección",
-      "blockPreview": "Vista Previa del Bloque",
       "discard": "Descartar",
       "discardElementMessage": "¿Descartar los cambios no guardados de este elemento?",
       "discardElementTitle": "¿Descartar cambios?",

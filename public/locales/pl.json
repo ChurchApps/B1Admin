@@ -1247,12 +1247,15 @@
       "memo": "Notka (drukowana na zestawieniu)",
       "method": "Metoda",
       "methodDetails": "Szczegóły metody płatności",
+      "mobileDetails": "Sieć i telefon (ostatnie 4 cyfry)",
+      "mobileMoney": "Pieniądze mobilne",
       "notesInternal": "Notatki (wewnętrzne)",
       "partlyRefunded": "Kwotę {refunded} zwrócono online. Pozostaje {amount} i ta kwota jest uwzględniana w sumach i zestawieniach.",
       "refund": "Refund",
       "refundConfirm": "Zwrócić całą tę darowiznę przez bramkę płatniczą? Tej operacji nie można cofnąć.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Zwrot został przyjęty i pieniądze są w drodze powrotnej. Ten dar zmieni status na Zwrócono, gdy dostawca płatności to potwierdzi."
     },
     "donationEvents": {
       "event": "Event: ",
@@ -2192,6 +2195,16 @@
       "description": "Włącz śledzenie obecności, aby rejestrować sesje i zameldowania dla tej grupy.",
       "enable": "Włącz śledzenie obecności",
       "title": "Śledzenie obecności nie jest włączone"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Twój własny tekst jest wysyłany jako ogólne ogłoszenie w jednym wierszu. Meta może naliczyć za nie opłatę jak za marketing lub nie dostarczyć go wszystkim.",
+      "blank": "Pole do uzupełnienia: {name}",
+      "characters": "{count} z {max} znaków.",
+      "choose": "Wybierz szablon",
+      "loadError": "Nie udało się wczytać szablonów WhatsApp, więc teraz nie można nic wysłać.",
+      "none": "Meta nie zatwierdziła jeszcze żadnego z Twoich szablonów WhatsApp. Prześlij je w Ustawieniach, w sekcji SMS.",
+      "template": "Szablon WhatsApp",
+      "writeOwn": "Napisz własną wiadomość"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "Anuluj",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "Usuń",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "Usuwanie...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Edytuj link nawigacji",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "Tekst wyświetlania linku",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "URL linku",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "Zapisywanie...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Ustaw jako podmenu pod {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Darowizny kartą korzystają z pierwszej pary, a darowizny z konta bankowego (ACH) z drugiej. Pozostaw pola ACH puste, aby naliczać opłatę jak za kartę, lub wpisz 0, aby nie naliczać opłaty. Procent jest naliczany tak, aby kościół otrzymał pełną darowiznę: 3% dodaje 3,09 $ do darowizny 100 $.",
       "kfFlatRate": "Stała opłata [ Kingdom Funding ]",
       "kfTransactionFee": "Opłata transakcyjna [ Kingdom Funding ]",
+      "mobileFeeHelp": "Używane, gdy darczyńcy decydują się pokryć opłatę. Wpisz stawki ze swojej umowy z PawaPay; pozostaw puste, jeśli nie ma opłaty.",
+      "mobileFlatRate": "Stawka ryczałtowa [ Pieniądze mobilne ]",
+      "mobileTransactionFee": "Opłata transakcyjna [ Pieniądze mobilne ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Prywatność darowizn"
     },
     "givingSettingsEdit": {
+      "apiToken": "Token API",
       "clientId": "ID klienta",
       "clientSecret": "Sekret klienta",
       "copyWebhookUrl": "Kopiuj adres URL webhooka",
       "currency": "Waluta",
       "currencyHelper": "Upewnij się, że ta waluta jest również włączona w Stripe Dashboard. Włącz walutę tutaj:",
       "currencyHelperNoProvider": "Waluta, w której Twój kościół rejestruje darowizny.",
+      "environment": "Tryb",
+      "environmentLive": "Produkcyjny",
+      "environmentTest": "Testowy (sandbox)",
+      "environmentTestHelp": "Tryb testowy: darczyńcy mogą przejść przez formularz darowizny, ale prawdziwe pieniądze nie są przesyłane. Gdy wszystko będzie gotowe, przełącz na tryb Produkcyjny z produkcyjnym tokenem API.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "Wprowadź klucz tokenizacji i klucz źródłowy z pulpitu Kingdom Funding. Zacznij od",
       "kfWebhookInstructions": "Dodaj ten URL jako punkt końcowy webhooka w panelu swojego dostawcy płatności:",
       "none": "None",
+      "pawapaySetup": "Przyjmuj pieniądze mobilne, takie jak M-Pesa, MTN MoMo, Airtel Money i Orange Money. W panelu PawaPay najpierw ustaw poniższy adres URL wywołania zwrotnego, a następnie utwórz token API (System Configuration → API Tokens) i wklej go tutaj. PawaPay ma oddzielne panele testowy i produkcyjny, każdy z własnym tokenem. Nie masz konta PawaPay? Utwórz je na",
+      "pawapayWebhookInstructions": "Ustaw ten adres jako adres URL wywołania zwrotnego dla wpłat i zwrotów w panelu PawaPay (System Configuration → Callback URLs), aby dary były rejestrowane, nawet jeśli darczyńca zamknie stronę:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Utwórz aplikację PayPal REST i wklej jej identyfikator klienta i klucz tajny poniżej. Zacznij od",
       "paystackSetup": "Skopiuj swój klucz publiczny i tajny z Paystack Dashboard (Settings → API Keys & Webhooks) i wklej je poniżej. Otwórz",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Token dostępu",
       "accountSid": "Account SID",
       "apiKey": "Klucz API",
       "apiSecret": "Sekret API",
       "authToken": "Auth Token",
+      "businessAccountId": "Identyfikator konta WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Utwórz klucz API w swoich",
       "clearstreamHelperLink": "Ustawieniach konta Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Wpisz klucz autoryzacyjny ze swojego konta Nalo Solutions oraz ID nadawcy zatwierdzone dla ciebie przez Nalo. Konto założysz na",
       "naloHelperLink": "nalosolutions.com",
       "none": "Brak",
+      "phoneNumberId": "Identyfikator numeru telefonu",
+      "phoneNumberIdHelper": "Identyfikator, który Meta pokazuje pod numerem, a nie sam numer.",
       "provider": "Dostawca",
       "saveError": "Błąd zapisywania ustawień SMS.",
       "senderId": "ID nadawcy",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Twój kościół korzysta z własnego konta Twilio i płaci Twilio bezpośrednio. Skopiuj Account SID i Auth Token z",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "i wpisz numer Twilio (lub Messaging Service SID) zarejestrowany dla A2P 10DLC. Po zapisaniu wklej poniższy URL przychodzący do webhooka \"A message comes in\" tego numeru, aby odpowiedzi STOP były również rejestrowane tutaj."
+      "twilioHelperSuffix": "i wpisz numer Twilio (lub Messaging Service SID) zarejestrowany dla A2P 10DLC. Po zapisaniu wklej poniższy URL przychodzący do webhooka \"A message comes in\" tego numeru, aby odpowiedzi STOP były również rejestrowane tutaj.",
+      "verifyToken": "Token weryfikacyjny webhooka",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Twój kościół korzysta z własnego konta WhatsApp Business i płaci bezpośrednio firmie Meta. Skopiuj identyfikator numeru telefonu i identyfikator konta WhatsApp Business z",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "i użyj stałego tokena dostępu użytkownika systemowego z uprawnieniami do wiadomości i zarządzania WhatsApp. Pisz tylko do osób, które zgodziły się otrzymywać wiadomości WhatsApp od Twojego kościoła.",
+      "whatsAppInboundHelper": "W ustawieniach WhatsApp swojej aplikacji Meta wpisz to jako adres URL wywołania zwrotnego wraz z poniższym tokenem weryfikacyjnym i zasubskrybuj \"messages\". Osoby, które odpowiedzą STOP, zostaną wtedy wypisane również tutaj, a wiadomości, których nie można dostarczyć, zostaną oznaczone jako nieudane."
     },
     "titles": {
       "addTitle": "Dodaj tytuł",
@@ -5721,6 +5721,44 @@
       "status": "Status",
       "title": "Webhoki",
       "url": "Adres URL"
+    },
+    "whatsAppNumber": {
+      "again": "Zarejestruj ponownie",
+      "againHelper": "Jest to potrzebne tylko po zatwierdzeniu przez Meta nowej nazwy wyświetlanej numeru.",
+      "connected": "Połączono",
+      "description": "Meta nie będzie wysyłać z tego numeru, dopóki nie zostanie zarejestrowany. Najpierw dodaj numer i zweryfikuj go w WhatsApp Manager, a potem zarejestruj go tutaj.",
+      "loadError": "Nie udało się wczytać numeru. Sprawdź token dostępu i identyfikator numeru telefonu.",
+      "loading": "Wczytywanie numeru...",
+      "notConnected": "Nie połączono",
+      "pin": "6-cyfrowy PIN",
+      "pinHelper": "Jeśli numer ma już PIN weryfikacji dwuetapowej, wpisz go. Jeśli nie, stanie się nim PIN wybrany tutaj, więc przechowuj go w bezpiecznym miejscu. B1 go nie zapisuje. Meta blokuje numer na 72 godziny po 10 próbach.",
+      "register": "Zarejestruj numer",
+      "registerError": "Nie udało się zarejestrować numeru.",
+      "registered": "Numer jest zarejestrowany w Meta.",
+      "registering": "Rejestrowanie...",
+      "title": "Numer WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Ogólne ogłoszenie",
+      "announcementHelper": "Do wszystkiego, co pracownicy piszą sami. Meta może naliczyć za to opłatę jak za marketing, ograniczyć liczbę wiadomości na osobę lub je odrzucić.",
+      "approved": "Zatwierdzono",
+      "description": "WhatsApp dostarcza tylko teksty zatwierdzone przez Meta, co może potrwać dzień. Prześlij tutaj szablony ogólne, a szablony często wysyłanych wiadomości utwórz w WhatsApp Manager.",
+      "language": "Język",
+      "loadError": "Nie udało się wczytać szablonów. Sprawdź token dostępu i identyfikator konta WhatsApp Business.",
+      "loading": "Wczytywanie szablonów...",
+      "manageLink": "Otwórz WhatsApp Manager",
+      "marketing": "Marketing",
+      "notice": "Przypomnienie",
+      "noticeHelper": "Do przypomnień o wydarzeniach, służbie i zadaniach, próśb o wolontariuszy oraz wiadomości o meldowaniu.",
+      "own": "Twoje własne szablony",
+      "pending": "W trakcie weryfikacji",
+      "rejected": "Odrzucono",
+      "submit": "Prześlij do Meta",
+      "submitError": "Nie udało się przesłać szablonu.",
+      "submitting": "Przesyłanie...",
+      "title": "Szablony wiadomości",
+      "utility": "Użytkowe",
+      "webhookError": "Szablon został przesłany, ale Meta nie połączyła odpowiedzi: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Dodaj sekcję",
-      "blockPreview": "Podgląd bloku",
       "discard": "Odrzuć",
       "discardElementMessage": "Odrzucić niezapisane zmiany w tym elemencie?",
       "discardElementTitle": "Odrzucić zmiany?",

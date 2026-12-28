@@ -1247,12 +1247,15 @@
       "memo": "Verwendungszweck",
       "method": "Methode",
       "methodDetails": "Details zur Zahlungsmethode",
+      "mobileDetails": "Netz und Telefon (letzte 4 Ziffern)",
+      "mobileMoney": "Mobile Money",
       "notesInternal": "Interne Notizen",
       "partlyRefunded": "{refunded} wurden online erstattet. {amount} verbleiben und werden in Summen und Bescheinigungen berücksichtigt.",
       "refund": "Rückerstattung",
       "refundConfirm": "Diese Spende vollständig über das Zahlungs-Gateway erstatten? Dies kann nicht rückgängig gemacht werden.",
       "refundConfirmLabel": "Rückerstattung",
-      "refundFailed": "Die Rückerstattung konnte nicht verarbeitet werden."
+      "refundFailed": "Die Rückerstattung konnte nicht verarbeitet werden.",
+      "refundPending": "Die Rückerstattung wurde angenommen und das Geld ist auf dem Rückweg. Diese Spende wechselt zu Rückerstattet, sobald der Zahlungsanbieter dies bestätigt."
     },
     "donationEvents": {
       "event": "Veranstaltung: ",
@@ -2192,6 +2195,16 @@
       "description": "Aktivieren Sie die Anwesenheitserfassung, um Sitzungen und Check-Ins für diese Gruppe zu erfassen.",
       "enable": "Anwesenheit aktivieren",
       "title": "Anwesenheitserfassung ist nicht aktiviert"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Ihr eigener Text wird als allgemeine Ankündigung in einer Zeile versendet. Meta kann ihn als Marketing berechnen oder nicht an alle zustellen.",
+      "blank": "Platzhalter: {name}",
+      "characters": "{count} von {max} Zeichen.",
+      "choose": "Vorlage auswählen",
+      "loadError": "Ihre WhatsApp-Vorlagen konnten nicht geladen werden, daher kann derzeit nichts gesendet werden.",
+      "none": "Meta hat noch keine Ihrer WhatsApp-Vorlagen genehmigt. Reichen Sie sie in den Einstellungen unter SMS-Versand ein.",
+      "template": "WhatsApp-Vorlage",
+      "writeOwn": "Eigene Nachricht schreiben"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Beginnen Sie mit dem Hinzufügen Ihrer ersten Predigt",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Erscheinungsbild anpassen",
-        "editUsers": "Benutzer bearbeiten",
-        "title": "Externe Ressourcen",
         "viewYourStream": "Ihren Stream ansehen"
       },
       "linkEdit": {
-        "cancel": "Abbrechen",
-        "configureSettings": "Navigationslink-Einstellungen konfigurieren",
-        "createNewLink": "Neuen Link erstellen",
-        "delete": "Löschen",
-        "deleteConfirm": "Sind Sie sicher, dass Sie diesen Navigationslink löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
-        "deleteLink": "Link löschen",
-        "deleteNestedLinksFirst": "Dieser Link hat verschachtelte Unterlinks. Bitte löschen Sie diese zuerst.",
-        "deleting": "Wird gelöscht...",
-        "displayText": "Anzeigetext",
-        "displayTextPlaceholder": "Text zur Anzeige in der Navigation eingeben",
-        "editNavigationLink": "Navigationslink bearbeiten",
-        "errors": {
-          "deleteFailed": "Link konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
-          "deleteNestedFirst": "Verschachtelte Links zuerst löschen",
-          "saveFailed": "Link konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-          "textRequired": "Bitte geben Sie einen gültigen Text ein",
-          "unauthorized": "Keine Berechtigung zum Erstellen von Links",
-          "unauthorizedDelete": "Keine Berechtigung zum Löschen von Links",
-          "urlRequired": "Bitte geben Sie einen Link ein"
-        },
-        "linkDetails": "Link-Details",
-        "linkDisplayTextAria": "Link-Anzeigetext",
-        "linkUrl": "Link-URL",
-        "linkUrlAria": "Link-URL",
-        "linkUrlPlaceholder": "https://example.com oder /interne-seite",
-        "menuOrganization": "Menüorganisation",
-        "optionalSubmenuMessage": "Optional diesen Link unter einem bestehenden Untermenü organisieren:",
-        "saveLink": "Link speichern",
-        "saving": "Wird gespeichert...",
-        "submenuMessage": "Dieser Link wird unter Untermenü platziert:",
         "submenuUnderAria": "Als Untermenü unter {text} festlegen"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Kartenspenden verwenden das erste Paar, Spenden per Bankkonto (ACH) das zweite. Lassen Sie die ACH-Felder leer, um die Kartengebühr zu berechnen, oder geben Sie 0 für keine Gebühr ein. Der Prozentsatz wird so angewendet, dass die Gemeinde die volle Spende erhält: 3 % fügen einer Spende von 100 $ 3,09 $ hinzu.",
       "kfFlatRate": "Pauschalbetrag [ Kingdom Funding ]",
       "kfTransactionFee": "Transaktionsgebühr [ Kingdom Funding ]",
+      "mobileFeeHelp": "Wird verwendet, wenn Spender die Gebühr übernehmen. Geben Sie die Sätze aus Ihrer PawaPay-Vereinbarung ein; leer lassen, wenn keine Gebühr anfällt.",
+      "mobileFlatRate": "Pauschalgebühr [ Mobile Money ]",
+      "mobileTransactionFee": "Transaktionsgebühr [ Mobile Money ]",
       "paypalFlatRate": "Pauschalgebühr [ PayPal ]",
       "paypalTransactionFee": "Transaktionsgebühr [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Spenden-Datenschutz"
     },
     "givingSettingsEdit": {
+      "apiToken": "API-Token",
       "clientId": "Client-ID",
       "clientSecret": "Client-Geheimnis",
       "copyWebhookUrl": "Webhook-URL kopieren",
       "currency": "Währung",
       "currencyHelper": "Stellen Sie sicher, dass diese Währung auch in Ihrem {provider}-Dashboard aktiviert ist. Aktivieren Sie die Währung hier:",
       "currencyHelperNoProvider": "Wählen Sie die Währung aus, in der Spenden erfasst werden.",
+      "environment": "Modus",
+      "environmentLive": "Live",
+      "environmentTest": "Test (Sandbox)",
+      "environmentTestHelp": "Testmodus: Spender können das Spendenformular durchlaufen, aber es fließt kein echtes Geld. Wechseln Sie mit einem Live-API-Token zu Live, wenn Sie bereit sind.",
       "feesAndStatementsSection": "Gebühren & Abrechnungen",
       "forceMsg": "Erzwingt automatisch, dass Benutzer die Transaktionsgebühren übernehmen",
       "giving": "Spenden",
       "kfSetup": "Geben Sie den Tokenization Key und Source Key aus Ihrem Kingdom-Funding-Dashboard ein. Beginnen Sie unter",
       "kfWebhookInstructions": "Fügen Sie diese URL als Webhook-Endpunkt im Dashboard Ihres Zahlungsanbieters hinzu:",
       "none": "Keine",
+      "pawapaySetup": "Akzeptieren Sie Mobile Money wie M-Pesa, MTN MoMo, Airtel Money und Orange Money. Legen Sie im PawaPay-Dashboard zuerst die unten stehende Callback-URL fest, erstellen Sie dann ein API-Token (System Configuration → API Tokens) und fügen Sie es hier ein. PawaPay hat getrennte Test- und Live-Dashboards mit jeweils eigenem Token. Neu bei PawaPay? Erstellen Sie ein Konto unter",
+      "pawapayWebhookInstructions": "Legen Sie diese Adresse in Ihrem PawaPay-Dashboard (System Configuration → Callback URLs) als Callback-URL für Einzahlungen und Rückerstattungen fest, damit Spenden auch dann erfasst werden, wenn der Spender die Seite schließt:",
       "paymentGatewaySection": "Zahlungsgateway",
       "paypalSetup": "Erstellen Sie eine PayPal-REST-App und fügen Sie deren Client-ID und Secret unten ein. Beginnen Sie unter",
       "paystackSetup": "Kopieren Sie Ihre öffentlichen und geheimen Schlüssel aus dem Paystack-Dashboard (Einstellungen → API-Schlüssel & Webhooks) und fügen Sie sie unten ein. Öffnen Sie",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support-Kontakt"
     },
     "textingSettingsEdit": {
+      "accessToken": "Zugriffstoken",
       "accountSid": "Account-SID",
       "apiKey": "API-Schlüssel",
       "apiSecret": "API-Geheimnis",
       "authToken": "Authentifizierungstoken",
+      "businessAccountId": "WhatsApp-Business-Konto-ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Erstellen Sie einen API-Schlüssel in Ihrem",
       "clearstreamHelperLink": "Clearstream-Kontoeinstellungen",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Geben Sie den Auth-Key aus Ihrem Nalo Solutions-Konto und eine von Nalo für Sie genehmigte Absender-ID ein. Ein Konto erhalten Sie unter",
       "naloHelperLink": "nalosolutions.com",
       "none": "Keine",
+      "phoneNumberId": "Telefonnummer-ID",
+      "phoneNumberIdHelper": "Die ID, die Meta unter der Nummer anzeigt, nicht die Nummer selbst.",
       "provider": "Anbieter",
       "saveError": "Fehler beim Speichern der SMS-Einstellungen.",
       "senderId": "Absender-ID",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Hinterlegen Sie Ihre Twilio-Zugangsdaten, um SMS zu versenden.",
       "twilioHelperLink": "Twilio-Konto öffnen",
-      "twilioHelperSuffix": "Die Zugangsdaten werden sicher gespeichert."
+      "twilioHelperSuffix": "Die Zugangsdaten werden sicher gespeichert.",
+      "verifyToken": "Webhook-Verifizierungstoken",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Ihre Gemeinde nutzt ihr eigenes WhatsApp-Business-Konto und zahlt direkt an Meta. Kopieren Sie die Telefonnummer-ID und die WhatsApp-Business-Konto-ID aus dem",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "und verwenden Sie ein dauerhaftes Zugriffstoken eines Systembenutzers mit Berechtigung für WhatsApp-Nachrichten und -Verwaltung. Schreiben Sie nur Personen, die dem Empfang von WhatsApp-Nachrichten Ihrer Gemeinde zugestimmt haben.",
+      "whatsAppInboundHelper": "Geben Sie dies in den WhatsApp-Einstellungen Ihrer Meta-App als Callback-URL mit dem unten stehenden Verifizierungstoken ein und abonnieren Sie \"messages\". Personen, die mit STOP antworten, werden dann auch hier abgemeldet, und nicht zustellbare Nachrichten werden als fehlgeschlagen markiert."
     },
     "titles": {
       "addTitle": "Anrede hinzufügen",
@@ -5721,6 +5721,44 @@
       "status": "Status",
       "title": "Webhooks",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Erneut registrieren",
+      "againHelper": "Dies ist nur nötig, nachdem Meta einen neuen Anzeigenamen für die Nummer genehmigt hat.",
+      "connected": "Verbunden",
+      "description": "Meta sendet erst von dieser Nummer, wenn sie registriert ist. Fügen Sie die Nummer zuerst im WhatsApp Manager hinzu und verifizieren Sie sie dort, dann registrieren Sie sie hier.",
+      "loadError": "Ihre Nummer konnte nicht geladen werden. Prüfen Sie das Zugriffstoken und die Telefonnummer-ID.",
+      "loading": "Ihre Nummer wird geladen...",
+      "notConnected": "Nicht verbunden",
+      "pin": "6-stellige PIN",
+      "pinHelper": "Wenn die Nummer bereits eine PIN für die Verifizierung in zwei Schritten hat, geben Sie diese ein. Andernfalls wird die hier gewählte PIN dafür verwendet, bewahren Sie sie also sicher auf. B1 speichert sie nicht. Meta sperrt eine Nummer nach 10 Versuchen für 72 Stunden.",
+      "register": "Nummer registrieren",
+      "registerError": "Die Nummer konnte nicht registriert werden.",
+      "registered": "Die Nummer ist bei Meta registriert.",
+      "registering": "Wird registriert...",
+      "title": "WhatsApp-Nummer"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Allgemeine Ankündigung",
+      "announcementHelper": "Für alles, was Mitarbeiter selbst schreiben. Meta kann es als Marketing berechnen, die Anzahl pro Person begrenzen oder es ablehnen.",
+      "approved": "Genehmigt",
+      "description": "WhatsApp stellt nur Texte zu, die Meta genehmigt hat, was einen Tag dauern kann. Reichen Sie die allgemeinen Vorlagen hier ein und erstellen Sie Vorlagen für häufig gesendete Nachrichten im WhatsApp Manager.",
+      "language": "Sprache",
+      "loadError": "Ihre Vorlagen konnten nicht geladen werden. Prüfen Sie das Zugriffstoken und die WhatsApp-Business-Konto-ID.",
+      "loading": "Vorlagen werden geladen...",
+      "manageLink": "WhatsApp Manager öffnen",
+      "marketing": "Marketing",
+      "notice": "Erinnerung",
+      "noticeHelper": "Für Erinnerungen an Veranstaltungen, Dienste und Aufgaben, Anfragen an Freiwillige und Check-in-Nachrichten.",
+      "own": "Ihre eigenen Vorlagen",
+      "pending": "In Prüfung",
+      "rejected": "Abgelehnt",
+      "submit": "Bei Meta einreichen",
+      "submitError": "Die Vorlage konnte nicht eingereicht werden.",
+      "submitting": "Wird eingereicht...",
+      "title": "Nachrichtenvorlagen",
+      "utility": "Service",
+      "webhookError": "Die Vorlage wurde eingereicht, aber Meta hat die Antworten nicht verbunden: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Abschnitt hinzufügen",
-      "blockPreview": "Block-Vorschau",
       "discard": "Verwerfen",
       "discardElementMessage": "Nicht gespeicherte Änderungen an diesem Element verwerfen?",
       "discardElementTitle": "Änderungen verwerfen?",

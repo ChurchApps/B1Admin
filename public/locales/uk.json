@@ -1247,12 +1247,15 @@
       "memo": "Пам'ятка (друкується у виписці)",
       "method": "Метод",
       "methodDetails": "Деталі способу оплати",
+      "mobileDetails": "Мережа й телефон (останні 4 цифри)",
+      "mobileMoney": "Мобільні гроші",
       "notesInternal": "Примітки (внутрішні)",
       "partlyRefunded": "{refunded} повернено онлайн. Залишається {amount}, і саме ця сума враховується в підсумках і звітах про пожертви.",
       "refund": "Refund",
       "refundConfirm": "Повернути цю пожертву повністю через платіжний шлюз? Цю дію неможливо скасувати.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Повернення прийнято, і гроші вже повертаються. Статус цієї пожертви зміниться на «Повернено», коли платіжний провайдер це підтвердить."
     },
     "donationEvents": {
       "event": "Подія: ",
@@ -2192,6 +2195,16 @@
       "description": "Увімкніть відстеження відвідуваності, щоб фіксувати сеанси та реєстрації для цієї групи.",
       "enable": "Увімкнути відвідуваність",
       "title": "Відстеження відвідуваності не увімкнено"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Ваш власний текст надсилається як загальне оголошення одним рядком. Meta може стягнути за нього плату як за маркетинг або доставити його не всім.",
+      "blank": "Поле для заповнення: {name}",
+      "characters": "Символів: {count} з {max}.",
+      "choose": "Виберіть шаблон",
+      "loadError": "Не вдалося завантажити ваші шаблони WhatsApp, тому зараз нічого не можна надіслати.",
+      "none": "Meta ще не схвалила жодного вашого шаблону WhatsApp. Надішліть їх на перевірку в Налаштуваннях, у розділі SMS-повідомлення.",
+      "template": "Шаблон WhatsApp",
+      "writeOwn": "Написати власне повідомлення"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "Скасувати",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "Видалити",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "Видалення...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Редагувати посилання навігації",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "Текст посилання",
-        "linkUrl": "URL-адреса посилання",
-        "linkUrlAria": "URL-адреса посилання",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "Збереження...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Встановити як підменю під {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Для пожертв карткою використовується перша пара, а для пожертв із банківського рахунку (ACH) — друга. Залиште поля ACH порожніми, щоб стягувати комісію як за картку, або введіть 0, щоб не стягувати комісію. Відсоток застосовується так, щоб церква отримала пожертву повністю: за 3% до пожертви в $100 додається $3.09.",
       "kfFlatRate": "Фіксована ставка [ Kingdom Funding ]",
       "kfTransactionFee": "Комісія за транзакцію [ Kingdom Funding ]",
+      "mobileFeeHelp": "Використовується, коли жертводавці вирішують покрити комісію. Введіть ставки з вашого договору з PawaPay; залиште порожнім, якщо комісії немає.",
+      "mobileFlatRate": "Фіксована ставка [ Мобільні гроші ]",
+      "mobileTransactionFee": "Комісія за транзакцію [ Мобільні гроші ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Конфіденційність пожертв"
     },
     "givingSettingsEdit": {
+      "apiToken": "API-токен",
       "clientId": "ID клієнта",
       "clientSecret": "Секрет клієнта",
       "copyWebhookUrl": "Копіювати URL вебхука",
       "currency": "Валюта",
       "currencyHelper": "Переконайтеся, що ця валюта також увімкнена у вашій панелі Stripe. Увімкніть валюту тут:",
       "currencyHelperNoProvider": "Валюта, у якій ваша церква обліковує пожертви.",
+      "environment": "Режим",
+      "environmentLive": "Робочий",
+      "environmentTest": "Тестовий (пісочниця)",
+      "environmentTestHelp": "Тестовий режим: жертводавці можуть пройти форму пожертви, але справжні гроші не переказуються. Коли будете готові, перейдіть у режим «Робочий» з робочим API-токеном.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Пожертви",
       "kfSetup": "Введіть ключ токенізації та ключ джерела з панелі Kingdom Funding. Розпочніть на",
       "kfWebhookInstructions": "Додайте цей URL як кінцеву точку вебхука в панелі керування вашого платіжного провайдера:",
       "none": "Немає",
+      "pawapaySetup": "Приймайте мобільні гроші, як-от M-Pesa, MTN MoMo, Airtel Money та Orange Money. На панелі PawaPay спочатку вкажіть наведену нижче URL-адресу зворотного виклику, потім створіть API-токен (System Configuration → API Tokens) і вставте його сюди. PawaPay має окремі панелі для тестового й робочого режимів, кожна зі своїм токеном. Уперше в PawaPay? Створіть обліковий запис на",
+      "pawapayWebhookInstructions": "Вкажіть цю адресу як URL-адресу зворотного виклику для платежів і повернень на панелі PawaPay (System Configuration → Callback URLs), щоб пожертви записувалися, навіть якщо жертводавець закриє сторінку:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Створіть REST-застосунок PayPal і вставте його Client ID та Secret нижче. Розпочніть на",
       "paystackSetup": "Скопіюйте публічний і секретний ключі з панелі Paystack (Settings → API Keys & Webhooks) і вставте їх нижче. Відкрийте",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Токен доступу",
       "accountSid": "Account SID",
       "apiKey": "API-ключ",
       "apiSecret": "API-секрет",
       "authToken": "Auth Token",
+      "businessAccountId": "ID облікового запису WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Створіть API-ключ у вашому",
       "clearstreamHelperLink": "Налаштування облікового запису Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Введіть ключ авторизації з вашого облікового запису Nalo Solutions та ID відправника, схвалений для вас Nalo. Створити обліковий запис можна на",
       "naloHelperLink": "nalosolutions.com",
       "none": "Немає",
+      "phoneNumberId": "ID номера телефону",
+      "phoneNumberIdHelper": "ID, який Meta показує під номером, а не сам номер.",
       "provider": "Постачальник",
       "saveError": "Помилка збереження налаштувань SMS.",
       "senderId": "ID відправника",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Ваша церква використовує власний обліковий запис Twilio і платить Twilio напряму. Скопіюйте Account SID і Auth Token з",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "і введіть номер Twilio (або Messaging Service SID), зареєстрований для A2P 10DLC. Після збереження вставте вхідний URL нижче у вебхук номера «A message comes in», щоб відповіді STOP також записувалися тут."
+      "twilioHelperSuffix": "і введіть номер Twilio (або Messaging Service SID), зареєстрований для A2P 10DLC. Після збереження вставте вхідний URL нижче у вебхук номера «A message comes in», щоб відповіді STOP також записувалися тут.",
+      "verifyToken": "Токен перевірки вебхука",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Ваша церква використовує власний обліковий запис WhatsApp Business і платить безпосередньо Meta. Скопіюйте ID номера телефону та ID облікового запису WhatsApp Business з",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "і використовуйте постійний токен доступу системного користувача з правами на надсилання повідомлень і керування WhatsApp. Пишіть лише тим, хто погодився отримувати повідомлення WhatsApp від вашої церкви.",
+      "whatsAppInboundHelper": "У налаштуваннях WhatsApp вашого застосунку Meta вкажіть це як URL-адресу зворотного виклику разом із токеном перевірки нижче та підпишіться на \"messages\". Тоді люди, які відповіли STOP, будуть відписані й тут, а повідомлення, які не вдалося доставити, буде позначено як невдалі."
     },
     "titles": {
       "addTitle": "Додати звертання",
@@ -5721,6 +5721,44 @@
       "status": "Статус",
       "title": "Вебхуки",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Зареєструвати знову",
+      "againHelper": "Це потрібно лише після того, як Meta схвалить нове відображуване ім'я для номера.",
+      "connected": "Підключено",
+      "description": "Meta не надсилатиме з цього номера, доки його не зареєстровано. Спочатку додайте номер і підтвердьте його у WhatsApp Manager, а потім зареєструйте тут.",
+      "loadError": "Не вдалося завантажити ваш номер. Перевірте токен доступу та ID номера телефону.",
+      "loading": "Завантаження вашого номера...",
+      "notConnected": "Не підключено",
+      "pin": "6-значний PIN-код",
+      "pinHelper": "Якщо номер уже має PIN-код двоетапної перевірки, введіть його. Якщо ні, ним стане PIN-код, вибраний тут, тож зберігайте його в надійному місці. B1 його не зберігає. Після 10 спроб Meta блокує номер на 72 години.",
+      "register": "Зареєструвати номер",
+      "registerError": "Не вдалося зареєструвати номер.",
+      "registered": "Номер зареєстровано в Meta.",
+      "registering": "Реєстрація...",
+      "title": "Номер WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Загальне оголошення",
+      "announcementHelper": "Для будь-яких текстів, які працівники пишуть самі. Meta може стягнути за них плату як за маркетинг, обмежити їх кількість на людину або відхилити.",
+      "approved": "Схвалено",
+      "description": "WhatsApp доставляє лише тексти, схвалені Meta; схвалення може тривати день. Надішліть загальні шаблони тут, а шаблони для частих повідомлень створіть у WhatsApp Manager.",
+      "language": "Мова",
+      "loadError": "Не вдалося завантажити ваші шаблони. Перевірте токен доступу та ID облікового запису WhatsApp Business.",
+      "loading": "Завантаження шаблонів...",
+      "manageLink": "Відкрити WhatsApp Manager",
+      "marketing": "Маркетинг",
+      "notice": "Нагадування",
+      "noticeHelper": "Для нагадувань про події, служіння та завдання, запитів до волонтерів і повідомлень про реєстрацію приходу.",
+      "own": "Ваші власні шаблони",
+      "pending": "На перевірці",
+      "rejected": "Відхилено",
+      "submit": "Надіслати до Meta",
+      "submitError": "Не вдалося надіслати шаблон.",
+      "submitting": "Надсилання...",
+      "title": "Шаблони повідомлень",
+      "utility": "Службові",
+      "webhookError": "Шаблон надіслано, але Meta не підключила відповіді: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Додати секцію",
-      "blockPreview": "Попередній перегляд блоку",
       "discard": "Відхилити",
       "discardElementMessage": "Відхилити незбережені зміни цього елемента?",
       "discardElementTitle": "Відхилити зміни?",

@@ -1247,12 +1247,15 @@
       "memo": "Opomba (natisne se na izpisku)",
       "method": "Metoda",
       "methodDetails": "Podrobnosti načina",
+      "mobileDetails": "Omrežje in telefon (zadnje 4 številke)",
+      "mobileMoney": "Mobilni denar",
       "notesInternal": "Opombe (interne)",
       "partlyRefunded": "Prek spleta je bilo vrnjeno {refunded}. Ostane {amount}, kar se upošteva v seštevkih in izpiskih.",
       "refund": "Refund",
       "refundConfirm": "Celotno povrni to donacijo prek plačilnega prehoda? Tega ni mogoče razveljaviti.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Vračilo je bilo sprejeto in denar je na poti nazaj. Ta dar se bo spremenil v Vrnjeno, ko bo ponudnik plačil to potrdil."
     },
     "donationEvents": {
       "event": "Dogodek: ",
@@ -2192,6 +2195,16 @@
       "description": "Vklopite spremljanje obiska za beleženje sej in prijav za to skupino.",
       "enable": "Omogoči spremljanje obiska",
       "title": "Spremljanje obiska ni omogočeno"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Vaše lastno besedilo se pošlje kot splošno obvestilo v eni vrstici. Meta ga lahko zaračuna kot trženje ali ga ne dostavi vsem.",
+      "blank": "Polje za izpolnitev: {name}",
+      "characters": "{count} od {max} znakov.",
+      "choose": "Izberite predlogo",
+      "loadError": "Vaših predlog WhatsApp ni bilo mogoče naložiti, zato trenutno ni mogoče ničesar poslati.",
+      "none": "Meta še ni odobrila nobene od vaših predlog WhatsApp. Oddajte jih v Nastavitvah, v razdelku SMS sporočanje.",
+      "template": "Predloga WhatsApp",
+      "writeOwn": "Napišite svoje sporočilo"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "Prekliči",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "Izbriši",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "Brišem...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Uredi navigacijsko povezavo",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "Prikazno besedilo povezave",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "URL povezave",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "Shranjujem...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Nastavi kot podmeni pod {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Darovi s kartico uporabljajo prvi par, darovi z bančnega računa (ACH) pa drugega. Pustite polja ACH prazna, da se zaračuna provizija kot za kartico, ali vnesite 0 za brez provizije. Odstotek se uporabi tako, da cerkev prejme celoten dar: 3 % doda 3,09 $ k daru v višini 100 $.",
       "kfFlatRate": "Fiksna stopnja [ Kingdom Funding ]",
       "kfTransactionFee": "Transakcijska provizija [ Kingdom Funding ]",
+      "mobileFeeHelp": "Uporablja se, ko se darovalci odločijo pokriti provizijo. Vnesite postavke iz svoje pogodbe s PawaPay; če provizije ni, pustite prazno.",
+      "mobileFlatRate": "Pavšalna provizija [ Mobilni denar ]",
+      "mobileTransactionFee": "Provizija transakcije [ Mobilni denar ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Zasebnost darovanja"
     },
     "givingSettingsEdit": {
+      "apiToken": "API žeton",
       "clientId": "ID odjemalca",
       "clientSecret": "Skrivnost odjemalca",
       "copyWebhookUrl": "Kopiraj URL webhooka",
       "currency": "Valuta",
       "currencyHelper": "Prepričajte se, da je ta valuta omogočena tudi v vaši Stripe nadzorni plošči. Omogoči valuto tukaj:",
       "currencyHelperNoProvider": "Valuta, v kateri vaša cerkev beleži darove.",
+      "environment": "Način",
+      "environmentLive": "Produkcija",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Testni način: darovalci lahko izpolnijo obrazec za darovanje, vendar se pravi denar ne prenaša. Ko boste pripravljeni, preklopite na Produkcijo s produkcijskim API žetonom.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "Vnesite ključ za tokenizacijo in izvorni ključ iz nadzorne plošče Kingdom Funding. Začnite na",
       "kfWebhookInstructions": "Ta URL dodajte kot končno točko webhooka na nadzorni plošči svojega ponudnika plačil:",
       "none": "None",
+      "pawapaySetup": "Sprejemajte mobilni denar, kot so M-Pesa, MTN MoMo, Airtel Money in Orange Money. Na nadzorni plošči PawaPay najprej nastavite spodnji callback URL, nato ustvarite API žeton (System Configuration → API Tokens) in ga prilepite sem. PawaPay ima ločeni nadzorni plošči za test in produkcijo, vsako s svojim žetonom. Ste novi pri PawaPay? Ustvarite račun na",
+      "pawapayWebhookInstructions": "Ta naslov nastavite kot callback URL za vplačila in vračila na svoji nadzorni plošči PawaPay (System Configuration → Callback URLs), da se darovi zabeležijo, tudi če darovalec zapre stran:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Ustvarite aplikacijo PayPal REST in spodaj prilepite njen ID odjemalca in skrivnost. Začnite na",
       "paystackSetup": "Kopirajte javni in skrivni ključ z nadzorne plošče Paystack (Settings → API Keys & Webhooks) in ju prilepite spodaj. Odprite",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Žeton za dostop",
       "accountSid": "Account SID",
       "apiKey": "API ključ",
       "apiSecret": "API skrivnost",
       "authToken": "Auth Token",
+      "businessAccountId": "ID računa WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Ustvari API ključ v",
       "clearstreamHelperLink": "Nastavitvah računa Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Vnesite avtentikacijski ključ iz svojega računa Nalo Solutions in ID pošiljatelja, ki vam ga je odobril Nalo. Račun odprete na",
       "naloHelperLink": "nalosolutions.com",
       "none": "Brez",
+      "phoneNumberId": "ID telefonske številke",
+      "phoneNumberIdHelper": "ID, ki ga Meta prikaže pod številko, ne številka sama.",
       "provider": "Ponudnik",
       "saveError": "Napaka pri shranjevanju nastavitev SMS.",
       "senderId": "ID pošiljatelja",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Vaša cerkev uporablja lasten račun Twilio in plačuje neposredno Twiliu. Kopirajte Account SID in Auth Token iz",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "in vnesite številko Twilio (ali Messaging Service SID), registrirano za A2P 10DLC. Po shranjevanju prilepite spodnji dohodni URL v webhook številke \"A message comes in\", da se tudi odgovori STOP beležijo tukaj."
+      "twilioHelperSuffix": "in vnesite številko Twilio (ali Messaging Service SID), registrirano za A2P 10DLC. Po shranjevanju prilepite spodnji dohodni URL v webhook številke \"A message comes in\", da se tudi odgovori STOP beležijo tukaj.",
+      "verifyToken": "Žeton za preverjanje webhooka",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Vaša cerkev uporablja svoj račun WhatsApp Business in plačuje neposredno podjetju Meta. Kopirajte ID telefonske številke in ID računa WhatsApp Business iz",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "in uporabite trajni žeton za dostop sistemskega uporabnika z dovoljenjem za sporočanje in upravljanje WhatsApp. Pišite samo osebam, ki so privolile v prejemanje sporočil WhatsApp od vaše cerkve.",
+      "whatsAppInboundHelper": "V nastavitvah WhatsApp svoje aplikacije Meta vnesite to kot callback URL s spodnjim žetonom za preverjanje in se naročite na \"messages\". Osebe, ki odgovorijo s STOP, bodo tako odjavljene tudi tukaj, sporočila, ki jih ni mogoče dostaviti, pa bodo označena kot neuspešna."
     },
     "titles": {
       "addTitle": "Dodaj naziv",
@@ -5721,6 +5721,44 @@
       "status": "Stanje",
       "title": "Webhooki",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Registriraj znova",
+      "againHelper": "To je potrebno le, ko Meta odobri novo prikazno ime za številko.",
+      "connected": "Povezano",
+      "description": "Meta ne bo pošiljala s te številke, dokler ni registrirana. Najprej dodajte številko in jo potrdite v WhatsApp Manager, nato jo registrirajte tukaj.",
+      "loadError": "Vaše številke ni bilo mogoče naložiti. Preverite žeton za dostop in ID telefonske številke.",
+      "loading": "Nalaganje vaše številke...",
+      "notConnected": "Ni povezano",
+      "pin": "6-mestni PIN",
+      "pinHelper": "Če številka že ima PIN za preverjanje v dveh korakih, vnesite tega. Če ga nima, bo to postal PIN, ki ga izberete tukaj, zato ga shranite na varno. B1 ga ne shrani. Meta po 10 poskusih številko blokira za 72 ur.",
+      "register": "Registriraj številko",
+      "registerError": "Številke ni bilo mogoče registrirati.",
+      "registered": "Številka je registrirana pri podjetju Meta.",
+      "registering": "Registriranje...",
+      "title": "Številka WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Splošno obvestilo",
+      "announcementHelper": "Za vse, kar osebje napiše samo. Meta lahko to zaračuna kot trženje, omeji, koliko sporočil prejme posameznik, ali zavrne.",
+      "approved": "Odobreno",
+      "description": "WhatsApp dostavlja samo besedila, ki jih je odobrila Meta, kar lahko traja en dan. Splošne predloge oddajte tukaj, predloge za pogosto poslana sporočila pa ustvarite v WhatsApp Manager.",
+      "language": "Jezik",
+      "loadError": "Vaših predlog ni bilo mogoče naložiti. Preverite žeton za dostop in ID računa WhatsApp Business.",
+      "loading": "Nalaganje predlog...",
+      "manageLink": "Odpri WhatsApp Manager",
+      "marketing": "Trženje",
+      "notice": "Opomnik",
+      "noticeHelper": "Za opomnike o dogodkih, služenju in opravilih, prošnje za prostovoljce in sporočila o prijavi prihoda.",
+      "own": "Vaše lastne predloge",
+      "pending": "V pregledu",
+      "rejected": "Zavrnjeno",
+      "submit": "Oddaj podjetju Meta",
+      "submitError": "Predloge ni bilo mogoče oddati.",
+      "submitting": "Oddajanje...",
+      "title": "Predloge sporočil",
+      "utility": "Storitveno",
+      "webhookError": "Predloga je bila oddana, vendar Meta ni povezala odgovorov: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Dodaj razdelek",
-      "blockPreview": "Predogled bloka",
       "discard": "Zavrzi",
       "discardElementMessage": "Zavreči neshranjene spremembe tega elementa?",
       "discardElementTitle": "Zavreči spremembe?",

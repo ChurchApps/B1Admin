@@ -1247,12 +1247,15 @@
       "memo": "메모(명세서에 인쇄됨)",
       "method": "방법",
       "methodDetails": "방법 세부 정보",
+      "mobileDetails": "통신사 및 전화번호(마지막 4자리)",
+      "mobileMoney": "모바일 머니",
       "notesInternal": "메모(내부용)",
       "partlyRefunded": "{refunded}이(가) 온라인으로 환불되었습니다. 남은 {amount}이(가) 합계와 명세서에 반영됩니다.",
       "refund": "Refund",
       "refundConfirm": "결제 게이트웨이를 통해 이 헌금을 전액 환불하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "환불이 접수되어 금액이 반환되는 중입니다. 결제 제공업체가 확인하면 이 헌금은 환불됨으로 변경됩니다."
     },
     "donationEvents": {
       "event": "이벤트: ",
@@ -2192,6 +2195,16 @@
       "description": "이 그룹의 세션 및 체크인을 기록하려면 출석 추적을 켜세요.",
       "enable": "출석 추적 사용",
       "title": "출석 추적이 활성화되어 있지 않습니다"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "직접 작성한 문구는 일반 공지로 한 줄로 발송됩니다. Meta가 마케팅 요금을 부과하거나 일부 사람에게 전달하지 않을 수 있습니다.",
+      "blank": "입력란: {name}",
+      "characters": "{max}자 중 {count}자.",
+      "choose": "템플릿 선택",
+      "loadError": "WhatsApp 템플릿을 불러올 수 없어 지금은 아무것도 보낼 수 없습니다.",
+      "none": "Meta가 아직 승인한 WhatsApp 템플릿이 없습니다. 설정의 텍스팅에서 제출하세요.",
+      "template": "WhatsApp 템플릿",
+      "writeOwn": "직접 메시지 작성"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "첫 번째 설교를 추가하여 시작하세요",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "외관 사용자 지정",
-        "editUsers": "사용자 편집",
-        "title": "외부 리소스",
         "viewYourStream": "스트림 보기"
       },
       "linkEdit": {
-        "cancel": "취소",
-        "configureSettings": "탐색 링크 설정 구성",
-        "createNewLink": "새 링크 만들기",
-        "delete": "삭제",
-        "deleteConfirm": "이 탐색 링크를 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.",
-        "deleteLink": "링크 삭제",
-        "deleteNestedLinksFirst": "이 링크에는 중첩된 하위 링크가 있습니다. 먼저 해당 항목을 삭제하세요.",
-        "deleting": "삭제 중...",
-        "displayText": "표시 텍스트",
-        "displayTextPlaceholder": "탐색에 표시할 텍스트 입력",
-        "editNavigationLink": "탐색 링크 편집",
-        "errors": {
-          "deleteFailed": "링크 삭제에 실패했습니다. 다시 시도하세요.",
-          "deleteNestedFirst": "중첩된 링크를 먼저 삭제하세요",
-          "saveFailed": "링크 저장에 실패했습니다. 다시 시도하세요.",
-          "textRequired": "유효한 텍스트를 입력하세요",
-          "unauthorized": "링크를 만들 권한이 없습니다",
-          "unauthorizedDelete": "링크를 삭제할 권한이 없습니다",
-          "urlRequired": "링크를 입력하세요"
-        },
-        "linkDetails": "링크 세부정보",
-        "linkDisplayTextAria": "링크 표시 텍스트",
-        "linkUrl": "링크 URL",
-        "linkUrlAria": "링크 URL",
-        "linkUrlPlaceholder": "https://example.com 또는 /internal-page",
-        "menuOrganization": "메뉴 구성",
-        "optionalSubmenuMessage": "선택사항: 기존 하위 메뉴 아래에 이 링크를 구성하세요:",
-        "saveLink": "링크 저장",
-        "saving": "저장 중...",
-        "submenuMessage": "이 링크는 하위 메뉴 아래에 배치됩니다:",
         "submenuUnderAria": "{text} 아래의 하위 메뉴로 설정"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "카드 헌금에는 첫 번째 쌍이, 은행 계좌(ACH) 헌금에는 두 번째 쌍이 사용됩니다. 카드 수수료를 적용하려면 ACH 필드를 비워 두고, 수수료를 받지 않으려면 0을 입력하세요. 교회가 헌금 전액을 받을 수 있도록 비율이 적용됩니다. 예: $100 헌금에 3%이면 $3.09가 추가됩니다.",
       "kfFlatRate": "정액 수수료 [ Kingdom Funding ]",
       "kfTransactionFee": "거래 수수료 [ Kingdom Funding ]",
+      "mobileFeeHelp": "헌금자가 수수료를 부담하기로 선택할 때 사용됩니다. PawaPay 계약의 요율을 입력하고, 수수료가 없으면 비워 두세요.",
+      "mobileFlatRate": "정액 요금 [ 모바일 머니 ]",
+      "mobileTransactionFee": "거래 수수료 [ 모바일 머니 ]",
       "paypalFlatRate": "정액 요금 [ PayPal ]",
       "paypalTransactionFee": "거래 수수료 [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "헌금 개인정보 보호"
     },
     "givingSettingsEdit": {
+      "apiToken": "API 토큰",
       "clientId": "클라이언트 ID",
       "clientSecret": "클라이언트 비밀키",
       "copyWebhookUrl": "웹훅 URL 복사",
       "currency": "통화",
       "currencyHelper": "이 통화가 Stripe 대시보드에서도 활성화되어 있는지 확인하세요. 여기에서 통화를 활성화하세요:",
       "currencyHelperNoProvider": "교회가 헌금을 기록하는 통화입니다.",
+      "environment": "모드",
+      "environmentLive": "운영",
+      "environmentTest": "테스트(샌드박스)",
+      "environmentTestHelp": "테스트 모드: 헌금자가 헌금 양식을 진행할 수 있지만 실제 돈은 이동하지 않습니다. 준비가 되면 운영용 API 토큰으로 운영 모드로 전환하세요.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "사용자가 거래 수수료를 자동으로 부담하도록 강제합니다",
       "giving": "기부",
       "kfSetup": "Kingdom Funding 대시보드의 토큰화 키와 소스 키를 입력하세요. 시작 방법은",
       "kfWebhookInstructions": "결제 서비스 제공업체 대시보드에서 이 URL을 웹훅 엔드포인트로 추가하세요:",
       "none": "없음",
+      "pawapaySetup": "M-Pesa, MTN MoMo, Airtel Money, Orange Money 같은 모바일 머니를 받으세요. PawaPay 대시보드에서 먼저 아래 콜백 URL을 설정한 다음 API 토큰을 만들어(System Configuration → API Tokens) 여기에 붙여 넣으세요. PawaPay에는 테스트용과 운영용 대시보드가 따로 있으며 각각 고유한 토큰이 있습니다. PawaPay가 처음이신가요? 여기에서 계정을 만드세요:",
+      "pawapayWebhookInstructions": "헌금자가 페이지를 닫아도 헌금이 기록되도록 PawaPay 대시보드(System Configuration → Callback URLs)에서 입금과 환불 모두의 콜백 URL로 이 주소를 설정하세요:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "PayPal REST 앱을 만들고 클라이언트 ID와 시크릿을 아래에 붙여넣으세요. 시작 방법은",
       "paystackSetup": "Paystack 대시보드(Settings → API Keys & Webhooks)에서 공개 키와 비밀 키를 복사하여 아래에 붙여 넣으세요. 열기:",
@@ -5585,10 +5575,12 @@
       "supportContact": "지원 연락처"
     },
     "textingSettingsEdit": {
+      "accessToken": "액세스 토큰",
       "accountSid": "Account SID",
       "apiKey": "API 키",
       "apiSecret": "API 시크릿",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business 계정 ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "다음에서 API 키 만들기:",
       "clearstreamHelperLink": "Clearstream 계정 설정",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Nalo Solutions 계정의 인증 키와 Nalo가 승인한 발신자 ID를 입력하세요. 계정 만들기:",
       "naloHelperLink": "nalosolutions.com",
       "none": "없음",
+      "phoneNumberId": "전화번호 ID",
+      "phoneNumberIdHelper": "번호 자체가 아니라 Meta가 번호 아래에 표시하는 ID입니다.",
       "provider": "공급자",
       "saveError": "텍스팅 설정 저장 중 오류가 발생했습니다.",
       "senderId": "발신자 ID",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "교회는 자체 Twilio 계정을 사용하며 Twilio에 직접 비용을 지불합니다. Account SID와 Auth Token을 다음에서 복사하세요:",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "그리고 A2P 10DLC에 등록된 Twilio 번호(또는 Messaging Service SID)를 입력하세요. 저장한 후 아래 수신 URL을 해당 번호의 \"A message comes in\" 웹훅에 붙여 넣으면 STOP 회신도 여기에 기록됩니다."
+      "twilioHelperSuffix": "그리고 A2P 10DLC에 등록된 Twilio 번호(또는 Messaging Service SID)를 입력하세요. 저장한 후 아래 수신 URL을 해당 번호의 \"A message comes in\" 웹훅에 붙여 넣으면 STOP 회신도 여기에 기록됩니다.",
+      "verifyToken": "웹훅 확인 토큰",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "교회는 자체 WhatsApp Business 계정을 사용하고 Meta에 직접 요금을 냅니다. 전화번호 ID와 WhatsApp Business 계정 ID를 복사할 곳:",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": ". 또한 WhatsApp 메시지 및 관리 권한이 있는 시스템 사용자의 영구 액세스 토큰을 사용하세요. 교회의 WhatsApp 메시지 수신에 동의한 사람에게만 보내세요.",
+      "whatsAppInboundHelper": "Meta 앱의 WhatsApp 설정에서 이 주소를 아래 확인 토큰과 함께 콜백 URL로 입력하고 \"messages\"를 구독하세요. 그러면 STOP으로 답장한 사람은 여기에서도 수신 거부되고, 전달할 수 없는 메시지는 실패로 표시됩니다."
     },
     "titles": {
       "addTitle": "호칭 추가",
@@ -5721,6 +5721,44 @@
       "status": "상태",
       "title": "웹훅",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "다시 등록",
+      "againHelper": "Meta가 번호의 새 표시 이름을 승인한 후에만 필요합니다.",
+      "connected": "연결됨",
+      "description": "번호가 등록될 때까지 Meta는 이 번호로 발송하지 않습니다. 먼저 WhatsApp Manager에서 번호를 추가하고 인증한 다음 여기에서 등록하세요.",
+      "loadError": "번호를 불러올 수 없습니다. 액세스 토큰과 전화번호 ID를 확인하세요.",
+      "loading": "번호를 불러오는 중...",
+      "notConnected": "연결되지 않음",
+      "pin": "6자리 PIN",
+      "pinHelper": "번호에 이미 2단계 인증 PIN이 있으면 그 PIN을 입력하세요. 없으면 여기에서 선택한 PIN이 인증 PIN이 되므로 안전한 곳에 보관하세요. B1은 이를 저장하지 않습니다. 10회 시도하면 Meta가 번호를 72시간 동안 차단합니다.",
+      "register": "번호 등록",
+      "registerError": "번호를 등록할 수 없습니다.",
+      "registered": "번호가 Meta에 등록되어 있습니다.",
+      "registering": "등록 중...",
+      "title": "WhatsApp 번호"
+    },
+    "whatsAppTemplates": {
+      "announcement": "일반 공지",
+      "announcementHelper": "직원이 직접 작성하는 모든 문구에 사용합니다. Meta가 마케팅 요금을 부과하거나, 1인당 수신 횟수를 제한하거나, 거부할 수 있습니다.",
+      "approved": "승인됨",
+      "description": "WhatsApp은 Meta가 승인한 문구만 전달하며, 승인에는 하루가 걸릴 수 있습니다. 일반 템플릿은 여기에서 제출하고, 자주 보내는 메시지의 템플릿은 WhatsApp Manager에서 만드세요.",
+      "language": "언어",
+      "loadError": "템플릿을 불러올 수 없습니다. 액세스 토큰과 WhatsApp Business 계정 ID를 확인하세요.",
+      "loading": "템플릿을 불러오는 중...",
+      "manageLink": "WhatsApp Manager 열기",
+      "marketing": "마케팅",
+      "notice": "알림",
+      "noticeHelper": "행사, 봉사, 할 일 알림, 자원봉사 요청 및 체크인 메시지에 사용합니다.",
+      "own": "내 템플릿",
+      "pending": "검토 중",
+      "rejected": "거부됨",
+      "submit": "Meta에 제출",
+      "submitError": "템플릿을 제출할 수 없습니다.",
+      "submitting": "제출 중...",
+      "title": "메시지 템플릿",
+      "utility": "유틸리티",
+      "webhookError": "템플릿이 제출되었지만 Meta가 답장을 연결하지 않았습니다: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "섹션 추가",
-      "blockPreview": "블록 미리보기",
       "discard": "버리기",
       "discardElementMessage": "이 요소의 저장되지 않은 변경 사항을 버리시겠습니까?",
       "discardElementTitle": "변경 사항을 버리시겠습니까?",

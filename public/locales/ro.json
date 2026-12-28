@@ -1247,12 +1247,15 @@
       "memo": "Mențiune (apare pe extras)",
       "method": "Metodă",
       "methodDetails": "Detaliile metodei",
+      "mobileDetails": "Rețea și telefon (ultimele 4 cifre)",
+      "mobileMoney": "Bani mobili",
       "notesInternal": "Notițe (interne)",
       "partlyRefunded": "Suma de {refunded} a fost rambursată online. Rămâne {amount}, sumă care se ia în calcul în totaluri și în extrase.",
       "refund": "Rambursează",
       "refundConfirm": "Rambursați integral această donație prin procesatorul de plăți? Acțiunea nu poate fi anulată.",
       "refundConfirmLabel": "Rambursează",
-      "refundFailed": "Rambursarea nu a putut fi procesată."
+      "refundFailed": "Rambursarea nu a putut fi procesată.",
+      "refundPending": "Rambursarea a fost acceptată, iar banii sunt pe drumul de întoarcere. Această donație va trece la Rambursat după ce furnizorul de plăți confirmă."
     },
     "donationEvents": {
       "event": "Eveniment:",
@@ -2192,6 +2195,16 @@
       "description": "Activați urmărirea prezenței ca să înregistrați întâlnirile și check-in-urile acestui grup.",
       "enable": "Activează prezența",
       "title": "Urmărirea prezenței nu este activată"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Textul propriu este trimis ca anunț general, pe un singur rând. Meta îl poate taxa ca marketing sau poate să nu îl livreze tuturor.",
+      "blank": "Câmp de completat: {name}",
+      "characters": "{count} din {max} caractere.",
+      "choose": "Alegeți un șablon",
+      "loadError": "Șabloanele WhatsApp nu au putut fi încărcate, așa că momentan nu se poate trimite nimic.",
+      "none": "Meta nu a aprobat încă niciunul dintre șabloanele dvs. WhatsApp. Trimiteți-le din Setări, la SMS-uri.",
+      "template": "Șablon WhatsApp",
+      "writeOwn": "Scrieți propriul mesaj"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Începeți prin a adăuga prima predică",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Personalizează aspectul",
-        "editUsers": "Editează utilizatorii",
-        "title": "Resurse externe",
         "viewYourStream": "Vezi transmisiunea"
       },
       "linkEdit": {
-        "cancel": "Anulează",
-        "configureSettings": "Configurați setările linkului de navigare",
-        "createNewLink": "Creează un link nou",
-        "delete": "Șterge",
-        "deleteConfirm": "Sigur doriți să ștergeți acest link de navigare? Acțiunea nu poate fi anulată.",
-        "deleteLink": "Șterge linkul",
-        "deleteNestedLinksFirst": "Acest link are sublinkuri. Ștergeți-le mai întâi pe acelea.",
-        "deleting": "Se șterge...",
-        "displayText": "Text afișat",
-        "displayTextPlaceholder": "Introduceți textul afișat în navigare",
-        "editNavigationLink": "Editează linkul de navigare",
-        "errors": {
-          "deleteFailed": "Linkul nu a putut fi șters. Încercați din nou.",
-          "deleteNestedFirst": "Ștergeți mai întâi sublinkurile",
-          "saveFailed": "Linkul nu a putut fi salvat. Încercați din nou.",
-          "textRequired": "Vă rugăm să introduceți un text valid",
-          "unauthorized": "Nu aveți permisiunea să creați linkuri",
-          "unauthorizedDelete": "Nu aveți permisiunea să ștergeți linkuri",
-          "urlRequired": "Vă rugăm să introduceți linkul"
-        },
-        "linkDetails": "Detaliile linkului",
-        "linkDisplayTextAria": "Textul afișat al linkului",
-        "linkUrl": "Adresa linkului",
-        "linkUrlAria": "Adresa linkului",
-        "linkUrlPlaceholder": "https://example.com sau /pagina-interna",
-        "menuOrganization": "Organizarea meniului",
-        "optionalSubmenuMessage": "Opțional, puneți acest link sub un submeniu existent:",
-        "saveLink": "Salvează linkul",
-        "saving": "Se salvează...",
-        "submenuMessage": "Acest link va fi pus sub submeniul:",
         "submenuUnderAria": "Setează ca submeniu sub {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Donațiile cu cardul folosesc prima pereche, iar donațiile din contul bancar (ACH) pe cea de-a doua. Lăsați câmpurile ACH goale pentru a percepe comisionul cardului sau introduceți 0 pentru niciun comision. Procentul se aplică astfel încât biserica să primească întreaga donație: 3% adaugă 3,09 $ la o donație de 100 $.",
       "kfFlatRate": "Tarif fix [ Kingdom Funding ]",
       "kfTransactionFee": "Comision pe tranzacție [ Kingdom Funding ]",
+      "mobileFeeHelp": "Se folosește când donatorii aleg să acopere comisionul. Introduceți tarifele din contractul cu PawaPay; lăsați gol dacă nu există comision.",
+      "mobileFlatRate": "Tarif fix [ Bani mobili ]",
+      "mobileTransactionFee": "Comision pe tranzacție [ Bani mobili ]",
       "paypalFlatRate": "Tarif fix [ PayPal ]",
       "paypalTransactionFee": "Comision pe tranzacție [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Confidențialitatea donațiilor"
     },
     "givingSettingsEdit": {
+      "apiToken": "Token API",
       "clientId": "Client ID",
       "clientSecret": "Client Secret",
       "copyWebhookUrl": "Copiază URL-ul webhook",
       "currency": "Monedă",
       "currencyHelper": "Asigurați-vă că această monedă este activată și în panoul {provider}. Activați moneda aici:",
       "currencyHelperNoProvider": "Moneda în care biserica înregistrează donațiile.",
+      "environment": "Mod",
+      "environmentLive": "Producție",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Mod de test: donatorii pot completa formularul de donații, dar nu se mișcă bani reali. Treceți la Producție cu un token API de producție când sunteți gata.",
       "feesAndStatementsSection": "Comisioane și extrase",
       "forceMsg": "Obligă automat utilizatorii să acopere comisioanele tranzacției",
       "giving": "Donații",
       "kfSetup": "Introduceți Tokenization Key și Source Key din panoul Kingdom Funding. Începeți la",
       "kfWebhookInstructions": "Adăugați această adresă ca endpoint webhook în panoul procesatorului de plăți:",
       "none": "Niciunul",
+      "pawapaySetup": "Acceptați bani mobili precum M-Pesa, MTN MoMo, Airtel Money și Orange Money. În panoul PawaPay, setați mai întâi URL-ul de callback de mai jos, apoi creați un token API (System Configuration → API Tokens) și lipiți-l aici. PawaPay are panouri separate pentru test și producție, fiecare cu propriul token. Nu aveți cont PawaPay? Creați unul la",
+      "pawapayWebhookInstructions": "Setați această adresă ca URL de callback atât pentru depuneri, cât și pentru rambursări în panoul PawaPay (System Configuration → Callback URLs), astfel încât donațiile să fie înregistrate chiar dacă donatorul închide pagina:",
       "paymentGatewaySection": "Procesatorul de plăți",
       "paypalSetup": "Creați o aplicație REST PayPal și lipiți mai jos Client ID și Secret. Începeți la",
       "paystackSetup": "Copiați cheile Public și Secret din panoul Paystack (Settings → API Keys & Webhooks) și lipiți-le mai jos. Deschideți",
@@ -5585,10 +5575,12 @@
       "supportContact": "Contact pentru asistență"
     },
     "textingSettingsEdit": {
+      "accessToken": "Token de acces",
       "accountSid": "Account SID",
       "apiKey": "Cheie API",
       "apiSecret": "API Secret",
       "authToken": "Auth Token",
+      "businessAccountId": "ID cont WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Creați o cheie API în",
       "clearstreamHelperLink": "setările contului Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Introduceți cheia de autentificare din contul Nalo Solutions și un ID de expeditor aprobat de Nalo. Creați un cont la",
       "naloHelperLink": "nalosolutions.com",
       "none": "Niciunul",
+      "phoneNumberId": "ID număr de telefon",
+      "phoneNumberIdHelper": "ID-ul pe care Meta îl afișează sub număr, nu numărul în sine.",
       "provider": "Furnizor",
       "saveError": "Eroare la salvarea setărilor de SMS.",
       "senderId": "ID expeditor",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Biserica folosește propriul cont Twilio și plătește direct către Twilio. Copiați Account SID și Auth Token din",
       "twilioHelperLink": "consola Twilio",
-      "twilioHelperSuffix": "și introduceți un număr Twilio (sau Messaging Service SID) înregistrat pentru A2P 10DLC. După salvare, lipiți URL-ul pentru mesaje primite de mai jos în webhook-ul „A message comes in” al numărului, ca răspunsurile STOP să fie înregistrate și aici."
+      "twilioHelperSuffix": "și introduceți un număr Twilio (sau Messaging Service SID) înregistrat pentru A2P 10DLC. După salvare, lipiți URL-ul pentru mesaje primite de mai jos în webhook-ul „A message comes in” al numărului, ca răspunsurile STOP să fie înregistrate și aici.",
+      "verifyToken": "Token de verificare webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Biserica dvs. folosește propriul cont WhatsApp Business și plătește direct către Meta. Copiați ID-ul numărului de telefon și ID-ul contului WhatsApp Business din",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "și folosiți un token de acces permanent al unui utilizator de sistem cu permisiuni de mesagerie și administrare WhatsApp. Scrieți doar persoanelor care au acceptat să primească mesaje WhatsApp de la biserica dvs.",
+      "whatsAppInboundHelper": "În setările WhatsApp ale aplicației dvs. Meta, introduceți aceasta ca URL de callback cu tokenul de verificare de mai jos și abonați-vă la \"messages\". Cei care răspund STOP vor fi astfel dezabonați și aici, iar mesajele care nu pot fi livrate vor fi marcate ca eșuate."
     },
     "titles": {
       "addTitle": "Adaugă titlu",
@@ -5721,6 +5721,44 @@
       "status": "Stare",
       "title": "Webhook-uri",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Înregistrați din nou",
+      "againHelper": "Este necesar doar după ce Meta aprobă un nou nume afișat pentru număr.",
+      "connected": "Conectat",
+      "description": "Meta nu va trimite de la acest număr până când nu este înregistrat. Mai întâi adăugați numărul și verificați-l în WhatsApp Manager, apoi înregistrați-l aici.",
+      "loadError": "Numărul nu a putut fi încărcat. Verificați tokenul de acces și ID-ul numărului de telefon.",
+      "loading": "Se încarcă numărul...",
+      "notConnected": "Neconectat",
+      "pin": "PIN din 6 cifre",
+      "pinHelper": "Dacă numărul are deja un PIN de verificare în doi pași, introduceți-l pe acela. Dacă nu, PIN-ul ales aici va deveni acesta, așa că păstrați-l într-un loc sigur. B1 nu îl salvează. Meta blochează un număr timp de 72 de ore după 10 încercări.",
+      "register": "Înregistrați numărul",
+      "registerError": "Numărul nu a putut fi înregistrat.",
+      "registered": "Numărul este înregistrat la Meta.",
+      "registering": "Se înregistrează...",
+      "title": "Număr WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Anunț general",
+      "announcementHelper": "Pentru orice text scris de personal. Meta îl poate taxa ca marketing, poate limita câte primește fiecare persoană sau îl poate respinge.",
+      "approved": "Aprobat",
+      "description": "WhatsApp livrează doar texte aprobate de Meta, ceea ce poate dura o zi. Trimiteți aici șabloanele generale și creați în WhatsApp Manager șabloane pentru mesajele pe care le trimiteți des.",
+      "language": "Limbă",
+      "loadError": "Șabloanele nu au putut fi încărcate. Verificați tokenul de acces și ID-ul contului WhatsApp Business.",
+      "loading": "Se încarcă șabloanele...",
+      "manageLink": "Deschideți WhatsApp Manager",
+      "marketing": "Marketing",
+      "notice": "Memento",
+      "noticeHelper": "Pentru mementouri de evenimente, slujire și sarcini, solicitări de voluntari și mesaje de check-in.",
+      "own": "Șabloanele dvs.",
+      "pending": "În curs de verificare",
+      "rejected": "Respins",
+      "submit": "Trimiteți la Meta",
+      "submitError": "Șablonul nu a putut fi trimis.",
+      "submitting": "Se trimite...",
+      "title": "Șabloane de mesaje",
+      "utility": "Utilitar",
+      "webhookError": "Șablonul a fost trimis, dar Meta nu a conectat răspunsurile: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Adaugă secțiune",
-      "blockPreview": "Previzualizarea blocului",
       "discard": "Renunță",
       "discardElementMessage": "Renunțați la modificările nesalvate ale acestui element?",
       "discardElementTitle": "Renunțați la modificări?",

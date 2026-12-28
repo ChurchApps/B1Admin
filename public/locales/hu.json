@@ -1247,12 +1247,15 @@
       "memo": "Közlemény (megjelenik a kimutatáson)",
       "method": "Method",
       "methodDetails": "Fizetési mód részletei",
+      "mobileDetails": "Hálózat és telefon (utolsó 4 számjegy)",
+      "mobileMoney": "Mobilpénz",
       "notesInternal": "Megjegyzések (belső)",
       "partlyRefunded": "{refunded} online visszatérítésre került. A fennmaradó összeg {amount}, ez számít bele az összesítésekbe és az igazolásokba.",
       "refund": "Refund",
       "refundConfirm": "Visszatéríti ezt az adományt teljes egészében a fizetési szolgáltatón keresztül? Ez nem vonható vissza.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "A visszatérítést elfogadták, és a pénz úton van vissza. Az adomány állapota Visszatérítve értékre vált, amint a fizetési szolgáltató megerősíti."
     },
     "donationEvents": {
       "event": "Event: ",
@@ -2192,6 +2195,16 @@
       "description": "Kapcsolja be a jelenlétkövetést az alkalmak és bejelentkezések rögzítéséhez ehhez a csoporthoz.",
       "enable": "Jelenlétkövetés bekapcsolása",
       "title": "A jelenlétkövetés nincs bekapcsolva"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "A saját szövege általános közleményként, egy sorban kerül kiküldésre. A Meta marketingként számlázhatja, vagy nem mindenkinek kézbesíti.",
+      "blank": "Kitöltendő mező: {name}",
+      "characters": "{count} / {max} karakter.",
+      "choose": "Válasszon sablont",
+      "loadError": "A WhatsApp-sablonokat nem sikerült betölteni, ezért most semmi sem küldhető.",
+      "none": "A Meta még egyetlen WhatsApp-sablonját sem hagyta jóvá. Küldje be őket a Beállítások Üzenetküldés részében.",
+      "template": "WhatsApp-sablon",
+      "writeOwn": "Saját üzenet írása"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "Cancel",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "Delete",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "Törlés...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Navigációs hivatkozás szerkesztése",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "Link megjelenített szövege",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "Link URL",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "Mentés...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Beállítás almenüként a {text} alatt"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "A kártyás adományok az első, a bankszámláról (ACH) érkező adományok a második párt használják. Hagyja üresen az ACH mezőket, ha a kártyás díjat szeretné felszámítani, vagy írjon 0-t, ha nincs díj. A százalékot úgy alkalmazzuk, hogy a gyülekezet a teljes adományt megkapja: a 3% 3,09 $-t ad egy 100 $-os adományhoz.",
       "kfFlatRate": "Átalánydíj [ Kingdom Funding ]",
       "kfTransactionFee": "Tranzakciós díj [ Kingdom Funding ]",
+      "mobileFeeHelp": "Akkor használatos, ha az adományozók vállalják a díjat. Adja meg a PawaPay-szerződésében szereplő díjakat; hagyja üresen, ha nincs díj.",
+      "mobileFlatRate": "Fix díj [ Mobilpénz ]",
+      "mobileTransactionFee": "Tranzakciós díj [ Mobilpénz ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Adakozás adatvédelme"
     },
     "givingSettingsEdit": {
+      "apiToken": "API-token",
       "clientId": "Ügyfélazonosító (Client ID)",
       "clientSecret": "Ügyféltitok (Client Secret)",
       "copyWebhookUrl": "Webhook URL másolása",
       "currency": "Pénznem",
       "currencyHelper": "Győződjön meg arról, hogy ez a pénznem a Stripe műszerfalán is engedélyezve van. Pénznem engedélyezése itt:",
       "currencyHelperNoProvider": "A pénznem, amelyben a gyülekezet az adományokat rögzíti.",
+      "environment": "Mód",
+      "environmentLive": "Éles",
+      "environmentTest": "Teszt (sandbox)",
+      "environmentTestHelp": "Teszt mód: az adományozók végigmehetnek az adományozási űrlapon, de valódi pénz nem mozog. Ha készen áll, váltson Éles módra egy éles API-tokennel.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "Add meg a Kingdom Funding irányítópultodból a tokenizálási kulcsot és a forráskódot. Kezdés:",
       "kfWebhookInstructions": "Adja hozzá ezt az URL-t webhook végpontként a fizetési szolgáltató irányítópultján:",
       "none": "None",
+      "pawapaySetup": "Fogadjon mobilpénzt, például M-Pesa, MTN MoMo, Airtel Money és Orange Money fizetést. A PawaPay irányítópultján először állítsa be az alábbi callback URL-t, majd hozzon létre egy API-tokent (System Configuration → API Tokens), és illessze be ide. A PawaPay külön teszt- és éles irányítópultot használ, mindegyikhez saját tokennel. Új a PawaPay-nél? Hozzon létre fiókot itt:",
+      "pawapayWebhookInstructions": "Állítsa be ezt a címet callback URL-ként a befizetésekhez és a visszatérítésekhez is a PawaPay irányítópultján (System Configuration → Callback URLs), hogy az adományok akkor is rögzüljenek, ha az adományozó bezárja az oldalt:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Hozz létre egy PayPal REST alkalmazást, és illeszd be az ügyfél-azonosítót és a titkos kulcsot az alábbiakba. Kezdés:",
       "paystackSetup": "Másolja ki a nyilvános és titkos kulcsait a Paystack irányítópultról (Settings → API Keys & Webhooks), és illessze be őket alább. Nyissa meg a",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Hozzáférési token",
       "accountSid": "Account SID",
       "apiKey": "API kulcs",
       "apiSecret": "API titok",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business-fiók azonosítója",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Hozzon létre egy API kulcsot a",
       "clearstreamHelperLink": "Clearstream fiókbeállításokban",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Adja meg a Nalo Solutions fiókja hitelesítési kulcsát és egy olyan küldőazonosítót, amelyet a Nalo jóváhagyott Önnek. Fiókot itt hozhat létre:",
       "naloHelperLink": "nalosolutions.com",
       "none": "Nincs",
+      "phoneNumberId": "Telefonszám azonosítója",
+      "phoneNumberIdHelper": "Az az azonosító, amelyet a Meta a szám alatt mutat, nem maga a szám.",
       "provider": "Szolgáltató",
       "saveError": "Hiba az üzenetküldési beállítások mentésekor.",
       "senderId": "Küldőazonosító",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "A gyülekezet saját Twilio-fiókot használ, és közvetlenül a Twilio-nak fizet. Másolja ki az Account SID-t és az Auth Tokent innen:",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "majd adjon meg egy A2P 10DLC-re regisztrált Twilio-számot (vagy Messaging Service SID-t). Mentés után illessze be az alábbi bejövő URL-t a szám \"A message comes in\" webhookjába, hogy a STOP válaszok itt is rögzítésre kerüljenek."
+      "twilioHelperSuffix": "majd adjon meg egy A2P 10DLC-re regisztrált Twilio-számot (vagy Messaging Service SID-t). Mentés után illessze be az alábbi bejövő URL-t a szám \"A message comes in\" webhookjába, hogy a STOP válaszok itt is rögzítésre kerüljenek.",
+      "verifyToken": "Webhook-ellenőrző token",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Gyülekezete a saját WhatsApp Business-fiókját használja, és közvetlenül a Metának fizet. Másolja ki a telefonszám azonosítóját és a WhatsApp Business-fiók azonosítóját innen:",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "és használjon egy WhatsApp üzenetküldési és kezelési engedéllyel rendelkező rendszerfelhasználótól származó állandó hozzáférési tokent. Csak olyanoknak írjon, akik beleegyeztek, hogy WhatsApp-üzeneteket kapjanak a gyülekezetétől.",
+      "whatsAppInboundHelper": "A Meta-alkalmazása WhatsApp-beállításaiban adja meg ezt callback URL-ként az alábbi ellenőrző tokennel, és iratkozzon fel a \"messages\" mezőre. Így aki STOP üzenettel válaszol, itt is leiratkozik, a nem kézbesíthető üzenetek pedig sikertelenként lesznek megjelölve."
     },
     "titles": {
       "addTitle": "Megszólítás hozzáadása",
@@ -5721,6 +5721,44 @@
       "status": "Állapot",
       "title": "Webhookok",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Újbóli regisztrálás",
+      "againHelper": "Erre csak azután van szükség, hogy a Meta jóváhagyta a szám új megjelenített nevét.",
+      "connected": "Csatlakoztatva",
+      "description": "A Meta nem küld erről a számról, amíg nincs regisztrálva. Először adja hozzá és ellenőrizze a számot a WhatsApp Managerben, majd regisztrálja itt.",
+      "loadError": "A számot nem sikerült betölteni. Ellenőrizze a hozzáférési tokent és a telefonszám azonosítóját.",
+      "loading": "Szám betöltése...",
+      "notConnected": "Nincs csatlakoztatva",
+      "pin": "6 számjegyű PIN-kód",
+      "pinHelper": "Ha a számnak már van kétlépcsős ellenőrzési PIN-kódja, azt adja meg. Ha nincs, az itt választott PIN-kód lesz az, ezért tárolja biztonságos helyen. A B1 nem menti el. A Meta 10 próbálkozás után 72 órára letiltja a számot.",
+      "register": "Szám regisztrálása",
+      "registerError": "A számot nem sikerült regisztrálni.",
+      "registered": "A szám regisztrálva van a Metánál.",
+      "registering": "Regisztrálás...",
+      "title": "WhatsApp-szám"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Általános közlemény",
+      "announcementHelper": "Bármihez, amit a munkatársak maguk írnak. A Meta marketingként számlázhatja, korlátozhatja, hányat kap egy személy, vagy elutasíthatja.",
+      "approved": "Jóváhagyva",
+      "description": "A WhatsApp csak a Meta által jóváhagyott szövegeket kézbesíti, ami egy napig is eltarthat. Az általános sablonokat itt küldje be, a gyakran küldött üzenetekhez pedig a WhatsApp Managerben készítsen sablonokat.",
+      "language": "Nyelv",
+      "loadError": "A sablonokat nem sikerült betölteni. Ellenőrizze a hozzáférési tokent és a WhatsApp Business-fiók azonosítóját.",
+      "loading": "Sablonok betöltése...",
+      "manageLink": "WhatsApp Manager megnyitása",
+      "marketing": "Marketing",
+      "notice": "Emlékeztető",
+      "noticeHelper": "Esemény-, szolgálati és feladatemlékeztetőkhöz, önkénteskérésekhez és bejelentkezési üzenetekhez.",
+      "own": "Saját sablonok",
+      "pending": "Ellenőrzés alatt",
+      "rejected": "Elutasítva",
+      "submit": "Beküldés a Metának",
+      "submitError": "A sablont nem sikerült beküldeni.",
+      "submitting": "Beküldés...",
+      "title": "Üzenetsablonok",
+      "utility": "Szolgáltatási",
+      "webhookError": "A sablon beküldve, de a Meta nem kapcsolta össze a válaszokat: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Szekció hozzáadása",
-      "blockPreview": "Blokk előnézete",
       "discard": "Elvetés",
       "discardElementMessage": "Elveti az elem nem mentett módosításait?",
       "discardElementTitle": "Elveti a módosításokat?",

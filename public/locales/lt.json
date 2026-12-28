@@ -1247,12 +1247,15 @@
       "memo": "Paskirtis (spausdinama išraše)",
       "method": "Method",
       "methodDetails": "Būdo informacija",
+      "mobileDetails": "Tinklas ir telefonas (paskutiniai 4 skaitmenys)",
+      "mobileMoney": "Mobilieji pinigai",
       "notesInternal": "Pastabos (vidinės)",
       "partlyRefunded": "Internetu grąžinta {refunded}. Lieka {amount} – ši suma įtraukiama į sumas ir ataskaitas.",
       "refund": "Refund",
       "refundConfirm": "Grąžinti visą šią aukos sumą per mokėjimų sistemą? Šio veiksmo negalima atšaukti.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Grąžinimas priimtas ir pinigai jau keliauja atgal. Ši auka pasikeis į „Grąžinta“, kai mokėjimų teikėjas tai patvirtins."
     },
     "donationEvents": {
       "event": "Event: ",
@@ -2192,6 +2195,16 @@
       "description": "Įjunkite lankomumo stebėjimą, kad galėtumėte registruoti šios grupės seansus ir dalyvių registraciją.",
       "enable": "Įjungti lankomumo stebėjimą",
       "title": "Lankomumo stebėjimas neįjungtas"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Jūsų pačių tekstas siunčiamas kaip bendras skelbimas vienoje eilutėje. „Meta“ gali už jį imti mokestį kaip už rinkodarą arba pristatyti ne visiems.",
+      "blank": "Pildomas laukas: {name}",
+      "characters": "Simbolių: {count} iš {max}.",
+      "choose": "Pasirinkite šabloną",
+      "loadError": "Nepavyko įkelti jūsų WhatsApp šablonų, todėl šiuo metu nieko negalima išsiųsti.",
+      "none": "„Meta“ dar nepatvirtino nė vieno jūsų WhatsApp šablono. Pateikite juos Nustatymuose, skiltyje „SMS žinutės“.",
+      "template": "WhatsApp šablonas",
+      "writeOwn": "Parašyti savo žinutę"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "Atšaukti",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "Panaikinti",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "Panaikinimas...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Redaguoti navigacijos nuorodą",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "Nuorodos rodomas tekstas",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "Nuorodos URL",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "Išsaugoma...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Nustatyti kaip submeniu po {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Aukoms kortele taikoma pirmoji pora, o aukoms iš banko sąskaitos (ACH) – antroji. Palikite ACH laukus tuščius, kad būtų taikomas kortelės mokestis, arba įveskite 0, kad mokesčio nebūtų. Procentas taikomas taip, kad bažnyčia gautų visą auką: 3 % prie $100 aukos prideda $3.09.",
       "kfFlatRate": "Fiksuotas mokestis [ Kingdom Funding ]",
       "kfTransactionFee": "Sandorio mokestis [ Kingdom Funding ]",
+      "mobileFeeHelp": "Naudojama, kai aukotojai nusprendžia padengti mokestį. Įveskite įkainius iš savo sutarties su PawaPay; jei mokesčio nėra, palikite tuščią.",
+      "mobileFlatRate": "Fiksuotas mokestis [ Mobilieji pinigai ]",
+      "mobileTransactionFee": "Operacijos mokestis [ Mobilieji pinigai ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Aukojimo privatumas"
     },
     "givingSettingsEdit": {
+      "apiToken": "API prieigos raktas (token)",
       "clientId": "Kliento ID",
       "clientSecret": "Kliento slaptasis raktas",
       "copyWebhookUrl": "Kopijuoti webhook URL",
       "currency": "Valiuta",
       "currencyHelper": "Įsitikinkite, kad ši valiuta įjungta jūsų Stripe valdymo skydelyje. Įjungti valiutą čia:",
       "currencyHelperNoProvider": "Valiuta, kuria jūsų bažnyčia apskaito aukas.",
+      "environment": "Režimas",
+      "environmentLive": "Tikrasis",
+      "environmentTest": "Bandomasis (sandbox)",
+      "environmentTestHelp": "Bandomasis režimas: aukotojai gali užpildyti aukojimo formą, bet tikri pinigai nepervedami. Kai būsite pasiruošę, perjunkite į režimą „Tikrasis“ su tikrosios aplinkos API prieigos raktu.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "Įveskite Tokenizavimo raktą ir Šaltinio raktą iš savo Kingdom Funding prietaisų skydelio. Pradėkite adresu",
       "kfWebhookInstructions": "Pridėkite šį URL kaip webhook galinį tašką savo mokėjimų teikėjo valdymo skydelyje:",
       "none": "None",
+      "pawapaySetup": "Priimkite mobiliuosius pinigus, tokius kaip M-Pesa, MTN MoMo, Airtel Money ir Orange Money. PawaPay valdymo skydelyje pirmiausia nustatykite žemiau pateiktą callback URL, tada sukurkite API prieigos raktą (System Configuration → API Tokens) ir įklijuokite jį čia. PawaPay turi atskirus bandomąjį ir tikrąjį valdymo skydelius, kiekvieną su savo prieigos raktu. Dar neturite PawaPay? Susikurkite paskyrą adresu",
+      "pawapayWebhookInstructions": "Nustatykite šį adresą kaip callback URL ir įmokoms, ir grąžinimams savo PawaPay valdymo skydelyje (System Configuration → Callback URLs), kad aukos būtų užregistruotos net jei aukotojas uždarys puslapį:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Sukurkite PayPal REST programą ir žemiau įklijuokite jos Kliento ID ir Slaptąjį raktą. Pradėkite adresu",
       "paystackSetup": "Nukopijuokite viešąjį ir slaptąjį raktus iš Paystack valdymo skydelio (Settings → API Keys & Webhooks) ir įklijuokite juos žemiau. Atidarykite",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Prieigos raktas (token)",
       "accountSid": "Account SID",
       "apiKey": "API raktas",
       "apiSecret": "API paslaptis",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business paskyros ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Sukurkite API raktą savo",
       "clearstreamHelperLink": "Clearstream paskyros nustatymuose",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Įveskite autentifikavimo raktą iš savo Nalo Solutions paskyros ir siuntėjo ID, kurį jums patvirtino Nalo. Paskyrą susikurkite adresu",
       "naloHelperLink": "nalosolutions.com",
       "none": "Nėra",
+      "phoneNumberId": "Telefono numerio ID",
+      "phoneNumberIdHelper": "ID, kurį „Meta“ rodo po numeriu, o ne pats numeris.",
       "provider": "Teikėjas",
       "saveError": "Klaida išsaugant SMS žinučių nustatymus.",
       "senderId": "Siuntėjo ID",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Jūsų bažnyčia naudoja savo Twilio paskyrą ir moka Twilio tiesiogiai. Nukopijuokite Account SID ir Auth Token iš",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "ir įveskite A2P 10DLC registruotą Twilio numerį (arba Messaging Service SID). Išsaugoję įklijuokite toliau pateiktą gaunamųjų URL į numerio „A message comes in“ webhook, kad STOP atsakymai būtų įrašomi ir čia."
+      "twilioHelperSuffix": "ir įveskite A2P 10DLC registruotą Twilio numerį (arba Messaging Service SID). Išsaugoję įklijuokite toliau pateiktą gaunamųjų URL į numerio „A message comes in“ webhook, kad STOP atsakymai būtų įrašomi ir čia.",
+      "verifyToken": "Webhook patvirtinimo raktas (token)",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Jūsų bažnyčia naudoja savo WhatsApp Business paskyrą ir moka tiesiogiai „Meta“. Nukopijuokite telefono numerio ID ir WhatsApp Business paskyros ID iš",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "ir naudokite nuolatinį sistemos naudotojo prieigos raktą su WhatsApp žinučių siuntimo ir valdymo leidimais. Rašykite tik žmonėms, kurie sutiko gauti WhatsApp žinutes iš jūsų bažnyčios.",
+      "whatsAppInboundHelper": "Savo „Meta“ programėlės WhatsApp nustatymuose įveskite tai kaip callback URL su žemiau esančiu patvirtinimo raktu ir užsiprenumeruokite \"messages\". Tada žmonės, atsakę STOP, bus atsisakyti ir čia, o žinutės, kurių nepavyko pristatyti, bus pažymėtos kaip nepavykusios."
     },
     "titles": {
       "addTitle": "Pridėti kreipinį",
@@ -5721,6 +5721,44 @@
       "status": "Būsena",
       "title": "Webhook'ai",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Registruoti dar kartą",
+      "againHelper": "To reikia tik „Meta“ patvirtinus naują rodomą numerio pavadinimą.",
+      "connected": "Prijungta",
+      "description": "„Meta“ nesiųs iš šio numerio, kol jis neužregistruotas. Pirmiausia pridėkite numerį ir patvirtinkite jį WhatsApp Manager, tada užregistruokite jį čia.",
+      "loadError": "Nepavyko įkelti jūsų numerio. Patikrinkite prieigos raktą ir telefono numerio ID.",
+      "loading": "Įkeliamas jūsų numeris...",
+      "notConnected": "Neprijungta",
+      "pin": "6 skaitmenų PIN kodas",
+      "pinHelper": "Jei numeris jau turi dviejų veiksmų patvirtinimo PIN kodą, įveskite jį. Jei ne, juo taps čia pasirinktas PIN kodas, todėl laikykite jį saugiai. B1 jo neišsaugo. Po 10 bandymų „Meta“ užblokuoja numerį 72 valandoms.",
+      "register": "Registruoti numerį",
+      "registerError": "Nepavyko užregistruoti numerio.",
+      "registered": "Numeris užregistruotas „Meta“ sistemoje.",
+      "registering": "Registruojama...",
+      "title": "WhatsApp numeris"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Bendras skelbimas",
+      "announcementHelper": "Viskam, ką darbuotojai rašo patys. „Meta“ gali už tai imti mokestį kaip už rinkodarą, riboti žinučių skaičių asmeniui arba atmesti.",
+      "approved": "Patvirtinta",
+      "description": "WhatsApp pristato tik „Meta“ patvirtintus tekstus, o tai gali užtrukti dieną. Bendruosius šablonus pateikite čia, o dažnai siunčiamų žinučių šablonus kurkite WhatsApp Manager.",
+      "language": "Kalba",
+      "loadError": "Nepavyko įkelti jūsų šablonų. Patikrinkite prieigos raktą ir WhatsApp Business paskyros ID.",
+      "loading": "Įkeliami šablonai...",
+      "manageLink": "Atidaryti WhatsApp Manager",
+      "marketing": "Rinkodara",
+      "notice": "Priminimas",
+      "noticeHelper": "Renginių, tarnavimo ir užduočių priminimams, savanorių prašymams ir registracijos atvykus žinutėms.",
+      "own": "Jūsų pačių šablonai",
+      "pending": "Peržiūrima",
+      "rejected": "Atmesta",
+      "submit": "Pateikti „Meta“",
+      "submitError": "Nepavyko pateikti šablono.",
+      "submitting": "Pateikiama...",
+      "title": "Žinučių šablonai",
+      "utility": "Paslaugų",
+      "webhookError": "Šablonas pateiktas, bet „Meta“ neprijungė atsakymų: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Pridėti skiltį",
-      "blockPreview": "Bloko peržiūra",
       "discard": "Atmesti",
       "discardElementMessage": "Atmesti neišsaugotus šio elemento pakeitimus?",
       "discardElementTitle": "Atmesti pakeitimus?",

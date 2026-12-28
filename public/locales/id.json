@@ -1247,12 +1247,15 @@
       "memo": "Memo (dicetak di laporan)",
       "method": "Metode",
       "methodDetails": "Detail metode",
+      "mobileDetails": "Jaringan dan Telepon (4 digit terakhir)",
+      "mobileMoney": "Uang Seluler",
       "notesInternal": "Catatan (internal)",
       "partlyRefunded": "{refunded} telah dikembalikan secara online. Tersisa {amount}, dan jumlah inilah yang dihitung dalam total dan laporan.",
       "refund": "Refund",
       "refundConfirm": "Kembalikan seluruh donasi ini melalui payment gateway? Tindakan ini tidak dapat dibatalkan.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Pengembalian dana telah diterima dan uangnya sedang dalam perjalanan kembali. Persembahan ini akan berubah menjadi Dikembalikan setelah penyedia pembayaran mengonfirmasinya."
     },
     "donationEvents": {
       "event": "Event: ",
@@ -2192,6 +2195,16 @@
       "description": "Aktifkan pelacakan kehadiran untuk mencatat sesi dan check-in untuk grup ini.",
       "enable": "Aktifkan Kehadiran",
       "title": "Pelacakan kehadiran belum diaktifkan"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Teks Anda sendiri dikirim sebagai pengumuman umum, dalam satu baris. Meta mungkin mengenakan biaya sebagai pemasaran atau tidak mengirimkannya ke semua orang.",
+      "blank": "Isian: {name}",
+      "characters": "{count} dari {max} karakter.",
+      "choose": "Pilih templat",
+      "loadError": "Templat WhatsApp Anda tidak dapat dimuat, jadi saat ini tidak ada yang dapat dikirim.",
+      "none": "Meta belum menyetujui satu pun templat WhatsApp Anda. Ajukan di Pengaturan, di bagian SMS.",
+      "template": "Templat WhatsApp",
+      "writeOwn": "Tulis pesan Anda sendiri"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "Batal",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "Hapus",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "Menghapus...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Edit Tautan Navigasi",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "Teks tampilan tautan",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "URL tautan",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "Menyimpan...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Atur sebagai submenu di bawah {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Persembahan dengan kartu menggunakan pasangan pertama dan persembahan dari rekening bank (ACH) menggunakan pasangan kedua. Biarkan kolom ACH kosong untuk mengenakan biaya kartu, atau masukkan 0 untuk tanpa biaya. Persentase diterapkan agar gereja menerima persembahan secara penuh: 3% menambahkan $3,09 pada persembahan $100.",
       "kfFlatRate": "Tarif Tetap [ Kingdom Funding ]",
       "kfTransactionFee": "Biaya Transaksi [ Kingdom Funding ]",
+      "mobileFeeHelp": "Digunakan saat donatur memilih menanggung biaya. Masukkan tarif dari perjanjian PawaPay Anda; kosongkan jika tidak ada biaya.",
+      "mobileFlatRate": "Tarif Tetap [ Uang Seluler ]",
+      "mobileTransactionFee": "Biaya Transaksi [ Uang Seluler ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Privasi persembahan"
     },
     "givingSettingsEdit": {
+      "apiToken": "Token API",
       "clientId": "Client ID",
       "clientSecret": "Client Secret",
       "copyWebhookUrl": "Salin URL webhook",
       "currency": "Mata Uang",
       "currencyHelper": "Pastikan mata uang ini juga diaktifkan di Dasbor Stripe Anda. Aktifkan mata uang di sini:",
       "currencyHelperNoProvider": "Mata uang yang digunakan gereja Anda untuk mencatat persembahan.",
+      "environment": "Mode",
+      "environmentLive": "Produksi",
+      "environmentTest": "Uji coba (sandbox)",
+      "environmentTestHelp": "Mode uji coba: donatur dapat mengisi formulir persembahan, tetapi tidak ada uang sungguhan yang berpindah. Beralihlah ke Produksi dengan token API produksi saat Anda siap.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "Masukkan Kunci Tokenisasi dan Kunci Sumber dari dasbor Kingdom Funding Anda. Mulai di",
       "kfWebhookInstructions": "Tambahkan URL ini sebagai endpoint webhook di dasbor penyedia pembayaran Anda:",
       "none": "None",
+      "pawapaySetup": "Terima uang seluler seperti M-Pesa, MTN MoMo, Airtel Money, dan Orange Money. Di Dasbor PawaPay, atur dahulu URL callback di bawah, lalu buat token API (System Configuration → API Tokens) dan tempelkan di sini. PawaPay memiliki dasbor uji coba dan produksi yang terpisah, masing-masing dengan tokennya sendiri. Baru di PawaPay? Buat akun di",
+      "pawapayWebhookInstructions": "Atur alamat ini sebagai URL callback untuk setoran dan pengembalian dana di Dasbor PawaPay Anda (System Configuration → Callback URLs), agar persembahan tetap tercatat meskipun donatur menutup halaman:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Buat aplikasi REST PayPal dan tempel Client ID dan Secret-nya di bawah. Mulai di",
       "paystackSetup": "Salin kunci Public dan Secret Anda dari Paystack Dashboard (Settings → API Keys & Webhooks) dan tempelkan di bawah. Buka",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Token Akses",
       "accountSid": "Account SID",
       "apiKey": "Kunci API",
       "apiSecret": "Rahasia API",
       "authToken": "Auth Token",
+      "businessAccountId": "ID Akun WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Buat Kunci API di",
       "clearstreamHelperLink": "Pengaturan Akun Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Masukkan auth key dari akun Nalo Solutions Anda dan sender ID yang telah disetujui Nalo untuk Anda. Dapatkan akun di",
       "naloHelperLink": "nalosolutions.com",
       "none": "Tidak ada",
+      "phoneNumberId": "ID Nomor Telepon",
+      "phoneNumberIdHelper": "ID yang ditampilkan Meta di bawah nomor, bukan nomornya sendiri.",
       "provider": "Penyedia",
       "saveError": "Kesalahan menyimpan pengaturan SMS.",
       "senderId": "Sender ID",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Gereja Anda menggunakan akun Twilio sendiri dan membayar Twilio secara langsung. Salin Account SID dan Auth Token dari",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "dan masukkan nomor Twilio (atau Messaging Service SID) yang terdaftar untuk A2P 10DLC. Setelah menyimpan, tempelkan URL masuk di bawah ke webhook \"A message comes in\" pada nomor tersebut agar balasan STOP juga tercatat di sini."
+      "twilioHelperSuffix": "dan masukkan nomor Twilio (atau Messaging Service SID) yang terdaftar untuk A2P 10DLC. Setelah menyimpan, tempelkan URL masuk di bawah ke webhook \"A message comes in\" pada nomor tersebut agar balasan STOP juga tercatat di sini.",
+      "verifyToken": "Token verifikasi webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Gereja Anda menggunakan akun WhatsApp Business sendiri dan membayar Meta secara langsung. Salin ID nomor telepon dan ID Akun WhatsApp Business dari",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "dan gunakan token akses permanen dari pengguna sistem yang memiliki izin perpesanan dan pengelolaan WhatsApp. Hanya kirim pesan kepada orang yang setuju menerima pesan WhatsApp dari gereja Anda.",
+      "whatsAppInboundHelper": "Di pengaturan WhatsApp aplikasi Meta Anda, masukkan ini sebagai URL callback dengan token verifikasi di bawah, lalu berlangganan \"messages\". Orang yang membalas STOP akan berhenti menerima pesan di sini juga, dan pesan yang tidak dapat terkirim ditandai sebagai gagal."
     },
     "titles": {
       "addTitle": "Tambah Gelar",
@@ -5721,6 +5721,44 @@
       "status": "Status",
       "title": "Webhook",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Daftarkan lagi",
+      "againHelper": "Ini hanya diperlukan setelah Meta menyetujui nama tampilan baru untuk nomor tersebut.",
+      "connected": "Terhubung",
+      "description": "Meta tidak akan mengirim dari nomor ini sampai nomor terdaftar. Pertama, tambahkan dan verifikasi nomor di WhatsApp Manager, lalu daftarkan di sini.",
+      "loadError": "Nomor Anda tidak dapat dimuat. Periksa token akses dan ID Nomor Telepon.",
+      "loading": "Memuat nomor Anda...",
+      "notConnected": "Tidak terhubung",
+      "pin": "PIN 6 digit",
+      "pinHelper": "Jika nomor sudah memiliki PIN verifikasi dua langkah, masukkan PIN itu. Jika belum, PIN yang Anda pilih di sini akan menjadi PIN tersebut, jadi simpan di tempat aman. B1 tidak menyimpannya. Meta memblokir nomor selama 72 jam setelah 10 kali percobaan.",
+      "register": "Daftarkan nomor",
+      "registerError": "Nomor tidak dapat didaftarkan.",
+      "registered": "Nomor terdaftar di Meta.",
+      "registering": "Mendaftarkan...",
+      "title": "Nomor WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Pengumuman umum",
+      "announcementHelper": "Untuk apa pun yang ditulis sendiri oleh staf. Meta mungkin mengenakan biaya sebagai pemasaran, membatasi jumlah yang diterima setiap orang, atau menolaknya.",
+      "approved": "Disetujui",
+      "description": "WhatsApp hanya mengirimkan teks yang telah disetujui Meta, yang bisa memakan waktu satu hari. Ajukan templat umum di sini, dan buat templat untuk pesan yang sering Anda kirim di WhatsApp Manager.",
+      "language": "Bahasa",
+      "loadError": "Templat Anda tidak dapat dimuat. Periksa token akses dan ID Akun WhatsApp Business.",
+      "loading": "Memuat templat...",
+      "manageLink": "Buka WhatsApp Manager",
+      "marketing": "Pemasaran",
+      "notice": "Pengingat",
+      "noticeHelper": "Untuk pengingat acara, pelayanan, dan tugas, permintaan sukarelawan, serta pesan check-in.",
+      "own": "Templat Anda sendiri",
+      "pending": "Sedang ditinjau",
+      "rejected": "Ditolak",
+      "submit": "Ajukan ke Meta",
+      "submitError": "Templat tidak dapat diajukan.",
+      "submitting": "Mengajukan...",
+      "title": "Templat pesan",
+      "utility": "Utilitas",
+      "webhookError": "Templat telah diajukan, tetapi Meta tidak menghubungkan balasan: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Tambah bagian",
-      "blockPreview": "Pratinjau Blok",
       "discard": "Buang",
       "discardElementMessage": "Buang perubahan yang belum disimpan pada elemen ini?",
       "discardElementTitle": "Buang perubahan?",

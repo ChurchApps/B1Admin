@@ -1247,12 +1247,15 @@
       "memo": "مذكرة (تُطبع في الكشف)",
       "method": "Method",
       "methodDetails": "تفاصيل طريقة الدفع",
+      "mobileDetails": "الشبكة والهاتف (آخر 4 أرقام)",
+      "mobileMoney": "الأموال عبر الهاتف المحمول",
       "notesInternal": "ملاحظات (داخلية)",
       "partlyRefunded": "تم استرداد {refunded} عبر الإنترنت. يبقى {amount} وهو ما يُحتسب في المجاميع والكشوفات.",
       "refund": "Refund",
       "refundConfirm": "هل تريد استرداد هذا التبرع بالكامل عبر بوابة الدفع؟ لا يمكن التراجع عن ذلك.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "تم قبول الاسترداد والأموال في طريق العودة. ستتغير حالة هذا التبرع إلى «مُسترد» بمجرد أن يؤكد مزوّد الدفع ذلك."
     },
     "donationEvents": {
       "event": "Event: ",
@@ -2192,6 +2195,16 @@
       "description": "قم بتفعيل تتبع الحضور لتسجيل الجلسات وعمليات تسجيل الحضور لهذه المجموعة.",
       "enable": "تفعيل الحضور",
       "title": "تتبع الحضور غير مفعّل"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "يُرسل نصك الخاص كإعلان عام في سطر واحد. قد تحتسبه Meta كرسالة تسويقية أو لا توصله إلى الجميع.",
+      "blank": "حقل للتعبئة: {name}",
+      "characters": "{count} من {max} حرفًا.",
+      "choose": "اختر قالبًا",
+      "loadError": "تعذّر تحميل قوالب WhatsApp الخاصة بك، لذا لا يمكن إرسال أي شيء الآن.",
+      "none": "لم توافق Meta على أي من قوالب WhatsApp الخاصة بك بعد. أرسلها للمراجعة من الإعدادات، ضمن الرسائل النصية.",
+      "template": "قالب WhatsApp",
+      "writeOwn": "اكتب رسالتك الخاصة"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "إلغاء",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "حذف",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "جاري الحذف...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "تحرير رابط التنقل",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "نص عرض الرابط",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "رابط URL",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "جاري الحفظ...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "تعيين كقائمة فرعية تحت {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "تستخدم تبرعات البطاقات الزوج الأول، وتستخدم تبرعات الحسابات المصرفية (ACH) الزوج الثاني. اترك حقول ACH فارغة لتطبيق رسوم البطاقة، أو أدخل 0 لعدم فرض أي رسوم. تُطبَّق النسبة المئوية بحيث تتلقى الكنيسة التبرع كاملاً: تضيف نسبة 3% مبلغ $3.09 إلى تبرع بقيمة $100.",
       "kfFlatRate": "رسوم ثابتة [ Kingdom Funding ]",
       "kfTransactionFee": "رسوم المعاملة [ Kingdom Funding ]",
+      "mobileFeeHelp": "يُستخدم عندما يختار المتبرعون تغطية الرسوم. أدخل الأسعار من اتفاقيتك مع PawaPay؛ واتركه فارغًا إذا لم تكن هناك رسوم.",
+      "mobileFlatRate": "رسوم ثابتة [ الأموال عبر الهاتف المحمول ]",
+      "mobileTransactionFee": "رسوم المعاملة [ الأموال عبر الهاتف المحمول ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "خصوصية العطاء"
     },
     "givingSettingsEdit": {
+      "apiToken": "رمز API المميز",
       "clientId": "معرّف العميل",
       "clientSecret": "سر العميل",
       "copyWebhookUrl": "نسخ رابط Webhook",
       "currency": "العملة",
       "currencyHelper": "تأكد من تمكين هذه العملة أيضًا في لوحة تحكم Stripe الخاصة بك. قم بتمكين العملة هنا:",
       "currencyHelperNoProvider": "العملة التي تسجّل بها كنيستك العطايا.",
+      "environment": "الوضع",
+      "environmentLive": "فعلي",
+      "environmentTest": "تجريبي (sandbox)",
+      "environmentTestHelp": "الوضع التجريبي: يمكن للمتبرعين إكمال نموذج التبرع، لكن لا تنتقل أي أموال حقيقية. انتقل إلى الوضع الفعلي باستخدام رمز API فعلي عندما تكون جاهزًا.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "أدخل مفتاح Tokenization ومفتاح Source من لوحة تحكم Kingdom Funding. ابدأ على",
       "kfWebhookInstructions": "أضف عنوان URL هذا كنقطة نهاية webhook في لوحة تحكم مزوّد الدفع:",
       "none": "None",
+      "pawapaySetup": "اقبل الأموال عبر الهاتف المحمول مثل M-Pesa وMTN MoMo وAirtel Money وOrange Money. في لوحة تحكم PawaPay، عيّن أولًا عنوان URL لرد الاتصال أدناه، ثم أنشئ رمز API (System Configuration → API Tokens) والصقه هنا. لدى PawaPay لوحتا تحكم منفصلتان للوضع التجريبي والفعلي، ولكل منهما رمزها الخاص. جديد على PawaPay؟ أنشئ حسابًا على",
+      "pawapayWebhookInstructions": "عيّن هذا العنوان كعنوان URL لرد الاتصال لكل من الإيداعات والاستردادات في لوحة تحكم PawaPay (System Configuration → Callback URLs)، حتى تُسجَّل التبرعات حتى لو أغلق المتبرع الصفحة:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "أنشئ تطبيق PayPal REST والصق معرف العميل والمفتاح السري أدناه. ابدأ على",
       "paystackSetup": "انسخ المفتاحين العام والسري من لوحة تحكم Paystack (Settings → API Keys & Webhooks) والصقهما أدناه. افتح",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "رمز الوصول",
       "accountSid": "معرّف الحساب (Account SID)",
       "apiKey": "مفتاح API",
       "apiSecret": "API سري",
       "authToken": "رمز المصادقة (Auth Token)",
+      "businessAccountId": "معرّف حساب WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "أنشئ مفتاح API في",
       "clearstreamHelperLink": "إعدادات حساب Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "أدخل مفتاح المصادقة من حسابك في Nalo Solutions ومعرّف مرسل وافقت عليه Nalo لك. أنشئ حسابًا على",
       "naloHelperLink": "nalosolutions.com",
       "none": "لا شيء",
+      "phoneNumberId": "معرّف رقم الهاتف",
+      "phoneNumberIdHelper": "المعرّف الذي تعرضه Meta أسفل الرقم، وليس الرقم نفسه.",
       "provider": "المزود",
       "saveError": "خطأ في حفظ إعدادات الرسائل النصية.",
       "senderId": "معرّف المرسل",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "تستخدم كنيستك حساب Twilio الخاص بها وتدفع لـ Twilio مباشرة. انسخ Account SID وAuth Token من",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "وأدخل رقم Twilio (أو Messaging Service SID) مسجلاً لـ A2P 10DLC. بعد الحفظ، الصق عنوان URL الوارد أدناه في خطاف الويب \"A message comes in\" الخاص بالرقم حتى تُسجَّل ردود STOP هنا أيضاً."
+      "twilioHelperSuffix": "وأدخل رقم Twilio (أو Messaging Service SID) مسجلاً لـ A2P 10DLC. بعد الحفظ، الصق عنوان URL الوارد أدناه في خطاف الويب \"A message comes in\" الخاص بالرقم حتى تُسجَّل ردود STOP هنا أيضاً.",
+      "verifyToken": "رمز التحقق من خطاف الويب",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "تستخدم كنيستك حساب WhatsApp Business الخاص بها وتدفع إلى Meta مباشرة. انسخ معرّف رقم الهاتف ومعرّف حساب WhatsApp Business من",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "واستخدم رمز وصول دائمًا من مستخدم نظام لديه إذن المراسلة والإدارة في WhatsApp. لا تراسل إلا الأشخاص الذين وافقوا على تلقي رسائل WhatsApp من كنيستك.",
+      "whatsAppInboundHelper": "في إعدادات WhatsApp لتطبيق Meta الخاص بك، أدخل هذا كعنوان URL لرد الاتصال مع رمز التحقق أدناه، واشترك في \"messages\". عندئذٍ يُلغى اشتراك من يردّون بـ STOP هنا أيضًا، وتُعلَّم الرسائل التي يتعذر توصيلها على أنها فاشلة."
     },
     "titles": {
       "addTitle": "إضافة لقب",
@@ -5721,6 +5721,44 @@
       "status": "الحالة",
       "title": "Webhooks",
       "url": "الرابط"
+    },
+    "whatsAppNumber": {
+      "again": "التسجيل مرة أخرى",
+      "againHelper": "لا يلزم ذلك إلا بعد أن توافق Meta على اسم عرض جديد للرقم.",
+      "connected": "متصل",
+      "description": "لن ترسل Meta من هذا الرقم حتى يتم تسجيله. أضف الرقم أولًا وتحقق منه في WhatsApp Manager، ثم سجّله هنا.",
+      "loadError": "تعذّر تحميل رقمك. تحقق من رمز الوصول ومعرّف رقم الهاتف.",
+      "loading": "جارٍ تحميل رقمك...",
+      "notConnected": "غير متصل",
+      "pin": "رقم PIN من 6 أرقام",
+      "pinHelper": "إذا كان للرقم رقم PIN للتحقق بخطوتين، فأدخله. وإلا فسيصبح رقم PIN الذي تختاره هنا هو المعتمد، لذا احتفظ به في مكان آمن. لا يحفظه B1. تحظر Meta الرقم لمدة 72 ساعة بعد 10 محاولات.",
+      "register": "تسجيل الرقم",
+      "registerError": "تعذّر تسجيل الرقم.",
+      "registered": "الرقم مسجّل لدى Meta.",
+      "registering": "جارٍ التسجيل...",
+      "title": "رقم WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "إعلان عام",
+      "announcementHelper": "لأي نص يكتبه الموظفون بأنفسهم. قد تحتسبه Meta كرسالة تسويقية، أو تحدّ من عدد ما يتلقاه كل شخص، أو ترفضه.",
+      "approved": "تمت الموافقة",
+      "description": "لا يوصل WhatsApp إلا النصوص التي وافقت عليها Meta، وقد يستغرق ذلك يومًا. أرسل القوالب العامة من هنا، وأنشئ قوالب للرسائل التي ترسلها كثيرًا في WhatsApp Manager.",
+      "language": "اللغة",
+      "loadError": "تعذّر تحميل قوالبك. تحقق من رمز الوصول ومعرّف حساب WhatsApp Business.",
+      "loading": "جارٍ تحميل القوالب...",
+      "manageLink": "فتح WhatsApp Manager",
+      "marketing": "تسويق",
+      "notice": "تذكير",
+      "noticeHelper": "لتذكيرات الفعاليات والخدمة والمهام وطلبات المتطوعين ورسائل تسجيل الوصول.",
+      "own": "قوالبك الخاصة",
+      "pending": "قيد المراجعة",
+      "rejected": "مرفوض",
+      "submit": "إرسال إلى Meta",
+      "submitError": "تعذّر إرسال القالب.",
+      "submitting": "جارٍ الإرسال...",
+      "title": "قوالب الرسائل",
+      "utility": "خدمية",
+      "webhookError": "تم إرسال القالب، لكن Meta لم تربط الردود: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "إضافة قسم",
-      "blockPreview": "معاينة الكتلة",
       "discard": "تجاهل",
       "discardElementMessage": "هل تريد تجاهل التغييرات غير المحفوظة في هذا العنصر؟",
       "discardElementTitle": "هل تريد تجاهل التغييرات؟",

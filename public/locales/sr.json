@@ -1247,12 +1247,15 @@
       "memo": "Белешка (штампа се на изводу)",
       "method": "Метод",
       "methodDetails": "Детаљи начина",
+      "mobileDetails": "Мрежа и телефон (последње 4 цифре)",
+      "mobileMoney": "Мобилни новац",
       "notesInternal": "Напомене (интерне)",
       "partlyRefunded": "{refunded} је враћено онлајн. Преостаје {amount} и тај износ се рачуна у збировима и извештајима о прилозима.",
       "refund": "Refund",
       "refundConfirm": "Вратити цео износ ове донације преко платног система? Ово се не може поништити.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Повраћај је прихваћен и новац је на путу назад. Овај дар ће прећи у Враћено када провајдер плаћања то потврди."
     },
     "donationEvents": {
       "event": "Догађај: ",
@@ -2192,6 +2195,16 @@
       "description": "Укључите праћење присуства да бисте бележили сесије и пријаве за ову групу.",
       "enable": "Омогући присуство",
       "title": "Праћење присуства није омогућено"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Ваш сопствени текст се шаље као опште обавештење, у једном реду. Meta га може наплатити као маркетинг или га не испоручити свима.",
+      "blank": "Поље за попуњавање: {name}",
+      "characters": "{count} од {max} знакова.",
+      "choose": "Изаберите шаблон",
+      "loadError": "Ваши WhatsApp шаблони нису могли да се учитају, па тренутно ништа не може да се пошаље.",
+      "none": "Meta још није одобрила ниједан ваш WhatsApp шаблон. Пошаљите их у Подешавањима, у одељку СМС поруке.",
+      "template": "WhatsApp шаблон",
+      "writeOwn": "Напишите сопствену поруку"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Започни додавањем своје прве проповеди",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Прилагоди изглед",
-        "editUsers": "Уреди кориснике",
-        "title": "Спољни ресурси",
         "viewYourStream": "Прегледај свој стрим"
       },
       "linkEdit": {
-        "cancel": "Откажи",
-        "configureSettings": "Конфигуриши подешавања навигационе везе",
-        "createNewLink": "Креирај нову везу",
-        "delete": "Обриши",
-        "deleteConfirm": "Да ли сте сигурни да желите да обришете ову навигациону везу? Ова акција се не може поништити.",
-        "deleteLink": "Обриши везу",
-        "deleteNestedLinksFirst": "Ова веза има угнежђене подвезе. Прво обришите њих.",
-        "deleting": "Брисање...",
-        "displayText": "Текст за приказ",
-        "displayTextPlaceholder": "Унесите текст за приказ у навигацији",
-        "editNavigationLink": "Уреди навигациону везу",
-        "errors": {
-          "deleteFailed": "Брисање везе није успело. Покушајте поново.",
-          "deleteNestedFirst": "Прво обришите угнежђене везе",
-          "saveFailed": "Чување везе није успело. Покушајте поново.",
-          "textRequired": "Молимо унесите важећи текст",
-          "unauthorized": "Нисте овлашћени да креирате везе",
-          "unauthorizedDelete": "Нисте овлашћени да бришете везе",
-          "urlRequired": "Молимо унесите везу"
-        },
-        "linkDetails": "Детаљи везе",
-        "linkDisplayTextAria": "Текст за приказ везе",
-        "linkUrl": "URL везе",
-        "linkUrlAria": "URL везе",
-        "linkUrlPlaceholder": "https://example.com или /interna-stranica",
-        "menuOrganization": "Организација менија",
-        "optionalSubmenuMessage": "Опционо организуј ову везу под постојећим подменијем:",
-        "saveLink": "Сачувај везу",
-        "saving": "Чување...",
-        "submenuMessage": "Ова веза ће бити постављена под подмени:",
         "submenuUnderAria": "Постави као подмени под {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Прилози картицом користе први пар, а прилози са банковног рачуна (ACH) други. Оставите ACH поља празна да бисте наплатили накнаду као за картицу или унесите 0 да не би било накнаде. Проценат се примењује тако да црква добије цео прилог: 3% додаје $3.09 на прилог од $100.",
       "kfFlatRate": "Фиксна стопа [ Kingdom Funding ]",
       "kfTransactionFee": "Накнада по трансакцији [ Kingdom Funding ]",
+      "mobileFeeHelp": "Користи се када дародавци одлуче да покрију накнаду. Унесите стопе из свог уговора са PawaPay; оставите празно ако нема накнаде.",
+      "mobileFlatRate": "Фиксна стопа [ Мобилни новац ]",
+      "mobileTransactionFee": "Накнада за трансакцију [ Мобилни новац ]",
       "paypalFlatRate": "Фиксна стопа [ PayPal ]",
       "paypalTransactionFee": "Накнада за трансакцију [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Приватност давања"
     },
     "givingSettingsEdit": {
+      "apiToken": "API токен",
       "clientId": "ID клијента",
       "clientSecret": "Тајна клијента",
       "copyWebhookUrl": "Копирај URL webhook-а",
       "currency": "Валута",
       "currencyHelper": "Уверите се да је ова валута омогућена и у вашој Stripe Dashboard. Омогући валуту овде:",
       "currencyHelperNoProvider": "Валута у којој ваша црква бележи прилоге.",
+      "environment": "Режим",
+      "environmentLive": "Продукција",
+      "environmentTest": "Тест (sandbox)",
+      "environmentTestHelp": "Тест режим: дародавци могу да прођу кроз формулар за давање, али се прави новац не преноси. Пређите на Продукцију са продукционим API токеном када будете спремни.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Аутоматски тера кориснике да покрију накнаде за трансакцију",
       "giving": "Давање",
       "kfSetup": "Унесите кључ токенизације и изворни кључ са ваше Kingdom Funding контролне табле. Почните на",
       "kfWebhookInstructions": "Додајте овај URL као webhook крајњу тачку на контролној табли вашег добављача плаћања:",
       "none": "Нема",
+      "pawapaySetup": "Прихватајте мобилни новац као што су M-Pesa, MTN MoMo, Airtel Money и Orange Money. На PawaPay контролној табли прво подесите callback URL наведен испод, затим направите API токен (System Configuration → API Tokens) и налепите га овде. PawaPay има одвојене контролне табле за тест и продукцију, сваку са својим токеном. Нови сте на PawaPay? Направите налог на",
+      "pawapayWebhookInstructions": "Подесите ову адресу као callback URL и за уплате и за повраћаје на својој PawaPay контролној табли (System Configuration → Callback URLs), како би дарови били забележени чак и ако дародавац затвори страницу:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Креирајте PayPal REST апликацију и налепите њен Client ID и тајну испод. Почните на",
       "paystackSetup": "Копирајте јавни и тајни кључ са Paystack контролне табле (Settings → API Keys & Webhooks) и налепите их испод. Отворите",
@@ -5585,10 +5575,12 @@
       "supportContact": "Контакт за подршку"
     },
     "textingSettingsEdit": {
+      "accessToken": "Приступни токен",
       "accountSid": "Account SID",
       "apiKey": "API кључ",
       "apiSecret": "API тајна",
       "authToken": "Auth Token",
+      "businessAccountId": "ID WhatsApp Business налога",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Креирајте API кључ у својим",
       "clearstreamHelperLink": "Подешавањима Clearstream налога",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Унесите кључ за аутентификацију са свог Nalo Solutions налога и ID пошиљаоца који вам је Nalo одобрио. Отворите налог на",
       "naloHelperLink": "nalosolutions.com",
       "none": "Нема",
+      "phoneNumberId": "ID броја телефона",
+      "phoneNumberIdHelper": "ID који Meta приказује испод броја, а не сам број.",
       "provider": "Провајдер",
       "saveError": "Грешка при чувању подешавања за СМС.",
       "senderId": "ID пошиљаоца",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Ваша црква користи сопствени Twilio налог и плаћа Twilio директно. Копирајте Account SID и Auth Token из",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "и унесите Twilio број (или Messaging Service SID) регистрован за A2P 10DLC. Након чувања, налепите долазни URL испод у webhook „A message comes in” за тај број, како би се STOP одговори бележили и овде."
+      "twilioHelperSuffix": "и унесите Twilio број (или Messaging Service SID) регистрован за A2P 10DLC. Након чувања, налепите долазни URL испод у webhook „A message comes in” за тај број, како би се STOP одговори бележили и овде.",
+      "verifyToken": "Токен за верификацију webhook-а",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Ваша црква користи сопствени WhatsApp Business налог и плаћа директно компанији Meta. Копирајте ID броја телефона и ID WhatsApp Business налога из",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "и користите трајни приступни токен системског корисника са дозволом за WhatsApp поруке и управљање. Пишите само особама које су пристале да примају WhatsApp поруке од ваше цркве.",
+      "whatsAppInboundHelper": "У WhatsApp подешавањима своје Meta апликације унесите ово као callback URL са токеном за верификацију испод и претплатите се на \"messages\". Особе које одговоре са STOP тада ће бити одјављене и овде, а поруке које не могу да се испоруче биће означене као неуспеле."
     },
     "titles": {
       "addTitle": "Додај титулу",
@@ -5721,6 +5721,44 @@
       "status": "Статус",
       "title": "Webhook-ови",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Региструјте поново",
+      "againHelper": "Ово је потребно само након што Meta одобри ново име за приказ броја.",
+      "connected": "Повезано",
+      "description": "Meta неће слати са овог броја док се не региструје. Прво додајте број и верификујте га у WhatsApp Manager-у, а затим га региструјте овде.",
+      "loadError": "Ваш број није могао да се учита. Проверите приступни токен и ID броја телефона.",
+      "loading": "Учитавање вашег броја...",
+      "notConnected": "Није повезано",
+      "pin": "Шестоцифрени PIN",
+      "pinHelper": "Ако број већ има PIN за верификацију у два корака, унесите њега. Ако нема, то ће постати PIN који овде изаберете, зато га чувајте на сигурном. B1 га не чува. Meta блокира број на 72 сата након 10 покушаја.",
+      "register": "Региструј број",
+      "registerError": "Број није могао да се региструје.",
+      "registered": "Број је регистрован код компаније Meta.",
+      "registering": "Регистровање...",
+      "title": "WhatsApp број"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Опште обавештење",
+      "announcementHelper": "За све што особље само напише. Meta то може наплатити као маркетинг, ограничити колико порука свака особа добија или одбити.",
+      "approved": "Одобрено",
+      "description": "WhatsApp испоручује само текстове које је Meta одобрила, што може потрајати један дан. Овде пошаљите опште шаблоне, а шаблоне за поруке које често шаљете направите у WhatsApp Manager-у.",
+      "language": "Језик",
+      "loadError": "Ваши шаблони нису могли да се учитају. Проверите приступни токен и ID WhatsApp Business налога.",
+      "loading": "Учитавање шаблона...",
+      "manageLink": "Отвори WhatsApp Manager",
+      "marketing": "Маркетинг",
+      "notice": "Подсетник",
+      "noticeHelper": "За подсетнике о догађајима, служењу и задацима, захтеве за волонтере и поруке о пријављивању.",
+      "own": "Ваши сопствени шаблони",
+      "pending": "На провери",
+      "rejected": "Одбијено",
+      "submit": "Пошаљи компанији Meta",
+      "submitError": "Шаблон није могао да се пошаље.",
+      "submitting": "Слање...",
+      "title": "Шаблони порука",
+      "utility": "Услужно",
+      "webhookError": "Шаблон је послат, али Meta није повезала одговоре: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Додај секцију",
-      "blockPreview": "Преглед блока",
       "discard": "Одбаци",
       "discardElementMessage": "Одбацити несачуване измене овог елемента?",
       "discardElementTitle": "Одбацити измене?",

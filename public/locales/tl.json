@@ -1247,12 +1247,15 @@
       "memo": "Memo (naka-print sa statement)",
       "method": "Paraan",
       "methodDetails": "Mga detalye ng paraan",
+      "mobileDetails": "Network at Telepono (huling 4 na digit)",
+      "mobileMoney": "Mobile Money",
       "notesInternal": "Mga tala (panloob)",
       "partlyRefunded": "{refunded} ang na-refund online. {amount} ang natitira at ito ang binibilang sa mga kabuuan at statement.",
       "refund": "Refund",
       "refundConfirm": "I-refund nang buo ang donasyong ito sa pamamagitan ng payment gateway? Hindi na ito maaaring bawiin.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Tinanggap na ang refund at pabalik na ang pera. Magiging Na-refund ang kaloob na ito kapag nakumpirma na ng payment provider."
     },
     "donationEvents": {
       "event": "Kaganapan: ",
@@ -2192,6 +2195,16 @@
       "description": "I-on ang pagsubaybay sa pagdalo upang mairehistro ang mga sesyon at check-in para sa grupong ito.",
       "enable": "I-enable ang Pagdalo",
       "title": "Hindi pa naka-enable ang pagsubaybay sa pagdalo"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Ipinapadala ang sarili mong mensahe bilang pangkalahatang anunsyo, sa iisang linya. Maaaring singilin ito ng Meta bilang marketing o hindi ihatid sa lahat.",
+      "blank": "Pupunan: {name}",
+      "characters": "{count} sa {max} character.",
+      "choose": "Pumili ng template",
+      "loadError": "Hindi ma-load ang iyong mga WhatsApp template, kaya walang maipapadala sa ngayon.",
+      "none": "Wala pang inaprubahan ang Meta sa iyong mga WhatsApp template. Isumite ang mga ito sa Mga Setting, sa ilalim ng Texting.",
+      "template": "Template ng WhatsApp",
+      "writeOwn": "Isulat ang sarili mong mensahe"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Magsimula sa pamamagitan ng pagdagdag ng iyong unang sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "I-customize ang Hitsura",
-        "editUsers": "I-edit ang mga Gumagamit",
-        "title": "Mga Panlabas na Mapagkukunan",
         "viewYourStream": "Tingnan ang Iyong Stream"
       },
       "linkEdit": {
-        "cancel": "Kanselahin",
-        "configureSettings": "I-configure ang mga setting ng link sa nabigasyon",
-        "createNewLink": "Lumikha ng Bagong Link",
-        "delete": "Tanggalin",
-        "deleteConfirm": "Sigurado ka bang gusto mong tanggalin ang link sa nabigasyon na ito? Hindi na maaaring ibalik ang aksyong ito.",
-        "deleteLink": "Tanggalin ang Link",
-        "deleteNestedLinksFirst": "Ang link na ito ay may mga nested na sublink. Mangyaring tanggalin muna ang mga ito.",
-        "deleting": "Tinatanggal...",
-        "displayText": "Ipakitang Teksto",
-        "displayTextPlaceholder": "Ipasok ang teksto na ipapakita sa nabigasyon",
-        "editNavigationLink": "I-edit ang Link sa Nabigasyon",
-        "errors": {
-          "deleteFailed": "Nabigong tanggalin ang link. Mangyaring subukan muli.",
-          "deleteNestedFirst": "Tanggalin muna ang mga nested na link",
-          "saveFailed": "Nabigong i-save ang link. Mangyaring subukan muli.",
-          "textRequired": "Mangyaring magpasok ng balidong teksto",
-          "unauthorized": "Hindi awtorisado na lumikha ng mga link",
-          "unauthorizedDelete": "Hindi awtorisado na magtanggal ng mga link",
-          "urlRequired": "Mangyaring magpasok ng link"
-        },
-        "linkDetails": "Mga Detalye ng Link",
-        "linkDisplayTextAria": "Display text ng link",
-        "linkUrl": "URL ng Link",
-        "linkUrlAria": "URL ng link",
-        "linkUrlPlaceholder": "https://example.com o /internal-page",
-        "menuOrganization": "Organisasyon ng Menu",
-        "optionalSubmenuMessage": "Opsyonal na ayusin ang link na ito sa ilalim ng umiiral na submenu:",
-        "saveLink": "I-save ang Link",
-        "saving": "Nag-se-save...",
-        "submenuMessage": "Ang link na ito ay ilalagay sa ilalim ng submenu:",
         "submenuUnderAria": "Itakda bilang submenu sa ilalim ng {text}"
       },
       "serviceEdit": {
@@ -5335,6 +5315,9 @@
       "kfFeeHelp": "Ginagamit ng mga kaloob sa card ang unang pares at ginagamit ng mga kaloob mula sa bank account (ACH) ang ikalawa. Iwanang blangko ang mga field ng ACH para singilin ang bayad sa card, o ilagay ang 0 para walang bayad. Inilalapat ang porsiyento upang matanggap ng simbahan ang buong kaloob: nagdaragdag ang 3% ng $3.09 sa kaloob na $100.",
       "kfFlatRate": "Flat Rate [ Kingdom Funding ]",
       "kfTransactionFee": "Bayad sa Transaksyon [ Kingdom Funding ]",
+      "mobileFeeHelp": "Ginagamit kapag pinili ng mga donor na sagutin ang bayarin. Ilagay ang mga rate mula sa kasunduan mo sa PawaPay; iwanang blangko kung walang bayarin.",
+      "mobileFlatRate": "Pirming Bayad [ Mobile Money ]",
+      "mobileTransactionFee": "Bayad sa Transaksyon [ Mobile Money ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Bayad sa Transaksyon [ PayPal ]"
     },
@@ -5348,18 +5331,25 @@
       "title": "Privacy ng pagbibigay"
     },
     "givingSettingsEdit": {
+      "apiToken": "API Token",
       "clientId": "Client ID",
       "clientSecret": "Client Secret",
       "copyWebhookUrl": "Kopyahin ang webhook URL",
       "currency": "Pera",
       "currencyHelper": "Tiyaking pinagana din ang pera na ito sa iyong Stripe Dashboard. Paganahin ang pera dito:",
       "currencyHelperNoProvider": "Ang currency kung saan nire-record ng inyong simbahan ang mga kaloob.",
+      "environment": "Mode",
+      "environmentLive": "Live",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Test mode: maaaring kumpletuhin ng mga donor ang form ng pagbibigay, pero walang totoong perang gagalaw. Lumipat sa Live gamit ang live na API token kapag handa ka na.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Awtomatikong pinipilit ang mga gumagamit na bayaran ang mga bayarin sa transaksyon",
       "giving": "Pagbibigay",
       "kfSetup": "Ipasok ang Tokenization Key at Source Key mula sa iyong Kingdom Funding dashboard. Magsimula sa",
       "kfWebhookInstructions": "Idagdag ang URL na ito bilang webhook endpoint sa dashboard ng iyong payment provider:",
       "none": "Wala",
+      "pawapaySetup": "Tumanggap ng mobile money gaya ng M-Pesa, MTN MoMo, Airtel Money at Orange Money. Sa PawaPay Dashboard, itakda muna ang callback URL sa ibaba, pagkatapos ay gumawa ng API token (System Configuration → API Tokens) at i-paste ito rito. May magkahiwalay na test at live na dashboard ang PawaPay, bawat isa ay may sariling token. Bago sa PawaPay? Gumawa ng account sa",
+      "pawapayWebhookInstructions": "Itakda ang address na ito bilang callback URL para sa mga deposito at refund sa iyong PawaPay Dashboard (System Configuration → Callback URLs), para maitala ang mga kaloob kahit isara ng donor ang page:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Gumawa ng PayPal REST app at i-paste ang Client ID at Secret nito sa ibaba. Magsimula sa",
       "paystackSetup": "Kopyahin ang iyong Public at Secret key mula sa Paystack Dashboard (Settings → API Keys & Webhooks) at i-paste ang mga ito sa ibaba. Buksan ang",
@@ -5584,10 +5574,12 @@
       "supportContact": "Kontak ng suporta"
     },
     "textingSettingsEdit": {
+      "accessToken": "Access Token",
       "accountSid": "Account SID",
       "apiKey": "API Key",
       "apiSecret": "API Secret",
       "authToken": "Auth Token",
+      "businessAccountId": "ID ng WhatsApp Business Account",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Gumawa ng API Key sa iyong",
       "clearstreamHelperLink": "Mga Setting ng Clearstream Account",
@@ -5603,6 +5595,8 @@
       "naloHelper": "Ilagay ang auth key mula sa iyong Nalo Solutions account at isang sender ID na inaprubahan ng Nalo para sa iyo. Kumuha ng account sa",
       "naloHelperLink": "nalosolutions.com",
       "none": "Wala",
+      "phoneNumberId": "ID ng Numero ng Telepono",
+      "phoneNumberIdHelper": "Ang ID na ipinapakita ng Meta sa ilalim ng numero, hindi ang numero mismo.",
       "provider": "Provider",
       "saveError": "Error sa pag-save ng texting settings.",
       "senderId": "Sender ID",
@@ -5613,7 +5607,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Gumagamit ang inyong simbahan ng sarili nitong Twilio account at direktang nagbabayad sa Twilio. Kopyahin ang Account SID at Auth Token mula sa",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "at maglagay ng Twilio number (o Messaging Service SID) na nakarehistro para sa A2P 10DLC. Pagkatapos mag-save, i-paste ang inbound URL sa ibaba sa \"A message comes in\" webhook ng numero para mai-record din dito ang mga STOP na reply."
+      "twilioHelperSuffix": "at maglagay ng Twilio number (o Messaging Service SID) na nakarehistro para sa A2P 10DLC. Pagkatapos mag-save, i-paste ang inbound URL sa ibaba sa \"A message comes in\" webhook ng numero para mai-record din dito ang mga STOP na reply.",
+      "verifyToken": "Token sa pag-verify ng webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Gumagamit ang iyong simbahan ng sarili nitong WhatsApp Business account at direktang nagbabayad sa Meta. Kopyahin ang ID ng numero ng telepono at ID ng WhatsApp Business Account mula sa",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "at gumamit ng permanenteng access token mula sa system user na may pahintulot sa pagmemensahe at pamamahala ng WhatsApp. Magpadala lang sa mga taong pumayag na makatanggap ng mga mensahe sa WhatsApp mula sa iyong simbahan.",
+      "whatsAppInboundHelper": "Sa mga setting ng WhatsApp ng iyong Meta app, ilagay ito bilang callback URL kasama ang token sa pag-verify sa ibaba, at mag-subscribe sa \"messages\". Sa gayon, ang mga taong sumagot ng STOP ay mao-opt out din dito, at ang mga mensaheng hindi maihatid ay mamarkahang nabigo."
     },
     "titles": {
       "addTitle": "Magdagdag ng Titulo",
@@ -5720,6 +5720,44 @@
       "status": "Katayuan",
       "title": "Mga Webhook",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Irehistro muli",
+      "againHelper": "Kailangan lang ito pagkatapos aprubahan ng Meta ang bagong display name para sa numero.",
+      "connected": "Nakakonekta",
+      "description": "Hindi magpapadala ang Meta mula sa numerong ito hangga't hindi ito nakarehistro. Idagdag muna ang numero at i-verify ito sa WhatsApp Manager, pagkatapos ay irehistro ito rito.",
+      "loadError": "Hindi ma-load ang iyong numero. Suriin ang access token at ID ng Numero ng Telepono.",
+      "loading": "Nilo-load ang iyong numero...",
+      "notConnected": "Hindi nakakonekta",
+      "pin": "6 na digit na PIN",
+      "pinHelper": "Kung may PIN na ang numero para sa two-step verification, iyon ang ilagay. Kung wala, ang PIN na pipiliin mo rito ang magiging PIN nito, kaya itago ito sa ligtas na lugar. Hindi ito sine-save ng B1. Bina-block ng Meta ang numero nang 72 oras pagkatapos ng 10 pagsubok.",
+      "register": "Irehistro ang numero",
+      "registerError": "Hindi mairehistro ang numero.",
+      "registered": "Nakarehistro na ang numero sa Meta.",
+      "registering": "Inirerehistro...",
+      "title": "Numero sa WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Pangkalahatang anunsyo",
+      "announcementHelper": "Para sa anumang isinusulat mismo ng staff. Maaaring singilin ito ng Meta bilang marketing, limitahan kung ilan ang matatanggap ng bawat tao, o tanggihan ito.",
+      "approved": "Naaprubahan",
+      "description": "Ang mga mensaheng inaprubahan lang ng Meta ang inihahatid ng WhatsApp, at maaaring abutin ito ng isang araw. Isumite rito ang mga pangkalahatang template, at gumawa sa WhatsApp Manager ng mga template para sa mga mensaheng madalas mong ipadala.",
+      "language": "Wika",
+      "loadError": "Hindi ma-load ang iyong mga template. Suriin ang access token at ID ng WhatsApp Business Account.",
+      "loading": "Nilo-load ang mga template...",
+      "manageLink": "Buksan ang WhatsApp Manager",
+      "marketing": "Marketing",
+      "notice": "Paalala",
+      "noticeHelper": "Para sa mga paalala sa event, paglilingkod at gawain, mga kahilingan sa boluntaryo at mga mensahe sa check-in.",
+      "own": "Sarili mong mga template",
+      "pending": "Sinusuri",
+      "rejected": "Tinanggihan",
+      "submit": "Isumite sa Meta",
+      "submitError": "Hindi maisumite ang template.",
+      "submitting": "Isinusumite...",
+      "title": "Mga template ng mensahe",
+      "utility": "Utility",
+      "webhookError": "Naisumite ang template, pero hindi ikinonekta ng Meta ang mga sagot: {error}"
     }
   },
   "site": {
@@ -5981,7 +6019,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Magdagdag ng section",
-      "blockPreview": "Preview ng Block",
       "discard": "I-discard",
       "discardElementMessage": "I-discard ang mga hindi na-save na pagbabago sa element na ito?",
       "discardElementTitle": "I-discard ang mga pagbabago?",
