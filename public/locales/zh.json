@@ -1247,12 +1247,15 @@
       "memo": "附言（打印在报表上）",
       "method": "方法",
       "methodDetails": "支付方式详情",
+      "mobileDetails": "运营商和电话（后 4 位）",
+      "mobileMoney": "移动支付",
       "notesInternal": "备注（内部）",
       "partlyRefunded": "已在线退款 {refunded}。剩余 {amount}，总计和对账单按此金额计算。",
       "refund": "Refund",
       "refundConfirm": "通过支付网关全额退还此笔奉献？此操作无法撤消。",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "退款已受理，款项正在退回。支付服务商确认后，此奉献将变为“已退款”。"
     },
     "donationEvents": {
       "event": "事件： ",
@@ -2192,6 +2195,16 @@
       "description": "开启出席跟踪以记录此团体的活动场次和签到情况。",
       "enable": "启用出席跟踪",
       "title": "出席跟踪尚未启用"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "您自己撰写的内容会作为一般公告以单行形式发送。Meta 可能按营销消息收费，也可能不会送达所有人。",
+      "blank": "待填项：{name}",
+      "characters": "{count}/{max} 个字符。",
+      "choose": "选择模板",
+      "loadError": "无法加载您的 WhatsApp 模板，因此目前无法发送任何内容。",
+      "none": "Meta 尚未批准您的任何 WhatsApp 模板。请在“设置”的“短信”下提交。",
+      "template": "WhatsApp 模板",
+      "writeOwn": "自己撰写消息"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "通过添加您的第一篇讲道开始",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "自定义外观",
-        "editUsers": "编辑用户",
-        "title": "外部资源",
         "viewYourStream": "查看您的直播"
       },
       "linkEdit": {
-        "cancel": "取消",
-        "configureSettings": "配置导航链接设置",
-        "createNewLink": "创建新链接",
-        "delete": "删除",
-        "deleteConfirm": "您确定要删除此导航链接吗？此操作无法撤消。",
-        "deleteLink": "删除链接",
-        "deleteNestedLinksFirst": "此链接具有嵌套子链接。请先删除这些子链接。",
-        "deleting": "删除中...",
-        "displayText": "显示文本",
-        "displayTextPlaceholder": "输入导航中显示的文本",
-        "editNavigationLink": "编辑导航链接",
-        "errors": {
-          "deleteFailed": "删除链接失败。请重试。",
-          "deleteNestedFirst": "请先删除嵌套链接",
-          "saveFailed": "保存链接失败。请重试。",
-          "textRequired": "请输入有效文本",
-          "unauthorized": "未授权创建链接",
-          "unauthorizedDelete": "未授权删除链接",
-          "urlRequired": "请输入链接"
-        },
-        "linkDetails": "链接详情",
-        "linkDisplayTextAria": "链接显示文本",
-        "linkUrl": "链接URL",
-        "linkUrlAria": "链接 URL",
-        "linkUrlPlaceholder": "https://example.com 或 /internal-page",
-        "menuOrganization": "菜单组织",
-        "optionalSubmenuMessage": "可选：将此链接组织在现有子菜单下：",
-        "saveLink": "保存链接",
-        "saving": "保存中...",
-        "submenuMessage": "此链接将放置在子菜单下：",
         "submenuUnderAria": "设置为 {text} 下的子菜单"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "银行卡奉献使用第一组，银行账户（ACH）奉献使用第二组。将 ACH 字段留空则收取银行卡手续费，输入 0 则不收取手续费。百分比的计算方式确保教会收到全额奉献：按 3% 计算，$100 的奉献会加收 $3.09。",
       "kfFlatRate": "固定费率 [ Kingdom Funding ]",
       "kfTransactionFee": "交易手续费 [ Kingdom Funding ]",
+      "mobileFeeHelp": "当奉献者选择承担手续费时使用。请输入您与 PawaPay 协议中的费率；如无手续费请留空。",
+      "mobileFlatRate": "固定费率 [ 移动支付 ]",
+      "mobileTransactionFee": "交易费 [ 移动支付 ]",
       "paypalFlatRate": "固定费率 [ PayPal ]",
       "paypalTransactionFee": "交易费 [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "奉献隐私"
     },
     "givingSettingsEdit": {
+      "apiToken": "API 令牌",
       "clientId": "客户端 ID",
       "clientSecret": "客户端密钥",
       "copyWebhookUrl": "复制 Webhook URL",
       "currency": "货币",
       "currencyHelper": "请确保此货币也已在您的 Stripe 仪表板中启用。在此启用货币：",
       "currencyHelperNoProvider": "您的教会记录奉献所用的货币。",
+      "environment": "模式",
+      "environmentLive": "正式",
+      "environmentTest": "测试（沙盒）",
+      "environmentTestHelp": "测试模式：奉献者可以完成奉献表单，但不会有真实资金流动。准备就绪后，请使用正式 API 令牌切换到“正式”。",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "自动强制用户承担交易费用",
       "giving": "捐赠",
       "kfSetup": "输入您 Kingdom Funding 控制台中的令牌密钥和来源密钥。请访问",
       "kfWebhookInstructions": "请在您的支付提供商控制面板中将此 URL 添加为 webhook 端点：",
       "none": "无",
+      "pawapaySetup": "接受 M-Pesa、MTN MoMo、Airtel Money 和 Orange Money 等移动支付。请先在 PawaPay 控制面板中设置下方的回调 URL，然后创建 API 令牌（System Configuration → API Tokens）并粘贴到此处。PawaPay 的测试和正式控制面板是分开的，各有自己的令牌。初次使用 PawaPay？请在此创建账户：",
+      "pawapayWebhookInstructions": "请在您的 PawaPay 控制面板（System Configuration → Callback URLs）中将此地址设为存款和退款的回调 URL，这样即使奉献者关闭页面，奉献也会被记录：",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "创建 PayPal REST 应用并将其客户端 ID 和密钥粘贴到下方。请访问",
       "paystackSetup": "从 Paystack 控制面板（Settings → API Keys & Webhooks）复制您的公钥和私钥，并粘贴到下方。打开",
@@ -5585,10 +5575,12 @@
       "supportContact": "支持联系人"
     },
     "textingSettingsEdit": {
+      "accessToken": "访问令牌",
       "accountSid": "Account SID",
       "apiKey": "API 密钥",
       "apiSecret": "API 密钥",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business 账户 ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "在您的",
       "clearstreamHelperLink": "Clearstream 账号设置",
@@ -5604,6 +5596,8 @@
       "naloHelper": "请输入您 Nalo Solutions 帐户中的授权密钥，以及 Nalo 已为您批准的发件人 ID。注册帐户请访问",
       "naloHelperLink": "nalosolutions.com",
       "none": "无",
+      "phoneNumberId": "电话号码 ID",
+      "phoneNumberIdHelper": "Meta 在号码下方显示的 ID，而不是号码本身。",
       "provider": "提供商",
       "saveError": "保存短信设置时出错。",
       "senderId": "发件人 ID",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "您的教会使用自己的 Twilio 帐户并直接向 Twilio 付费。请在",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "中复制 Account SID 和 Auth Token，然后输入已注册 A2P 10DLC 的 Twilio 号码（或 Messaging Service SID）。保存后，将下面的入站 URL 粘贴到该号码的“A message comes in” webhook 中，以便 STOP 回复也会记录在这里。"
+      "twilioHelperSuffix": "中复制 Account SID 和 Auth Token，然后输入已注册 A2P 10DLC 的 Twilio 号码（或 Messaging Service SID）。保存后，将下面的入站 URL 粘贴到该号码的“A message comes in” webhook 中，以便 STOP 回复也会记录在这里。",
+      "verifyToken": "Webhook 验证令牌",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "您的教会使用自己的 WhatsApp Business 账户，并直接向 Meta 付费。电话号码 ID 和 WhatsApp Business 账户 ID 请复制自",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "，并使用具有 WhatsApp 消息和管理权限的系统用户的永久访问令牌。请仅向同意接收贵教会 WhatsApp 消息的人发送消息。",
+      "whatsAppInboundHelper": "在您的 Meta 应用的 WhatsApp 设置中，将此地址填为回调 URL，并填入下方的验证令牌，然后订阅 \"messages\"。这样回复 STOP 的人也会在此处被取消订阅，无法送达的消息会被标记为失败。"
     },
     "titles": {
       "addTitle": "添加称谓",
@@ -5721,6 +5721,44 @@
       "status": "状态",
       "title": "Webhook",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "重新注册",
+      "againHelper": "仅在 Meta 批准该号码的新显示名称后才需要。",
+      "connected": "已连接",
+      "description": "号码注册之前，Meta 不会从该号码发送消息。请先在 WhatsApp Manager 中添加并验证号码，然后在此处注册。",
+      "loadError": "无法加载您的号码。请检查访问令牌和电话号码 ID。",
+      "loading": "正在加载您的号码...",
+      "notConnected": "未连接",
+      "pin": "6 位 PIN 码",
+      "pinHelper": "如果该号码已有两步验证 PIN 码，请输入该 PIN 码。如果没有，您在此处选择的 PIN 码将成为它，请妥善保管。B1 不会保存它。尝试 10 次后，Meta 会将号码锁定 72 小时。",
+      "register": "注册号码",
+      "registerError": "无法注册该号码。",
+      "registered": "该号码已在 Meta 注册。",
+      "registering": "正在注册...",
+      "title": "WhatsApp 号码"
+    },
+    "whatsAppTemplates": {
+      "announcement": "一般公告",
+      "announcementHelper": "用于同工自己撰写的任何内容。Meta 可能按营销消息收费、限制每人接收的数量，或予以拒绝。",
+      "approved": "已批准",
+      "description": "WhatsApp 只发送经 Meta 批准的内容，批准可能需要一天。请在此处提交通用模板，并在 WhatsApp Manager 中为您经常发送的消息创建模板。",
+      "language": "语言",
+      "loadError": "无法加载您的模板。请检查访问令牌和 WhatsApp Business 账户 ID。",
+      "loading": "正在加载模板...",
+      "manageLink": "打开 WhatsApp Manager",
+      "marketing": "营销",
+      "notice": "提醒",
+      "noticeHelper": "用于活动、服事和任务提醒、志愿者请求以及签到消息。",
+      "own": "您自己的模板",
+      "pending": "审核中",
+      "rejected": "已拒绝",
+      "submit": "提交给 Meta",
+      "submitError": "无法提交模板。",
+      "submitting": "正在提交...",
+      "title": "消息模板",
+      "utility": "实用",
+      "webhookError": "模板已提交，但 Meta 未连接回复：{error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "添加部分",
-      "blockPreview": "区块预览",
       "discard": "放弃",
       "discardElementMessage": "要放弃此元素未保存的更改吗？",
       "discardElementTitle": "放弃更改？",

@@ -1247,12 +1247,15 @@
       "memo": "Açıklama (dökümde yazdırılır)",
       "method": "Method",
       "methodDetails": "Yöntem ayrıntıları",
+      "mobileDetails": "Şebeke ve Telefon (son 4 hane)",
+      "mobileMoney": "Mobil Para",
       "notesInternal": "Notlar (dahili)",
       "partlyRefunded": "{refunded} çevrimiçi iade edildi. Kalan {amount} toplamlara ve dökümlere dahil edilir.",
       "refund": "Refund",
       "refundConfirm": "Bu bağış ödeme sağlayıcısı üzerinden tamamen iade edilsin mi? Bu işlem geri alınamaz.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "İade kabul edildi ve para geri dönüş yolunda. Ödeme sağlayıcısı onayladığında bu bağış İade Edildi olarak değişecek."
     },
     "donationEvents": {
       "event": "Event: ",
@@ -2192,6 +2195,16 @@
       "description": "Bu grup için oturumları ve girişleri kaydetmek üzere katılım takibini açın.",
       "enable": "Katılımı Etkinleştir",
       "title": "Katılım takibi etkin değil"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Kendi metniniz tek satır halinde genel duyuru olarak gönderilir. Meta bunu pazarlama olarak ücretlendirebilir veya herkese iletmeyebilir.",
+      "blank": "Doldurulacak alan: {name}",
+      "characters": "{count} / {max} karakter.",
+      "choose": "Bir şablon seçin",
+      "loadError": "WhatsApp şablonlarınız yüklenemedi, bu nedenle şu anda hiçbir şey gönderilemiyor.",
+      "none": "Meta henüz hiçbir WhatsApp şablonunuzu onaylamadı. Bunları Ayarlar'da, Mesajlaşma altında gönderin.",
+      "template": "WhatsApp şablonu",
+      "writeOwn": "Kendi mesajınızı yazın"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "İptal",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "Sil",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "Siliniyor...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Gezinme Bağlantısını Düzenle",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "Bağlantı görüntüleme metni",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "Bağlantı URL'si",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "Kaydediliyor...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "{text} altında alt menü olarak ayarla"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Kartla yapılan bağışlar ilk çifti, banka hesabıyla (ACH) yapılan bağışlar ikinci çifti kullanır. Kart ücretini uygulamak için ACH alanlarını boş bırakın veya ücret almamak için 0 girin. Yüzde, kilisenin bağışın tamamını alacağı şekilde uygulanır: %3, $100'lık bir bağışa $3,09 ekler.",
       "kfFlatRate": "Sabit Ücret [ Kingdom Funding ]",
       "kfTransactionFee": "İşlem Ücreti [ Kingdom Funding ]",
+      "mobileFeeHelp": "Bağışçılar ücreti karşılamayı seçtiğinde kullanılır. PawaPay sözleşmenizdeki oranları girin; ücret yoksa boş bırakın.",
+      "mobileFlatRate": "Sabit Ücret [ Mobil Para ]",
+      "mobileTransactionFee": "İşlem Ücreti [ Mobil Para ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Bağış gizliliği"
     },
     "givingSettingsEdit": {
+      "apiToken": "API Belirteci",
       "clientId": "İstemci Kimliği (Client ID)",
       "clientSecret": "İstemci Gizli Anahtarı (Client Secret)",
       "copyWebhookUrl": "Webhook URL'sini kopyala",
       "currency": "Para Birimi",
       "currencyHelper": "Bu para biriminin Stripe Kontrol Panelinizde de etkinleştirildiğinden emin olun. Para birimini buradan etkinleştirin:",
       "currencyHelperNoProvider": "Kilisenizin bağışları kaydettiği para birimi.",
+      "environment": "Mod",
+      "environmentLive": "Canlı",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Test modu: bağışçılar bağış formunu tamamlayabilir, ancak gerçek para aktarılmaz. Hazır olduğunuzda canlı bir API belirteciyle Canlı moda geçin.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "Kingdom Funding panonuzdaki Tokenizasyon Anahtarını ve Kaynak Anahtarını girin. Başlamak için",
       "kfWebhookInstructions": "Bu URL'yi ödeme sağlayıcınızın panelinde webhook uç noktası olarak ekleyin:",
       "none": "None",
+      "pawapaySetup": "M-Pesa, MTN MoMo, Airtel Money ve Orange Money gibi mobil para ödemelerini kabul edin. PawaPay panelinde önce aşağıdaki geri çağırma URL'sini ayarlayın, ardından bir API belirteci oluşturup (System Configuration → API Tokens) buraya yapıştırın. PawaPay'in, her birinin kendi belirteci olan ayrı test ve canlı panelleri vardır. PawaPay'de yeni misiniz? Buradan hesap oluşturun:",
+      "pawapayWebhookInstructions": "Bağışçı sayfayı kapatsa bile bağışların kaydedilmesi için bu adresi PawaPay panelinizde (System Configuration → Callback URLs) hem ödemeler hem de iadeler için geri çağırma URL'si olarak ayarlayın:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Bir PayPal REST uygulaması oluşturun ve İstemci Kimliğini ve Gizli Anahtarı aşağıya yapıştırın. Başlamak için",
       "paystackSetup": "Genel ve Gizli anahtarlarınızı Paystack Panelinden (Settings → API Keys & Webhooks) kopyalayıp aşağıya yapıştırın. Şunu açın:",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Erişim Belirteci",
       "accountSid": "Account SID",
       "apiKey": "API Anahtarı",
       "apiSecret": "API Sırrı",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business Hesap Kimliği",
       "clearstream": "Clearstream",
       "clearstreamHelper": "API Anahtarı oluşturun:",
       "clearstreamHelperLink": "Clearstream Hesap Ayarları",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Nalo Solutions hesabınızın kimlik doğrulama anahtarını ve Nalo'nun sizin için onayladığı bir gönderici kimliğini girin. Hesap almak için:",
       "naloHelperLink": "nalosolutions.com",
       "none": "Yok",
+      "phoneNumberId": "Telefon Numarası Kimliği",
+      "phoneNumberIdHelper": "Numaranın kendisi değil, Meta'nın numaranın altında gösterdiği kimlik.",
       "provider": "Sağlayıcı",
       "saveError": "Mesajlaşma ayarları kaydedilirken hata oluştu.",
       "senderId": "Gönderici Kimliği",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Kiliseniz kendi Twilio hesabını kullanır ve Twilio'ya doğrudan ödeme yapar. Account SID ve Auth Token bilgilerini şuradan kopyalayın:",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "ve A2P 10DLC için kayıtlı bir Twilio numarası (veya Messaging Service SID) girin. Kaydettikten sonra, STOP yanıtlarının burada da kaydedilmesi için aşağıdaki gelen URL'yi numaranın \"A message comes in\" webhook alanına yapıştırın."
+      "twilioHelperSuffix": "ve A2P 10DLC için kayıtlı bir Twilio numarası (veya Messaging Service SID) girin. Kaydettikten sonra, STOP yanıtlarının burada da kaydedilmesi için aşağıdaki gelen URL'yi numaranın \"A message comes in\" webhook alanına yapıştırın.",
+      "verifyToken": "Webhook doğrulama belirteci",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Kiliseniz kendi WhatsApp Business hesabını kullanır ve doğrudan Meta'ya ödeme yapar. Telefon numarası kimliğini ve WhatsApp Business Hesap Kimliğini buradan kopyalayın:",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "ve WhatsApp mesajlaşma ve yönetim iznine sahip bir sistem kullanıcısının kalıcı erişim belirtecini kullanın. Yalnızca kilisenizden WhatsApp mesajı almayı kabul eden kişilere mesaj gönderin.",
+      "whatsAppInboundHelper": "Meta uygulamanızın WhatsApp ayarlarında bunu aşağıdaki doğrulama belirteciyle birlikte geri çağırma URL'si olarak girin ve \"messages\" alanına abone olun. Böylece STOP yanıtı veren kişiler burada da listeden çıkarılır ve iletilemeyen mesajlar başarısız olarak işaretlenir."
     },
     "titles": {
       "addTitle": "Unvan Ekle",
@@ -5721,6 +5721,44 @@
       "status": "Durum",
       "title": "Webhook'lar",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Yeniden kaydet",
+      "againHelper": "Bu yalnızca Meta numara için yeni bir görünen adı onayladıktan sonra gereklidir.",
+      "connected": "Bağlandı",
+      "description": "Numara kaydedilene kadar Meta bu numaradan gönderim yapmaz. Önce numarayı WhatsApp Manager'da ekleyip doğrulayın, ardından burada kaydedin.",
+      "loadError": "Numaranız yüklenemedi. Erişim belirtecini ve Telefon Numarası Kimliğini kontrol edin.",
+      "loading": "Numaranız yükleniyor...",
+      "notConnected": "Bağlı değil",
+      "pin": "6 haneli PIN",
+      "pinHelper": "Numaranın zaten iki adımlı doğrulama PIN'i varsa onu girin. Yoksa burada seçtiğiniz PIN bu amaçla kullanılacaktır, bu yüzden güvenli bir yerde saklayın. B1 bunu kaydetmez. Meta, 10 denemeden sonra numarayı 72 saat engeller.",
+      "register": "Numarayı kaydet",
+      "registerError": "Numara kaydedilemedi.",
+      "registered": "Numara Meta'da kayıtlı.",
+      "registering": "Kaydediliyor...",
+      "title": "WhatsApp numarası"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Genel duyuru",
+      "announcementHelper": "Personelin kendi yazdığı her şey için. Meta bunu pazarlama olarak ücretlendirebilir, kişi başına mesaj sayısını sınırlayabilir veya reddedebilir.",
+      "approved": "Onaylandı",
+      "description": "WhatsApp yalnızca Meta'nın onayladığı metinleri iletir; onay bir gün sürebilir. Genel şablonları buradan gönderin, sık gönderdiğiniz mesajların şablonlarını ise WhatsApp Manager'da oluşturun.",
+      "language": "Dil",
+      "loadError": "Şablonlarınız yüklenemedi. Erişim belirtecini ve WhatsApp Business Hesap Kimliğini kontrol edin.",
+      "loading": "Şablonlar yükleniyor...",
+      "manageLink": "WhatsApp Manager'ı aç",
+      "marketing": "Pazarlama",
+      "notice": "Hatırlatma",
+      "noticeHelper": "Etkinlik, hizmet ve görev hatırlatmaları, gönüllü talepleri ve check-in mesajları için.",
+      "own": "Kendi şablonlarınız",
+      "pending": "İnceleniyor",
+      "rejected": "Reddedildi",
+      "submit": "Meta'ya gönder",
+      "submitError": "Şablon gönderilemedi.",
+      "submitting": "Gönderiliyor...",
+      "title": "Mesaj şablonları",
+      "utility": "Bilgilendirme",
+      "webhookError": "Şablon gönderildi, ancak Meta yanıtları bağlamadı: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Bölüm ekle",
-      "blockPreview": "Blok Önizlemesi",
       "discard": "Vazgeç",
       "discardElementMessage": "Bu öğedeki kaydedilmemiş değişiklikler atılsın mı?",
       "discardElementTitle": "Değişiklikler atılsın mı?",

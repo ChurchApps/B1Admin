@@ -1247,12 +1247,15 @@
       "memo": "Viesti (tulostuu katsaukseen)",
       "method": "Menetelmä",
       "methodDetails": "Maksutavan tiedot",
+      "mobileDetails": "Verkko ja puhelin (4 viimeistä numeroa)",
+      "mobileMoney": "Mobiiliraha",
       "notesInternal": "Muistiinpanot (sisäiset)",
       "partlyRefunded": "{refunded} hyvitettiin verkossa. Jäljelle jää {amount}, joka lasketaan summiin ja tositteisiin.",
       "refund": "Refund",
       "refundConfirm": "Palautetaanko tämä lahjoitus kokonaan maksupalvelun kautta? Tätä ei voi perua.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Hyvitys on hyväksytty ja rahat ovat matkalla takaisin. Tämän lahjan tilaksi vaihtuu Hyvitetty, kun maksupalvelu vahvistaa sen."
     },
     "donationEvents": {
       "event": "Event: ",
@@ -2192,6 +2195,16 @@
       "description": "Ota osallistumisen seuranta käyttöön tallentaaksesi tämän ryhmän istunnot ja sisäänkirjautumiset.",
       "enable": "Ota osallistuminen käyttöön",
       "title": "Osallistumisen seuranta ei ole käytössä"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Oma tekstisi lähetetään yleisenä ilmoituksena yhdellä rivillä. Meta voi veloittaa siitä markkinointina tai jättää sen toimittamatta osalle.",
+      "blank": "Täytettävä kohta: {name}",
+      "characters": "{count}/{max} merkkiä.",
+      "choose": "Valitse malli",
+      "loadError": "WhatsApp-mallejasi ei voitu ladata, joten mitään ei voi lähettää juuri nyt.",
+      "none": "Meta ei ole vielä hyväksynyt yhtään WhatsApp-malliasi. Lähetä ne hyväksyttäviksi Asetuksissa kohdassa Tekstiviestit.",
+      "template": "WhatsApp-malli",
+      "writeOwn": "Kirjoita oma viesti"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Edit Users",
-        "title": "External Resources",
         "viewYourStream": "View Your Stream"
       },
       "linkEdit": {
-        "cancel": "Peruuta",
-        "configureSettings": "Configure navigation link settings",
-        "createNewLink": "Create New Link",
-        "delete": "Poista",
-        "deleteConfirm": "Are you sure you want to delete this navigation link? This action cannot be undone.",
-        "deleteLink": "Delete Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please delete those first.",
-        "deleting": "Poistetaan...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Muokkaa navigointilinkkiä",
-        "errors": {
-          "deleteFailed": "Failed to delete link. Please try again.",
-          "deleteNestedFirst": "Delete nested links first",
-          "saveFailed": "Failed to save link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to create links",
-          "unauthorizedDelete": "Unauthorized to delete links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Details",
-        "linkDisplayTextAria": "Linkin näyttöteksti",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "Linkin URL",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Save Link",
-        "saving": "Tallennetaan...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Aseta alivalikkona kohteen {text} alle"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Korttilahjoituksiin käytetään ensimmäistä paria ja pankkitililahjoituksiin (ACH) toista. Jätä ACH-kentät tyhjiksi, jos haluat periä korttimaksun, tai syötä 0, jos maksua ei peritä. Prosentti lasketaan niin, että seurakunta saa koko lahjoituksen: 3 % lisää $3,09 $100:n lahjoitukseen.",
       "kfFlatRate": "Kiinteä maksu [ Kingdom Funding ]",
       "kfTransactionFee": "Transaktiomaksu [ Kingdom Funding ]",
+      "mobileFeeHelp": "Käytetään, kun lahjoittajat haluavat kattaa maksun. Syötä PawaPay-sopimuksesi hinnat; jätä tyhjäksi, jos maksua ei ole.",
+      "mobileFlatRate": "Kiinteä maksu [ Mobiiliraha ]",
+      "mobileTransactionFee": "Tapahtumamaksu [ Mobiiliraha ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Lahjoitusten yksityisyys"
     },
     "givingSettingsEdit": {
+      "apiToken": "API-tunnus (token)",
       "clientId": "Asiakastunnus (Client ID)",
       "clientSecret": "Asiakassalaisuus (Client Secret)",
       "copyWebhookUrl": "Kopioi webhook-URL",
       "currency": "Valuutta",
       "currencyHelper": "Varmista, että tämä valuutta on otettu käyttöön myös Stripe-hallintapaneelissasi. Ota valuutta käyttöön täällä:",
       "currencyHelperNoProvider": "Valuutta, jossa seurakuntasi kirjaa lahjoitukset.",
+      "environment": "Tila",
+      "environmentLive": "Tuotanto",
+      "environmentTest": "Testi (sandbox)",
+      "environmentTestHelp": "Testitila: lahjoittajat voivat käydä lahjoituslomakkeen läpi, mutta oikeaa rahaa ei siirry. Vaihda Tuotantoon tuotannon API-tunnuksella, kun olet valmis.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "Anna tokenisointiavain ja lähdeavain Kingdom Funding -kojelaudaltasi. Aloita osoitteessa",
       "kfWebhookInstructions": "Lisää tämä URL webhook-päätepisteeksi maksupalveluntarjoajasi hallintapaneeliin:",
       "none": "None",
+      "pawapaySetup": "Ota vastaan mobiilirahaa, kuten M-Pesa, MTN MoMo, Airtel Money ja Orange Money. Aseta PawaPayn hallintapaneelissa ensin alla oleva callback-URL, luo sitten API-tunnus (System Configuration → API Tokens) ja liitä se tähän. PawaPaylla on erilliset hallintapaneelit testiä ja tuotantoa varten, ja kummallakin on oma tunnuksensa. Uusi PawaPayn käyttäjä? Luo tili osoitteessa",
+      "pawapayWebhookInstructions": "Aseta tämä osoite callback-URL:ksi sekä talletuksille että hyvityksille PawaPayn hallintapaneelissa (System Configuration → Callback URLs), jotta lahjat kirjautuvat, vaikka lahjoittaja sulkisi sivun:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Luo PayPal REST -sovellus ja liitä sen asiakastunnus ja salaisuus alle. Aloita osoitteessa",
       "paystackSetup": "Kopioi julkinen ja salainen avaimesi Paystack-hallintapaneelista (Settings → API Keys & Webhooks) ja liitä ne alle. Avaa",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Contact"
     },
     "textingSettingsEdit": {
+      "accessToken": "Käyttötunnus (token)",
       "accountSid": "Account SID",
       "apiKey": "API-avain",
       "apiSecret": "API-salaisuus",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business -tilin tunnus",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Luo API-avain",
       "clearstreamHelperLink": "Clearstream-tilin asetuksissa",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Anna Nalo Solutions -tilisi todennusavain ja lähettäjätunnus, jonka Nalo on hyväksynyt sinulle. Hanki tili osoitteessa",
       "naloHelperLink": "nalosolutions.com",
       "none": "Ei mikään",
+      "phoneNumberId": "Puhelinnumeron tunnus",
+      "phoneNumberIdHelper": "Tunnus, jonka Meta näyttää numeron alla, ei itse numero.",
       "provider": "Tarjoaja",
       "saveError": "Virhe tallennettaessa tekstiviestiasetuksia.",
       "senderId": "Lähettäjätunnus",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Seurakuntasi käyttää omaa Twilio-tiliään ja maksaa Twiliolle suoraan. Kopioi Account SID ja Auth Token kohteesta",
       "twilioHelperLink": "Twilio-konsoli",
-      "twilioHelperSuffix": "ja anna A2P 10DLC -rekisteröity Twilio-numero (tai Messaging Service SID). Tallennuksen jälkeen liitä alla oleva saapuvien viestien URL numeron \"A message comes in\" -webhookiin, jotta STOP-vastaukset kirjataan myös tänne."
+      "twilioHelperSuffix": "ja anna A2P 10DLC -rekisteröity Twilio-numero (tai Messaging Service SID). Tallennuksen jälkeen liitä alla oleva saapuvien viestien URL numeron \"A message comes in\" -webhookiin, jotta STOP-vastaukset kirjataan myös tänne.",
+      "verifyToken": "Webhookin vahvistustunnus",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Seurakuntasi käyttää omaa WhatsApp Business -tiliään ja maksaa suoraan Metalle. Kopioi puhelinnumeron tunnus ja WhatsApp Business -tilin tunnus täältä:",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "ja käytä järjestelmäkäyttäjän pysyvää käyttötunnusta, jolla on oikeus WhatsApp-viesteihin ja -hallintaan. Lähetä viestejä vain ihmisille, jotka ovat suostuneet saamaan WhatsApp-viestejä seurakunnaltasi.",
+      "whatsAppInboundHelper": "Syötä tämä Meta-sovelluksesi WhatsApp-asetuksissa callback-URL:ksi alla olevan vahvistustunnuksen kanssa ja tilaa \"messages\". Silloin STOP-vastauksen lähettäneet poistetaan vastaanottajista myös täällä, ja viestit, joita ei voida toimittaa, merkitään epäonnistuneiksi."
     },
     "titles": {
       "addTitle": "Lisää titteli",
@@ -5721,6 +5721,44 @@
       "status": "Tila",
       "title": "Webhookit",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Rekisteröi uudelleen",
+      "againHelper": "Tätä tarvitaan vain, kun Meta on hyväksynyt numerolle uuden näyttönimen.",
+      "connected": "Yhdistetty",
+      "description": "Meta ei lähetä tästä numerosta ennen kuin se on rekisteröity. Lisää ja vahvista numero ensin WhatsApp Managerissa ja rekisteröi se sitten täällä.",
+      "loadError": "Numeroasi ei voitu ladata. Tarkista käyttötunnus ja puhelinnumeron tunnus.",
+      "loading": "Ladataan numeroasi...",
+      "notConnected": "Ei yhdistetty",
+      "pin": "6-numeroinen PIN-koodi",
+      "pinHelper": "Jos numerolla on jo kaksivaiheisen vahvistuksen PIN-koodi, syötä se. Jos ei, tässä valitsemastasi PIN-koodista tulee se, joten säilytä se turvallisesti. B1 ei tallenna sitä. Meta estää numeron 72 tunniksi 10 yrityksen jälkeen.",
+      "register": "Rekisteröi numero",
+      "registerError": "Numeroa ei voitu rekisteröidä.",
+      "registered": "Numero on rekisteröity Metalle.",
+      "registering": "Rekisteröidään...",
+      "title": "WhatsApp-numero"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Yleinen ilmoitus",
+      "announcementHelper": "Kaikkeen, mitä henkilökunta kirjoittaa itse. Meta voi veloittaa siitä markkinointina, rajoittaa kunkin henkilön saamien viestien määrää tai hylätä sen.",
+      "approved": "Hyväksytty",
+      "description": "WhatsApp toimittaa vain Metan hyväksymiä tekstejä, ja hyväksyntä voi kestää päivän. Lähetä yleiset mallit täällä ja luo mallit usein lähettämillesi viesteille WhatsApp Managerissa.",
+      "language": "Kieli",
+      "loadError": "Mallejasi ei voitu ladata. Tarkista käyttötunnus ja WhatsApp Business -tilin tunnus.",
+      "loading": "Ladataan malleja...",
+      "manageLink": "Avaa WhatsApp Manager",
+      "marketing": "Markkinointi",
+      "notice": "Muistutus",
+      "noticeHelper": "Tapahtuma-, palvelu- ja tehtävämuistutuksiin, vapaaehtoispyyntöihin ja sisäänkirjautumisviesteihin.",
+      "own": "Omat mallisi",
+      "pending": "Tarkistettavana",
+      "rejected": "Hylätty",
+      "submit": "Lähetä Metalle",
+      "submitError": "Mallia ei voitu lähettää.",
+      "submitting": "Lähetetään...",
+      "title": "Viestimallit",
+      "utility": "Palveluviesti",
+      "webhookError": "Malli lähetettiin, mutta Meta ei yhdistänyt vastauksia: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Lisää osio",
-      "blockPreview": "Lohkon esikatselu",
       "discard": "Hylkää",
       "discardElementMessage": "Hylätäänkö tämän elementin tallentamattomat muutokset?",
       "discardElementTitle": "Hylätäänkö muutokset?",

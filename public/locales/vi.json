@@ -1247,12 +1247,15 @@
       "memo": "Ghi chú (in trên bảng sao kê)",
       "method": "Method",
       "methodDetails": "Chi tiết phương thức",
+      "mobileDetails": "Nhà mạng và số điện thoại (4 số cuối)",
+      "mobileMoney": "Tiền di động",
       "notesInternal": "Ghi chú (nội bộ)",
       "partlyRefunded": "{refunded} đã được hoàn tiền trực tuyến. Còn lại {amount}, là số được tính vào tổng và bản kê.",
       "refund": "Refund",
       "refundConfirm": "Hoàn tiền toàn bộ khoản đóng góp này qua cổng thanh toán? Thao tác này không thể hoàn tác.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Yêu cầu hoàn tiền đã được chấp nhận và tiền đang được chuyển về. Khoản dâng hiến này sẽ chuyển thành Đã hoàn tiền khi nhà cung cấp thanh toán xác nhận."
     },
     "donationEvents": {
       "event": "Event: ",
@@ -2192,6 +2195,16 @@
       "description": "Bật theo dõi điểm danh để ghi lại các phiên và lượt điểm danh cho nhóm này.",
       "enable": "Bật điểm danh",
       "title": "Theo dõi điểm danh chưa được bật"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Nội dung bạn tự viết được gửi dưới dạng thông báo chung, trên một dòng. Meta có thể tính phí như tin tiếp thị hoặc không gửi đến tất cả mọi người.",
+      "blank": "Chỗ cần điền: {name}",
+      "characters": "{count} trên {max} ký tự.",
+      "choose": "Chọn một mẫu",
+      "loadError": "Không thể tải các mẫu WhatsApp của bạn, nên hiện không thể gửi gì.",
+      "none": "Meta chưa phê duyệt mẫu WhatsApp nào của bạn. Hãy gửi mẫu trong Cài đặt, ở mục Nhắn tin.",
+      "template": "Mẫu WhatsApp",
+      "writeOwn": "Tự viết tin nhắn"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Get started by adding your first sermon",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Customize Appearance",
-        "editUsers": "Chỉnh sửa Users",
-        "title": "External Resources",
         "viewYourStream": "Xem Your Stream"
       },
       "linkEdit": {
-        "cancel": "Hủy",
-        "configureSettings": "Configure navigation link Cài đặt",
-        "createNewLink": "Tạo mới Mới Link",
-        "delete": "Xóa",
-        "deleteConfirm": "Are you sure you want to Xóa this navigation link? This action cannot be undone.",
-        "deleteLink": "Xóa Link",
-        "deleteNestedLinksFirst": "This link has nested sublinks. Please Xóa those first.",
-        "deleting": "Đang xóa...",
-        "displayText": "Display Text",
-        "displayTextPlaceholder": "Enter text to display in navigation",
-        "editNavigationLink": "Chỉnh sửa Navigation Link",
-        "errors": {
-          "deleteFailed": "Failed to Xóa link. Please try again.",
-          "deleteNestedFirst": "Xóa nested links first",
-          "saveFailed": "Failed to Lưu link. Please try again.",
-          "textRequired": "Please enter valid text",
-          "unauthorized": "Unauthorized to Tạo mới links",
-          "unauthorizedDelete": "Unauthorized to Xóa links",
-          "urlRequired": "Please enter link"
-        },
-        "linkDetails": "Link Chi tiết",
-        "linkDisplayTextAria": "Văn bản hiển thị liên kết",
-        "linkUrl": "Link URL",
-        "linkUrlAria": "URL liên kết",
-        "linkUrlPlaceholder": "https://example.com or /internal-page",
-        "menuOrganization": "Menu Organization",
-        "optionalSubmenuMessage": "Optionally organize this link under an existing submenu:",
-        "saveLink": "Lưu Link",
-        "saving": "Đang lưu...",
-        "submenuMessage": "This link will be placed under submenu:",
         "submenuUnderAria": "Đặt làm menu phụ dưới {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Các khoản dâng bằng thẻ dùng cặp thứ nhất và các khoản dâng từ tài khoản ngân hàng (ACH) dùng cặp thứ hai. Để trống các trường ACH để tính phí thẻ, hoặc nhập 0 để không tính phí. Tỷ lệ phần trăm được áp dụng để nhà thờ nhận đủ khoản dâng: 3% cộng thêm $3,09 vào khoản dâng $100.",
       "kfFlatRate": "Phí cố định [ Kingdom Funding ]",
       "kfTransactionFee": "Phí giao dịch [ Kingdom Funding ]",
+      "mobileFeeHelp": "Dùng khi người dâng hiến chọn trả phí thay. Nhập mức phí trong thỏa thuận PawaPay của bạn; để trống nếu không có phí.",
+      "mobileFlatRate": "Phí cố định [ Tiền di động ]",
+      "mobileTransactionFee": "Phí giao dịch [ Tiền di động ]",
       "paypalFlatRate": "Flat Rate [ PayPal ]",
       "paypalTransactionFee": "Transaction Fee [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Quyền riêng tư dâng hiến"
     },
     "givingSettingsEdit": {
+      "apiToken": "Mã token API",
       "clientId": "ID ứng dụng khách (Client ID)",
       "clientSecret": "Mã bí mật ứng dụng khách (Client Secret)",
       "copyWebhookUrl": "Sao chép URL webhook",
       "currency": "Tiền tệ",
       "currencyHelper": "Đảm bảo loại tiền tệ này cũng được bật trong Bảng điều khiển Stripe của bạn. Bật tiền tệ tại đây:",
       "currencyHelperNoProvider": "Loại tiền tệ hội thánh bạn dùng để ghi nhận các khoản dâng.",
+      "environment": "Chế độ",
+      "environmentLive": "Chính thức",
+      "environmentTest": "Thử nghiệm (sandbox)",
+      "environmentTestHelp": "Chế độ thử nghiệm: người dâng hiến có thể hoàn tất biểu mẫu dâng hiến, nhưng không có tiền thật được chuyển. Hãy chuyển sang Chính thức với token API chính thức khi bạn đã sẵn sàng.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Automatically forces users to cover the transaction fees",
       "giving": "Giving",
       "kfSetup": "Nhập Khóa mã hóa và Khóa nguồn từ bảng điều khiển Kingdom Funding của bạn. Bắt đầu tại",
       "kfWebhookInstructions": "Thêm URL này làm điểm cuối webhook trong bảng điều khiển của nhà cung cấp thanh toán:",
       "none": "Không có",
+      "pawapaySetup": "Nhận tiền di động như M-Pesa, MTN MoMo, Airtel Money và Orange Money. Trong bảng điều khiển PawaPay, trước tiên hãy đặt URL callback bên dưới, sau đó tạo token API (System Configuration → API Tokens) và dán vào đây. PawaPay có bảng điều khiển thử nghiệm và chính thức riêng biệt, mỗi bảng có token riêng. Mới dùng PawaPay? Tạo tài khoản tại",
+      "pawapayWebhookInstructions": "Đặt địa chỉ này làm URL callback cho cả khoản nạp và hoàn tiền trong bảng điều khiển PawaPay của bạn (System Configuration → Callback URLs), để các khoản dâng hiến vẫn được ghi nhận ngay cả khi người dâng hiến đóng trang:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Tạo ứng dụng REST PayPal và dán Client ID và Secret bên dưới. Bắt đầu tại",
       "paystackSetup": "Sao chép khóa Public và Secret từ Bảng điều khiển Paystack (Settings → API Keys & Webhooks) và dán vào bên dưới. Mở",
@@ -5585,10 +5575,12 @@
       "supportContact": "Support Liên hệ"
     },
     "textingSettingsEdit": {
+      "accessToken": "Token truy cập",
       "accountSid": "Account SID",
       "apiKey": "Khóa API",
       "apiSecret": "Bí mật API",
       "authToken": "Auth Token",
+      "businessAccountId": "ID tài khoản WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Tạo Khóa API trong",
       "clearstreamHelperLink": "Cài đặt tài khoản Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Nhập khóa xác thực từ tài khoản Nalo Solutions của bạn và ID người gửi đã được Nalo phê duyệt cho bạn. Tạo tài khoản tại",
       "naloHelperLink": "nalosolutions.com",
       "none": "Không có",
+      "phoneNumberId": "ID số điện thoại",
+      "phoneNumberIdHelper": "ID mà Meta hiển thị bên dưới số điện thoại, không phải chính số đó.",
       "provider": "Nhà cung cấp",
       "saveError": "Lỗi khi lưu cài đặt nhắn tin.",
       "senderId": "ID người gửi",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Hội thánh của bạn dùng tài khoản Twilio riêng và thanh toán trực tiếp cho Twilio. Sao chép Account SID và Auth Token từ",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "và nhập một số Twilio (hoặc Messaging Service SID) đã đăng ký A2P 10DLC. Sau khi lưu, dán URL nhận tin bên dưới vào webhook \"A message comes in\" của số đó để các phản hồi STOP cũng được ghi lại tại đây."
+      "twilioHelperSuffix": "và nhập một số Twilio (hoặc Messaging Service SID) đã đăng ký A2P 10DLC. Sau khi lưu, dán URL nhận tin bên dưới vào webhook \"A message comes in\" của số đó để các phản hồi STOP cũng được ghi lại tại đây.",
+      "verifyToken": "Token xác minh webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Hội thánh của bạn dùng tài khoản WhatsApp Business riêng và trả phí trực tiếp cho Meta. Sao chép ID số điện thoại và ID tài khoản WhatsApp Business từ",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "và dùng token truy cập vĩnh viễn của một người dùng hệ thống có quyền nhắn tin và quản lý WhatsApp. Chỉ nhắn tin cho những người đã đồng ý nhận tin nhắn WhatsApp từ hội thánh của bạn.",
+      "whatsAppInboundHelper": "Trong phần cài đặt WhatsApp của ứng dụng Meta, nhập địa chỉ này làm URL callback cùng với token xác minh bên dưới và đăng ký \"messages\". Khi đó, những người trả lời STOP cũng sẽ được hủy nhận tin tại đây, và các tin nhắn không gửi được sẽ được đánh dấu là thất bại."
     },
     "titles": {
       "addTitle": "Thêm danh xưng",
@@ -5721,6 +5721,44 @@
       "status": "Trạng thái",
       "title": "Webhook",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Đăng ký lại",
+      "againHelper": "Chỉ cần làm việc này sau khi Meta phê duyệt tên hiển thị mới cho số.",
+      "connected": "Đã kết nối",
+      "description": "Meta sẽ không gửi từ số này cho đến khi số được đăng ký. Trước tiên hãy thêm và xác minh số trong WhatsApp Manager, sau đó đăng ký tại đây.",
+      "loadError": "Không thể tải số của bạn. Hãy kiểm tra token truy cập và ID số điện thoại.",
+      "loading": "Đang tải số của bạn...",
+      "notConnected": "Chưa kết nối",
+      "pin": "Mã PIN 6 chữ số",
+      "pinHelper": "Nếu số đã có mã PIN xác minh hai bước, hãy nhập mã đó. Nếu chưa, mã PIN bạn chọn ở đây sẽ trở thành mã đó, vì vậy hãy cất giữ ở nơi an toàn. B1 không lưu mã này. Meta chặn số trong 72 giờ sau 10 lần thử.",
+      "register": "Đăng ký số",
+      "registerError": "Không thể đăng ký số.",
+      "registered": "Số đã được đăng ký với Meta.",
+      "registering": "Đang đăng ký...",
+      "title": "Số WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Thông báo chung",
+      "announcementHelper": "Dành cho mọi nội dung nhân viên tự viết. Meta có thể tính phí như tin tiếp thị, giới hạn số tin mỗi người nhận hoặc từ chối.",
+      "approved": "Đã phê duyệt",
+      "description": "WhatsApp chỉ gửi nội dung đã được Meta phê duyệt, việc này có thể mất một ngày. Gửi các mẫu chung tại đây và tạo mẫu cho những tin nhắn bạn thường gửi trong WhatsApp Manager.",
+      "language": "Ngôn ngữ",
+      "loadError": "Không thể tải các mẫu của bạn. Hãy kiểm tra token truy cập và ID tài khoản WhatsApp Business.",
+      "loading": "Đang tải các mẫu...",
+      "manageLink": "Mở WhatsApp Manager",
+      "marketing": "Tiếp thị",
+      "notice": "Lời nhắc",
+      "noticeHelper": "Dành cho lời nhắc về sự kiện, phục vụ và công việc, yêu cầu tình nguyện viên và tin nhắn điểm danh.",
+      "own": "Mẫu của riêng bạn",
+      "pending": "Đang xem xét",
+      "rejected": "Đã từ chối",
+      "submit": "Gửi đến Meta",
+      "submitError": "Không thể gửi mẫu.",
+      "submitting": "Đang gửi...",
+      "title": "Mẫu tin nhắn",
+      "utility": "Tiện ích",
+      "webhookError": "Mẫu đã được gửi, nhưng Meta không kết nối phần trả lời: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Thêm phần",
-      "blockPreview": "Xem trước khối",
       "discard": "Hủy bỏ",
       "discardElementMessage": "Hủy các thay đổi chưa lưu của phần tử này?",
       "discardElementTitle": "Hủy thay đổi?",

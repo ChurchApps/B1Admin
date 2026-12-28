@@ -1247,12 +1247,15 @@
       "memo": "Meddelande (skrivs ut på utdraget)",
       "method": "Metod",
       "methodDetails": "Betalningsuppgifter",
+      "mobileDetails": "Nätverk och telefon (sista 4 siffrorna)",
+      "mobileMoney": "Mobilpengar",
       "notesInternal": "Anteckningar (interna)",
       "partlyRefunded": "{refunded} återbetalades online. {amount} återstår och är det som räknas i summor och gåvobesked.",
       "refund": "Refund",
       "refundConfirm": "Återbetala hela denna gåva via betalningsleverantören? Detta kan inte ångras.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Återbetalningen har godkänts och pengarna är på väg tillbaka. Gåvan ändras till Återbetald när betalningsleverantören bekräftar det."
     },
     "donationEvents": {
       "event": "Händelse: ",
@@ -2192,6 +2195,16 @@
       "description": "Aktivera närvarospårning för att registrera tillfällen och incheckningar för denna grupp.",
       "enable": "Aktivera närvaro",
       "title": "Närvarospårning är inte aktiverad"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Din egen text skickas som ett allmänt meddelande på en rad. Meta kan ta betalt för det som marknadsföring eller låta bli att leverera det till alla.",
+      "blank": "Fält att fylla i: {name}",
+      "characters": "{count} av {max} tecken.",
+      "choose": "Välj en mall",
+      "loadError": "Dina WhatsApp-mallar kunde inte läsas in, så inget kan skickas just nu.",
+      "none": "Meta har inte godkänt någon av dina WhatsApp-mallar än. Skicka in dem i Inställningar, under SMS.",
+      "template": "WhatsApp-mall",
+      "writeOwn": "Skriv ett eget meddelande"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Kom igång genom att lägga till din första predikan",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Anpassa utseende",
-        "editUsers": "Redigera användare",
-        "title": "Externa resurser",
         "viewYourStream": "Visa din ström"
       },
       "linkEdit": {
-        "cancel": "Avbryt",
-        "configureSettings": "Konfigurera inställningar för navigeringslänk",
-        "createNewLink": "Skapa ny länk",
-        "delete": "Ta bort",
-        "deleteConfirm": "Är du säker på att du vill ta bort denna navigeringslänk? Denna åtgärd kan inte ångras.",
-        "deleteLink": "Ta bort länk",
-        "deleteNestedLinksFirst": "Denna länk har kapslade underlänkar. Vänligen ta bort dem först.",
-        "deleting": "Tar bort...",
-        "displayText": "Visningstext",
-        "displayTextPlaceholder": "Ange text att visa i navigeringen",
-        "editNavigationLink": "Redigera navigeringslänk",
-        "errors": {
-          "deleteFailed": "Kunde inte ta bort länk. Försök igen.",
-          "deleteNestedFirst": "Ta bort kapslade länkar först",
-          "saveFailed": "Kunde inte spara länk. Försök igen.",
-          "textRequired": "Vänligen ange giltig text",
-          "unauthorized": "Ej behörig att skapa länkar",
-          "unauthorizedDelete": "Ej behörig att ta bort länkar",
-          "urlRequired": "Vänligen ange länk"
-        },
-        "linkDetails": "Länkdetaljer",
-        "linkDisplayTextAria": "Visningstext för länk",
-        "linkUrl": "Länk-URL",
-        "linkUrlAria": "Länk-URL",
-        "linkUrlPlaceholder": "https://example.com eller /intern-sida",
-        "menuOrganization": "Menyorganisering",
-        "optionalSubmenuMessage": "Organisera valfritt denna länk under en befintlig undermeny:",
-        "saveLink": "Spara länk",
-        "saving": "Sparar...",
-        "submenuMessage": "Denna länk placeras under undermeny:",
         "submenuUnderAria": "Ange som undermeny under {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Kortgåvor använder det första paret och gåvor via bankkonto (ACH) det andra. Lämna ACH-fälten tomma för att ta ut kortavgiften, eller ange 0 för ingen avgift. Procentsatsen tillämpas så att kyrkan får hela gåvan: 3 % lägger till $3,09 på en gåva på $100.",
       "kfFlatRate": "Fast avgift [Kingdom Funding]",
       "kfTransactionFee": "Transaktionsavgift [Kingdom Funding]",
+      "mobileFeeHelp": "Används när givare väljer att täcka avgiften. Ange avgifterna från ditt avtal med PawaPay; lämna tomt om det inte finns någon avgift.",
+      "mobileFlatRate": "Fast avgift [mobilpengar]",
+      "mobileTransactionFee": "Transaktionsavgift [mobilpengar]",
       "paypalFlatRate": "Fast avgift [PayPal]",
       "paypalTransactionFee": "Transaktionsavgift [PayPal]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Integritet för givande"
     },
     "givingSettingsEdit": {
+      "apiToken": "API-token",
       "clientId": "Klient-ID",
       "clientSecret": "Klienthemlighet",
       "copyWebhookUrl": "Kopiera webhook-URL",
       "currency": "Valuta",
       "currencyHelper": "Se till att denna valuta också är aktiverad i din Stripe-instrumentpanel. Aktivera valuta här:",
       "currencyHelperNoProvider": "Valutan som er församling registrerar gåvor i.",
+      "environment": "Läge",
+      "environmentLive": "Produktion",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Testläge: givare kan gå igenom gåvoformuläret, men inga riktiga pengar flyttas. Byt till Produktion med en API-token för produktion när du är redo.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Tvingar automatiskt användare att täcka transaktionsavgifterna",
       "giving": "Givande",
       "kfSetup": "Ange tokeniseringsnyckel och källnyckel från din Kingdom Funding-instrumentpanel. Kom igång på",
       "kfWebhookInstructions": "Lägg till denna URL som webhook-slutpunkt i din betalningsleverantörs instrumentpanel:",
       "none": "Ingen",
+      "pawapaySetup": "Ta emot mobilpengar som M-Pesa, MTN MoMo, Airtel Money och Orange Money. Ange först callback-URL:en nedan i PawaPays kontrollpanel, skapa sedan en API-token (System Configuration → API Tokens) och klistra in den här. PawaPay har separata kontrollpaneler för test och produktion, var och en med sin egen token. Ny på PawaPay? Skapa ett konto på",
+      "pawapayWebhookInstructions": "Ange den här adressen som callback-URL för både insättningar och återbetalningar i din PawaPay-kontrollpanel (System Configuration → Callback URLs), så att gåvor registreras även om givaren stänger sidan:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Skapa en PayPal REST-app och klistra in dess klient-ID och hemlighet nedan. Kom igång på",
       "paystackSetup": "Kopiera dina offentliga och hemliga nycklar från Paystack Dashboard (Settings → API Keys & Webhooks) och klistra in dem nedan. Öppna",
@@ -5585,10 +5575,12 @@
       "supportContact": "Supportkontakt"
     },
     "textingSettingsEdit": {
+      "accessToken": "Åtkomsttoken",
       "accountSid": "Account SID",
       "apiKey": "API-nyckel",
       "apiSecret": "API-hemlighet",
       "authToken": "Auth Token",
+      "businessAccountId": "ID för WhatsApp Business-konto",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Skapa en API-nyckel i din",
       "clearstreamHelperLink": "Clearstream-kontoinställningar",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Ange autentiseringsnyckeln från ditt Nalo Solutions-konto och ett avsändar-id som Nalo har godkänt åt dig. Skaffa ett konto på",
       "naloHelperLink": "nalosolutions.com",
       "none": "Ingen",
+      "phoneNumberId": "Telefonnummer-ID",
+      "phoneNumberIdHelper": "Det ID som Meta visar under numret, inte själva numret.",
       "provider": "Leverantör",
       "saveError": "Fel vid sparande av SMS-inställningar.",
       "senderId": "Avsändar-id",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Er församling använder ett eget Twilio-konto och betalar Twilio direkt. Kopiera Account SID och Auth Token från",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "och ange ett Twilio-nummer (eller Messaging Service SID) registrerat för A2P 10DLC. Klistra efter att du har sparat in den inkommande URL:en nedan i numrets webhook \"A message comes in\" så att STOP-svar registreras här också."
+      "twilioHelperSuffix": "och ange ett Twilio-nummer (eller Messaging Service SID) registrerat för A2P 10DLC. Klistra efter att du har sparat in den inkommande URL:en nedan i numrets webhook \"A message comes in\" så att STOP-svar registreras här också.",
+      "verifyToken": "Verifieringstoken för webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Din församling använder sitt eget WhatsApp Business-konto och betalar direkt till Meta. Kopiera telefonnummer-ID och ID för WhatsApp Business-kontot från",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "och använd en permanent åtkomsttoken från en systemanvändare med behörighet för WhatsApp-meddelanden och -hantering. Skriv bara till personer som har samtyckt till att få WhatsApp-meddelanden från din församling.",
+      "whatsAppInboundHelper": "Ange detta som callback-URL i WhatsApp-inställningarna för din Meta-app, tillsammans med verifieringstoken nedan, och prenumerera på \"messages\". Personer som svarar STOP avregistreras då även här, och meddelanden som inte kan levereras markeras som misslyckade."
     },
     "titles": {
       "addTitle": "Lägg till titel",
@@ -5721,6 +5721,44 @@
       "status": "Status",
       "title": "Webhooks",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Registrera igen",
+      "againHelper": "Detta behövs bara efter att Meta har godkänt ett nytt visningsnamn för numret.",
+      "connected": "Ansluten",
+      "description": "Meta skickar inte från det här numret förrän det är registrerat. Lägg först till numret och verifiera det i WhatsApp Manager och registrera det sedan här.",
+      "loadError": "Ditt nummer kunde inte läsas in. Kontrollera åtkomsttoken och telefonnummer-ID.",
+      "loading": "Läser in ditt nummer...",
+      "notConnected": "Inte ansluten",
+      "pin": "6-siffrig PIN-kod",
+      "pinHelper": "Om numret redan har en PIN-kod för tvåstegsverifiering anger du den. Annars blir PIN-koden du väljer här den koden, så förvara den säkert. B1 sparar den inte. Meta spärrar ett nummer i 72 timmar efter 10 försök.",
+      "register": "Registrera nummer",
+      "registerError": "Numret kunde inte registreras.",
+      "registered": "Numret är registrerat hos Meta.",
+      "registering": "Registrerar...",
+      "title": "WhatsApp-nummer"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Allmänt meddelande",
+      "announcementHelper": "För allt som personalen skriver själv. Meta kan ta betalt för det som marknadsföring, begränsa hur många varje person får eller avvisa det.",
+      "approved": "Godkänd",
+      "description": "WhatsApp levererar bara texter som Meta har godkänt, vilket kan ta en dag. Skicka in de allmänna mallarna här och skapa mallar för meddelanden du skickar ofta i WhatsApp Manager.",
+      "language": "Språk",
+      "loadError": "Dina mallar kunde inte läsas in. Kontrollera åtkomsttoken och ID för WhatsApp Business-kontot.",
+      "loading": "Läser in mallar...",
+      "manageLink": "Öppna WhatsApp Manager",
+      "marketing": "Marknadsföring",
+      "notice": "Påminnelse",
+      "noticeHelper": "För påminnelser om evenemang, tjänstgöring och uppgifter, volontärförfrågningar och incheckningsmeddelanden.",
+      "own": "Dina egna mallar",
+      "pending": "Under granskning",
+      "rejected": "Avvisad",
+      "submit": "Skicka in till Meta",
+      "submitError": "Mallen kunde inte skickas in.",
+      "submitting": "Skickar in...",
+      "title": "Meddelandemallar",
+      "utility": "Service",
+      "webhookError": "Mallen skickades in, men Meta kopplade inte svaren: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Lägg till avsnitt",
-      "blockPreview": "Blockförhandsgranskning",
       "discard": "Förkasta",
       "discardElementMessage": "Förkasta osparade ändringar i detta element?",
       "discardElementTitle": "Förkasta ändringar?",

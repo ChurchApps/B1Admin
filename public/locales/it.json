@@ -1247,12 +1247,15 @@
       "memo": "Causale (stampata sull'estratto conto)",
       "method": "Metodo",
       "methodDetails": "Dettagli del metodo",
+      "mobileDetails": "Rete e telefono (ultime 4 cifre)",
+      "mobileMoney": "Mobile money",
       "notesInternal": "Note (interne)",
       "partlyRefunded": "{refunded} è stato rimborsato online. Restano {amount}, l'importo conteggiato nei totali e nei rendiconti.",
       "refund": "Refund",
       "refundConfirm": "Rimborsare integralmente questa donazione tramite il gateway di pagamento? L'operazione non può essere annullata.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Il rimborso è stato accettato e il denaro è in fase di restituzione. Questa donazione passerà a Rimborsato quando il fornitore di pagamenti lo confermerà."
     },
     "donationEvents": {
       "event": "Evento: ",
@@ -2192,6 +2195,16 @@
       "description": "Attiva il monitoraggio delle presenze per registrare le sessioni e i check-in di questo gruppo.",
       "enable": "Attiva presenze",
       "title": "Il monitoraggio delle presenze non è attivo"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Il tuo testo viene inviato come annuncio generale, su una sola riga. Meta potrebbe addebitarlo come marketing o non consegnarlo a tutti.",
+      "blank": "Campo da compilare: {name}",
+      "characters": "{count} di {max} caratteri.",
+      "choose": "Scegli un modello",
+      "loadError": "Impossibile caricare i tuoi modelli WhatsApp, quindi al momento non è possibile inviare nulla.",
+      "none": "Meta non ha ancora approvato nessuno dei tuoi modelli WhatsApp. Inviali in Impostazioni, alla voce SMS.",
+      "template": "Modello WhatsApp",
+      "writeOwn": "Scrivi il tuo messaggio"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Inizia aggiungendo il tuo primo sermone",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Personalizza Aspetto",
-        "editUsers": "Modifica Utenti",
-        "title": "Risorse Esterne",
         "viewYourStream": "Visualizza la Tua Diretta"
       },
       "linkEdit": {
-        "cancel": "Annulla",
-        "configureSettings": "Configura le impostazioni del link di navigazione",
-        "createNewLink": "Crea Nuovo Link",
-        "delete": "Elimina",
-        "deleteConfirm": "Sei sicuro di voler eliminare questo link di navigazione? Questa azione non può essere annullata.",
-        "deleteLink": "Elimina Link",
-        "deleteNestedLinksFirst": "Questo link ha sottolink annidati. Eliminali prima.",
-        "deleting": "Eliminazione...",
-        "displayText": "Testo da Visualizzare",
-        "displayTextPlaceholder": "Inserisci il testo da visualizzare nella navigazione",
-        "editNavigationLink": "Modifica Link di Navigazione",
-        "errors": {
-          "deleteFailed": "Impossibile eliminare il link. Riprova.",
-          "deleteNestedFirst": "Elimina prima i link annidati",
-          "saveFailed": "Impossibile salvare il link. Riprova.",
-          "textRequired": "Si prega di inserire un testo valido",
-          "unauthorized": "Non autorizzato a creare link",
-          "unauthorizedDelete": "Non autorizzato a eliminare link",
-          "urlRequired": "Si prega di inserire il link"
-        },
-        "linkDetails": "Dettagli del Link",
-        "linkDisplayTextAria": "Testo visualizzato del collegamento",
-        "linkUrl": "URL del Link",
-        "linkUrlAria": "URL del collegamento",
-        "linkUrlPlaceholder": "https://example.com o /pagina-interna",
-        "menuOrganization": "Organizzazione Menu",
-        "optionalSubmenuMessage": "Facoltativamente organizza questo link sotto un sottomenu esistente:",
-        "saveLink": "Salva Link",
-        "saving": "Salvataggio...",
-        "submenuMessage": "Questo link sarà posizionato sotto il sottomenu:",
         "submenuUnderAria": "Imposta come sottomenu sotto {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Le donazioni con carta usano la prima coppia e quelle da conto bancario (ACH) la seconda. Lascia vuoti i campi ACH per applicare la commissione della carta, oppure inserisci 0 per nessuna commissione. La percentuale viene applicata in modo che la chiesa riceva l'intera donazione: il 3% aggiunge $3,09 a una donazione di $100.",
       "kfFlatRate": "Tariffa fissa [ Kingdom Funding ]",
       "kfTransactionFee": "Commissione di transazione [ Kingdom Funding ]",
+      "mobileFeeHelp": "Usato quando i donatori scelgono di coprire la commissione. Inserisci le tariffe del tuo accordo con PawaPay; lascia vuoto se non ci sono commissioni.",
+      "mobileFlatRate": "Tariffa Fissa [ Mobile Money ]",
+      "mobileTransactionFee": "Commissione Transazione [ Mobile Money ]",
       "paypalFlatRate": "Tariffa Fissa [ PayPal ]",
       "paypalTransactionFee": "Commissione Transazione [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Privacy delle donazioni"
     },
     "givingSettingsEdit": {
+      "apiToken": "Token API",
       "clientId": "ID Cliente",
       "clientSecret": "Segreto Cliente",
       "copyWebhookUrl": "Copia URL webhook",
       "currency": "Valuta",
       "currencyHelper": "Assicurati che questa valuta sia abilitata anche nella tua Dashboard di Stripe. Abilita la valuta qui:",
       "currencyHelperNoProvider": "La valuta in cui la tua chiesa registra le donazioni.",
+      "environment": "Modalità",
+      "environmentLive": "Produzione",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Modalità test: i donatori possono compilare il modulo di donazione, ma non viene spostato denaro reale. Passa a Produzione con un token API di produzione quando sei pronto.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Obbliga automaticamente gli utenti a coprire le commissioni di transazione",
       "giving": "Donazione",
       "kfSetup": "Inserisci la Tokenization Key e la Source Key dalla tua dashboard Kingdom Funding. Inizia su",
       "kfWebhookInstructions": "Aggiungi questo URL come endpoint webhook nella dashboard del tuo fornitore di pagamenti:",
       "none": "Nessuno",
+      "pawapaySetup": "Accetta mobile money come M-Pesa, MTN MoMo, Airtel Money e Orange Money. Nella dashboard di PawaPay imposta prima l'URL di callback qui sotto, poi crea un token API (System Configuration → API Tokens) e incollalo qui. PawaPay ha dashboard separate per test e produzione, ciascuna con il proprio token. Non conosci PawaPay? Crea un account su",
+      "pawapayWebhookInstructions": "Imposta questo indirizzo come URL di callback sia per i depositi sia per i rimborsi nella tua dashboard PawaPay (System Configuration → Callback URLs), così le donazioni vengono registrate anche se il donatore chiude la pagina:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Crea un'app REST PayPal e incolla il suo Client ID e Secret qui sotto. Inizia su",
       "paystackSetup": "Copia le tue chiavi pubblica e segreta dalla dashboard di Paystack (Settings → API Keys & Webhooks) e incollale qui sotto. Apri la",
@@ -5585,10 +5575,12 @@
       "supportContact": "Contatto di Supporto"
     },
     "textingSettingsEdit": {
+      "accessToken": "Token di accesso",
       "accountSid": "Account SID",
       "apiKey": "Chiave API",
       "apiSecret": "Segreto API",
       "authToken": "Auth Token",
+      "businessAccountId": "ID account WhatsApp Business",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Crea una chiave API nel tuo",
       "clearstreamHelperLink": "Impostazioni Account Clearstream",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Inserisci la chiave di autenticazione del tuo account Nalo Solutions e un ID mittente approvato da Nalo. Crea un account su",
       "naloHelperLink": "nalosolutions.com",
       "none": "Nessuno",
+      "phoneNumberId": "ID numero di telefono",
+      "phoneNumberIdHelper": "L'ID che Meta mostra sotto il numero, non il numero stesso.",
       "provider": "Fornitore",
       "saveError": "Errore nel salvataggio delle impostazioni SMS.",
       "senderId": "ID mittente",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "La tua chiesa usa il proprio account Twilio e paga Twilio direttamente. Copia l'Account SID e l'Auth Token dalla",
       "twilioHelperLink": "Console Twilio",
-      "twilioHelperSuffix": "e inserisci un numero Twilio (o un SID di Messaging Service) registrato per A2P 10DLC. Dopo aver salvato, incolla l'URL in entrata qui sotto nel webhook \"A message comes in\" del numero, così anche le risposte STOP vengono registrate qui."
+      "twilioHelperSuffix": "e inserisci un numero Twilio (o un SID di Messaging Service) registrato per A2P 10DLC. Dopo aver salvato, incolla l'URL in entrata qui sotto nel webhook \"A message comes in\" del numero, così anche le risposte STOP vengono registrate qui.",
+      "verifyToken": "Token di verifica del webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "La tua chiesa usa il proprio account WhatsApp Business e paga direttamente Meta. Copia l'ID del numero di telefono e l'ID dell'account WhatsApp Business da",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "e usa un token di accesso permanente di un utente di sistema con autorizzazioni di messaggistica e gestione WhatsApp. Scrivi solo a persone che hanno accettato di ricevere messaggi WhatsApp dalla tua chiesa.",
+      "whatsAppInboundHelper": "Nelle impostazioni WhatsApp della tua app Meta, inserisci questo come URL di callback con il token di verifica qui sotto e iscriviti a \"messages\". Chi risponde STOP verrà così disiscritto anche qui, e i messaggi che non possono essere consegnati saranno contrassegnati come non riusciti."
     },
     "titles": {
       "addTitle": "Aggiungi titolo",
@@ -5721,6 +5721,44 @@
       "status": "Stato",
       "title": "Webhook",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Registra di nuovo",
+      "againHelper": "Necessario solo dopo che Meta ha approvato un nuovo nome visualizzato per il numero.",
+      "connected": "Connesso",
+      "description": "Meta non invierà da questo numero finché non sarà registrato. Prima aggiungi il numero e verificalo in WhatsApp Manager, poi registralo qui.",
+      "loadError": "Impossibile caricare il tuo numero. Controlla il token di accesso e l'ID del numero di telefono.",
+      "loading": "Caricamento del numero...",
+      "notConnected": "Non connesso",
+      "pin": "PIN di 6 cifre",
+      "pinHelper": "Se il numero ha già un PIN di verifica in due passaggi, inserisci quello. Altrimenti lo diventerà il PIN che scegli qui, quindi conservalo in un luogo sicuro. B1 non lo salva. Meta blocca un numero per 72 ore dopo 10 tentativi.",
+      "register": "Registra numero",
+      "registerError": "Impossibile registrare il numero.",
+      "registered": "Il numero è registrato presso Meta.",
+      "registering": "Registrazione in corso...",
+      "title": "Numero WhatsApp"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Annuncio generale",
+      "announcementHelper": "Per qualsiasi testo scritto dallo staff. Meta potrebbe addebitarlo come marketing, limitare quanti ne riceve ogni persona o rifiutarlo.",
+      "approved": "Approvato",
+      "description": "WhatsApp consegna solo testi approvati da Meta, il che può richiedere un giorno. Invia qui i modelli generali e crea in WhatsApp Manager i modelli per i messaggi che invii spesso.",
+      "language": "Lingua",
+      "loadError": "Impossibile caricare i tuoi modelli. Controlla il token di accesso e l'ID dell'account WhatsApp Business.",
+      "loading": "Caricamento dei modelli...",
+      "manageLink": "Apri WhatsApp Manager",
+      "marketing": "Marketing",
+      "notice": "Promemoria",
+      "noticeHelper": "Per promemoria di eventi, servizio e attività, richieste di volontari e messaggi di check-in.",
+      "own": "I tuoi modelli",
+      "pending": "In revisione",
+      "rejected": "Rifiutato",
+      "submit": "Invia a Meta",
+      "submitError": "Impossibile inviare il modello.",
+      "submitting": "Invio in corso...",
+      "title": "Modelli di messaggio",
+      "utility": "Utilità",
+      "webhookError": "Il modello è stato inviato, ma Meta non ha collegato le risposte: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Aggiungi sezione",
-      "blockPreview": "Anteprima Blocco",
       "discard": "Scarta",
       "discardElementMessage": "Scartare le modifiche non salvate a questo elemento?",
       "discardElementTitle": "Scartare le modifiche?",

@@ -4020,42 +4020,9 @@
     "getStarted": "Cala ngekwengeta intshumayelo yakho yekucala",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Lungisa Kubukeka",
-        "editUsers": "Hlela Basebentisi",
-        "title": "Tinsita Tangaphandle",
         "viewYourStream": "Buka Lokusakatwako Kwakho"
       },
       "linkEdit": {
-        "cancel": "Khansela",
-        "configureSettings": "Hlela tilungiselelo tesixhumanisi semenu",
-        "createNewLink": "Dala Sixhumanisi Lesisha",
-        "delete": "Susa",
-        "deleteConfirm": "Ingabe uciniseka kutsi ufuna kususa lesi sixhumanisi semenu? Lesento ngeke sikwatiwe kubuyiselwa emuva.",
-        "deleteLink": "Susa Sixhumanisi",
-        "deleteNestedLinksFirst": "Lesi sixhumanisi sinetixhumanisi letincane letingaphakatsi. Sicela ususe letoo kucala.",
-        "deleting": "Kuyasuswa...",
-        "displayText": "Umbhalo Lobonakalako",
-        "displayTextPlaceholder": "Faka umbhalo lotawubonakala kumenu",
-        "editNavigationLink": "Hlela Sixhumanisi Semenu",
-        "errors": {
-          "deleteFailed": "Kwehlulekile kususa sixhumanisi. Sicela uzame futsi.",
-          "deleteNestedFirst": "Susa tixhumanisi letingaphakatsi kucala",
-          "saveFailed": "Kwehlulekile kugcina sixhumanisi. Sicela uzame futsi.",
-          "textRequired": "Sicela ufake umbhalo lolungile",
-          "unauthorized": "Awukavunyelwa kudala tixhumanisi",
-          "unauthorizedDelete": "Awukavunyelwa kususa tixhumanisi",
-          "urlRequired": "Sicela ufake sixhumanisi"
-        },
-        "linkDetails": "Imininingwane Yesixhumanisi",
-        "linkDisplayTextAria": "Umbhalo lobonakalako wesixhumanisi",
-        "linkUrl": "i-URL Yesixhumanisi",
-        "linkUrlAria": "i-URL Yesixhumanisi",
-        "linkUrlPlaceholder": "https://example.com nobe /internal-page",
-        "menuOrganization": "Kuhleleka Kwemenu",
-        "optionalSubmenuMessage": "Ngekutsandza, hlela lesi sixhumanisi ngaphansi kwesimenyana lesesikhona:",
-        "saveLink": "Gcina Sixhumanisi",
-        "saving": "Kuyagcinwa...",
-        "submenuMessage": "Lesi sixhumanisi sitawubekwa ngaphansi kwesimenyana:",
         "submenuUnderAria": "Setela njengesimenyana ngaphansi kwa-{text}"
       },
       "serviceEdit": {
@@ -5071,6 +5038,7 @@
       "currency": "Imali",
       "currencyHelper": "Cinisekisa kutsi lemali ikhona nakuyi-Stripe Dashboard yakho. Vula imali lapha:",
       "currencyHelperNoProvider": "Imali lelibandla lakho libhala ngayo iminikelo.",
+      "environment": "Simo",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Kucinisela ngekutenta basebentisi kutsi bakhokhe timali tekutsengiselana ngalokutentekako",
       "giving": "Kunikela",
@@ -5433,6 +5401,12 @@
       "status": "Simo",
       "title": "Ema-Webhook",
       "url": "I-URL"
+    },
+    "whatsAppTemplates": {
+      "approved": "Kuvunyelwe",
+      "language": "Lulwimi",
+      "notice": "Sikhumbuto",
+      "rejected": "Kwaliwe"
     }
   },
   "site": {
@@ -5684,7 +5658,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Engeta ingxenye",
-      "blockPreview": "Kubukwa Kwe-Block Ngaphambili",
       "discard": "Lahla",
       "discardElementMessage": "Lahla shintjo lolungakagcinwa kulencenye?",
       "discardElementTitle": "Lahla shintjo?",

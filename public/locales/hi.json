@@ -1247,12 +1247,15 @@
       "memo": "मेमो (विवरण पर छपता है)",
       "method": "तरीका",
       "methodDetails": "भुगतान विधि का विवरण",
+      "mobileDetails": "नेटवर्क और फ़ोन (अंतिम 4 अंक)",
+      "mobileMoney": "मोबाइल मनी",
       "notesInternal": "टिप्पणियाँ (आंतरिक)",
       "partlyRefunded": "{refunded} ऑनलाइन रिफ़ंड किया गया। {amount} शेष है और कुल योग व विवरण में यही गिना जाता है।",
       "refund": "Refund",
       "refundConfirm": "क्या इस दान को भुगतान गेटवे के माध्यम से पूरा रिफ़ंड करें? इसे पूर्ववत नहीं किया जा सकता।",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "रिफ़ंड स्वीकार कर लिया गया है और पैसा वापस आ रहा है। भुगतान प्रदाता की पुष्टि के बाद यह दान \"रिफ़ंड किया गया\" में बदल जाएगा।"
     },
     "donationEvents": {
       "event": "घटना: ",
@@ -2192,6 +2195,16 @@
       "description": "इस समूह के लिए सत्रों और चेक-इन को रिकॉर्ड करने के लिए उपस्थिति ट्रैकिंग चालू करें।",
       "enable": "उपस्थिति सक्षम करें",
       "title": "उपस्थिति ट्रैकिंग सक्षम नहीं है"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "आपका अपना संदेश एक ही पंक्ति में सामान्य घोषणा के रूप में जाता है। Meta इसके लिए मार्केटिंग शुल्क ले सकता है या इसे सभी तक नहीं पहुँचा सकता है।",
+      "blank": "भरने की जगह: {name}",
+      "characters": "{max} में से {count} अक्षर।",
+      "choose": "टेम्पलेट चुनें",
+      "loadError": "आपके WhatsApp टेम्पलेट लोड नहीं हो सके, इसलिए अभी कुछ भी नहीं भेजा जा सकता।",
+      "none": "Meta ने अभी तक आपके किसी भी WhatsApp टेम्पलेट को स्वीकृत नहीं किया है। उन्हें सेटिंग्स में मैसेजिंग के अंतर्गत सबमिट करें।",
+      "template": "WhatsApp टेम्पलेट",
+      "writeOwn": "अपना संदेश लिखें"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "अपना पहला उपदेश जोड़कर शुरू करें",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "उपस्थिति अनुकूलित करें",
-        "editUsers": "उपयोगकर्ता संपादित करें",
-        "title": "बाहरी संसाधन",
         "viewYourStream": "अपनी स्ट्रीम देखें"
       },
       "linkEdit": {
-        "cancel": "रद्द करें",
-        "configureSettings": "नेविगेशन लिंक सेटिंग्स कॉन्फ़िगर करें",
-        "createNewLink": "नया लिंक बनाएं",
-        "delete": "हटाएं",
-        "deleteConfirm": "क्या आप वाकई इस नेविगेशन लिंक को हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।",
-        "deleteLink": "लिंक हटाएं",
-        "deleteNestedLinksFirst": "इस लिंक में नेस्टेड सबलिंक हैं। कृपया पहले उन्हें हटाएं।",
-        "deleting": "हटाया जा रहा है...",
-        "displayText": "प्रदर्शन पाठ",
-        "displayTextPlaceholder": "नेविगेशन में प्रदर्शित करने के लिए पाठ दर्ज करें",
-        "editNavigationLink": "नेविगेशन लिंक संपादित करें",
-        "errors": {
-          "deleteFailed": "लिंक हटाने में विफल। कृपया पुनः प्रयास करें।",
-          "deleteNestedFirst": "पहले नेस्टेड लिंक हटाएं",
-          "saveFailed": "लिंक सहेजने में विफल। कृपया पुनः प्रयास करें।",
-          "textRequired": "कृपया मान्य पाठ दर्ज करें",
-          "unauthorized": "लिंक बनाने के लिए अधिकृत नहीं",
-          "unauthorizedDelete": "लिंक हटाने के लिए अधिकृत नहीं",
-          "urlRequired": "कृपया लिंक दर्ज करें"
-        },
-        "linkDetails": "लिंक विवरण",
-        "linkDisplayTextAria": "लिंक प्रदर्शित टेक्स्ट",
-        "linkUrl": "लिंक URL",
-        "linkUrlAria": "लिंक URL",
-        "linkUrlPlaceholder": "https://example.com या /internal-page",
-        "menuOrganization": "मेनू संगठन",
-        "optionalSubmenuMessage": "वैकल्पिक रूप से इस लिंक को मौजूदा सबमेनू के अंतर्गत व्यवस्थित करें:",
-        "saveLink": "लिंक सहेजें",
-        "saving": "सहेजा जा रहा है...",
-        "submenuMessage": "यह लिंक सबमेनू के अंतर्गत रखा जाएगा:",
         "submenuUnderAria": "{text} के तहत सबमेनू के रूप में सेट करें"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "कार्ड से दिए गए दान पहली जोड़ी का उपयोग करते हैं और बैंक खाते (ACH) से दिए गए दान दूसरी जोड़ी का। कार्ड शुल्क लेने के लिए ACH फ़ील्ड खाली छोड़ें, या कोई शुल्क न लेने के लिए 0 दर्ज करें। प्रतिशत इस तरह लागू किया जाता है कि चर्च को पूरा दान मिले: $100 के दान पर 3% से $3.09 जुड़ते हैं।",
       "kfFlatRate": "फ्लैट दर [ Kingdom Funding ]",
       "kfTransactionFee": "लेनदेन शुल्क [ Kingdom Funding ]",
+      "mobileFeeHelp": "जब दानदाता शुल्क वहन करना चुनते हैं तब उपयोग होता है। अपने PawaPay अनुबंध की दरें दर्ज करें; शुल्क न हो तो खाली छोड़ दें।",
+      "mobileFlatRate": "फ्लैट रेट [ मोबाइल मनी ]",
+      "mobileTransactionFee": "लेनदेन शुल्क [ मोबाइल मनी ]",
       "paypalFlatRate": "फ्लैट रेट [ PayPal ]",
       "paypalTransactionFee": "लेनदेन शुल्क [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "दान गोपनीयता"
     },
     "givingSettingsEdit": {
+      "apiToken": "API टोकन",
       "clientId": "क्लाइंट आईडी",
       "clientSecret": "क्लाइंट सीक्रेट",
       "copyWebhookUrl": "वेबहुक URL कॉपी करें",
       "currency": "मुद्रा",
       "currencyHelper": "सुनिश्चित करें कि यह मुद्रा आपके Stripe डैशबोर्ड में भी सक्षम है। यहाँ मुद्रा सक्षम करें:",
       "currencyHelperNoProvider": "वह मुद्रा जिसमें आपका चर्च दान दर्ज करता है।",
+      "environment": "मोड",
+      "environmentLive": "लाइव",
+      "environmentTest": "टेस्ट (सैंडबॉक्स)",
+      "environmentTestHelp": "टेस्ट मोड: दानदाता दान फ़ॉर्म पूरा कर सकते हैं, लेकिन असली पैसा नहीं जाता। तैयार होने पर लाइव API टोकन के साथ लाइव पर स्विच करें।",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "स्वचालित रूप से उपयोगकर्ताओं को लेनदेन शुल्क कवर करने के लिए बाध्य करता है",
       "giving": "दान",
       "kfSetup": "Kingdom Funding डैशबोर्ड से टोकनाइज़ेशन कुंजी और स्रोत कुंजी दर्ज करें। यहाँ से शुरू करें",
       "kfWebhookInstructions": "इस URL को अपने भुगतान प्रदाता के डैशबोर्ड में वेबहुक एंडपॉइंट के रूप में जोड़ें:",
       "none": "कोई नहीं",
+      "pawapaySetup": "M-Pesa, MTN MoMo, Airtel Money और Orange Money जैसी मोबाइल मनी स्वीकार करें। PawaPay डैशबोर्ड में पहले नीचे दिया गया कॉलबैक URL सेट करें, फिर एक API टोकन बनाएं (System Configuration → API Tokens) और उसे यहां पेस्ट करें। PawaPay के टेस्ट और लाइव डैशबोर्ड अलग-अलग हैं, और हर एक का अपना टोकन है। PawaPay पर नए हैं? यहां खाता बनाएं:",
+      "pawapayWebhookInstructions": "अपने PawaPay डैशबोर्ड (System Configuration → Callback URLs) में जमा और रिफ़ंड दोनों के लिए इस पते को कॉलबैक URL के रूप में सेट करें, ताकि दानदाता के पेज बंद करने पर भी दान दर्ज हो जाए:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "एक PayPal REST ऐप बनाएं और नीचे इसकी Client ID और Secret पेस्ट करें। यहाँ से शुरू करें",
       "paystackSetup": "Paystack डैशबोर्ड (Settings → API Keys & Webhooks) से अपनी Public और Secret कुंजियाँ कॉपी करें और नीचे पेस्ट करें। खोलें:",
@@ -5585,10 +5575,12 @@
       "supportContact": "सहायता संपर्क"
     },
     "textingSettingsEdit": {
+      "accessToken": "एक्सेस टोकन",
       "accountSid": "Account SID",
       "apiKey": "API कुंजी",
       "apiSecret": "API सीक्रेट",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business खाता ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "अपने में एक API कुंजी बनाएं",
       "clearstreamHelperLink": "Clearstream खाता सेटिंग्स",
@@ -5604,6 +5596,8 @@
       "naloHelper": "अपने Nalo Solutions खाते की ऑथ कुंजी और Nalo द्वारा आपके लिए स्वीकृत प्रेषक आईडी दर्ज करें। खाता यहाँ बनाएँ:",
       "naloHelperLink": "nalosolutions.com",
       "none": "कोई नहीं",
+      "phoneNumberId": "फ़ोन नंबर ID",
+      "phoneNumberIdHelper": "वह ID जो Meta नंबर के नीचे दिखाता है, स्वयं नंबर नहीं।",
       "provider": "प्रदाता",
       "saveError": "टेक्स्टिंग सेटिंग्स सहेजने में त्रुटि।",
       "senderId": "प्रेषक आईडी",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "आपका चर्च अपने स्वयं के Twilio खाते का उपयोग करता है और सीधे Twilio को भुगतान करता है। Account SID और Auth Token को",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "से कॉपी करें और A2P 10DLC के लिए पंजीकृत एक Twilio नंबर (या Messaging Service SID) दर्ज करें। सहेजने के बाद, नीचे दिया गया इनबाउंड URL नंबर के \"A message comes in\" वेबहुक में पेस्ट करें ताकि STOP उत्तर यहाँ भी दर्ज हों।"
+      "twilioHelperSuffix": "से कॉपी करें और A2P 10DLC के लिए पंजीकृत एक Twilio नंबर (या Messaging Service SID) दर्ज करें। सहेजने के बाद, नीचे दिया गया इनबाउंड URL नंबर के \"A message comes in\" वेबहुक में पेस्ट करें ताकि STOP उत्तर यहाँ भी दर्ज हों।",
+      "verifyToken": "वेबहुक सत्यापन टोकन",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "आपका चर्च अपना WhatsApp Business खाता उपयोग करता है और सीधे Meta को भुगतान करता है। फ़ोन नंबर ID और WhatsApp Business खाता ID यहां से कॉपी करें:",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "और ऐसे सिस्टम उपयोगकर्ता का स्थायी एक्सेस टोकन उपयोग करें जिसके पास WhatsApp मैसेजिंग और प्रबंधन की अनुमति हो। केवल उन्हीं लोगों को संदेश भेजें जो आपके चर्च से WhatsApp संदेश पाने के लिए सहमत हुए हैं।",
+      "whatsAppInboundHelper": "अपने Meta ऐप की WhatsApp सेटिंग्स में, नीचे दिए गए सत्यापन टोकन के साथ इसे कॉलबैक URL के रूप में दर्ज करें और \"messages\" को सब्सक्राइब करें। तब STOP का जवाब देने वाले लोग यहां भी हटा दिए जाएंगे, और जो संदेश पहुँच नहीं सके वे विफल के रूप में चिह्नित होंगे।"
     },
     "titles": {
       "addTitle": "उपाधि जोड़ें",
@@ -5721,6 +5721,44 @@
       "status": "स्थिति",
       "title": "वेबहुक",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "फिर से पंजीकृत करें",
+      "againHelper": "इसकी ज़रूरत केवल तब होती है जब Meta नंबर के लिए नया प्रदर्शन नाम स्वीकृत कर दे।",
+      "connected": "कनेक्टेड",
+      "description": "पंजीकृत होने तक Meta इस नंबर से संदेश नहीं भेजेगा। पहले WhatsApp Manager में नंबर जोड़ें और सत्यापित करें, फिर उसे यहां पंजीकृत करें।",
+      "loadError": "आपका नंबर लोड नहीं हो सका। एक्सेस टोकन और फ़ोन नंबर ID जांचें।",
+      "loading": "आपका नंबर लोड हो रहा है...",
+      "notConnected": "कनेक्ट नहीं है",
+      "pin": "6 अंकों का PIN",
+      "pinHelper": "यदि नंबर का पहले से दो-चरणीय सत्यापन PIN है, तो वही दर्ज करें। यदि नहीं, तो यहां चुना गया PIN ही वह बन जाएगा, इसलिए उसे सुरक्षित रखें। B1 इसे सहेजता नहीं है। 10 प्रयासों के बाद Meta नंबर को 72 घंटे के लिए ब्लॉक कर देता है।",
+      "register": "नंबर पंजीकृत करें",
+      "registerError": "नंबर पंजीकृत नहीं हो सका।",
+      "registered": "नंबर Meta के साथ पंजीकृत है।",
+      "registering": "पंजीकरण हो रहा है...",
+      "title": "WhatsApp नंबर"
+    },
+    "whatsAppTemplates": {
+      "announcement": "सामान्य घोषणा",
+      "announcementHelper": "स्टाफ़ द्वारा स्वयं लिखे गए किसी भी संदेश के लिए। Meta इसके लिए मार्केटिंग शुल्क ले सकता है, प्रति व्यक्ति संख्या सीमित कर सकता है या इसे अस्वीकार कर सकता है।",
+      "approved": "स्वीकृत",
+      "description": "WhatsApp केवल Meta द्वारा स्वीकृत संदेश पहुँचाता है, जिसमें एक दिन लग सकता है। सामान्य टेम्पलेट यहां सबमिट करें, और अक्सर भेजे जाने वाले संदेशों के टेम्पलेट WhatsApp Manager में बनाएं।",
+      "language": "भाषा",
+      "loadError": "आपके टेम्पलेट लोड नहीं हो सके। एक्सेस टोकन और WhatsApp Business खाता ID जांचें।",
+      "loading": "टेम्पलेट लोड हो रहे हैं...",
+      "manageLink": "WhatsApp Manager खोलें",
+      "marketing": "मार्केटिंग",
+      "notice": "अनुस्मारक",
+      "noticeHelper": "कार्यक्रम, सेवा और कार्य के अनुस्मारकों, स्वयंसेवक अनुरोधों और चेक-इन संदेशों के लिए।",
+      "own": "आपके अपने टेम्पलेट",
+      "pending": "समीक्षाधीन",
+      "rejected": "अस्वीकृत",
+      "submit": "Meta को सबमिट करें",
+      "submitError": "टेम्पलेट सबमिट नहीं हो सका।",
+      "submitting": "सबमिट हो रहा है...",
+      "title": "संदेश टेम्पलेट",
+      "utility": "यूटिलिटी",
+      "webhookError": "टेम्पलेट सबमिट हो गया, लेकिन Meta ने जवाबों को कनेक्ट नहीं किया: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "अनुभाग जोड़ें",
-      "blockPreview": "ब्लॉक पूर्वावलोकन",
       "discard": "हटाएँ",
       "discardElementMessage": "इस तत्व में सहेजे न गए बदलाव हटाएँ?",
       "discardElementTitle": "बदलाव हटाएँ?",

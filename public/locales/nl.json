@@ -1247,12 +1247,15 @@
       "memo": "Memo (wordt afgedrukt op het overzicht)",
       "method": "Methode",
       "methodDetails": "Details betaalmethode",
+      "mobileDetails": "Netwerk en telefoon (laatste 4 cijfers)",
+      "mobileMoney": "Mobiel geld",
       "notesInternal": "Notities (intern)",
       "partlyRefunded": "{refunded} is online terugbetaald. {amount} blijft over en telt mee in totalen en overzichten.",
       "refund": "Terugbetaling",
       "refundConfirm": "Deze gift volledig terugbetalen via de betaalgateway? Dit kan niet ongedaan worden gemaakt.",
       "refundConfirmLabel": "Terugbetalen",
-      "refundFailed": "De terugbetaling kon niet worden verwerkt."
+      "refundFailed": "De terugbetaling kon niet worden verwerkt.",
+      "refundPending": "De terugbetaling is geaccepteerd en het geld is onderweg terug. Deze gift verandert in Terugbetaald zodra de betaalprovider dit bevestigt."
     },
     "donationEvents": {
       "event": "Evenement: ",
@@ -2192,6 +2195,16 @@
       "description": "Schakel aanwezigheidsregistratie in om sessies en incheckmomenten voor deze groep vast te leggen.",
       "enable": "Aanwezigheid inschakelen",
       "title": "Aanwezigheidsregistratie is niet ingeschakeld"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Uw eigen tekst wordt als algemene aankondiging verstuurd, op één regel. Meta kan er marketingkosten voor rekenen of het bericht niet bij iedereen bezorgen.",
+      "blank": "In te vullen: {name}",
+      "characters": "{count} van {max} tekens.",
+      "choose": "Kies een sjabloon",
+      "loadError": "Uw WhatsApp-sjablonen konden niet worden geladen, dus er kan nu niets worden verstuurd.",
+      "none": "Meta heeft nog geen van uw WhatsApp-sjablonen goedgekeurd. Dien ze in via Instellingen, onder Sms.",
+      "template": "WhatsApp-sjabloon",
+      "writeOwn": "Schrijf uw eigen bericht"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Begin met het toevoegen van uw eerste preek",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Uiterlijk aanpassen",
-        "editUsers": "Gebruikers bewerken",
-        "title": "Externe bronnen",
         "viewYourStream": "Uw stream bekijken"
       },
       "linkEdit": {
-        "cancel": "Annuleren",
-        "configureSettings": "Configureer navigatielinkinstellingen",
-        "createNewLink": "Nieuwe link aanmaken",
-        "delete": "Verwijderen",
-        "deleteConfirm": "Weet u zeker dat u deze navigatielink wilt verwijderen? Deze actie kan niet ongedaan gemaakt worden.",
-        "deleteLink": "Link verwijderen",
-        "deleteNestedLinksFirst": "Deze link heeft geneste sublinks. Verwijder die eerst.",
-        "deleting": "Verwijderen...",
-        "displayText": "Weergavetekst",
-        "displayTextPlaceholder": "Voer tekst in om in navigatie weer te geven",
-        "editNavigationLink": "Navigatielink bewerken",
-        "errors": {
-          "deleteFailed": "Link verwijderen mislukt. Probeer opnieuw.",
-          "deleteNestedFirst": "Verwijder eerst de geneste links",
-          "saveFailed": "Link opslaan mislukt. Probeer opnieuw.",
-          "textRequired": "Voer geldige tekst in",
-          "unauthorized": "Niet gemachtigd om links te maken",
-          "unauthorizedDelete": "Niet gemachtigd om links te verwijderen",
-          "urlRequired": "Voer een link in"
-        },
-        "linkDetails": "Linkgegevens",
-        "linkDisplayTextAria": "Linkweergavetekst",
-        "linkUrl": "Link-URL",
-        "linkUrlAria": "Link-URL",
-        "linkUrlPlaceholder": "https://voorbeeld.nl of /interne-pagina",
-        "menuOrganization": "Menu-organisatie",
-        "optionalSubmenuMessage": "Organiseer deze link optioneel onder een bestaand submenu:",
-        "saveLink": "Link opslaan",
-        "saving": "Opslaan...",
-        "submenuMessage": "Deze link wordt onder submenu geplaatst:",
         "submenuUnderAria": "Instellen als submenu onder {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Kaartgiften gebruiken het eerste paar en giften via bankrekening (ACH) het tweede. Laat de ACH-velden leeg om de kaartkosten te rekenen, of vul 0 in voor geen kosten. Het percentage wordt zo toegepast dat de kerk de volledige gift ontvangt: 3% voegt $3,09 toe aan een gift van $100.",
       "kfFlatRate": "Vast tarief [ Kingdom Funding ]",
       "kfTransactionFee": "Transactiekosten [ Kingdom Funding ]",
+      "mobileFeeHelp": "Wordt gebruikt wanneer donateurs ervoor kiezen de kosten te dekken. Vul de tarieven uit uw PawaPay-overeenkomst in; laat leeg als er geen kosten zijn.",
+      "mobileFlatRate": "Vast tarief [ Mobiel geld ]",
+      "mobileTransactionFee": "Transactiekosten [ Mobiel geld ]",
       "paypalFlatRate": "Vast tarief [ PayPal ]",
       "paypalTransactionFee": "Transactiekosten [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Privacy van giften"
     },
     "givingSettingsEdit": {
+      "apiToken": "API-token",
       "clientId": "Client-ID",
       "clientSecret": "Client-geheim",
       "copyWebhookUrl": "Webhook-URL kopiëren",
       "currency": "Valuta",
       "currencyHelper": "Zorg ervoor dat deze valuta ook is ingeschakeld in uw {provider}-dashboard. Schakel valuta hier in:",
       "currencyHelperNoProvider": "De valuta waarin uw kerk giften registreert.",
+      "environment": "Modus",
+      "environmentLive": "Live",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Testmodus: donateurs kunnen het giftenformulier doorlopen, maar er wordt geen echt geld overgemaakt. Schakel over naar Live met een live API-token wanneer u er klaar voor bent.",
       "feesAndStatementsSection": "Kosten en overzichten",
       "forceMsg": "Dwingt gebruikers automatisch om transactiekosten te dekken",
       "giving": "Geven",
       "kfSetup": "Voer de Tokenisatiesleutel en Bronsleutel in vanuit uw Kingdom Funding-dashboard. Ga aan de slag op",
       "kfWebhookInstructions": "Voeg deze URL toe als webhook-eindpunt in het dashboard van uw betaalprovider:",
       "none": "Geen",
+      "pawapaySetup": "Accepteer mobiel geld zoals M-Pesa, MTN MoMo, Airtel Money en Orange Money. Stel in het PawaPay-dashboard eerst de callback-URL hieronder in, maak daarna een API-token aan (System Configuration → API Tokens) en plak het hier. PawaPay heeft aparte test- en livedashboards, elk met een eigen token. Nieuw bij PawaPay? Maak een account aan op",
+      "pawapayWebhookInstructions": "Stel dit adres in als callback-URL voor zowel stortingen als terugbetalingen in uw PawaPay-dashboard (System Configuration → Callback URLs), zodat giften ook worden geregistreerd als de donateur de pagina sluit:",
       "paymentGatewaySection": "Betaalgateway",
       "paypalSetup": "Maak een PayPal REST-app aan en plak hieronder de Client-ID en het geheim. Ga aan de slag op",
       "paystackSetup": "Kopieer uw openbare en geheime sleutels uit het Paystack Dashboard (Settings → API Keys & Webhooks) en plak ze hieronder. Open het",
@@ -5585,10 +5575,12 @@
       "supportContact": "Contactpersoon ondersteuning"
     },
     "textingSettingsEdit": {
+      "accessToken": "Toegangstoken",
       "accountSid": "Account SID",
       "apiKey": "API-sleutel",
       "apiSecret": "API-geheim",
       "authToken": "Authenticatietoken",
+      "businessAccountId": "WhatsApp Business-account-ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Maak een API-sleutel aan in uw",
       "clearstreamHelperLink": "Clearstream-accountinstellingen",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Voer de auth key van uw Nalo Solutions-account in en een afzender-ID die Nalo voor u heeft goedgekeurd. Maak een account aan op",
       "naloHelperLink": "nalosolutions.com",
       "none": "Geen",
+      "phoneNumberId": "Telefoonnummer-ID",
+      "phoneNumberIdHelper": "De ID die Meta onder het nummer toont, niet het nummer zelf.",
       "provider": "Provider",
       "saveError": "Fout bij het opslaan van sms-instellingen.",
       "senderId": "Afzender-ID",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Uw kerk gebruikt een eigen Twilio-account en betaalt Twilio rechtstreeks. Kopieer de Account SID en de Auth Token uit de",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "en voer een Twilio-nummer (of Messaging Service SID) in dat is geregistreerd voor A2P 10DLC. Plak na het opslaan de inkomende URL hieronder in de webhook \"A message comes in\" van het nummer, zodat STOP-antwoorden ook hier worden vastgelegd."
+      "twilioHelperSuffix": "en voer een Twilio-nummer (of Messaging Service SID) in dat is geregistreerd voor A2P 10DLC. Plak na het opslaan de inkomende URL hieronder in de webhook \"A message comes in\" van het nummer, zodat STOP-antwoorden ook hier worden vastgelegd.",
+      "verifyToken": "Verificatietoken voor webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Uw kerk gebruikt een eigen WhatsApp Business-account en betaalt Meta rechtstreeks. Kopieer de telefoonnummer-ID en de WhatsApp Business-account-ID uit",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "en gebruik een permanent toegangstoken van een systeemgebruiker met rechten voor WhatsApp-berichten en -beheer. Stuur alleen berichten naar mensen die ermee hebben ingestemd WhatsApp-berichten van uw kerk te ontvangen.",
+      "whatsAppInboundHelper": "Voer dit in de WhatsApp-instellingen van uw Meta-app in als callback-URL met het verificatietoken hieronder, en abonneer u op \"messages\". Mensen die STOP antwoorden worden dan ook hier afgemeld, en berichten die niet bezorgd kunnen worden, worden als mislukt gemarkeerd."
     },
     "titles": {
       "addTitle": "Aanhef toevoegen",
@@ -5721,6 +5721,44 @@
       "status": "Status",
       "title": "Webhooks",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Opnieuw registreren",
+      "againHelper": "Dit is alleen nodig nadat Meta een nieuwe weergavenaam voor het nummer heeft goedgekeurd.",
+      "connected": "Verbonden",
+      "description": "Meta verstuurt pas vanaf dit nummer als het is geregistreerd. Voeg het nummer eerst toe en verifieer het in WhatsApp Manager, en registreer het daarna hier.",
+      "loadError": "Uw nummer kon niet worden geladen. Controleer het toegangstoken en de telefoonnummer-ID.",
+      "loading": "Uw nummer laden...",
+      "notConnected": "Niet verbonden",
+      "pin": "Pincode van 6 cijfers",
+      "pinHelper": "Als het nummer al een pincode voor verificatie in twee stappen heeft, vul die dan in. Zo niet, dan wordt de pincode die u hier kiest die pincode, dus bewaar hem goed. B1 slaat hem niet op. Meta blokkeert een nummer 72 uur na 10 pogingen.",
+      "register": "Nummer registreren",
+      "registerError": "Het nummer kon niet worden geregistreerd.",
+      "registered": "Het nummer is geregistreerd bij Meta.",
+      "registering": "Registreren...",
+      "title": "WhatsApp-nummer"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Algemene aankondiging",
+      "announcementHelper": "Voor alles wat medewerkers zelf schrijven. Meta kan er marketingkosten voor rekenen, beperken hoeveel elke persoon er krijgt, of het afwijzen.",
+      "approved": "Goedgekeurd",
+      "description": "WhatsApp bezorgt alleen teksten die Meta heeft goedgekeurd, wat een dag kan duren. Dien de algemene sjablonen hier in en maak in WhatsApp Manager sjablonen voor berichten die u vaak verstuurt.",
+      "language": "Taal",
+      "loadError": "Uw sjablonen konden niet worden geladen. Controleer het toegangstoken en de WhatsApp Business-account-ID.",
+      "loading": "Sjablonen laden...",
+      "manageLink": "WhatsApp Manager openen",
+      "marketing": "Marketing",
+      "notice": "Herinnering",
+      "noticeHelper": "Voor herinneringen aan evenementen, diensten en taken, verzoeken aan vrijwilligers en check-inberichten.",
+      "own": "Uw eigen sjablonen",
+      "pending": "In beoordeling",
+      "rejected": "Afgewezen",
+      "submit": "Indienen bij Meta",
+      "submitError": "Het sjabloon kon niet worden ingediend.",
+      "submitting": "Indienen...",
+      "title": "Berichtsjablonen",
+      "utility": "Service",
+      "webhookError": "Het sjabloon is ingediend, maar Meta heeft de antwoorden niet gekoppeld: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Sectie toevoegen",
-      "blockPreview": "Blokvoorbeeld",
       "discard": "Verwerpen",
       "discardElementMessage": "Niet-opgeslagen wijzigingen aan dit element verwerpen?",
       "discardElementTitle": "Wijzigingen verwerpen?",

@@ -1247,12 +1247,15 @@
       "memo": "摘要（証明書に印刷されます）",
       "method": "支払い方法",
       "methodDetails": "支払方法の詳細",
+      "mobileDetails": "通信会社と電話番号（下4桁）",
+      "mobileMoney": "モバイルマネー",
       "notesInternal": "メモ（内部用）",
       "partlyRefunded": "{refunded} はオンラインで返金されました。残りは {amount} で、合計と明細書にはこの金額が反映されます。",
       "refund": "Refund",
       "refundConfirm": "この献金を決済ゲートウェイを通じて全額返金しますか？この操作は元に戻せません。",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "返金が受け付けられ、返金処理が進んでいます。決済プロバイダーが確認すると、この献金は「返金済み」に変わります。"
     },
     "donationEvents": {
       "event": "イベント: ",
@@ -2192,6 +2195,16 @@
       "description": "このグループのセッションとチェックインを記録するには、出席の追跡をオンにしてください。",
       "enable": "出席を有効にする",
       "title": "出席の追跡が有効になっていません"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "自分で書いた文章は、一般のお知らせとして1行で送信されます。Meta によりマーケティングとして課金されたり、一部の人に配信されなかったりすることがあります。",
+      "blank": "入力欄：{name}",
+      "characters": "{max} 文字中 {count} 文字。",
+      "choose": "テンプレートを選択",
+      "loadError": "WhatsApp テンプレートを読み込めなかったため、現在は何も送信できません。",
+      "none": "Meta に承認された WhatsApp テンプレートはまだありません。設定の「テキスティング」から申請してください。",
+      "template": "WhatsApp テンプレート",
+      "writeOwn": "自分でメッセージを書く"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "最初の説教を追加して始めましょう",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "外観をカスタマイズ",
-        "editUsers": "ユーザーを編集",
-        "title": "外部リソース",
         "viewYourStream": "配信を表示"
       },
       "linkEdit": {
-        "cancel": "キャンセル",
-        "configureSettings": "ナビゲーションリンクの設定を行います",
-        "createNewLink": "リンクを新規作成",
-        "delete": "削除",
-        "deleteConfirm": "このナビゲーションリンクを削除してもよろしいですか？この操作は元に戻せません。",
-        "deleteLink": "リンクを削除",
-        "deleteNestedLinksFirst": "このリンクにはサブリンクがあります。先にそれらを削除してください。",
-        "deleting": "削除しています...",
-        "displayText": "表示テキスト",
-        "displayTextPlaceholder": "ナビゲーションに表示するテキストを入力",
-        "editNavigationLink": "ナビゲーションリンクを編集",
-        "errors": {
-          "deleteFailed": "リンクを削除できませんでした。もう一度お試しください。",
-          "deleteNestedFirst": "先にサブリンクを削除してください",
-          "saveFailed": "リンクを保存できませんでした。もう一度お試しください。",
-          "textRequired": "有効なテキストを入力してください",
-          "unauthorized": "リンクを作成する権限がありません",
-          "unauthorizedDelete": "リンクを削除する権限がありません",
-          "urlRequired": "リンクを入力してください"
-        },
-        "linkDetails": "リンクの詳細",
-        "linkDisplayTextAria": "リンク表示テキスト",
-        "linkUrl": "リンク URL",
-        "linkUrlAria": "リンクURL",
-        "linkUrlPlaceholder": "https://example.com または /internal-page",
-        "menuOrganization": "メニューの構成",
-        "optionalSubmenuMessage": "必要に応じて、このリンクを既存のサブメニューの下に配置できます:",
-        "saveLink": "リンクを保存",
-        "saving": "保存しています...",
-        "submenuMessage": "このリンクは次のサブメニューの下に配置されます:",
         "submenuUnderAria": "{text}の下のサブメニューとして設定"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "カードによる献金には最初の組、銀行口座（ACH）による献金には 2 番目の組が使われます。カードの手数料を適用するには ACH の欄を空欄のままにし、手数料なしにするには 0 を入力してください。パーセントは教会が献金の全額を受け取れるように加算されます。例：3% の場合、$100 の献金に $3.09 が加算されます。",
       "kfFlatRate": "定額料金 [ Kingdom Funding ]",
       "kfTransactionFee": "取引手数料 [ Kingdom Funding ]",
+      "mobileFeeHelp": "献金者が手数料の負担を選んだ場合に使用されます。PawaPay との契約の料率を入力してください。手数料がない場合は空欄にします。",
+      "mobileFlatRate": "定額手数料 [ モバイルマネー ]",
+      "mobileTransactionFee": "取引手数料 [ モバイルマネー ]",
       "paypalFlatRate": "定額手数料 [ PayPal ]",
       "paypalTransactionFee": "取引手数料 [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "献金のプライバシー"
     },
     "givingSettingsEdit": {
+      "apiToken": "APIトークン",
       "clientId": "クライアント ID",
       "clientSecret": "クライアントシークレット",
       "copyWebhookUrl": "Webhook URLをコピー",
       "currency": "通貨",
       "currencyHelper": "このリ通貨がStripeダッシュボードでも有効になっていることを確認してください。ここで通貨を有効にする：",
       "currencyHelperNoProvider": "教会が献金を記録する通貨です。",
+      "environment": "モード",
+      "environmentLive": "本番",
+      "environmentTest": "テスト（サンドボックス）",
+      "environmentTestHelp": "テストモード：献金者は献金フォームを進められますが、実際のお金は動きません。準備ができたら、本番用のAPIトークンで「本番」に切り替えてください。",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "取引手数料を利用者に自動的に負担してもらいます",
       "giving": "献金",
       "kfSetup": "Kingdom Fundingダッシュボードのトークナイゼーションキーとソースキーを入力してください。開始するには",
       "kfWebhookInstructions": "この URL を決済プロバイダーのダッシュボードで Webhook エンドポイントとして追加してください：",
       "none": "なし",
+      "pawapaySetup": "M-Pesa、MTN MoMo、Airtel Money、Orange Money などのモバイルマネーを受け付けます。PawaPay ダッシュボードで、まず下のコールバック URL を設定し、次に API トークンを作成して（System Configuration → API Tokens）ここに貼り付けてください。PawaPay にはテスト用と本番用の別々のダッシュボードがあり、それぞれに専用のトークンがあります。PawaPay が初めての方はこちらでアカウントを作成：",
+      "pawapayWebhookInstructions": "献金者がページを閉じても献金が記録されるように、PawaPay ダッシュボード（System Configuration → Callback URLs）で、入金と返金の両方のコールバック URL としてこのアドレスを設定してください：",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "PayPal RESTアプリを作成して、クライアントIDとシークレットを以下に貼り付けてください。開始するには",
       "paystackSetup": "Paystack ダッシュボード（Settings → API Keys & Webhooks）から公開キーとシークレットキーをコピーし、下に貼り付けてください。次を開きます：",
@@ -5585,10 +5575,12 @@
       "supportContact": "サポート窓口"
     },
     "textingSettingsEdit": {
+      "accessToken": "アクセストークン",
       "accountSid": "Account SID",
       "apiKey": "APIキー",
       "apiSecret": "APIシークレット",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business アカウント ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "あなたのAPIキーを作成：",
       "clearstreamHelperLink": "Clearstreamアカウント設定",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Nalo Solutions アカウントの認証キーと、Nalo が承認した送信者 ID を入力してください。アカウントの取得はこちら：",
       "naloHelperLink": "nalosolutions.com",
       "none": "なし",
+      "phoneNumberId": "電話番号 ID",
+      "phoneNumberIdHelper": "番号そのものではなく、Meta が番号の下に表示する ID です。",
       "provider": "プロバイダー",
       "saveError": "テキスティング設定の保存中にエラーが発生しました。",
       "senderId": "送信者 ID",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "教会は独自の Twilio アカウントを使用し、Twilio に直接支払います。Account SID と Auth Token を次からコピーしてください:",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "そして、A2P 10DLC に登録された Twilio 番号（または Messaging Service SID）を入力してください。保存後、下の受信 URL を番号の「A message comes in」Webhook に貼り付けると、STOP の返信もここに記録されます。"
+      "twilioHelperSuffix": "そして、A2P 10DLC に登録された Twilio 番号（または Messaging Service SID）を入力してください。保存後、下の受信 URL を番号の「A message comes in」Webhook に貼り付けると、STOP の返信もここに記録されます。",
+      "verifyToken": "Webhook 検証トークン",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "教会は独自の WhatsApp Business アカウントを使用し、Meta に直接支払います。電話番号 ID と WhatsApp Business アカウント ID のコピー元：",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "。また、WhatsApp のメッセージ送信と管理の権限を持つシステムユーザーの無期限アクセストークンを使用してください。教会からの WhatsApp メッセージの受信に同意した人にのみ送信してください。",
+      "whatsAppInboundHelper": "Meta アプリの WhatsApp 設定で、これをコールバック URL として下の検証トークンとともに入力し、\"messages\" を購読してください。STOP と返信した人はここでも配信が停止され、配信できなかったメッセージは失敗として表示されます。"
     },
     "titles": {
       "addTitle": "敬称を追加",
@@ -5721,6 +5721,44 @@
       "status": "ステータス",
       "title": "Webhook",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "再登録",
+      "againHelper": "Meta が番号の新しい表示名を承認した後にのみ必要です。",
+      "connected": "接続済み",
+      "description": "登録されるまで、Meta はこの番号から送信しません。まず WhatsApp Manager で番号を追加して確認し、その後ここで登録してください。",
+      "loadError": "番号を読み込めませんでした。アクセストークンと電話番号 ID を確認してください。",
+      "loading": "番号を読み込んでいます...",
+      "notConnected": "未接続",
+      "pin": "6桁の PIN",
+      "pinHelper": "番号に2段階認証の PIN がすでにある場合は、それを入力してください。ない場合は、ここで選んだ PIN が設定されるため、安全な場所に保管してください。B1 には保存されません。10回試行すると、Meta は番号を72時間ブロックします。",
+      "register": "番号を登録",
+      "registerError": "番号を登録できませんでした。",
+      "registered": "この番号は Meta に登録されています。",
+      "registering": "登録中...",
+      "title": "WhatsApp 番号"
+    },
+    "whatsAppTemplates": {
+      "announcement": "一般のお知らせ",
+      "announcementHelper": "スタッフが自分で書く文章用です。Meta によりマーケティングとして課金されたり、1人あたりの受信数が制限されたり、却下されたりすることがあります。",
+      "approved": "承認済み",
+      "description": "WhatsApp は Meta が承認した文章のみを配信します。承認には1日かかることがあります。一般的なテンプレートはここから申請し、よく送るメッセージのテンプレートは WhatsApp Manager で作成してください。",
+      "language": "言語",
+      "loadError": "テンプレートを読み込めませんでした。アクセストークンと WhatsApp Business アカウント ID を確認してください。",
+      "loading": "テンプレートを読み込んでいます...",
+      "manageLink": "WhatsApp Manager を開く",
+      "marketing": "マーケティング",
+      "notice": "リマインダー",
+      "noticeHelper": "イベント、奉仕、タスクのリマインダー、ボランティアの依頼、チェックインのメッセージ用です。",
+      "own": "独自のテンプレート",
+      "pending": "審査中",
+      "rejected": "却下",
+      "submit": "Meta に申請",
+      "submitError": "テンプレートを申請できませんでした。",
+      "submitting": "申請中...",
+      "title": "メッセージテンプレート",
+      "utility": "ユーティリティ",
+      "webhookError": "テンプレートは申請されましたが、Meta は返信を接続しませんでした：{error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "セクションを追加",
-      "blockPreview": "ブロックプレビュー",
       "discard": "破棄",
       "discardElementMessage": "この要素の未保存の変更を破棄しますか？",
       "discardElementTitle": "変更を破棄しますか？",

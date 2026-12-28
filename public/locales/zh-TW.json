@@ -1247,12 +1247,15 @@
       "memo": "附言（列印在報表上）",
       "method": "方法",
       "methodDetails": "付款方式詳細資料",
+      "mobileDetails": "電信業者和電話（後 4 碼）",
+      "mobileMoney": "行動支付",
       "notesInternal": "備註（內部）",
       "partlyRefunded": "已線上退款 {refunded}。剩餘 {amount}，總計與收據明細以此金額計算。",
       "refund": "Refund",
       "refundConfirm": "透過金流閘道全額退還此筆奉獻？此操作無法復原。",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "退款已受理，款項正在退回。付款服務商確認後，此奉獻將變為「已退款」。"
     },
     "donationEvents": {
       "event": "事件： ",
@@ -2192,6 +2195,16 @@
       "description": "開啟出席追蹤功能，以記錄此群組的場次與報到情況。",
       "enable": "啟用出席追蹤",
       "title": "尚未啟用出席追蹤功能"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "您自己撰寫的內容會作為一般公告以單行形式傳送。Meta 可能按行銷訊息收費，也可能不會送達所有人。",
+      "blank": "待填項目：{name}",
+      "characters": "{count}/{max} 個字元。",
+      "choose": "選擇模板",
+      "loadError": "無法載入您的 WhatsApp 模板，因此目前無法傳送任何內容。",
+      "none": "Meta 尚未核准您的任何 WhatsApp 模板。請在「設定」的「簡訊」下提交。",
+      "template": "WhatsApp 模板",
+      "writeOwn": "自行撰寫訊息"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "通過新增您的第一篇講道開始",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "自訂外觀",
-        "editUsers": "編輯使用者",
-        "title": "外部資源",
         "viewYourStream": "檢視您的直播"
       },
       "linkEdit": {
-        "cancel": "取消",
-        "configureSettings": "配置導航連結設定",
-        "createNewLink": "建立新連結",
-        "delete": "刪除",
-        "deleteConfirm": "您確定要刪除此導航連結嗎？此操作無法撤消。",
-        "deleteLink": "刪除連結",
-        "deleteNestedLinksFirst": "此連結具有巢狀子連結。請先刪除這些子連結。",
-        "deleting": "刪除中...",
-        "displayText": "顯示文本",
-        "displayTextPlaceholder": "輸入導航中顯示的文本",
-        "editNavigationLink": "編輯導航連結",
-        "errors": {
-          "deleteFailed": "刪除連結失敗。請重試。",
-          "deleteNestedFirst": "請先刪除巢狀連結",
-          "saveFailed": "儲存連結失敗。請重試。",
-          "textRequired": "請輸入有效文本",
-          "unauthorized": "未授權建立連結",
-          "unauthorizedDelete": "未授權刪除連結",
-          "urlRequired": "請輸入連結"
-        },
-        "linkDetails": "連結詳情",
-        "linkDisplayTextAria": "連結顯示文本",
-        "linkUrl": "連結URL",
-        "linkUrlAria": "連結 URL",
-        "linkUrlPlaceholder": "https://example.com 或 /internal-page",
-        "menuOrganization": "選單組織",
-        "optionalSubmenuMessage": "可選：將此連結組織在現有子選單下：",
-        "saveLink": "儲存連結",
-        "saving": "儲存中...",
-        "submenuMessage": "此連結將放置在子選單下：",
         "submenuUnderAria": "設定為 {text} 下的子選單"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "信用卡奉獻使用第一組，銀行帳戶（ACH）奉獻使用第二組。將 ACH 欄位留空則收取信用卡手續費，輸入 0 則不收取手續費。百分比的計算方式確保教會收到全額奉獻：按 3% 計算，$100 的奉獻會加收 $3.09。",
       "kfFlatRate": "固定費率 [ Kingdom Funding ]",
       "kfTransactionFee": "交易手續費 [ Kingdom Funding ]",
+      "mobileFeeHelp": "當奉獻者選擇負擔手續費時使用。請輸入您與 PawaPay 合約中的費率；如無手續費請留空。",
+      "mobileFlatRate": "固定費率 [ 行動支付 ]",
+      "mobileTransactionFee": "交易費 [ 行動支付 ]",
       "paypalFlatRate": "固定費率 [ PayPal ]",
       "paypalTransactionFee": "交易費 [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "奉獻隱私"
     },
     "givingSettingsEdit": {
+      "apiToken": "API 權杖",
       "clientId": "用戶端 ID",
       "clientSecret": "用戶端金鑰",
       "copyWebhookUrl": "複製 Webhook URL",
       "currency": "貨幣",
       "currencyHelper": "請確保此貨幣也已在您的 Stripe 儀表板中啟用。在此啟用貨幣：",
       "currencyHelperNoProvider": "您的教會記錄奉獻所用的貨幣。",
+      "environment": "模式",
+      "environmentLive": "正式",
+      "environmentTest": "測試（沙盒）",
+      "environmentTestHelp": "測試模式：奉獻者可以完成奉獻表單，但不會有真實資金流動。準備就緒後，請使用正式 API 權杖切換到「正式」。",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "自動強制使用者承擔交易費用",
       "giving": "捐贈",
       "kfSetup": "輸入您 Kingdom Funding 控制台中的權杖金鑰和來源金鑰。請前往",
       "kfWebhookInstructions": "請在您的金流服務商控制台中將此 URL 新增為 webhook 端點：",
       "none": "無",
+      "pawapaySetup": "接受 M-Pesa、MTN MoMo、Airtel Money 和 Orange Money 等行動支付。請先在 PawaPay 控制台中設定下方的回呼 URL，然後建立 API 權杖（System Configuration → API Tokens）並貼到此處。PawaPay 的測試和正式控制台是分開的，各有自己的權杖。初次使用 PawaPay？請在此建立帳戶：",
+      "pawapayWebhookInstructions": "請在您的 PawaPay 控制台（System Configuration → Callback URLs）中將此地址設為存款和退款的回呼 URL，這樣即使奉獻者關閉頁面，奉獻也會被記錄：",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "建立 PayPal REST 應用並將其用戶端 ID 和金鑰貼上到下方。請前往",
       "paystackSetup": "從 Paystack 控制台（Settings → API Keys & Webhooks）複製您的公開金鑰和私密金鑰，並貼到下方。開啟",
@@ -5585,10 +5575,12 @@
       "supportContact": "支援聯絡人"
     },
     "textingSettingsEdit": {
+      "accessToken": "存取權杖",
       "accountSid": "Account SID",
       "apiKey": "API 金鑰",
       "apiSecret": "API 金鑰",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business 帳戶 ID",
       "clearstream": "Clearstream",
       "clearstreamHelper": "在您的",
       "clearstreamHelperLink": "Clearstream 帳號設定",
@@ -5604,6 +5596,8 @@
       "naloHelper": "請輸入您 Nalo Solutions 帳戶中的驗證金鑰，以及 Nalo 已為您核准的寄件者 ID。申請帳戶請前往",
       "naloHelperLink": "nalosolutions.com",
       "none": "無",
+      "phoneNumberId": "電話號碼 ID",
+      "phoneNumberIdHelper": "Meta 在號碼下方顯示的 ID，而不是號碼本身。",
       "provider": "提供商",
       "saveError": "儲存簡訊設定時出錯。",
       "senderId": "寄件者 ID",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "您的教會使用自己的 Twilio 帳戶並直接向 Twilio 付費。請在",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "中複製 Account SID 和 Auth Token，然後輸入已註冊 A2P 10DLC 的 Twilio 號碼（或 Messaging Service SID）。儲存後，將下方的傳入 URL 貼到該號碼的「A message comes in」webhook 中，以便 STOP 回覆也會記錄在這裡。"
+      "twilioHelperSuffix": "中複製 Account SID 和 Auth Token，然後輸入已註冊 A2P 10DLC 的 Twilio 號碼（或 Messaging Service SID）。儲存後，將下方的傳入 URL 貼到該號碼的「A message comes in」webhook 中，以便 STOP 回覆也會記錄在這裡。",
+      "verifyToken": "Webhook 驗證權杖",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "您的教會使用自己的 WhatsApp Business 帳戶，並直接向 Meta 付費。電話號碼 ID 和 WhatsApp Business 帳戶 ID 請複製自",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "，並使用具有 WhatsApp 訊息和管理權限的系統使用者的永久存取權杖。請僅向同意接收貴教會 WhatsApp 訊息的人傳送訊息。",
+      "whatsAppInboundHelper": "在您的 Meta 應用程式的 WhatsApp 設定中，將此地址填為回呼 URL，並填入下方的驗證權杖，然後訂閱 \"messages\"。這樣回覆 STOP 的人也會在此處被取消訂閱，無法送達的訊息會被標記為失敗。"
     },
     "titles": {
       "addTitle": "新增稱謂",
@@ -5721,6 +5721,44 @@
       "status": "狀態",
       "title": "Webhook",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "重新註冊",
+      "againHelper": "僅在 Meta 核准該號碼的新顯示名稱後才需要。",
+      "connected": "已連線",
+      "description": "號碼註冊之前，Meta 不會從該號碼傳送訊息。請先在 WhatsApp Manager 中新增並驗證號碼，然後在此處註冊。",
+      "loadError": "無法載入您的號碼。請檢查存取權杖和電話號碼 ID。",
+      "loading": "正在載入您的號碼...",
+      "notConnected": "未連線",
+      "pin": "6 位數 PIN 碼",
+      "pinHelper": "如果該號碼已有兩步驟驗證 PIN 碼，請輸入該 PIN 碼。如果沒有，您在此處選擇的 PIN 碼將成為它，請妥善保管。B1 不會儲存它。嘗試 10 次後，Meta 會將號碼鎖定 72 小時。",
+      "register": "註冊號碼",
+      "registerError": "無法註冊該號碼。",
+      "registered": "該號碼已在 Meta 註冊。",
+      "registering": "正在註冊...",
+      "title": "WhatsApp 號碼"
+    },
+    "whatsAppTemplates": {
+      "announcement": "一般公告",
+      "announcementHelper": "用於同工自己撰寫的任何內容。Meta 可能按行銷訊息收費、限制每人接收的數量，或予以拒絕。",
+      "approved": "已核准",
+      "description": "WhatsApp 只傳送經 Meta 核准的內容，核准可能需要一天。請在此處提交通用模板，並在 WhatsApp Manager 中為您經常傳送的訊息建立模板。",
+      "language": "語言",
+      "loadError": "無法載入您的模板。請檢查存取權杖和 WhatsApp Business 帳戶 ID。",
+      "loading": "正在載入模板...",
+      "manageLink": "開啟 WhatsApp Manager",
+      "marketing": "行銷",
+      "notice": "提醒",
+      "noticeHelper": "用於活動、服事和任務提醒、志工請求以及報到訊息。",
+      "own": "您自己的模板",
+      "pending": "審核中",
+      "rejected": "已拒絕",
+      "submit": "提交給 Meta",
+      "submitError": "無法提交模板。",
+      "submitting": "正在提交...",
+      "title": "訊息模板",
+      "utility": "實用",
+      "webhookError": "模板已提交，但 Meta 未連接回覆：{error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "新增部分",
-      "blockPreview": "區塊預覽",
       "discard": "放棄",
       "discardElementMessage": "要放棄此元素未儲存的更改嗎？",
       "discardElementTitle": "放棄更改？",

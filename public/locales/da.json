@@ -1247,12 +1247,15 @@
       "memo": "Memo (udskrives på opgørelsen)",
       "method": "Metode",
       "methodDetails": "Detaljer om betalingsmetode",
+      "mobileDetails": "Netværk og telefon (sidste 4 cifre)",
+      "mobileMoney": "Mobilpenge",
       "notesInternal": "Noter (interne)",
       "partlyRefunded": "{refunded} blev refunderet online. {amount} er tilbage og er det, der tæller i totaler og opgørelser.",
       "refund": "Refund",
       "refundConfirm": "Refundér hele denne donation via betalingsgatewayen? Dette kan ikke fortrydes.",
       "refundConfirmLabel": "Refund",
-      "refundFailed": "The refund could not be processed."
+      "refundFailed": "The refund could not be processed.",
+      "refundPending": "Refusionen er accepteret, og pengene er på vej tilbage. Denne gave ændres til Refunderet, når betalingsudbyderen bekræfter det."
     },
     "donationEvents": {
       "event": "Begivenhed: ",
@@ -2192,6 +2195,16 @@
       "description": "Slå fremmøderegistrering til for at registrere sessioner og check-in for denne gruppe.",
       "enable": "Aktivér fremmøde",
       "title": "Fremmøderegistrering er ikke aktiveret"
+    },
+    "whatsAppTemplatePicker": {
+      "announcementNotice": "Din egen tekst sendes som en generel meddelelse på én linje. Meta kan opkræve betaling for den som marketing eller undlade at levere den til alle.",
+      "blank": "Felt til udfyldning: {name}",
+      "characters": "{count} af {max} tegn.",
+      "choose": "Vælg en skabelon",
+      "loadError": "Dine WhatsApp-skabeloner kunne ikke indlæses, så der kan ikke sendes noget lige nu.",
+      "none": "Meta har endnu ikke godkendt nogen af dine WhatsApp-skabeloner. Indsend dem i Indstillinger under Sms.",
+      "template": "WhatsApp-skabelon",
+      "writeOwn": "Skriv din egen besked"
     }
   },
   "helpers": {
@@ -4228,42 +4241,9 @@
     "getStarted": "Kom i gang ved at tilføje din første prædiken",
     "liveStreamTimes": {
       "externalLinks": {
-        "customizeAppearance": "Tilpas udseende",
-        "editUsers": "Rediger brugere",
-        "title": "Eksterne ressourcer",
         "viewYourStream": "Se din stream"
       },
       "linkEdit": {
-        "cancel": "Annuller",
-        "configureSettings": "Konfigurer indstillinger for navigationslink",
-        "createNewLink": "Opret nyt link",
-        "delete": "Slet",
-        "deleteConfirm": "Er du sikker på, at du vil slette dette navigationslink? Denne handling kan ikke fortrydes.",
-        "deleteLink": "Slet link",
-        "deleteNestedLinksFirst": "Dette link har indlejrede underlinks. Slet venligst dem først.",
-        "deleting": "Sletter...",
-        "displayText": "Visningstekst",
-        "displayTextPlaceholder": "Indtast tekst til visning i navigation",
-        "editNavigationLink": "Rediger navigationslink",
-        "errors": {
-          "deleteFailed": "Kunne ikke slette link. Prøv igen.",
-          "deleteNestedFirst": "Slet indlejrede links først",
-          "saveFailed": "Kunne ikke gemme link. Prøv igen.",
-          "textRequired": "Indtast venligst gyldig tekst",
-          "unauthorized": "Ikke autoriseret til at oprette links",
-          "unauthorizedDelete": "Ikke autoriseret til at slette links",
-          "urlRequired": "Indtast venligst link"
-        },
-        "linkDetails": "Linkdetaljer",
-        "linkDisplayTextAria": "Linkvisningstekst",
-        "linkUrl": "Link-URL",
-        "linkUrlAria": "Link-URL",
-        "linkUrlPlaceholder": "https://eksempel.dk eller /intern-side",
-        "menuOrganization": "Menuorganisation",
-        "optionalSubmenuMessage": "Organiser eventuelt dette link under en eksisterende undermenu:",
-        "saveLink": "Gem link",
-        "saving": "Gemmer...",
-        "submenuMessage": "Dette link vil blive placeret under undermenu:",
         "submenuUnderAria": "Indstil som undermenu under {text}"
       },
       "serviceEdit": {
@@ -5336,6 +5316,9 @@
       "kfFeeHelp": "Gaver med kort bruger det første par, og gaver via bankkonto (ACH) bruger det andet. Lad ACH-felterne stå tomme for at opkræve kortgebyret, eller angiv 0 for intet gebyr. Procentsatsen anvendes, så kirken modtager hele gaven: 3 % lægger $3,09 til en gave på $100.",
       "kfFlatRate": "Fast pris [ Kingdom Funding ]",
       "kfTransactionFee": "Transaktionsgebyr [ Kingdom Funding ]",
+      "mobileFeeHelp": "Bruges, når givere vælger at dække gebyret. Indtast satserne fra din PawaPay-aftale; lad feltet være tomt, hvis der ikke er noget gebyr.",
+      "mobileFlatRate": "Fast sats [ Mobilpenge ]",
+      "mobileTransactionFee": "Transaktionsgebyr [ Mobilpenge ]",
       "paypalFlatRate": "Fast sats [ PayPal ]",
       "paypalTransactionFee": "Transaktionsgebyr [ PayPal ]"
     },
@@ -5349,18 +5332,25 @@
       "title": "Privatliv for bidrag"
     },
     "givingSettingsEdit": {
+      "apiToken": "API-token",
       "clientId": "Klient-ID",
       "clientSecret": "Klienthemmelighed",
       "copyWebhookUrl": "Kopiér webhook-URL",
       "currency": "Valuta",
       "currencyHelper": "Sørg for at denne valuta også er aktiveret i dit Stripe Dashboard. Aktivér valuta her:",
       "currencyHelperNoProvider": "Den valuta, din kirke registrerer gaver i.",
+      "environment": "Tilstand",
+      "environmentLive": "Produktion",
+      "environmentTest": "Test (sandbox)",
+      "environmentTestHelp": "Testtilstand: Givere kan gennemgå donationsformularen, men der flyttes ingen rigtige penge. Skift til Produktion med et API-token til produktion, når du er klar.",
       "feesAndStatementsSection": "Fees & statements",
       "forceMsg": "Tvinger automatisk brugere til at dække transaktionsgebyrerne",
       "giving": "Bidrag",
       "kfSetup": "Indtast tokeniseringsnøglen og kildenøglen fra dit Kingdom Funding-dashboard. Kom i gang på",
       "kfWebhookInstructions": "Tilføj denne URL som webhook-endepunkt i din betalingsudbyders dashboard:",
       "none": "Ingen",
+      "pawapaySetup": "Modtag mobilpenge som M-Pesa, MTN MoMo, Airtel Money og Orange Money. Angiv først callback-URL'en nedenfor i PawaPay-dashboardet, opret derefter et API-token (System Configuration → API Tokens), og indsæt det her. PawaPay har separate dashboards til test og produktion, hver med sit eget token. Ny hos PawaPay? Opret en konto på",
+      "pawapayWebhookInstructions": "Angiv denne adresse som callback-URL for både indbetalinger og refusioner i dit PawaPay-dashboard (System Configuration → Callback URLs), så gaver registreres, selvom giveren lukker siden:",
       "paymentGatewaySection": "Payment gateway",
       "paypalSetup": "Opret en PayPal REST-app, og indsæt dens klient-ID og hemmelighed nedenfor. Kom i gang på",
       "paystackSetup": "Kopiér dine offentlige og hemmelige nøgler fra Paystack Dashboard (Settings → API Keys & Webhooks), og indsæt dem nedenfor. Åbn",
@@ -5585,10 +5575,12 @@
       "supportContact": "Supportkontakt"
     },
     "textingSettingsEdit": {
+      "accessToken": "Adgangstoken",
       "accountSid": "Account SID",
       "apiKey": "API-nøgle",
       "apiSecret": "API-hemmelighed",
       "authToken": "Auth Token",
+      "businessAccountId": "WhatsApp Business-konto-id",
       "clearstream": "Clearstream",
       "clearstreamHelper": "Opret en API-nøgle i dine",
       "clearstreamHelperLink": "Clearstream Kontoindstillinger",
@@ -5604,6 +5596,8 @@
       "naloHelper": "Indtast godkendelsesnøglen fra din Nalo Solutions-konto og et afsender-id, som Nalo har godkendt for dig. Opret en konto på",
       "naloHelperLink": "nalosolutions.com",
       "none": "Ingen",
+      "phoneNumberId": "Telefonnummer-id",
+      "phoneNumberIdHelper": "Det id, som Meta viser under nummeret, ikke selve nummeret.",
       "provider": "Udbyder",
       "saveError": "Fejl ved lagring af sms-indstillinger.",
       "senderId": "Afsender-id",
@@ -5614,7 +5608,13 @@
       "twilio": "Twilio",
       "twilioHelper": "Din kirke bruger sin egen Twilio-konto og betaler Twilio direkte. Kopiér Account SID og Auth Token fra",
       "twilioHelperLink": "Twilio Console",
-      "twilioHelperSuffix": "og indtast et Twilio-nummer (eller Messaging Service SID), der er registreret til A2P 10DLC. Efter du har gemt, skal du indsætte den indgående URL nedenfor i nummerets \"A message comes in\"-webhook, så STOP-svar også registreres her."
+      "twilioHelperSuffix": "og indtast et Twilio-nummer (eller Messaging Service SID), der er registreret til A2P 10DLC. Efter du har gemt, skal du indsætte den indgående URL nedenfor i nummerets \"A message comes in\"-webhook, så STOP-svar også registreres her.",
+      "verifyToken": "Bekræftelsestoken til webhook",
+      "whatsApp": "WhatsApp",
+      "whatsAppHelper": "Din kirke bruger sin egen WhatsApp Business-konto og betaler direkte til Meta. Kopiér telefonnummer-id'et og WhatsApp Business-konto-id'et fra",
+      "whatsAppHelperLink": "WhatsApp Manager",
+      "whatsAppHelperSuffix": "og brug et permanent adgangstoken fra en systembruger med tilladelse til WhatsApp-beskeder og -administration. Skriv kun til personer, der har accepteret at modtage WhatsApp-beskeder fra din kirke.",
+      "whatsAppInboundHelper": "Indtast dette som callback-URL i din Meta-apps WhatsApp-indstillinger sammen med bekræftelsestokenet nedenfor, og abonner på \"messages\". Personer, der svarer STOP, frameldes så også her, og beskeder, der ikke kan leveres, markeres som mislykkede."
     },
     "titles": {
       "addTitle": "Tilføj titel",
@@ -5721,6 +5721,44 @@
       "status": "Status",
       "title": "Webhooks",
       "url": "URL"
+    },
+    "whatsAppNumber": {
+      "again": "Registrer igen",
+      "againHelper": "Dette er kun nødvendigt, efter at Meta har godkendt et nyt visningsnavn til nummeret.",
+      "connected": "Forbundet",
+      "description": "Meta sender ikke fra dette nummer, før det er registreret. Tilføj først nummeret, og bekræft det i WhatsApp Manager, og registrer det derefter her.",
+      "loadError": "Dit nummer kunne ikke indlæses. Kontrollér adgangstokenet og telefonnummer-id'et.",
+      "loading": "Indlæser dit nummer...",
+      "notConnected": "Ikke forbundet",
+      "pin": "6-cifret pinkode",
+      "pinHelper": "Hvis nummeret allerede har en pinkode til totrinsbekræftelse, skal du indtaste den. Hvis ikke, bliver den pinkode, du vælger her, brugt til det, så gem den et sikkert sted. B1 gemmer den ikke. Meta blokerer et nummer i 72 timer efter 10 forsøg.",
+      "register": "Registrer nummer",
+      "registerError": "Nummeret kunne ikke registreres.",
+      "registered": "Nummeret er registreret hos Meta.",
+      "registering": "Registrerer...",
+      "title": "WhatsApp-nummer"
+    },
+    "whatsAppTemplates": {
+      "announcement": "Generel meddelelse",
+      "announcementHelper": "Til alt, hvad medarbejdere selv skriver. Meta kan opkræve betaling for det som marketing, begrænse hvor mange hver person får, eller afvise det.",
+      "approved": "Godkendt",
+      "description": "WhatsApp leverer kun tekster, som Meta har godkendt, hvilket kan tage en dag. Indsend de generelle skabeloner her, og opret skabeloner til beskeder, du ofte sender, i WhatsApp Manager.",
+      "language": "Sprog",
+      "loadError": "Dine skabeloner kunne ikke indlæses. Kontrollér adgangstokenet og WhatsApp Business-konto-id'et.",
+      "loading": "Indlæser skabeloner...",
+      "manageLink": "Åbn WhatsApp Manager",
+      "marketing": "Marketing",
+      "notice": "Påmindelse",
+      "noticeHelper": "Til påmindelser om begivenheder, tjeneste og opgaver, anmodninger om frivillige og check-in-beskeder.",
+      "own": "Dine egne skabeloner",
+      "pending": "Under gennemgang",
+      "rejected": "Afvist",
+      "submit": "Indsend til Meta",
+      "submitError": "Skabelonen kunne ikke indsendes.",
+      "submitting": "Indsender...",
+      "title": "Beskedskabeloner",
+      "utility": "Service",
+      "webhookError": "Skabelonen blev indsendt, men Meta forbandt ikke svarene: {error}"
     }
   },
   "site": {
@@ -5982,7 +6020,6 @@
     },
     "contentEditor": {
       "addSectionHere": "Tilføj sektion",
-      "blockPreview": "Blokforhåndsvisning",
       "discard": "Kassér",
       "discardElementMessage": "Kassér ikke-gemte ændringer i dette element?",
       "discardElementTitle": "Kassér ændringer?",
