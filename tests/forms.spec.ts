@@ -172,6 +172,7 @@ test.describe("Printing forms", () => {
 
   test("a person's submitted form prints with a title, name and submission date", async ({ page }) => {
     await mockChurchLogo(page);
+    await page.reload();
     await navigateToPeople(page);
     await openPersonRow(page, "Brian Harris");
     await page.getByTestId("person-forms-all").click();

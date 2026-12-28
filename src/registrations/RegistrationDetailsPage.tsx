@@ -90,6 +90,8 @@ const parseErrorMessage = (raw: string) => {
   }
 };
 
+const leadsEventGroup = (groupId?: string) => !!groupId && !!UserHelper.currentUserChurch?.groups?.some((g) => g.id === groupId && g.leader);
+
 export const RegistrationDetailsPage = () => {
   const params = useParams();
   const eventId = params.eventId;
@@ -130,11 +132,8 @@ export const RegistrationDetailsPage = () => {
     try {
       const eventData: CommerceEventInterface = await ApiHelper.get("/events/" + eventId, "ContentApi");
       const [regs, typesData, selData] = await Promise.all([
-        // Leaders of the event's group may read it without Registrations View, so ask before deciding it is off limits.
-        ApiHelper.get("/registrations/event/" + eventId, "ContentApi").catch((err) => {
-          if (UserHelper.checkAccess(REGISTRATIONS_VIEW)) throw err;
-          return null;
-        }),
+        // Leaders of the event's group may read it without Registrations View.
+        UserHelper.checkAccess(REGISTRATIONS_VIEW) || leadsEventGroup(eventData.groupId) ? ApiHelper.get("/registrations/event/" + eventId, "ContentApi") : null,
         ApiHelper.get(`/registrations/types/event/${eventId}?churchId=${eventData.churchId}`, "ContentApi"),
         ApiHelper.get(`/registrations/selections/event/${eventId}?churchId=${eventData.churchId}`, "ContentApi")
       ]);
@@ -483,9 +482,9 @@ export const RegistrationDetailsPage = () => {
         </Stack>
       )}
 
-      <Box sx={{ mt: 3, "& > .MuiPaper-root": { border: 0, boxShadow: "none", bgcolor: "transparent", "&::before": { display: "none" } }, "& .MuiAccordionSummary-root, & .MuiAccordionDetails-root": { px: 0 } }}>
+      {canEditSettings && <Box sx={{ mt: 3, "& > .MuiPaper-root": { border: 0, boxShadow: "none", bgcolor: "transparent", "&::before": { display: "none" } }, "& .MuiAccordionSummary-root, & .MuiAccordionDetails-root": { px: 0 } }}>
         <EventReminderEdit eventId={event.id} hasRegistration={event.registrationEnabled} />
-      </Box>
+      </Box>}
     </Box>
   );
 

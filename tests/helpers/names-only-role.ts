@@ -55,3 +55,10 @@ export async function loginAsVolunteer(page: Page) {
   await page.locator('[role="dialog"] h3:has-text("Grace Community Church")').first().click({ timeout: 15000 });
   await page.getByTestId("command-palette-open").waitFor({ state: "visible", timeout: 30000 });
 }
+
+// Collects requests the Api refuses, so a page that asks for data its user may not have fails the test.
+export function trackDenied(page: Page): string[] {
+  const denied: string[] = [];
+  page.on("response", (r) => { if (r.status() === 401) denied.push(new URL(r.url()).pathname); });
+  return denied;
+}

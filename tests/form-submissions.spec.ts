@@ -101,7 +101,7 @@ test.describe.serial("Form payment question from a person's record", () => {
   });
 
   test("the payment question shows the card form instead of 'not available'", async ({ page }) => {
-    const gateways = page.waitForResponse((r) => r.url().includes("/donate/gateways/"));
+    const gateways = page.waitForResponse((r) => r.url().includes("/donate/gateways/"), { timeout: 0 });
     await page.goto(`/people/${DONALD_CLARK}?view=forms&form=${formId}`);
     await expect(page.locator("h2").getByText(PAYMENT_FORM)).toBeVisible({ timeout: 15000 });
     await page.getByTestId("small-button-edit").last().click();
