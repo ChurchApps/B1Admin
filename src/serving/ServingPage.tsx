@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type GroupInterface, type GroupMemberInterface } from "@churchapps/helpers";
 import { ErrorState, HeaderPrimaryButton, HeaderTextButton, PageContainer, PageHeader, PillTabs, SearchField } from "../components/ui";
 import UserContext from "../UserContext";
+import { hasPlansEditAccess } from "../helpers/PlanPermissionHelper";
 import { Link, useSearchParams } from "react-router-dom";
 
 const FIND_THRESHOLD = 6;
@@ -185,9 +186,11 @@ export const ServingPage = () => {
             <Grid size={{ xs: 12, lg: 6 }}>
               <TeamList ministry={selectedMinistry} />
             </Grid>
-            <Grid size={{ xs: 12 }}>
-              <ContentProviderAuthManager key={selectedMinistry.id} ministryId={selectedMinistry.id || ""} />
-            </Grid>
+            {hasPlansEditAccess() && (
+              <Grid size={{ xs: 12 }}>
+                <ContentProviderAuthManager key={selectedMinistry.id} ministryId={selectedMinistry.id || ""} />
+              </Grid>
+            )}
           </Grid>
         )}
         {addForm}

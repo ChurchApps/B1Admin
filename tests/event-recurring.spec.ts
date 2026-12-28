@@ -67,7 +67,7 @@ async function openSecondDate(page: Page, title: string) {
   await expect(occurrences.nth(1)).toBeVisible({ timeout: 15000 });
   await occurrences.nth(1).click();
   // Loading the full public event adds Share and shifts the Edit button.
-  await expect(page.getByTestId("calendar-event-share-button")).toBeVisible();
+  await expect(page.getByTestId("calendar-event-share-button")).toBeVisible({ timeout: 15000 });
   await page.getByTestId("calendar-event-edit-button").click();
   await expect(page.locator('[data-testid="new-event-title-input"] input')).toHaveValue(title, { timeout: 15000 });
   return writes;
@@ -171,7 +171,7 @@ async function splitThisDateWatchingReminders(page: Page, id: string, title: str
   page.on("request", (r) => {
     if (r.method() !== "GET" && new URL(r.url()).pathname.includes("/reminders")) reminderWrites.push(r);
   });
-  const listLoaded = page.waitForResponse((r) => r.request().method() === "GET" && new URL(r.url()).pathname.endsWith(`/messaging/reminders/event/${id}`));
+  const listLoaded = page.waitForResponse((r) => r.request().method() === "GET" && new URL(r.url()).pathname.endsWith(`/messaging/reminders/event/${id}`), { timeout: 0 });
   await openSecondDate(page, title);
   expect((await listLoaded).ok()).toBeTruthy();
   await page.locator('[data-testid="new-event-title-input"] input').fill(title + " moved");

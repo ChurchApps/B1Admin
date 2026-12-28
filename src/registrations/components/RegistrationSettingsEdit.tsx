@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { type FormInterface } from "@churchapps/helpers";
 import { CardWithHeader } from "../../components/ui";
+import { canEditRegistrations } from "../../helpers/calendarAccess";
 import { type CommerceEventInterface } from "../registrationCommerce";
 import { RegistrationTypesEdit } from "./RegistrationTypesEdit";
 import { RegistrationSelectionsEdit } from "./RegistrationSelectionsEdit";
@@ -208,14 +209,14 @@ export const RegistrationSettingsEdit: React.FC<Props> = ({ event, onUpdate }) =
               <RegistrationSelectionsEdit event={event} onDirtyChange={setSelectionsDirty} />
             </AccordionDetails>
           </Accordion>
-          <Accordion disableGutters data-testid="coupons-accordion">
+          {canEditRegistrations() && <Accordion disableGutters data-testid="coupons-accordion">
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Typography sx={{ fontWeight: 600 }}>{Locale.label("registrations.commerce.discountCodes")}</Typography>
             </AccordionSummary>
             <AccordionDetails>
               <RegistrationCouponsEdit event={event} onDirtyChange={setCouponsDirty} />
             </AccordionDetails>
-          </Accordion>
+          </Accordion>}
         </Box>
       </Box>
       {showCopy && <CopyRegistrationSetupDialog event={event} onCopied={handleCopied} onClose={() => setShowCopy(false)} />}

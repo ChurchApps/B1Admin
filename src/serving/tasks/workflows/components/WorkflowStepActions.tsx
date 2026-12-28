@@ -101,9 +101,9 @@ export const WorkflowStepActions = (props: Props) => {
   }, [props.stepId]);
   React.useEffect(() => {
     ApiHelper.get("/emailTemplates", "MessagingApi").then((d: EmailTemplateInterface[]) => setTemplates(d || [])).catch(() => setTemplates([]));
-    ApiHelper.get("/texting/providers", "MessagingApi").then((d: unknown[]) => setTextingProviders(d || [])).catch(() => setTextingProviders([]));
+    if (UserHelper.checkAccess(Permissions.messagingApi.texting.send) || UserHelper.checkAccess(Permissions.membershipApi.settings.edit)) ApiHelper.get("/texting/providers", "MessagingApi").then((d: unknown[]) => setTextingProviders(d || [])).catch(() => setTextingProviders([]));
     ApiHelper.get("/emailTemplates/sendStatus", "MessagingApi").then((d: EmailSendStatus) => setEmailStatus(d || null)).catch(() => setEmailStatus(null));
-    ApiHelper.get("/personfields", "MembershipApi").then((d: PersonFieldInterface[]) => setCustomFields(Array.isArray(d) ? d.filter((f) => f.id) : [])).catch(() => { });
+    if (UserHelper.checkAccess(Permissions.membershipApi.people.view)) ApiHelper.get("/personfields", "MembershipApi").then((d: PersonFieldInterface[]) => setCustomFields(Array.isArray(d) ? d.filter((f) => f.id) : [])).catch(() => { });
   }, []);
 
   const emailTemplates = templates.filter(t => t.category !== "Text");
