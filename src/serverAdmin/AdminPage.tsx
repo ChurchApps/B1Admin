@@ -1,7 +1,7 @@
 import React from "react";
 import { useSearchParams } from "react-router-dom";
 import { Locale, Permissions, UserHelper } from "@churchapps/apphelper";
-import { Church as ChurchIcon, ShowChart as UsageIcon, Book as TranslationIcon, HealthAndSafety as HealthIcon, SwitchAccount as ImpersonateIcon, PersonSearch as UsersIcon, Schedule as JobsIcon, Inventory2 as CommonsIcon, Storage as MigrationsIcon } from "@mui/icons-material";
+import { Church as ChurchIcon, ShowChart as UsageIcon, Book as TranslationIcon, HealthAndSafety as HealthIcon, SwitchAccount as ImpersonateIcon, PersonSearch as UsersIcon, Schedule as JobsIcon, Inventory2 as CommonsIcon, Storage as MigrationsIcon, Today as TodayIcon } from "@mui/icons-material";
 import { UsageTrendsTab } from "./components/UsageTrendTab";
 import { ChurchesTab } from "./components/ChurchesTab";
 import { TranslationTab } from "./components/TranslationTab";
@@ -10,6 +10,7 @@ import { ServerHealthTab } from "./components/ServerHealthTab";
 import { UsersTab } from "./components/UsersTab";
 import { JobsTab } from "./components/JobsTab";
 import { CommonsTab } from "./components/CommonsTab";
+import { TodayTab } from "./components/TodayTab";
 import { MigrationsTab } from "./components/MigrationsTab";
 import { type ConfigSection } from "../settings/components/SettingsConfigList";
 import { SectionNav } from "../settings/components/SectionNav";
@@ -18,6 +19,7 @@ import { useRequirePermission } from "../hooks";
 import { CommonsApi, type CommonsAdminStatus } from "./commonsApi";
 
 const SECTION_KEYS = [
+  "today",
   "churches",
   "users",
   "impersonate",
@@ -71,6 +73,7 @@ export const AdminPage = () => {
 
   const getCurrentTab = () => {
     switch (selectedTab) {
+      case "today": return <TodayTab key="today" />;
       case "churches": return <ChurchesTab key="churches" />;
       case "users": return <UsersTab key="users" />;
       case "impersonate": return <ImpersonateTab key="impersonate" />;
@@ -85,6 +88,7 @@ export const AdminPage = () => {
   };
 
   const sections: ConfigSection[] = [
+    { key: "today", title: Locale.label("serverAdmin.todayTab.title", "Today"), subtitle: Locale.label("serverAdmin.todayTab.subtitle", "What needs a person now."), icon: <TodayIcon />, color: "primary" },
     { key: "churches", title: Locale.label("serverAdmin.adminPage.churches"), subtitle: Locale.label("serverAdmin.adminPage.churchesSubtitle"), icon: <ChurchIcon />, color: "primary" },
     { key: "users", title: Locale.label("serverAdmin.adminPage.users"), subtitle: Locale.label("serverAdmin.adminPage.usersSubtitle"), icon: <UsersIcon />, color: "primary" },
     { key: "impersonate", title: Locale.label("serverAdmin.adminPage.impersonateUser"), subtitle: Locale.label("serverAdmin.adminPage.impersonateSubtitle"), icon: <ImpersonateIcon />, color: "secondary" },
@@ -98,7 +102,7 @@ export const AdminPage = () => {
 
   const groups = [
     { label: Locale.label("serverAdmin.adminPage.groupDirectory", "Directory"), keys: ["churches", "users", "impersonate"] },
-    { label: Locale.label("serverAdmin.adminPage.groupOperations", "Operations"), keys: ["jobs", "commons", "usage"] },
+    { label: Locale.label("serverAdmin.adminPage.groupOperations", "Operations"), keys: ["today", "jobs", "commons", "usage"] },
     { label: Locale.label("serverAdmin.adminPage.groupSystem", "System"), keys: ["translation", "serverHealth", "migrations"] }
   ];
 

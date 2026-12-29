@@ -4744,6 +4744,25 @@
       "title": "Server Health",
       "yes": "Yes"
     },
+    "todayTab": {
+      "githubUnknown": "Couldn't check GitHub",
+      "harm": "Harm happening now",
+      "jobs": "Scheduled jobs",
+      "jobsHeading": "Jobs that stopped or keep failing",
+      "jobsOk": "All ran on time",
+      "jobsStopped": "{} need attention",
+      "lastSuccess": "Last success: {}",
+      "needsPerson": "Needs a person",
+      "noRuns": "No runs recorded yet",
+      "noSuccess": "No success on record",
+      "notWatched": "Not watched yet",
+      "releases": "Releases",
+      "subtitle": "What needs a person now.",
+      "switchedOff": "Parts switched off",
+      "title": "Today",
+      "unknown": "Couldn't check",
+      "waiting": "Waiting more than a day"
+    },
     "translation": {
       "abbreviations": "Abbreviations",
       "endDate": "End Date",
