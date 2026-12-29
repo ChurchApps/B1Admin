@@ -3036,10 +3036,13 @@
       "preK": "PreK"
     },
     "guest": "Guest",
+    "hasLogin": "Has Login",
     "inactive": "Inactive",
     "lastName": "Last Name",
     "line1": "Line 1",
     "line2": "Line 2",
+    "loginCreated": "Login Created",
+    "loginEmail": "Login Email",
     "male": "Male",
     "maritalStatus": "Marital Status",
     "married": "Married",

@@ -56,6 +56,45 @@ export const addCustomFieldColumns = (
   });
 };
 
+// One person's B1 login, from /userchurch/logins.
+export interface PersonLoginInterface {
+  personId: string;
+  email?: string;
+  registrationDate?: string;
+}
+
+export const LOGIN_COLUMN_KEYS = ["hasLogin", "loginEmail", "loginCreated"] as const;
+export type LoginColumnKey = (typeof LOGIN_COLUMN_KEYS)[number];
+
+// YYYY-MM-DD in the viewer's time zone, so the file shows the same day as the table.
+const localDateOnly = (value?: string) => {
+  const date = value ? new Date(value) : null;
+  if (!date || isNaN(date.getTime())) return "";
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+};
+
+// Adds the ticked login columns to the export rows; rows[i] belongs to personIds[i].
+export const addLoginColumns = (
+  rows: Record<string, unknown>[],
+  personIds: (string | undefined)[],
+  logins: Record<string, PersonLoginInterface>,
+  columns: { key: LoginColumnKey; header: string }[],
+  yesNo: { yes: string; no: string }
+): Record<string, unknown>[] => {
+  if (columns.length === 0) return rows;
+  return rows.map((row, i) => {
+    const result = { ...row };
+    const login = logins[personIds[i] || ""];
+    const values: Record<LoginColumnKey, string> = {
+      hasLogin: login ? yesNo.yes : yesNo.no,
+      loginEmail: csvText(login?.email || ""),
+      loginCreated: localDateOnly(login?.registrationDate)
+    };
+    columns.forEach((c) => { result[csvText(c.header)] = values[c.key]; });
+    return result;
+  });
+};
+
 // Adds a church's people.directory manifest columns (computed or native binds) to the export rows. `extras[i]`
 // holds rows[i]'s values keyed by the column's export key. Plain custom-field columns are left out: the custom
 // field columns above already export them.

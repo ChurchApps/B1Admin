@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { addCustomFieldColumns } from "./peopleExport.ts";
+import { addCustomFieldColumns, addLoginColumns } from "./peopleExport.ts";
 
 const options = {
   // Stands in for PersonFieldHelper.formatFieldValue, which needs the app's Locale.
@@ -60,5 +60,23 @@ describe("addCustomFieldColumns", () => {
   it("doubles quotes in names and values, which the CSV writer does not escape", () => {
     const result = addCustomFieldColumns(rows(), personIds, [{ id: "f1", name: "Known as \"nick\"" }], { f1: { p1: "William \"Bill\"" } }, options);
     assert.equal(result[0]["Known as \"\"nick\"\""], "William \"\"Bill\"\"");
+  });
+});
+
+describe("addLoginColumns", () => {
+  const logins = { p1: { personId: "p1", email: "ann@example.com", registrationDate: "2026-03-04T12:00:00.000Z" } };
+  const yesNo = { yes: "Yes", no: "No" };
+
+  it("adds the ticked columns, with No and blanks for people without a login", () => {
+    const columns = [{ key: "hasLogin" as const, header: "Has Login" }, { key: "loginEmail" as const, header: "Login Email" }, { key: "loginCreated" as const, header: "Login Created" }];
+    const result = addLoginColumns(rows(), personIds, logins, columns, yesNo);
+    assert.deepEqual(result[0], { "First Name": "Ann", Grade: "5", "Has Login": "Yes", "Login Email": "ann@example.com", "Login Created": "2026-03-04" });
+    assert.deepEqual(result[1], { "First Name": "Bo", "Has Login": "No", "Login Email": "", "Login Created": "" });
+    assert.deepEqual(result[2], { "First Name": "Cy", "Has Login": "No", "Login Email": "", "Login Created": "" });
+  });
+
+  it("returns the rows untouched when no login column is ticked", () => {
+    const builtIn = rows();
+    assert.equal(addLoginColumns(builtIn, personIds, logins, [], yesNo), builtIn);
   });
 });
