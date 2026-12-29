@@ -1059,6 +1059,8 @@ test.describe("B1 Mobile page saves", () => {
       try {
         await page.goto("/mobile/b1-mobile");
         await expect(page.getByRole("heading", { name: "Home screen sections" })).toBeVisible({ timeout: 15000 });
+        // The switches ignore clicks until the saved settings are in.
+        await expect(page.getByRole("button", { name: /^Save$/ })).toBeEnabled({ timeout: 15000 });
         await page.getByLabel("Show News on Home").check();
         await page.getByRole("combobox", { name: "Only these categories" }).click();
         await expect(page.getByRole("option", { name: "Zacchaeus Family News", exact: true })).toBeVisible();
