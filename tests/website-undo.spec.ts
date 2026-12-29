@@ -234,3 +234,22 @@ siteTest("reopening the editor keeps a single Initial state in history", async (
   await expect(page.getByText("Initial state", { exact: true }).first()).toBeVisible({ timeout: 10000 });
   await expect(page.getByText("Initial state", { exact: true })).toHaveCount(1);
 });
+
+siteTest("a menu opened while the page is still loading stays open when it arrives", async ({ page }) => {
+  let release = () => { };
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/content\/pages\/[^/]+\/tree\?/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/site/pages/PAG00000001");
+  await page.getByTestId("content-editor-overflow-button").click();
+  await expect(page.getByText("View history")).toBeVisible();
+
+  const loaded = page.waitForResponse(r => /\/content\/pages\/[^/]+\/tree\?/.test(r.url()));
+  release();
+  await loaded;
+  await expect(page.locator(".sectionEditWrapper").first()).toBeVisible({ timeout: 15000 });
+  await page.getByText("View history").click();
+  await expect(page.getByText("View history")).toBeHidden();
+});

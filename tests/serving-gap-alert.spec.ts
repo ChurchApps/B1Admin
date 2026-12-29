@@ -26,7 +26,8 @@ async function loadDefs(planTypeId: string) {
 }
 
 async function openReminders(page: Page) {
-  await page.goto("/serving/plans");
+  // Name the ministry: another spec's new one can come first in the list.
+  await page.goto(`/serving/plans?ministryId=${WORSHIP_MINISTRY_ID}`);
   const row = page.locator("tr", { hasText: PLAN_TYPE_NAME });
   await expect(row).toBeVisible({ timeout: 15000 });
   await row.getByRole("button", { name: "Edit", exact: true }).click();

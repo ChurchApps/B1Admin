@@ -878,8 +878,9 @@ export function ContentEditor(props: Props) {
   }, [deviceType]);
 
   const previewStyles = <Theme globalStyles={props.config?.globalStyles && { ...props.config.globalStyles, customJS: "" }} appearance={props.config?.appearance} />;
+  // Keyed, and in the same place while loading and after, so a menu opened early stays open when the page arrives.
   const controls = (
-    <>
+    <React.Fragment key="controls">
       <EditorToolbar
         onDone={handleDone}
         container={container}
@@ -912,20 +913,23 @@ export function ContentEditor(props: Props) {
         currentIndex={currentHistoryIndex}
         onRestore={handleHistoryRestore}
       />
-    </>
+    </React.Fragment>
   );
+  const editorFrame: React.CSSProperties = { display: "flex", flexDirection: "column", height: "calc(100dvh - 64px - env(safe-area-inset-bottom))", overflow: "hidden", backgroundColor: lightEditorTheme.palette.background.default };
 
   if (!container) {
     return (
       <ThemeProvider theme={lightEditorTheme}>
         <CssBaseline />
-        {previewStyles}
-        {controls}
-        <Container sx={{ mt: 5 }}>
-          {[0, 1, 2].map(index => (
-            <Skeleton key={index} variant="rectangular" height={200} sx={{ mb: 2, borderRadius: "var(--b1-radius-panel)" }} animation="wave" />
-          ))}
-        </Container>
+        <div style={editorFrame}>
+          {previewStyles}
+          {controls}
+          <Container sx={{ mt: 5 }}>
+            {[0, 1, 2].map(index => (
+              <Skeleton key={index} variant="rectangular" height={200} sx={{ mb: 2, borderRadius: "var(--b1-radius-panel)" }} animation="wave" />
+            ))}
+          </Container>
+        </div>
       </ThemeProvider>
     );
   }
@@ -933,7 +937,7 @@ export function ContentEditor(props: Props) {
   return (
     <ThemeProvider theme={lightEditorTheme}>
       <CssBaseline />
-      <div style={{ display: "flex", flexDirection: "column", height: "calc(100dvh - 64px - env(safe-area-inset-bottom))", overflow: "hidden", backgroundColor: lightEditorTheme.palette.background.default }}>
+      <div style={editorFrame}>
         {previewStyles}
         {fontUrls.map((url) => <link key={url} rel="stylesheet" href={url} precedence="default" />)}
         <style>{EDITOR_PAGE_FONT_CSS}</style>
