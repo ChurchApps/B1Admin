@@ -21,7 +21,7 @@ import { DirectoryHouseholds, groupHouseholds } from "./components/DirectoryHous
 import { PeopleBulkActions } from "./components/bulk/PeopleBulkActions";
 import { type BulkResult } from "./components/bulk/BulkFieldDialog";
 import { PossibleDuplicates } from "./components/PossibleDuplicates";
-import { addCustomFieldColumns, addManifestColumns, type PersonFieldValueMap } from "./peopleExport";
+import { addCustomFieldColumns, addLoginColumns, addManifestColumns, LOGIN_COLUMN_KEYS, type PersonFieldValueMap, type PersonLoginInterface } from "./peopleExport";
 import { TableColumnsButton, useTableCustomization } from "../customizations";
 
 interface BulkDeleteResponse {
@@ -127,6 +127,7 @@ export const PeoplePage = memo(() => {
     severity: "success"
   });
   const canEdit = UserHelper.checkAccess(Permissions.membershipApi.people.edit);
+  const canViewLogins = UserHelper.checkAccess(Permissions.membershipApi.people.view);
   const currentPersonId = UserHelper.currentUserChurch?.person?.id || "";
 
   const peopleQuery = useQuery<PersonInterface[]>({
@@ -141,6 +142,19 @@ export const PeoplePage = memo(() => {
   const exportNeedsPeople = !isSearchPerformed && !loadAll && maybeMore;
   // The field list is still loading, or the church has custom fields and this export has not loaded their values.
   const exportNeedsFields = !!searchResults?.length && (fieldsQuery.isPlaceholderData || (customFields.length > 0 && !exportFieldValues));
+
+  // Logins are loaded only while one of their columns is ticked.
+  const loginColumnSelected = canViewLogins && LOGIN_COLUMN_KEYS.some((key) => selectedColumns.includes(key));
+  const loginsQuery = useQuery<PersonLoginInterface[]>({ queryKey: ["/userchurch/logins", "MembershipApi"], enabled: loginColumnSelected });
+  // Undefined until loaded, so nobody is shown as having no login before we know.
+  const loginsByPerson = React.useMemo(() => {
+    if (!Array.isArray(loginsQuery.data)) return undefined;
+    const map: Record<string, PersonLoginInterface> = {};
+    // Oldest account first: a person with two logins shows the first one they made.
+    loginsQuery.data.forEach((login) => { map[login.personId] ??= login; });
+    return map;
+  }, [loginsQuery.data]);
+  const exportNeedsLogins = loginColumnSelected && loginsQuery.isPending;
 
   const changeView = useCallback((next: "households" | "table") => {
     setView(next);
@@ -182,6 +196,14 @@ export const PeoplePage = memo(() => {
     { key: "anniversary", label: Locale.label("person.anniversary"), shortName: Locale.label("person.anniversary") },
     { key: "nametagNotes", label: Locale.label("people.peoplePage.nameNote"), shortName: Locale.label("common.notes") },
     { key: "dateAdded", label: Locale.label("person.dateAdded"), shortName: Locale.label("person.dateAdded") },
+    // The Api gives logins to People View only, like the profile's "Has login" line.
+    ...(canViewLogins
+      ? [
+        { key: "hasLogin", label: Locale.label("person.hasLogin"), shortName: Locale.label("person.hasLogin") },
+        { key: "loginEmail", label: Locale.label("person.loginEmail"), shortName: Locale.label("person.loginEmail") },
+        { key: "loginCreated", label: Locale.label("person.loginCreated"), shortName: Locale.label("person.loginCreated") }
+      ]
+      : []),
     // Delete is only offered to users who can actually edit people - the Api rejects the
     // request otherwise. PeopleSearchResults intersects selectedColumns with this list, so
     // omitting it here also suppresses a stale deleteOption saved in localStorage.
@@ -299,7 +321,7 @@ export const PeoplePage = memo(() => {
     // Wait until the custom field values are in and, unless a search is showing, the whole directory is the
     // current result set, then click the real download link.
     // The table may re-sort the list into a new array, so compare people rather than the array reference.
-    if (!exportPending || exportNeedsFields || directoryTable.valuesLoading) return;
+    if (!exportPending || exportNeedsFields || exportNeedsLogins || directoryTable.valuesLoading) return;
     if (!isSearchPerformed && (maybeMore || peopleQuery.isFetching || !samePeople(searchResults, filterInactive ? allPeople.filter(isActivePerson) : allPeople))) return;
     let tries = 0;
     const timer = setInterval(() => {
@@ -314,7 +336,7 @@ export const PeoplePage = memo(() => {
     }, 100);
     return () => clearInterval(timer);
   }, [
-    exportPending, exportNeedsFields, directoryTable.valuesLoading, isSearchPerformed, maybeMore, peopleQuery.isFetching, searchResults, allPeople, filterInactive
+    exportPending, exportNeedsFields, exportNeedsLogins, directoryTable.valuesLoading, isSearchPerformed, maybeMore, peopleQuery.isFetching, searchResults, allPeople, filterInactive
   ]);
 
   const handleSelectList = useCallback((list: ListInterface) => {
@@ -505,9 +527,15 @@ export const PeoplePage = memo(() => {
       return formattedExport;
     });
     const collisionHeader = (name: string) => Locale.label("people.peoplePage.exportCustomColumn").replace("{name}", () => name);
+    const personIds = people.map((person) => person.id);
+    // Left out if the logins could not be loaded, rather than exporting "No" for everyone.
+    const loginColumns = loginColumnSelected && loginsByPerson
+      ? LOGIN_COLUMN_KEYS.filter((key) => selectedColumns.includes(key)).map((key) => ({ key, header: columns.find((c) => c.key === key)?.label || key }))
+      : [];
+    const withLogins = addLoginColumns(rows, personIds, loginsByPerson || {}, loginColumns, { yes: Locale.label("common.yes"), no: Locale.label("common.no") });
     const withFields = exportFieldValues
-      ? addCustomFieldColumns(rows, people.map((person) => person.id), customFields, exportFieldValues, { formatValue: formatFieldValue, collisionHeader })
-      : rows;
+      ? addCustomFieldColumns(withLogins, personIds, customFields, exportFieldValues, { formatValue: formatFieldValue, collisionHeader })
+      : withLogins;
     if (!directoryTable.active) return withFields;
     const plainCustom = new Set(directoryTable.customColumns.filter((c) => !c.expr && !!c.bind?.startsWith("custom.")).map((c) => `custom_${c.id}`));
     const headers = directoryTable.getExportHeaders().filter((h) => !plainCustom.has(h.key));
@@ -560,6 +588,7 @@ export const PeoplePage = memo(() => {
           people={searchResults}
           columns={columns}
           selectedColumns={selectedColumns}
+          logins={loginsByPerson}
           updateSearchResults={(people) => setSearchResults(people)}
           updatedFunction={refetch}
           canSelectPeople={canEdit}
@@ -595,7 +624,7 @@ export const PeoplePage = memo(() => {
         </HeaderTextButton>
         {searchResults && (
           <Box ref={exportRef} data-testid="people-export">
-            {exportNeedsPeople || exportNeedsFields
+            {exportNeedsPeople || exportNeedsFields || exportNeedsLogins
               ? <ExportButton data={[]} text={Locale.label("people.peoplePage.export")} onRequestData={handleExportRequest} />
               : <ExportButton data={getExportData(searchResults)} filename="people.csv" text={Locale.label("people.peoplePage.export")} />}
           </Box>

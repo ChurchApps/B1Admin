@@ -292,7 +292,19 @@ export const AdvancedPeopleSearch = memo(function AdvancedPeopleSearch(props: Pr
           operators: ["equals", "notEquals"],
           options: membershipCampuses.map((c) => ({ value: c.id || "", label: c.name || "" }))
         },
-        { key: "dateAdded", label: Locale.label("person.dateAdded"), type: "date", operators: ["lastDays", "greaterThan", "lessThan", "equals"] }
+        { key: "dateAdded", label: Locale.label("person.dateAdded"), type: "date", operators: ["lastDays", "greaterThan", "lessThan", "equals"] },
+        // The Api answers this one for People View only, like the profile's "Has login" line.
+        ...(UserHelper.checkAccess(Permissions.membershipApi.people.view)
+          ? [
+            {
+              key: "hasLogin",
+              label: Locale.label("person.hasLogin"),
+              type: "select" as const,
+              operators: ["equals"],
+              options: [{ value: "true", label: Locale.label("common.yes") }, { value: "false", label: Locale.label("common.no") }]
+            }
+          ]
+          : [])
       ],
       activity: [],
       customFields: [

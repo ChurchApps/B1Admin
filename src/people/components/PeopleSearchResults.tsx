@@ -12,6 +12,7 @@ import { useCampuses } from "../../hooks/useCampuses";
 import { useConfirmDelete } from "../../hooks";
 import { formatFieldValue } from "../../helpers/PersonFieldHelper";
 import type { PersonFieldInterface, PersonFieldValueInterface, WithId } from "../../helpers/Interfaces";
+import type { PersonLoginInterface } from "../peopleExport";
 import { Delete as DeleteIcon, Email as EmailIcon, Phone as PhoneIcon } from "@mui/icons-material";
 import { CustomCell, ROW_ACTIONS_COLUMN, type TableCustomization } from "../../customizations";
 import { genderLabel, maritalStatusLabel } from "../../helpers/enumLabels";
@@ -22,6 +23,8 @@ interface Props {
   people: PersonInterface[];
   columns: { key: string; label: string; shortName: string }[];
   selectedColumns: string[];
+  /** B1 logins by person id; undefined until they are loaded. */
+  logins?: Record<string, PersonLoginInterface>;
   updateSearchResults?: (people: PersonInterface[]) => void;
   updatedFunction?: () => void;
   canSelectPeople?: boolean;
@@ -58,7 +61,7 @@ const compareValues = (a: unknown, b: unknown): number => {
 };
 
 const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
-  const { people, columns, selectedColumns } = props;
+  const { people, columns, selectedColumns, logins } = props;
   const navigate = useNavigate();
   // A church's people.directory customization: manifest columns placed among the built-ins (which keep
   // following the column picker), relabels, hidden built-ins and row actions. Inactive → the original table.
@@ -227,6 +230,13 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
         case "anniversary": result = <>{p.anniversary == null ? "" : B1AdminPersonHelper.getDateStringFromDate(new Date(p.anniversary))}</>; break;
         case "nametagNotes": result = <>{p.nametagNotes}</>; break;
         case "dateAdded": result = <>{p.dateAdded ? DateHelper.prettyDate(new Date(p.dateAdded)) : ""}</>; break;
+        case "hasLogin": result = <>{logins ? Locale.label(logins[p.id || ""] ? "common.yes" : "common.no") : ""}</>; break;
+        case "loginEmail": result = <>{logins?.[p.id || ""]?.email}</>; break;
+        case "loginCreated": {
+          const created = logins?.[p.id || ""]?.registrationDate;
+          result = <>{created ? DateHelper.prettyDate(new Date(created)) : ""}</>;
+          break;
+        }
         case "deleteOption":
           result = (
             <AppIconButton
@@ -246,7 +256,7 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
 
       return result;
     },
-    [getPhotoJSX, handleDelete, getAnswer, campusMap]
+    [getPhotoJSX, handleDelete, getAnswer, campusMap, logins]
   );
 
   const getColumns = useCallback(
@@ -323,12 +333,18 @@ const PeopleSearchResults = memo(function PeopleSearchResults(props: Props) {
     if (key === "phone") return p.contactInfo?.mobilePhone || p.contactInfo?.homePhone || p.contactInfo?.workPhone || "";
     if (key === "campus") return p.campusId ? (campusMap[p.campusId] || "") : "";
     if (key === "displayName") return p.name?.display || (p as PersonInterface & { displayName?: string }).displayName || "";
+    if (key === "hasLogin") return logins ? Locale.label(logins[p.id || ""] ? "common.yes" : "common.no") : "";
+    if (key === "loginEmail") return logins?.[p.id || ""]?.email || "";
+    if (key === "loginCreated") {
+      const created = logins?.[p.id || ""]?.registrationDate;
+      return created ? new Date(created) : null;
+    }
     // Birthday (no year) sorts by month and day; the year is padded out.
     // Search results come through getExpandedPersonObject, which turns birthDate into a Date.
     const birthDate = p.birthDate as string | Date | undefined;
     if (key === "birthDay") return birthDate ? new Date(2000, (birthDate as Date).getMonth(), (birthDate as Date).getDate()) : null;
     return p[key as keyof PersonInterface];
-  }, [optionalColumns, getAnswerValue, campusMap, tc]);
+  }, [optionalColumns, getAnswerValue, campusMap, tc, logins]);
 
   const sortPeople = useCallback((list: PersonInterface[], key: string, asc: boolean) => [...list].sort((a, b) => {
     const valA = getSortValue(a, key);
