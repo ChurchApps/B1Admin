@@ -2,7 +2,7 @@
 
 import React from "react";
 import type { ReportOutputInterface, ReportResultInterface } from "@churchapps/helpers";
-import { Table, TableBody, TableRow, TableCell, TableHead } from "@mui/material";
+import { Box, Table, TableBody, TableRow, TableCell, TableHead, Tooltip } from "@mui/material";
 import { ReportHelper } from "./ReportHelper";
 import { serverLabel } from "../../helpers/serverLabels";
 
@@ -29,7 +29,18 @@ export const TableReport = (props: Props) => {
     props.reportResult.table.forEach((d, rowIdx) => {
       const row: React.ReactElement[] = [];
       props.output.columns.forEach((c, colIdx) => {
-        row.push(<TableCell key={c.value || colIdx}>{ReportHelper.getField(c, d)}</TableCell>);
+        const text = ReportHelper.getField(c, d);
+        // A row can explain a value: "costPerChurchHow" says how costPerChurch was worked out.
+        const how = text && d[c.value + "How"];
+        row.push(
+          <TableCell key={c.value || colIdx}>
+            {how ? (
+              <Tooltip title={<Box sx={{ whiteSpace: "pre-line" }}>{how}</Box>} enterTouchDelay={0} slotProps={{ tooltip: { sx: { maxWidth: 480 } } }}>
+                <Box component="span" tabIndex={0} sx={{ textDecoration: "underline dotted", textUnderlineOffset: 3, cursor: "help" }}>{text}</Box>
+              </Tooltip>
+            ) : text}
+          </TableCell>
+        );
       });
       result.push(<TableRow key={rowIdx}>{row}</TableRow>);
     });

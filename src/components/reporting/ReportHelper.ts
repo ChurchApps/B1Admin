@@ -45,7 +45,7 @@ export class ReportHelper {
         try {
           const num = parseFloat(result);
           const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-          result = usd.format(num).replace(".00", "");
+          result = isNaN(num) ? "" : usd.format(num).replace(".00", "");
         } catch {
           //do nothing
         }

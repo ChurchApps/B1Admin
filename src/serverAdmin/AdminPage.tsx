@@ -1,8 +1,8 @@
 import React from "react";
 import { useSearchParams } from "react-router-dom";
 import { Locale, Permissions, UserHelper } from "@churchapps/apphelper";
-import { Church as ChurchIcon, ShowChart as UsageIcon, Book as TranslationIcon, HealthAndSafety as HealthIcon, SwitchAccount as ImpersonateIcon, PersonSearch as UsersIcon, Schedule as JobsIcon, Inventory2 as CommonsIcon, Storage as MigrationsIcon, Today as TodayIcon } from "@mui/icons-material";
-import { UsageTrendsTab } from "./components/UsageTrendTab";
+import { Church as ChurchIcon, ShowChart as ScorecardIcon, Book as TranslationIcon, HealthAndSafety as HealthIcon, SwitchAccount as ImpersonateIcon, PersonSearch as UsersIcon, Schedule as JobsIcon, Inventory2 as CommonsIcon, Storage as MigrationsIcon, Today as TodayIcon } from "@mui/icons-material";
+import { ScorecardTab } from "./components/ScorecardTab";
 import { ChurchesTab } from "./components/ChurchesTab";
 import { TranslationTab } from "./components/TranslationTab";
 import { ImpersonateTab } from "./components/ImpersonateTab";
@@ -25,7 +25,7 @@ const SECTION_KEYS = [
   "impersonate",
   "jobs",
   "commons",
-  "usage",
+  "scorecard",
   "translation",
   "serverHealth",
   "migrations"
@@ -79,7 +79,7 @@ export const AdminPage = () => {
       case "impersonate": return <ImpersonateTab key="impersonate" />;
       case "jobs": return <JobsTab key="jobs" />;
       case "commons": return <CommonsTab key="commons" musicEditor={!!commonsStatus.musicEditor && !commonsStatus.admin} />;
-      case "usage": return <UsageTrendsTab key="usage" />;
+      case "scorecard": return <ScorecardTab key="scorecard" />;
       case "translation": return <TranslationTab key="translation" />;
       case "serverHealth": return <ServerHealthTab key="serverHealth" />;
       case "migrations": return <MigrationsTab key="migrations" />;
@@ -94,7 +94,7 @@ export const AdminPage = () => {
     { key: "impersonate", title: Locale.label("serverAdmin.adminPage.impersonateUser"), subtitle: Locale.label("serverAdmin.adminPage.impersonateSubtitle"), icon: <ImpersonateIcon />, color: "secondary" },
     { key: "jobs", title: Locale.label("serverAdmin.adminPage.jobs"), subtitle: Locale.label("serverAdmin.adminPage.jobsSubtitle"), icon: <JobsIcon />, color: "info" },
     { key: "commons", title: Locale.label("serverAdmin.adminPage.commons"), subtitle: Locale.label("serverAdmin.adminPage.commonsSubtitle"), icon: <CommonsIcon />, color: "warning", count: pendingCount },
-    { key: "usage", title: Locale.label("serverAdmin.adminPage.usageTrends"), subtitle: Locale.label("serverAdmin.adminPage.usageSubtitle"), icon: <UsageIcon />, color: "info" },
+    { key: "scorecard", title: Locale.label("serverAdmin.adminPage.scorecard", "Scorecard"), subtitle: Locale.label("serverAdmin.adminPage.scorecardSubtitle", "Active churches, new churches, and cost by month"), icon: <ScorecardIcon />, color: "info" },
     { key: "translation", title: Locale.label("serverAdmin.adminPage.translationLookups"), subtitle: Locale.label("serverAdmin.adminPage.translationSubtitle"), icon: <TranslationIcon />, color: "warning" },
     { key: "serverHealth", title: Locale.label("serverAdmin.adminPage.serverHealth"), subtitle: Locale.label("serverAdmin.adminPage.serverHealthSubtitle"), icon: <HealthIcon />, color: "success" },
     { key: "migrations", title: Locale.label("serverAdmin.adminPage.migrations"), subtitle: Locale.label("serverAdmin.adminPage.migrationsSubtitle"), icon: <MigrationsIcon />, color: "warning" }
@@ -102,7 +102,7 @@ export const AdminPage = () => {
 
   const groups = [
     { label: Locale.label("serverAdmin.adminPage.groupDirectory", "Directory"), keys: ["churches", "users", "impersonate"] },
-    { label: Locale.label("serverAdmin.adminPage.groupOperations", "Operations"), keys: ["today", "jobs", "commons", "usage"] },
+    { label: Locale.label("serverAdmin.adminPage.groupOperations", "Operations"), keys: ["today", "jobs", "commons", "scorecard"] },
     { label: Locale.label("serverAdmin.adminPage.groupSystem", "System"), keys: ["translation", "serverHealth", "migrations"] }
   ];
 
