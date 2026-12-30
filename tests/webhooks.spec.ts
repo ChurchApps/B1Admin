@@ -253,3 +253,75 @@ test("reopening a webhook right after saving shows what was saved", async ({ bro
   await expect(connector).toHaveText("Slack");
   await context.close();
 });
+
+test("saving a new webhook can't be repeated while the list reloads", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STORAGE_STATE_PATH });
+  const page = await context.newPage();
+  await login(page);
+  const created: Record<string, unknown>[] = [];
+  await page.route(/\/webhooks$/, async (route) => {
+    if (route.request().method() === "POST") {
+      const webhook = { ...route.request().postDataJSON(), id: "WHKTEST000" + (created.length + 1) };
+      created.push(webhook);
+      return route.fulfill({ json: { ...webhook, secret: "whsec_test" } });
+    }
+    const list = [...created];
+    if (created.length > 0) await new Promise((resolve) => setTimeout(resolve, 1500));
+    return route.fulfill({ json: list });
+  });
+
+  await openWebhooksPage(page);
+  await page.getByRole("button", { name: "New Webhook" }).click();
+  await page.getByLabel("Name", { exact: true }).fill(WEBHOOK_NAME);
+  await page.getByLabel("Payload URL", { exact: true }).fill(WEBHOOK_URL);
+  await page.getByLabel("person.created").check();
+  const save = page.locator("#section-developer").getByRole("button", { name: "Save", exact: true });
+  await save.click();
+  const secretDialog = page.locator('div[role="dialog"]:has-text("Signing Secret")');
+  await secretDialog.getByRole("button", { name: "Close" }).click();
+
+  // The dialog hides the form from the accessibility tree until it has faded out.
+  await expect(save).toBeVisible();
+  await expect(save).toBeDisabled({ timeout: 500 });
+  await expect(page.locator("tr").filter({ hasText: WEBHOOK_NAME })).toHaveCount(1);
+  expect(created).toHaveLength(1);
+  await context.close();
+});
+
+test("a reload that finishes late leaves another open webhook alone", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STORAGE_STATE_PATH });
+  const page = await context.newPage();
+  await login(page);
+  const shared = { url: WEBHOOK_URL, events: ["person.created"], active: true, connectorType: "standard" };
+  const list = [{ ...shared, id: "WHKTEST0001", name: WEBHOOK_NAME }, { ...shared, id: "WHKTEST0002", name: WEBHOOK_NAME_EDITED }];
+  let wasSaved = false;
+  let releaseReload = () => { };
+  const reloadHeld = new Promise<void>((resolve) => { releaseReload = resolve; });
+  await page.route(/\/webhooks\/WHKTEST000\d\/deliveries$/, (route) => route.fulfill({ json: [] }));
+  await page.route(/\/webhooks$/, async (route) => {
+    if (route.request().method() === "POST") {
+      wasSaved = true;
+      return route.fulfill({ json: route.request().postDataJSON() });
+    }
+    if (wasSaved) await reloadHeld;
+    return route.fulfill({ json: list });
+  });
+
+  await openWebhooksPage(page);
+  await page.locator("tr").filter({ hasText: WEBHOOK_NAME }).getByText(WEBHOOK_NAME).click();
+  const reload = page.waitForRequest((r) => /\/webhooks$/.test(r.url()) && r.method() === "GET");
+  await page.locator("#section-developer").getByRole("button", { name: "Save", exact: true }).click();
+  await reload;
+  await page.locator("button").getByText("Cancel").click();
+  await page.locator("tr").filter({ hasText: WEBHOOK_NAME_EDITED }).getByText(WEBHOOK_NAME_EDITED).click();
+  const nameField = page.getByLabel("Name", { exact: true });
+  await nameField.fill("Zebedee Unsaved Webhook");
+
+  const reloaded = page.waitForResponse((r) => /\/webhooks$/.test(r.url()) && r.request().method() === "GET");
+  releaseReload();
+  await (await reloaded).finished();
+  // Closing the editor would follow the response within a render; give it time to go wrong.
+  await page.waitForTimeout(500);
+  await expect(nameField).toHaveValue("Zebedee Unsaved Webhook");
+  await context.close();
+});
