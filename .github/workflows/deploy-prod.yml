@@ -8,11 +8,9 @@ on:
 
 name: Deploy Prod
 
-env:
-  SERVERLESS_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY_ID }}
-
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   deploy:
@@ -53,20 +51,16 @@ jobs:
           node-version: '24'
           cache: 'yarn'
 
+      - name: Install Dependencies
+        run: yarn install --immutable
+
+      # After the install, so install scripts never see the access.
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::428019619026:role/github-b1admin-Prod-release
+          role-session-name: release-${{ github.run_id }}
           aws-region: us-east-2
-
-      - name: Setup Serverless
-        run:
-          |
-          export SERVERLESS_ACCESS_KEY="$AWS_ACCESS_KEY_ID"
-
-      - name: Install Dependencies
-        run: yarn install --immutable
 
       - name: Deploy
         run: yarn deploy-prod
