@@ -7,7 +7,7 @@ import type { WebhookInterface, WebhookDeliveryInterface } from "./WebhooksSecti
 
 interface Props {
   webhook: WebhookInterface;
-  onSave: () => void;
+  onSave: () => void | Promise<void>;
   onCancel: () => void;
   onDelete?: () => void;
 }
@@ -53,6 +53,7 @@ export const WebhookEdit: React.FC<Props> = ({ webhook, onSave, onCancel, onDele
   const [deliveries, setDeliveries] = useState<WebhookDeliveryInterface[]>([]);
   const [detail, setDetail] = useState<WebhookDeliveryInterface | null>(null);
   const [testing, setTesting] = useState(false);
+  const [saving, setSaving] = useState(false);
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
 
   const loadDeliveries = useCallback(() => {
@@ -89,16 +90,19 @@ export const WebhookEdit: React.FC<Props> = ({ webhook, onSave, onCancel, onDele
   };
 
   const handleSave = async () => {
-    if (!validate()) return;
+    if (saving || !validate()) return;
     const payload: WebhookInterface = { id: webhook.id, name, url, events, active, connectorType };
     if (isMailchimp) payload.connectorConfig = JSON.stringify({ apiKey, audienceId });
+    setSaving(true);
     try {
       const saved: WebhookInterface = await ApiHelper.post("/webhooks", payload, "MembershipApi");
       // The signing secret is only returned when a webhook is first created.
       if (saved?.secret) setSecret(saved.secret);
-      else onSave();
+      else await onSave();
     } catch {
       // ControlPanel ApiErrorBanner already shows the API error.
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -128,16 +132,22 @@ export const WebhookEdit: React.FC<Props> = ({ webhook, onSave, onCancel, onDele
     setCopied(true);
   };
 
-  const closeSecret = () => {
+  // Save stays off until the parent has reloaded: a new webhook has no id here, so saving again would add another.
+  const closeSecret = async () => {
     setSecret(null);
     setCopied(false);
-    onSave();
+    setSaving(true);
+    try {
+      await onSave();
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <>
       {ConfirmDialogElement}
-      <FormCard icon="webhook" title={webhook.id ? Locale.label("settings.webhookEdit.editWebhook") : Locale.label("settings.webhookEdit.newWebhook")} onSave={handleSave} onCancel={onCancel} onDelete={onDelete}>
+      <FormCard icon="webhook" title={webhook.id ? Locale.label("settings.webhookEdit.editWebhook") : Locale.label("settings.webhookEdit.newWebhook")} onSave={handleSave} isSubmitting={saving} onCancel={onCancel} onDelete={onDelete}>
         <ErrorMessages errors={errors} />
         <TextField fullWidth label={Locale.label("settings.webhookEdit.name")} placeholder={Locale.label("settings.webhookEdit.namePlaceholder")} value={name} onChange={(e) => setName(e.target.value)} />
         <TextField select fullWidth label={Locale.label("settings.webhookEdit.connectorType")} value={connectorType} onChange={(e) => handleConnectorChange(e.target.value)}>
