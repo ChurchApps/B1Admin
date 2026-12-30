@@ -221,3 +221,35 @@ test.describe("Webhooks route", () => {
     await expect(page.getByRole("button", { name: "New Webhook" })).toBeVisible();
   });
 });
+
+test("reopening a webhook right after saving shows what was saved", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: STORAGE_STATE_PATH });
+  const page = await context.newPage();
+  await login(page);
+  let saved = { id: "WHKTEST0001", name: WEBHOOK_NAME, url: WEBHOOK_URL, events: ["person.created"], active: true, connectorType: "standard" };
+  let wasSaved = false;
+  await page.route(/\/webhooks\/WHKTEST0001\/deliveries$/, (route) => route.fulfill({ json: [] }));
+  await page.route(/\/webhooks$/, async (route) => {
+    if (route.request().method() === "POST") {
+      saved = { ...saved, ...route.request().postDataJSON() };
+      wasSaved = true;
+      return route.fulfill({ json: saved });
+    }
+    const list = [saved];
+    // Slow enough that the list would come back from its cached copy first.
+    if (wasSaved) await new Promise((resolve) => setTimeout(resolve, 1500));
+    return route.fulfill({ json: list });
+  });
+
+  await openWebhooksPage(page);
+  const row = page.locator("tr").filter({ hasText: WEBHOOK_NAME });
+  await row.getByText(WEBHOOK_NAME).click();
+  const connector = page.getByRole("combobox", { name: /Connector Type/ });
+  await connector.click();
+  await page.getByRole("option", { name: "Slack", exact: true }).click();
+  await page.locator("#section-developer").getByRole("button", { name: "Save", exact: true }).click();
+
+  await row.getByText(WEBHOOK_NAME).click();
+  await expect(connector).toHaveText("Slack");
+  await context.close();
+});

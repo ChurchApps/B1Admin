@@ -160,6 +160,8 @@ test.describe.serial("New Event modal — Recurring", () => {
     await expect(row).toBeVisible({ timeout: 15000 });
     await row.getByRole("link").first().click();
     await page.waitForURL(/\/calendars\/[\w-]+/, { timeout: 10000 });
+    // The name loads after the page and wraps, which moves the buttons under it.
+    await expect(page.getByRole("heading", { level: 1, name: RECURRING_CALENDAR })).toBeVisible({ timeout: 10000 });
   });
 
   test.afterAll(async () => {
@@ -278,6 +280,7 @@ test.describe.serial("Editing an existing calendar event", () => {
     await expect(row).toBeVisible({ timeout: 15000 });
     await row.getByRole("link").first().click();
     await page.waitForURL(/\/calendars\/[\w-]+/, { timeout: 10000 });
+    await expect(page.getByRole("heading", { level: 1, name: EDIT_CALENDAR })).toBeVisible({ timeout: 10000 });
 
     await page.locator('[data-testid="new-event-button"]').click();
     await expect(page.locator('[data-testid="new-event-title-input"] input')).toBeVisible({ timeout: 10000 });

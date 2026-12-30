@@ -52,7 +52,11 @@ export const WebhooksSection: React.FC = () => {
     return true;
   };
 
-  const handleSaved = () => { setEditWebhook(null); webhooksQuery.refetch(); };
+  // Refetch before the list returns: rows open from the cached copy, which would still hold the old values.
+  const handleSaved = async () => {
+    await webhooksQuery.refetch();
+    setEditWebhook(null);
+  };
 
   if (editWebhook !== null) {
     return (
