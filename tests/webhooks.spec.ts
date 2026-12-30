@@ -196,6 +196,7 @@ test.describe.serial("Webhooks", () => {
     await page.locator("#section-developer").getByRole("button", { name: "Save", exact: true }).click();
     expect((await savePost).status()).toBe(400);
     await expect(page.getByText(/data center suffix/)).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("#section-developer").getByRole("button", { name: "Save", exact: true })).toBeEnabled();
 
     // No webhook row was created.
     await page.locator("button").getByText("Cancel").click();
