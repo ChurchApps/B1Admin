@@ -231,7 +231,7 @@ export const DonationBatchesPage = () => {
 
           {editBatch && (
             <Box id="edit-batch-bar" sx={{ borderTop: 1, borderColor: "divider", pt: 3, mt: 3 }}>
-              <BatchEdit key={editBatchId || "new"} batch={editBatch} updatedFunction={batchUpdated} canDelete={canEdit} />
+              <BatchEdit key={editBatchId || "new"} batch={editBatch} updatedFunction={batchUpdated} addedAnotherFunction={refetchBatches} canDelete={canEdit} />
             </Box>
           )}
         </Surface>
