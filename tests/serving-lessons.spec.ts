@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { servingTest as test, expect } from "./helpers/test-fixtures";
-import { dismissSendInviteIfPresent, editIconButton, recoverFromViteError, confirmDelete, personAddButton, openPlanTeam, openPlanOrder } from "./helpers/fixtures";
+import { dismissSendInviteIfPresent, editIconButton, recoverFromViteError, confirmDelete, waitForGroupLabels, personAddButton, openPlanTeam, openPlanOrder } from "./helpers/fixtures";
 import { login } from "./helpers/auth";
 import { navigateToServing } from "./helpers/navigation";
 import { STORAGE_STATE_PATH } from "./global-setup";
@@ -707,6 +707,7 @@ test.describe.serial("Serving Management - Lessons", () => {
       await expect(editBtn).toBeVisible({ timeout: 10000 });
       await editBtn.click();
       // Group deletes ask in a styled confirm dialog and then land on /groups; until confirmed nothing is deleted.
+      await waitForGroupLabels(page);
       const deleteBtn = page.locator("#groupDetailsBox").getByRole("button", { name: "Delete", exact: true });
       await expect(deleteBtn).toBeVisible({ timeout: 10000 });
       await deleteBtn.click();

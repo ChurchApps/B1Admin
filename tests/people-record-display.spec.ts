@@ -41,6 +41,8 @@ test.describe("Person record display", () => {
   // ChurchAppsSupport#1661: saving an unrelated field must not rewrite the phones as bare digits.
   test("saving only Marital Status leaves phone numbers formatted", async ({ page }) => {
     await page.goto("/people/" + personId);
+    // The text reminders line loads last and pushes Edit down; a click pressed during that move is lost.
+    await expect(page.getByTestId("person-text-reminders")).toBeVisible({ timeout: 15000 });
     await personDetailsEditButton(page).first().click();
     await page.getByTestId("marital-status-select").click();
     await page.getByRole("option", { name: "Married" }).click();
