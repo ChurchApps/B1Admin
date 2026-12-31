@@ -4226,11 +4226,6 @@
       "migrationsSubtitle": "Faka tinguckuko te-schema letisalindzile kulendzawo",
       "noChurch": "Akukho emabandla latfoliwe. Sicela usesha ngeligama lelihlukile.",
       "noUsers": "Akukho basebentisi labatfoliwe. Sicela usesha ngeligama noma i-imeyili lehlukile.",
-      "noteFour": "Sofuthwe lesifana naso ngu-ProPresenter. Sibita $399 kulayisensi yesiteshi lisinye. Ngente umcabango wekutsi libandla lelijwayelekile lifaka lesofuthwe emakhompyutheni lamatsatfu, ngase ngihlukanisa inani lelipheleleko lekufakwa ngu-3 kute ngitfole inani lemabandla. Ngiphindze ngenta nemcabango wekutsi emabandla atawukhuphukela kuphrograma lensha njalo eminyakeni lesihlanu. Ngako-ke $399 wehlukaniswa ngeminyaka lesihlanu wehlukaniswa ngemakhompyutha lamatsatfu = $26.60 lithemba ngemnyaka ngekhompyutha ngayinye. Nangabe singabala lesibonelo ngalokugcwele, kufanele sibuyeke lelinani.",
-      "noteOne": "Sofuthwe lesifana naso ngu-Breeze. Bakhokhisa $72 ngenyanga nome $864 ngemnyaka.",
-      "noteThree": "Kucuketfwe lokufanako ngu-Orange. Bakhokhisa $1023 ngemnyaka emabandla lanebabukeli labangu-26-50 kwe-252 Basic.",
-      "noteTwo": "Sofuthwe lesifana naso ngu-SubSplash. Baccala nga-$99 ngenyanga nome $1200 ngemnyaka. Loku akufaki incenye lebayitsatsako eminikelweni.",
-      "notes": "Emanothi",
       "regist": "Kubhaliwe",
       "searchResults": "Imiphumela Yekusesha",
       "servAdmin": "Umlawuli Weseva",
@@ -4240,11 +4235,8 @@
       "subtitle": "Phatsa emalungiselelo aseva kanye nemabandla",
       "translationLookups": "Kusesha Kuhumusha",
       "translationSubtitle": "Sesha imibhalo lehunyushiwe yendzawo",
-      "usageSubtitle": "Buka indlela lokusetjentiswa ngayo iseva",
-      "usageTrends": "Kutfutfukiswa Kwekusetjentiswa",
       "users": "Basebentisi",
-      "usersSubtitle": "Sesha lakuphi lilunga lemsebentisi kute usite",
-      "valueNotes": "Emanothi Mayelana Nekutsi Emanani Abalwa Njani"
+      "usersSubtitle": "Sesha lakuphi lilunga lemsebentisi kute usite"
     },
     "churchesTab": {
       "archiveConfirm": "Gcina {name}? Emalunga atawulahlekelwa kufinyelela kuze kubuyiselwe.",
@@ -4501,6 +4493,9 @@
       "adminOnly": "Balawuli Kuphela",
       "report": "Umbiko"
     },
+    "scorecardTab": {
+      "freeshow": "FreeShow"
+    },
     "serverHealth": {
       "detail": "Imininingwane",
       "environment": "Indzawo Yekusebentisa",
@@ -4511,6 +4506,9 @@
       "subtitle": "Ikhombisa kutsi lulungiselelo ngalunye lwe-API luhleliwe yini. Emanani awakhonjiswa.",
       "title": "Simo Seseva",
       "yes": "Yebo"
+    },
+    "todayTab": {
+      "title": "Lamuhla"
     },
     "translation": {
       "abbreviations": "Tifinyeziso",
@@ -4562,6 +4560,8 @@
     "every2Weeks": "Onkhe Emaviki Lamabili",
     "female": "Wesifazane",
     "form": "Ifomu",
+    "freeShow": "FreeShow",
+    "freeplay": "FreePlay",
     "frequency": "Kuphindzaphindza",
     "fund": "Sikhwama",
     "fundName": "Ligama Lesikhwama",
@@ -4595,7 +4595,6 @@
     "single": "Longashadile",
     "staff": "Tisebenti",
     "startDate": "Lusuku Lwekucala",
-    "usageTrends": "Kutfutfukiswa Kwekusetjentiswa",
     "value": "Linani",
     "visitor": "Sivakashi",
     "week": "Liviki",
