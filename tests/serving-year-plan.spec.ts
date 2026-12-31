@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { servingTest as test, expect } from "./helpers/test-fixtures";
-import { confirmDelete } from "./helpers/fixtures";
+import { confirmDelete, waitForGroupLabels } from "./helpers/fixtures";
 import { login } from "./helpers/auth";
 import { navigateToServing } from "./helpers/navigation";
 import { STORAGE_STATE_PATH } from "./global-setup";
@@ -249,6 +249,7 @@ test.describe.serial("Serving Management - Apply Year Plan", () => {
     const editBtn = page.getByTestId("edit-group-button");
     await expect(editBtn).toBeVisible({ timeout: 10000 });
     await editBtn.click();
+    await waitForGroupLabels(page);
     const deleteBtn = page.getByRole("button", { name: "Delete", exact: true });
     await expect(deleteBtn).toBeVisible({ timeout: 10000 });
     await deleteBtn.click();

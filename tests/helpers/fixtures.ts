@@ -126,6 +126,11 @@ export async function recoverFromViteError(page: import("@playwright/test").Page
   }
 }
 
+// The Edit Group form's labels load after it opens and push its buttons down; a click pressed during that move is lost.
+export async function waitForGroupLabels(page: Page) {
+  await page.getByTestId("label-checkbox-children").waitFor({ state: "visible" });
+}
+
 // Styled MUI ConfirmDialog (src/components/ui/ConfirmDialog.tsx) replaced the
 // native window.confirm for deletes/archives. Click its contained confirm
 // button (the only contained button in the dialog). `.last()` targets the
