@@ -33,6 +33,10 @@ export const ProfilePage = () => {
   const { confirm, ConfirmDialogElement } = useConfirmDelete();
   const queryClient = useQueryClient();
   const churchId = UserHelper.currentUserChurch?.church?.id || "";
+  const [emailCode, setEmailCode] = useState("");
+  const [codeSentTo, setCodeSentTo] = useState("");
+  // The Api emails a code to a new address and only changes the login once it comes back.
+  const awaitingCode = !!codeSentTo && codeSentTo === email;
   const [deletionRequested, setDeletionRequested] = useState(false);
 
   // Churches with a directory approval group review account deletions instead of the login vanishing on click.
@@ -61,13 +65,20 @@ export const ProfilePage = () => {
       }
 
       if (email !== UserHelper.user.email) {
-        await ApiHelper.post("/users/updateEmail", { email }, "MembershipApi");
+        const result = await ApiHelper.post("/users/updateEmail", { email, ...(awaitingCode && { code: emailCode.trim() }) }, "MembershipApi");
+        if (result?.codeSent) return "codeSent";
         UserHelper.user.email = email;
       }
+      return "saved";
     },
-    onSuccess: () => {
-      setSaveMessage(Locale.label("profile.profilePage.saveChange"));
-      setView("");
+    onSuccess: (result) => {
+      setEmailCode("");
+      setCodeSentTo(result === "codeSent" ? email : "");
+      if (result === "codeSent") setSaveMessage(Locale.label("profile.profilePage.emailCodeSent", "We emailed a 6-digit code to your new address. Enter it below to finish."));
+      else {
+        setSaveMessage(Locale.label("profile.profilePage.saveChange"));
+        setView("");
+      }
       setCurrentPassword("");
       setPassword("");
       setPasswordVerify("");
@@ -115,6 +126,7 @@ export const ProfilePage = () => {
       case "firstName": setFirstName(val); break;
       case "lastName": setLastName(val); break;
       case "email": setEmail(val); break;
+      case "emailCode": setEmailCode(val); break;
       case "currentPassword": setCurrentPassword(val); break;
       case "password": setPassword(val); break;
       case "passwordVerify": setPasswordVerify(val); break;
@@ -129,6 +141,7 @@ export const ProfilePage = () => {
       { condition: !lastName, message: Locale.label("profile.profilePage.lastMsg") },
       { condition: email === "", message: Locale.label("profile.profilePage.emailMsg") },
       { condition: email !== "" && !validateEmail(email), message: Locale.label("profile.profilePage.valEmail") },
+      { condition: awaitingCode && !/^\d{6}$/.test(emailCode.trim()), message: Locale.label("profile.profilePage.emailCodeRequired", "Enter the 6-digit code we emailed you.") },
       { condition: password !== "" && !currentPassword, message: Locale.label("profile.profilePage.passCurrentMsg", "Please enter your current password.") },
       { condition: password !== passwordVerify, message: Locale.label("profile.profilePage.passMatch") },
       { condition: password !== "" && password.length < 8, message: Locale.label("profile.profilePage.passLong") }
@@ -184,6 +197,11 @@ export const ProfilePage = () => {
           <Grid size={{ xs: 12 }}>
             <TextField fullWidth type="email" name="email" label={Locale.label("person.email")} value={email} onChange={handleChange} disabled={isDemo} placeholder={Locale.label("placeholders.person.simpleEmail")} />
           </Grid>
+          {awaitingCode && (
+            <Grid size={{ xs: 12 }}>
+              <TextField fullWidth name="emailCode" label={Locale.label("profile.profilePage.emailCode", "Email code")} value={emailCode} onChange={handleChange} inputProps={{ inputMode: "numeric", autoComplete: "one-time-code", maxLength: 6 }} data-testid="profile-email-code" />
+            </Grid>
+          )}
           <Grid size={{ xs: 12, md: 6 }}>
             <TextField fullWidth name="firstName" label={Locale.label("person.firstName")} value={firstName} onChange={handleChange} disabled={isDemo} placeholder={Locale.label("placeholders.person.firstName")} />
           </Grid>
