@@ -7628,6 +7628,7 @@
     "requestedChanges": {
       "applied": "Changes applied",
       "apply": "Apply",
+      "customFieldsFailed": "The custom field changes could not be saved, so nothing was applied.",
       "field": "Field",
       "newProfile": "New Profile",
       "removePhoto": "Remove photo",

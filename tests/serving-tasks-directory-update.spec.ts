@@ -1,5 +1,6 @@
 import { request as pwRequest, type APIRequestContext } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
+import { apiLogin, deletePack, publishPack } from "./helpers/customizations";
 
 // ChurchAppsSupport#1554: a member asking to add a family member can include an email and a photo.
 // Staff approving the request create the person with both, and the photo becomes their profile photo.
@@ -183,5 +184,100 @@ test.describe.serial("Directory update: remove photo", () => {
 
     const me = await (await ctx.get(`${API}/membership/people/${DEMO_PERSON_ID}`, auth(jwt))).json();
     expect(me.photoUpdated ?? null).toBeNull();
+  });
+});
+
+// ChurchAppsSupport#1905: a member can ask to change a custom field their church opened to members; approving it saves the value.
+test.describe.serial("Directory update: custom fields", () => {
+  const PACK_ID = "e2e-member-app-fields";
+  let ctx: APIRequestContext;
+  let jwt = "";
+  const taskIds: string[] = [];
+
+  const publish = () => publishPack(ctx, jwt, {
+    engine: 1,
+    id: PACK_ID,
+    name: "E2E member app fields",
+    objects: {
+      person: {
+        fields: [
+          { key: "e2e_shirt_size", label: "Shirt Size", type: "select", choices: ["Small", "Medium", "Large"], memberApp: "edit" },
+          { key: "e2e_skills", label: "Skills", type: "multiSelect", choices: ["Sound", "Greeting", "Nursery"], memberApp: "edit" },
+          { key: "e2e_can_drive", label: "Can Drive", type: "boolean", memberApp: "edit" }
+        ]
+      }
+    }
+  });
+
+  const personValues = async (): Promise<Record<string, string>> => {
+    const rows: { fieldKey: string; value: string }[] = await (await ctx.get(`${API}/membership/customfieldvalues/person/${DEMO_PERSON_ID}`, auth(jwt))).json();
+    return Object.fromEntries(rows.map((r) => [r.fieldKey, r.value]));
+  };
+
+  const requestChanges = async (changes: { field: string; label: string; value: unknown }[]): Promise<{ id: string; status: string }> => {
+    const res = await ctx.post(`${API}/doing/tasks?type=directoryUpdate`, {
+      ...auth(jwt),
+      data: [
+        {
+          dateCreated: new Date(),
+          associatedWithType: "person",
+          associatedWithId: DEMO_PERSON_ID,
+          associatedWithLabel: "Demo User",
+          createdByType: "person",
+          createdById: DEMO_PERSON_ID,
+          createdByLabel: "Demo User",
+          title: "Profile changes for Demo User",
+          status: "Open",
+          data: JSON.stringify(changes)
+        }
+      ]
+    });
+    expect(res.ok()).toBeTruthy();
+    const [task] = await res.json();
+    taskIds.push(task.id);
+    return task;
+  };
+
+  test.beforeAll(async () => {
+    ctx = await pwRequest.newContext();
+    jwt = await apiLogin(ctx);
+    await deletePack(ctx, jwt, PACK_ID);
+    await publish();
+  });
+
+  test.afterAll(async () => {
+    for (const id of taskIds) await ctx.delete(`${API}/doing/tasks/${id}`, auth(jwt));
+    await deletePack(ctx, jwt, PACK_ID);
+    await ctx.dispose();
+  });
+
+  test("shows the requested custom values and saves them to the person", async ({ page }) => {
+    const task = await requestChanges([
+      { field: "custom.e2e_shirt_size", label: "Shirt Size", value: "Medium" },
+      { field: "custom.e2e_skills", label: "Skills", value: ["Sound", "Nursery"] },
+      { field: "custom.e2e_can_drive", label: "Can Drive", value: true }
+    ]);
+    await page.goto("/serving/tasks/" + task.id);
+    await expect(page.getByText("Requested Changes", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole("row", { name: "Shirt Size Medium" })).toBeVisible();
+    await expect(page.getByRole("row", { name: "Skills Sound, Nursery" })).toBeVisible();
+    await expect(page.getByRole("row", { name: "Can Drive Yes" })).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath("custom-fields.png") });
+
+    await page.getByRole("button", { name: "Apply" }).click();
+    await page.waitForURL(/\/serving\/tasks$/, { timeout: 20000 });
+    expect(await personValues()).toMatchObject({ e2e_shirt_size: "Medium", e2e_skills: "[\"Sound\",\"Nursery\"]", e2e_can_drive: "true" });
+  });
+
+  test("keeps the request open when a custom field can no longer be saved", async ({ page }) => {
+    const task = await requestChanges([{ field: "custom.e2e_shirt_size", label: "Shirt Size", value: "Large" }]);
+    await page.goto("/serving/tasks/" + task.id);
+    await expect(page.getByText("Requested Changes", { exact: true })).toBeVisible({ timeout: 15000 });
+    // The field is deleted while the request waits.
+    await deletePack(ctx, jwt, PACK_ID);
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(page.getByTestId("requested-changes-error")).toContainText("e2e_shirt_size", { timeout: 15000 });
+    const saved = await (await ctx.get(`${API}/doing/tasks/${task.id}`, auth(jwt))).json();
+    expect(saved.status).toBe("Open");
   });
 });
