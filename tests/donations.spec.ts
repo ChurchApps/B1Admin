@@ -116,7 +116,7 @@ test.describe.serial("Donations Management", () => {
       await page.locator('[name="name"]').fill(TEST_BATCH_INITIAL);
       await page.locator('[name="date"]').fill("2025-10-10");
       const batchPost = page.waitForResponse(r => r.url().includes("/donationbatches") && r.request().method() === "POST", { timeout: 15000 }).catch((): null => null);
-      await page.locator("button").getByText("Save").click();
+      await page.locator("button").getByText("Save", { exact: true }).click();
       await batchPost;
 
       await expect(page.locator("a").getByText(TEST_BATCH_INITIAL)).toHaveCount(1, { timeout: 10000 });
@@ -417,7 +417,7 @@ test.describe("Donations — navigation and listing extras", () => {
     await openBatchesTab(page);
     await page.locator('[data-testid="add-batch-button"]').click();
     await page.locator('[name="name"]').fill(batchName);
-    await page.locator("button").getByText("Save").click();
+    await page.locator("button").getByText("Save", { exact: true }).click();
     await page.locator("a").getByText(batchName, { exact: true }).click();
     await expect(page).toHaveURL(/\/donations\/batches\//);
 

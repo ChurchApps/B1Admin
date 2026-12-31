@@ -20,6 +20,8 @@ interface FormCardProps {
   deleteTestId?: string;
   /** Extra footer buttons rendered next to Delete. */
   footerActions?: ReactNode;
+  /** Extra buttons rendered between Cancel and Save. */
+  saveActions?: ReactNode;
   isSubmitting?: boolean;
   disabled?: boolean;
   /** Saved values are still loading: the fields can't be used and Save is off. */
@@ -59,6 +61,7 @@ export const FormCard: React.FC<FormCardProps> = (props) => {
             {props.footerActions}
             <Box sx={{ flex: 1 }} />
             {props.onCancel && <Button variant="outlined" onClick={props.onCancel}>{props.cancelText || Locale.label("common.cancel")}</Button>}
+            {props.saveActions}
             {props.onSave && (
               <LoadingButton variant="contained" loading={!!props.isSubmitting} disabled={props.disabled || props.loading} onClick={props.onSave} data-testid={props.saveTestId}>
                 {props.saveText || Locale.label("common.save")}

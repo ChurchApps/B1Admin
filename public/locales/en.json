@@ -1110,7 +1110,8 @@
     "batchEdit": {
       "confirmMsg": "Are you sure you wish to permanently delete this batch and all donations within it?",
       "date": "Date",
-      "opName": "Name (optional)"
+      "opName": "Name (optional)",
+      "saveAddAnother": "Save and add another"
     },
     "batchPrint": {
       "unknownFund": "Unknown Fund"
