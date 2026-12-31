@@ -376,9 +376,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/apphelper@npm:^1.21.3":
-  version: 1.21.3
-  resolution: "@churchapps/apphelper@npm:1.21.3"
+"@churchapps/apphelper@npm:^1.21.4":
+  version: 1.21.4
+  resolution: "@churchapps/apphelper@npm:1.21.4"
   dependencies:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
@@ -432,7 +432,7 @@ __metadata:
       optional: true
     react-google-recaptcha:
       optional: true
-  checksum: 10c0/57e290a6b46a22b1a861059a4e939f3d9a6c2c99ed614d61ab3d3279d7fcd889fa131649677ab8a0aa88e920fa3d11be94b9d908768af9cd6933055fe07ada69
+  checksum: 10c0/a41f0599460a4d762cd294ee73cf04c39c54772b2ad8234315182952af5c88997f97ff66421523ea4da039ac2f87034cd86d1738fb1ca6b3a6719df7a4132128
   languageName: node
   linkType: hard
 
@@ -443,12 +443,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/customizations@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "@churchapps/customizations@npm:0.1.0"
+"@churchapps/customizations@npm:^0.2.0":
+  version: 0.2.0
+  resolution: "@churchapps/customizations@npm:0.2.0"
   bin:
     churchapps-customizations: dist/cli.cjs
-  checksum: 10c0/4baddd00e557180c301cd3a01c0f45d1be49c7657ba9f21f10aec53d17b15f838e4b620af91e6911688c41a7049b4623706d9769b4a0de76ab23aa18204afffb
+  checksum: 10c0/ded1eecc45709a77a5415f23a95a2d3fccde2f278b075003c8468a594a69ad775d0904fa988852a3458e64149a0e04dfe9e57255e37abdc58abefe77ad5f8d52
   languageName: node
   linkType: hard
 
@@ -2434,9 +2434,9 @@ __metadata:
   resolution: "b1admin@workspace:."
   dependencies:
     "@babel/core": "npm:^8.0.1"
-    "@churchapps/apphelper": "npm:^1.21.3"
+    "@churchapps/apphelper": "npm:^1.21.4"
     "@churchapps/content-providers": "npm:^0.18.4"
-    "@churchapps/customizations": "npm:^0.1.0"
+    "@churchapps/customizations": "npm:^0.2.0"
     "@churchapps/helpers": "npm:^2.18.3"
     "@eslint/js": "npm:^10.0.1"
     "@mui/icons-material": "npm:^7.3.11"
