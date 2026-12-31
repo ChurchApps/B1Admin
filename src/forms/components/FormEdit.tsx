@@ -232,9 +232,14 @@ export function FormEdit(props: Props) {
         )} />
       </FormControl>
       {showAutoCreate && (
-        <Controller name="autoCreatePerson" control={control} render={({ field }) => (
-          <FormControlLabel control={<Checkbox checked={!!field.value} onChange={(e) => field.onChange(e.target.checked)} data-testid="auto-create-person-checkbox" />} label={Locale.label("forms.formEdit.autoCreatePerson")} />
-        )} />
+        <Box>
+          <Controller name="autoCreatePerson" control={control} render={({ field }) => (
+            <FormControlLabel control={<Checkbox checked={!!field.value} onChange={(e) => field.onChange(e.target.checked)} data-testid="auto-create-person-checkbox" />} label={Locale.label("forms.formEdit.autoCreatePerson")} />
+          )} />
+          {autoCreatePerson && (
+            <Typography variant="caption" color="text.secondary" component="div" sx={{ pl: 4 }} data-testid="auto-create-person-helper">{Locale.label("forms.formEdit.autoCreatePersonHelper")}</Typography>
+          )}
+        </Box>
       )}
       {showGroup && (
         <>

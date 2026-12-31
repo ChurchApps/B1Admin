@@ -63,6 +63,21 @@ test.describe("Form-linked group auto-add", () => {
     await page.locator("#formBox button", { hasText: /^Cancel$/ }).click();
   });
 
+  test("lists the questions that fill in the new person under the create person checkbox", async ({ page }) => {
+    await navigateToForms(page);
+    await page.locator('[data-testid="add-form-button"]').click();
+    await selectMuiOption(page, page.locator('[data-testid="content-type-select"]'), "Stand Alone");
+    const checkbox = page.locator('[data-testid="auto-create-person-checkbox"] input');
+    const helper = page.getByTestId("auto-create-person-helper");
+    await expect(checkbox).not.toBeChecked();
+    await expect(helper).toHaveCount(0);
+    await checkbox.check();
+    await expect(helper).toBeVisible();
+    await expect(helper).toContainText("Address, Apartment or Suite, City, State and Zip");
+    await expect(helper).toContainText("their record is not changed");
+    await page.locator("#formBox button", { hasText: /^Cancel$/ }).click();
+  });
+
   test("links a stand alone form to a group from the Edit Form page", async ({ page }) => {
     await navigateToForms(page);
     await page.locator('[data-testid="add-form-button"]').click();

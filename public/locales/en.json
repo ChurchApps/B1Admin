@@ -1573,6 +1573,7 @@
       "associate": "Associate With",
       "associateHelper": "People forms are filled in from a person's record. Choose Stand Alone to get a shareable link.",
       "autoCreatePerson": "Create a person record from submissions",
+      "autoCreatePersonHelper": "Answers to questions titled First Name, Last Name, Email, Phone, Address, Apartment or Suite, City, State and Zip are saved to the new person. Someone already in B1 is matched by email, and their record is not changed.",
       "available": "Set Form Availability Timeframe",
       "availableEnd": "Availability End Date",
       "availableStart": "Availability Start Date",
