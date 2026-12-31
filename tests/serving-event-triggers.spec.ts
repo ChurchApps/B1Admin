@@ -87,6 +87,38 @@ test.describe.serial("Serving Management - Event Triggers", () => {
     await page.getByRole("button", { name: "Cancel" }).click();
   });
 
+  test("a recurring gift that is stopped or paused can start the workflow, by fund", async () => {
+    await openManager(page);
+    await page.locator('[data-testid="add-event-trigger-button"]').click();
+    await page.locator('[data-testid="trigger-name"] input').fill("Zacchaeus Stopped Gift");
+    const eventSelect = page.locator('[data-testid="trigger-event-select"]');
+    await eventSelect.click();
+    await expect(page.getByRole("option", { name: "Recurring gift · Created", exact: true })).toBeVisible();
+    const labels = await page.getByRole("option").allTextContents();
+    const created = labels.indexOf("Recurring gift · Created");
+    expect(labels.slice(created + 1, created + 3)).toEqual(["Recurring gift · Stopped", "Recurring gift · Paused"]);
+
+    // Fund is the only condition, and its values are the church's funds.
+    for (const label of ["Recurring gift · Paused", "Recurring gift · Stopped"]) {
+      if (label !== "Recurring gift · Paused") await eventSelect.click();
+      await page.getByRole("option", { name: label, exact: true }).click();
+      await expect(page.locator('[data-testid="trigger-once"] input')).toBeChecked();
+      await page.locator('[data-testid="add-condition-button"]').click();
+      await page.locator('[data-testid="condition-field-0"]').click();
+      await expect(page.getByRole("option")).toHaveText(["Fund"]);
+      await page.getByRole("option", { name: "Fund", exact: true }).click();
+      await page.locator('[data-testid="condition-value-0"]').click();
+      await page.getByRole("option", { name: "General Fund" }).click();
+      await expect(page.locator('[data-testid="condition-value-0"]')).toContainText("General Fund");
+    }
+
+    await page.locator('[data-testid="save-trigger-button"]').click();
+    const row = page.locator("li").filter({ hasText: "Zacchaeus Stopped Gift" });
+    await expect(row).toContainText("Recurring gift · Stopped", { timeout: 10000 });
+    await row.locator('[data-testid^="remove-event-trigger-"]').click();
+    await expect(page.getByText("Zacchaeus Stopped Gift")).toHaveCount(0, { timeout: 10000 });
+  });
+
   test("create a form-submission trigger via the manager", async () => {
     await openManager(page);
     await page.locator('[data-testid="add-event-trigger-button"]').click();
