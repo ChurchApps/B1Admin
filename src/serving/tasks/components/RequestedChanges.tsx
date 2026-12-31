@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { ApiHelper, Locale, type PersonInterface } from "@churchapps/apphelper";
 import { type TaskInterface } from "@churchapps/helpers";
-import { Table, TableBody, TableCell, TableHead, TableRow, Typography, Stack, Box, Button, Avatar } from "@mui/material";
+import { Alert, Table, TableBody, TableCell, TableHead, TableRow, Typography, Stack, Box, Button, Avatar } from "@mui/material";
 import { CountChip, StatusBadge, Surface, tableScrollSx } from "../../../components/ui";
 import {
   AssignmentReturn as ChangesIcon,
@@ -13,7 +13,8 @@ import {
   Home as AddressIcon,
   Cake as BirthdayIcon,
   Favorite as AnniversaryIcon,
-  FamilyRestroom as FamilyIcon
+  FamilyRestroom as FamilyIcon,
+  Tune as CustomFieldIcon
 } from "@mui/icons-material";
 
 interface Props {
@@ -36,6 +37,24 @@ const describeFamilyMember = (m: FamilyMemberRequest) => {
   return [name, m.householdRole, m.mobilePhone, m.email].filter(Boolean).join(" · ");
 };
 
+// A change to one of the church's custom fields is named "custom.<field key>"; its value is the text that gets stored.
+const CUSTOM_PREFIX = "custom.";
+const isCustomField = (field: string) => field.startsWith(CUSTOM_PREFIX);
+
+const describeCustomValue = (value: string) => {
+  if (value === "true") return Locale.label("common.yes");
+  if (value === "false") return Locale.label("common.no");
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) return parsed.join(", ");
+  } catch { /* plain text */ }
+  return value;
+};
+
+const apiErrorMessage = (e: unknown) => {
+  try { return JSON.parse((e as Error)?.message || "").error as string || ""; } catch { return ""; }
+};
+
 export const RequestedChanges = (props: Props) => {
   const requestedChanges: { field: string; label: string; value: string }[] = React.useMemo(() => {
     try {
@@ -46,11 +65,13 @@ export const RequestedChanges = (props: Props) => {
     }
   }, [props.task?.data]);
   const [applying, setApplying] = React.useState(false);
+  const [error, setError] = React.useState("");
   // A household adult can request changes for a child, so the requester is not always the person being changed.
   const submittedForSomeoneElse = props.task.createdByType === "person" && !!props.task.createdById && props.task.createdById !== props.task.associatedWithId;
   const navigate = useNavigate();
 
   const getFieldIcon = (field: string) => {
+    if (isCustomField(field)) return <CustomFieldIcon />;
     if (field.includes("name")) return <PersonIcon />;
     if (field.includes("email")) return <EmailIcon />;
     if (field.includes("Phone")) return <PhoneIcon />;
@@ -67,7 +88,9 @@ export const RequestedChanges = (props: Props) => {
     const rows: JSX.Element[] = [];
     requestedChanges?.forEach((ch, i) => {
       let val: React.ReactNode = ch.value;
-      if (ch.field === "photo" && !ch.value) {
+      if (isCustomField(ch.field)) {
+        val = describeCustomValue(ch.value);
+      } else if (ch.field === "photo" && !ch.value) {
         val = <Typography variant="body2" data-testid="requested-change-remove-photo">{Locale.label("tasks.requestedChanges.removePhoto")}</Typography>;
       } else if (ch.field === "photo") {
         val = (
@@ -110,6 +133,7 @@ export const RequestedChanges = (props: Props) => {
   const handleApply = async () => {
     if (applying || props.task.status === "Closed") return;
     setApplying(true);
+    setError("");
     try {
       await applyChanges();
     } finally {
@@ -166,6 +190,18 @@ export const RequestedChanges = (props: Props) => {
       }
     });
 
+    // Custom fields go first. If they are refused, nothing has been applied, so trying again can't add a family member twice.
+    const customValues = requestedChanges.filter((c) => isCustomField(c.field))
+      .map((c) => ({ entityType: "person", entityId: props.task.associatedWithId, fieldKey: c.field.slice(CUSTOM_PREFIX.length), value: c.value }));
+    if (customValues.length > 0) {
+      try {
+        await ApiHelper.post("/customfieldvalues", customValues, "MembershipApi");
+      } catch (e) {
+        setError(apiErrorMessage(e) || Locale.label("tasks.requestedChanges.customFieldsFailed"));
+        return;
+      }
+    }
+
     await ApiHelper.post("/people", peopleArray, "MembershipApi");
     await ApiHelper.post("/tasks", [task], "DoingApi");
     navigate("/serving/tasks");
@@ -191,6 +227,8 @@ export const RequestedChanges = (props: Props) => {
             </Button>
           )}
         </Stack>
+
+        {error && <Alert severity="error" data-testid="requested-changes-error">{error}</Alert>}
 
         {submittedForSomeoneElse && (
           <Typography variant="body2" color="text.secondary" data-testid="requested-changes-submitted-by">
