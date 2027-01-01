@@ -123,6 +123,7 @@ export function PickColors(props: Props) {
       result.push(
         <HexColorPicker
           key="colorPicker"
+          style={{ maxWidth: "100%" }}
           color={props.background}
           onChange={(color) => {
             if (color !== "#000000") props.updatedCallback(color, props.textColor, props.headingColor, props.linkColor);
