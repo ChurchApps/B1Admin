@@ -55,11 +55,13 @@ test.describe("Donation Statements and Import Missing Gifts", () => {
     test("selecting a year with no donations shows the no-donations alert", async ({ page }) => {
       const yearSelect = page.locator('[role="combobox"]').first();
       await yearSelect.click();
-      const year2021 = page.locator('[data-value="2021"]');
-      await expect(year2021).toBeVisible({ timeout: 5000 });
-      await year2021.click();
+      // The oldest of the six years offered, so the test keeps working as the years move on.
+      const year = new Date().getFullYear() - 5;
+      const option = page.locator(`[data-value="${year}"]`);
+      await expect(option).toBeVisible({ timeout: 5000 });
+      await option.click();
 
-      await expect(page.getByText(/No donations found for 2021/i)).toBeVisible({ timeout: 10000 });
+      await expect(page.getByText(`No donations found for ${year}`)).toBeVisible({ timeout: 10000 });
       await expect(page.locator("button").filter({ hasText: /Download ZIP/i })).toHaveCount(0);
       await expect(page.locator("button").filter({ hasText: /Print All/i })).toHaveCount(0);
     });
