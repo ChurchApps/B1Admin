@@ -20,6 +20,10 @@
     }
   },
   "areas": {
+    "privacy": {
+      "src": ["src/helpers/sentryPrivacy.ts", "src/helpers/plainCsvText.ts"],
+      "specs": ["security-privacy.spec.ts"]
+    },
     "navigation": {
       "src": ["src/components/SiteNavigation.tsx"],
       "specs": ["navigation.spec.ts"]

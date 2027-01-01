@@ -67,7 +67,7 @@ async function openTab(page: Page, tab: "rooms" | "resources" | "blockouts" | "t
 }
 
 // The availability calendar opens on the current month; a block ~2 weeks out may be in the next one.
-async function findAvailabilityBlock(page: Page, name: string) {
+async function findAvailabilityBlock(page: Page, name = "") {
   await page.locator(".rbc-calendar").waitFor({ state: "visible", timeout: 15000 });
   const block = page.locator(".rbc-event").filter({ hasText: name }).first();
   try {
@@ -1124,8 +1124,8 @@ test.describe("Availability booking colors", () => {
     test(`booking text is readable in ${mode} mode`, async ({ page }) => {
       await page.addInitScript((m) => { try { localStorage.setItem("b1admin-theme-mode", m); } catch { /* storage blocked */ } }, mode);
       await page.goto("/calendars/availability");
-      const block = page.locator(".rbc-event").first();
-      await expect(block).toBeVisible({ timeout: 15000 });
+      // The seeded bookings start in the coming week, so late in the month they are on the next page.
+      const block = await findAvailabilityBlock(page);
       const { color, background } = await block.evaluate((el) => { const s = getComputedStyle(el); return { color: s.color, background: s.backgroundColor }; });
       expect(contrast(color, background)).toBeGreaterThanOrEqual(4.5);
     });

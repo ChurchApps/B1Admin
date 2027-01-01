@@ -1559,9 +1559,12 @@ loggedInTest.describe("Person giving card - non-deductible funds", () => {
     const batches = await (await ctx.get(`${API}/giving/donationbatches`, auth)).json();
     expect(batches.length).toBeGreaterThan(0);
 
+    // The card lists this year's gifts by local date; on the evening of Dec 31 the UTC date is already next year.
+    const now = new Date();
+    const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const donationRes = await ctx.post(`${API}/giving/donations`, {
       ...auth,
-      data: [{ batchId: batches[0].id, personId: DONOR_ID, donationDate: new Date().toISOString(), amount: 2, currency: "usd", method: "Check", methodDetails: "1248" }]
+      data: [{ batchId: batches[0].id, personId: DONOR_ID, donationDate: localToday, amount: 2, currency: "usd", method: "Check", methodDetails: "1248" }]
     });
     expect(donationRes.status()).toBe(200);
     donationId = (await donationRes.json())[0].id;

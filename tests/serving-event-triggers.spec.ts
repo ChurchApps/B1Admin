@@ -16,6 +16,8 @@ async function openManager(page: Page) {
   await page.locator('[data-testid="workflow-board"]').waitFor({ state: "visible", timeout: 15000 });
   await page.locator('[data-testid="board-triggers-tab"]').click();
   await page.locator('[data-testid="add-event-trigger-button"]').waitFor({ state: "visible", timeout: 10000 });
+  // The seeded triggers load above the Add button and push it down; a click before then is lost.
+  await page.locator('[data-testid="event-trigger-row-WKT00000001"]').waitFor({ state: "visible", timeout: 10000 });
 }
 
 test.describe.serial("Serving Management - Event Triggers", () => {
