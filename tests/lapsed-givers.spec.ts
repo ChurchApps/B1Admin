@@ -1,9 +1,7 @@
 import { donationsTest as test, expect } from "./helpers/test-fixtures";
 
 // Demo giving data: John Smith (PER00000001) gave weekly March-May 2025 and nothing
-// since, so he's lapsed under the report's default windows (last calendar year / this
-// year to date). The demo user (PER00000082) gives on rolling relative dates so is
-// never lapsed - used as a negative control.
+// since, so he's lapsed when 2025 is compared with 2026.
 test.describe("Lapsed Givers report", () => {
   test("lists a lapsed giver with last gift date and total, and exports a CSV", async ({ page }) => {
     const lapsedTab = page.getByTestId("giving-view-lapsed");
@@ -12,6 +10,11 @@ test.describe("Lapsed Givers report", () => {
 
     const table = page.locator("table").filter({ hasText: "Last Gift Date" });
     await expect(table).toBeVisible({ timeout: 15000 });
+    await page.getByLabel("Previous Period Start").fill("2025-01-01");
+    await page.getByLabel("Previous Period End").fill("2025-12-31");
+    await page.getByLabel("Current Period Start").fill("2026-01-01");
+    await page.getByLabel("Current Period End").fill("2026-12-31");
+    await page.getByRole("button", { name: "Run Report" }).click();
     await expect(table.getByRole("cell", { name: "John Smith", exact: true })).toBeVisible({ timeout: 15000 });
 
     const downloadOptions = page.getByRole("button", { name: "Download Options" });

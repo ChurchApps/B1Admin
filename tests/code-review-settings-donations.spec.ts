@@ -12,6 +12,7 @@ test.describe("Code review fixes - settings and donations", () => {
     await end.fill("2030-12-31");
     await expect(start).toHaveValue("2020-01-01");
     await expect(end).toHaveValue("2030-12-31");
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
     const batchLink = page.locator('[data-cy^="batchId-"]').first();
     await expect(batchLink).toBeVisible({ timeout: 15000 });
     await expect(batchLink).toHaveAttribute("href", /\/donations\/batches\/.+/);

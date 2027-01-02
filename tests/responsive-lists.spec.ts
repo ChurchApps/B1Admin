@@ -136,6 +136,7 @@ test("the keyboard opens a workflow card independently of its selection box", as
 
 test("the theme preview flags low contrast as colors change without saving", async ({ page }) => {
   await page.goto("/mobile/theme");
+  await expect(page.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
   const warning = page.getByTestId("app-theme-contrast-light");
   await page.getByTestId("app-theme-hex-light-surface").fill("#ffffff");
   const secondary = page.getByTestId("app-theme-hex-light-secondary");
@@ -143,6 +144,25 @@ test("the theme preview flags low contrast as colors change without saving", asy
   await expect(warning).toContainText("Secondary");
   await secondary.fill("#111111");
   await expect(warning.filter({ hasText: "Secondary" })).toHaveCount(0);
+});
+
+test("the app theme form waits for the saved colors before it can be edited", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/membership/settings", async route => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/mobile/theme");
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  const secondary = page.getByTestId("app-theme-hex-light-secondary");
+  await expect(save).toBeDisabled();
+  await secondary.focus();
+  await expect(secondary).not.toBeFocused();
+  release();
+  await expect(save).toBeEnabled();
+  await secondary.focus();
+  await expect(secondary).toBeFocused();
 });
 
 test("phone donation batches keep totals, sort and edit controls in view", async ({ page }) => {
