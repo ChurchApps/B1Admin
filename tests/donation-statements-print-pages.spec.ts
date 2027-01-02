@@ -146,3 +146,52 @@ test.describe("Giving statement in-kind gift with no amount", () => {
     await expect(row.getByRole("cell")).toHaveText([/2023/, "In-Kind - Upright piano", FUND_NAME, ""], { timeout: 15000 });
   });
 });
+
+// A check's number prints beside the method, as on the receipt; card digits stay off the statement.
+// The gifts are dated 2022, a year with no seeded gifts and one no other block here uses.
+test.describe("Giving statement check number", () => {
+  test.describe.configure({ mode: "serial", retries: 0 });
+  const API = process.env.API_BASE || "http://localhost:8084";
+  const PERSON_ID = "PER00000080"; // Donald Clark
+  let ctx: APIRequestContext;
+  let auth: { headers: { Authorization: string } };
+  let batchId: string;
+  let checkId: string;
+
+  test.beforeAll(async () => {
+    ctx = await pwRequest.newContext();
+    const login = await (await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    const uc = (login.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
+    auth = { headers: { Authorization: `Bearer ${uc.jwt}` } };
+    const post = async (path: string, data: unknown[]) => (await (await ctx.post(`${API}/giving/${path}`, { ...auth, data })).json())[0].id;
+    batchId = await post("donationbatches", [{ name: "Zebedee Check Number Statement", batchDate: "2022-05-08" }]);
+    const gift = (method: string, amount: number, methodDetails?: string) => ({ batchId, personId: PERSON_ID, method, methodDetails, currency: "usd", status: "complete", donationDate: "2022-05-08", amount, fundDonations: [{ fundId: "FUN00000001", amount }] });
+    checkId = await post("donations", [gift("Check", 61, "1042")]);
+    await post("donations", [gift("Check", 62)]);
+    await post("donations", [gift("Card", 63, "4242")]);
+  });
+
+  test.afterAll(async () => {
+    if (batchId) await ctx.delete(`${API}/giving/donationbatches/${batchId}`, auth);
+    await ctx.dispose();
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => { window.print = () => {}; });
+  });
+
+  for (const [name, url] of [["the donor's statement", `/donations/print/${PERSON_ID}?year=2022`], ["Print All", "/donations/print-all?year=2022"]]) {
+    test(`${name} prints the check number beside the method`, async ({ page }) => {
+      await page.goto(url);
+      const method = (amount: string) => page.getByRole("row").filter({ hasText: amount }).getByRole("cell").nth(1);
+      await expect(method("$62.00")).toHaveText("Check", { timeout: 15000 });
+      await expect(method("$63.00")).toHaveText("Card");
+      await expect(method("$61.00")).toHaveText("Check - 1042");
+    });
+  }
+
+  test("the single-gift receipt still prints the check number once", async ({ page }) => {
+    await page.goto(`/donations/receipt/${checkId}`);
+    await expect(page.getByRole("row").filter({ hasText: "Check" }).getByRole("cell").nth(1)).toHaveText("Check - 1042", { timeout: 15000 });
+  });
+});
