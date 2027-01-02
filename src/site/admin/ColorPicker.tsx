@@ -52,7 +52,7 @@ export function ColorPicker(props: Props) {
 
   return (
     <>
-      <HexColorPicker key="colorPicker" color={props.color} onChange={(color) => { if (color !== "#000000") props.updatedCallback(color); }} />
+      <HexColorPicker key="colorPicker" style={{ maxWidth: "100%" }} color={props.color} onChange={(color) => { if (color !== "#000000") props.updatedCallback(color); }} />
       {getGrayOptions()}
       {getThemeOptions()}
       <TextField key="backgroundText" fullWidth size="small" label={Locale.label("site.colorPicker.color")} name="background" value={props.color} onChange={handleChange} placeholder={Locale.label("site.colorPicker.placeholder")} data-testid="color-input" aria-label={Locale.label("site.colorPicker.enterColorAria")} />
