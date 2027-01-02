@@ -22,8 +22,21 @@ describe("statementMethod", () => {
     assert.equal(statementMethod("In-Kind", undefined, 0), "In-Kind");
   });
 
-  it("leaves every other gift's method alone", () => {
+  it("prints the check number on a check gift that has one", () => {
+    assert.equal(statementMethod("Check", "1042", 0), "Check - 1042");
+    assert.equal(statementMethod("Check", "1042", 50), "Check - 1042");
+    assert.equal(statementMethod("Check", " 1042 ", 50), "Check - 1042");
+    assert.equal(statementMethod("Check", "1042", 50, "Cheque"), "Cheque - 1042");
+    assert.equal(statementMethod("Check", undefined, 50), "Check");
+    assert.equal(statementMethod("Check", "  ", 50), "Check");
+  });
+
+  it("does not repeat the number on the receipt, which passes the joined text", () => {
+    assert.equal(statementMethod("Check - 1042", "1042", 50), "Check - 1042");
+  });
+
+  it("leaves the details off every other gift", () => {
     assert.equal(statementMethod("In-Kind", "Upright piano", 500), "In-Kind");
-    assert.equal(statementMethod("Check", "1042", 0), "Check");
+    assert.equal(statementMethod("Card", "4242", 50), "Card");
   });
 });
