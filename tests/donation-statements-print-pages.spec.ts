@@ -161,7 +161,7 @@ test.describe("Giving statement check number", () => {
   test.beforeAll(async () => {
     ctx = await pwRequest.newContext();
     const login = await (await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
-    const uc = (login.userChurches || []).find((c: any) => c.church?.id === "CHU00000001");
+    const uc = (login.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
     auth = { headers: { Authorization: `Bearer ${uc.jwt}` } };
     const post = async (path: string, data: unknown[]) => (await (await ctx.post(`${API}/giving/${path}`, { ...auth, data })).json())[0].id;
     batchId = await post("donationbatches", [{ name: "Zebedee Check Number Statement", batchDate: "2022-05-08" }]);
