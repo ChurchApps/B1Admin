@@ -45,9 +45,10 @@ export const GroupDetailsEdit: React.FC<Props> = (props) => {
   const [saveErrors, setSaveErrors] = React.useState<string[]>([]);
   const [showGalleryModal, setShowGalleryModal] = React.useState(false);
   // Non-RHF state for external widgets
-  const [about, setAbout] = React.useState("");
-  const [photoUrl, setPhotoUrl] = React.useState("");
-  const [labelArray, setLabelArray] = React.useState<string[]>([]);
+  // The description editor only reads its value when it mounts, so these start from the group rather than empty.
+  const [about, setAbout] = React.useState(props.group?.about || "");
+  const [photoUrl, setPhotoUrl] = React.useState(props.group?.photoUrl || "");
+  const [labelArray, setLabelArray] = React.useState<string[]>(props.group?.labelArray || []);
   const isMounted = useMountedState();
 
   // Inputs a church customization adds to this form (fields.extra / custom.sections). Group custom fields appear

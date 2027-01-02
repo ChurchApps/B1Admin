@@ -100,7 +100,7 @@ export const GroupPage = () => {
   const slice = () => {
     if (customView) return <>{back}<CustomBlocks key={view} screenId="group.overview" blocks={customView.blocks} context={slotContext} /></>;
     switch (view) {
-      case "edit": return <GroupDetailsEdit id="groupDetailsBox" group={groupData} updatedFunction={handleUpdated} />;
+      case "edit": return <GroupDetailsEdit key={"edit-" + groupData.id} id="groupDetailsBox" group={groupData} updatedFunction={handleUpdated} />;
       case "members": return <>{back}<GroupMembersTab key="members" group={groupData} /></>;
       case "sessions": return <>{back}{sessionsSlice()}</>;
       case "calendar": return <>{back}<GroupCalendarTab key="calendar" group={groupData} /></>;
