@@ -48,6 +48,7 @@ export const AppThemeEdit: React.FC = () => {
   const [appJs, setAppJs] = React.useState("");
   const [jsSetting, setJsSetting] = React.useState<GenericSettingInterface | null>(null);
   const [jsEdited, setJsEdited] = React.useState(false);
+  const [loaded, setLoaded] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [showSaved, setShowSaved] = React.useState(false);
   const [hexDrafts, setHexDrafts] = React.useState<Record<string, string>>({});
@@ -79,6 +80,8 @@ export const AppThemeEdit: React.FC = () => {
       }
     } catch (error) {
       console.error("Error loading app theme:", error);
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -215,7 +218,7 @@ export const AppThemeEdit: React.FC = () => {
 
   return (
     <>
-      <FormCard title={Locale.label("common.appTheme")} icon="palette" onSave={handleSave} isSubmitting={isSubmitting}>
+      <FormCard title={Locale.label("common.appTheme")} icon="palette" onSave={handleSave} isSubmitting={isSubmitting} loading={!loaded}>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {Locale.label("mobile.appThemeEdit.description")}
         </Typography>

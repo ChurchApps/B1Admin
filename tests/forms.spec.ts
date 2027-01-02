@@ -482,7 +482,8 @@ test.describe.serial("Stand Alone form lifecycle", () => {
   });
 });
 
-test.describe("Person form submissions (profile rail)", () => {
+// Serial: both tests clear Donald's submissions around their worker, which would delete one the other just saved.
+test.describe.serial("Person form submissions (profile rail)", () => {
   async function clearDonaldSubmissions() {
     const API = process.env.API_BASE || "http://localhost:8084";
     const ctx = await pwRequest.newContext();
@@ -493,7 +494,8 @@ test.describe("Person form submissions (profile rail)", () => {
       const found = await (await ctx.get(`${API}/membership/people/search?term=${encodeURIComponent(SEED_PEOPLE.DONALD)}`, auth)).json();
       const donald = (found as any[]).find((p) => `${p.name?.first} ${p.name?.last}` === SEED_PEOPLE.DONALD);
       const person = await (await ctx.get(`${API}/membership/people/${donald.id}`, auth)).json();
-      for (const fs of person.formSubmissions || []) await ctx.delete(`${API}/membership/formsubmissions/${fs.id}`, auth);
+      // Other tests file their own submissions under Donald, so only this form's are cleared.
+      for (const fs of (person.formSubmissions || []).filter((f: { formId?: string }) => f.formId === "FRM00000001")) await ctx.delete(`${API}/membership/formsubmissions/${fs.id}`, auth);
     } finally {
       await ctx.dispose();
     }
